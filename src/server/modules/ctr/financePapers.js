@@ -24,6 +24,7 @@ import {
 import { cover, early } from "./guarantees.js";
 import { closureFlag } from "../../../shared/closure.js";
 import { paperOf, switchedOn } from "./closureFacts.js";
+import { itemsOf } from "./openingOrders.js";
 export const sad = {
   type: advanceType,
   table: advTable,
@@ -321,6 +322,12 @@ function approve(g, k) {
     subcontractorId: o.subcontractor_id,
     amountPaise: b.amount_paise,
     kind: b.kind,
+    lines: itemsOf(s, o.id).map((i) => ({
+      wbsCode: i.wbs_code,
+      budgetLineId: i.budget_line_id,
+      costCode: i.cost_code,
+      amountPaise: i.amount_paise,
+    })),
     wbsCode: null,
     costCode: null,
     budgetLineId: null,

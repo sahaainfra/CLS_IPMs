@@ -267,6 +267,20 @@ test("Spend this month counts approved work orders and never one of before the E
   assert.equal(await spend(), before);
   set("ctr_work_orders", nh.id, { approved_on: day() });
   assert.equal(await spend(), before);
+  // An approved change counts in its own month, on an older order too.
+  const change = (id, work_order_id, change_paise, decided_on) =>
+    db
+      .prepare(
+        "INSERT INTO ctr_wo_revisions(id,company_id,project_id,created_at,created_by,updated_at,updated_by,work_order_id,rev_no,kind,state,reason,reason_type,route,data,change_paise,decided_on) SELECT ?,company_id,project_id,created_at,created_by,updated_at,updated_by,id,90,'AMEND','APPROVED','More rock','OTHER','CTR_WO','{}',?,? FROM ctr_work_orders WHERE id=?",
+      )
+      .run(id, change_paise, decided_on, work_order_id);
+  change("spend-1", nh.id, 700000, day());
+  assert.equal(await spend(), before + 700000);
+  change("spend-2", order.id, 4000000, "2026-01-20");
+  assert.equal(await spend(), before + 700000);
+  set("ctr_work_orders", order.id, { approved_on: day() });
+  assert.equal(await spend(), before + 700000 + 20000000);
+  db.prepare("DELETE FROM ctr_wo_revisions WHERE id LIKE 'spend-%'").run();
   set("ctr_work_orders", order.id, { state: "DRAFT", approved_on: null });
 });
 

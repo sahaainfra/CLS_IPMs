@@ -10,6 +10,7 @@ import { PhoneActionBar } from "../../platform/workdesk/PhoneActionBar";
 import { money } from "./OrderList";
 import { DebitNote } from "./DebitNote";
 import { DebitNoteForm } from "./DebitNoteForm";
+import { PhoneDrafts } from "./PhoneDrafts";
 import { statusLine, working } from "./debitWords";
 import "./measurements.css";
 import "./debitNotes.css";
@@ -157,12 +158,19 @@ export default function DebitNotes({ actor, scope, route, go, hasPath }) {
         }}
       />
     );
+  const drafts = (
+    <PhoneDrafts
+      {...{ actor, root, project, t, dates }}
+      refresh={() => bump((v) => v + 1)}
+    />
+  );
   if (id)
     return d ? (
       <DebitNote
         key={d.id}
         {...common}
         d={d}
+        drafts={drafts}
         refresh={() => bump((v) => v + 1)}
         edit={() => edit(true)}
         back={() => go(debitPath, "All", "", project)}
@@ -214,6 +222,7 @@ export default function DebitNotes({ actor, scope, route, go, hasPath }) {
         }
         secondary={below ? null : make}
       />
+      {drafts}
       {d && all && (
         <Projects
           d={d}

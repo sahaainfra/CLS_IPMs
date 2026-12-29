@@ -824,21 +824,42 @@ export const billedOn = (g, m) =>
 // first one. A work order placed before the ERP is never a purchase.
 export function workOrdersThisMonth(deps, actor, codes) {
   if (!enabled(deps, actor)) return null;
-  const s = store(deps, actor);
-  const rows = codes
+  const s = store(deps, actor),
+    month = monthOf(today(deps)),
+    now = (rows, day) => rows.filter((r) => monthOf(r[day]) === month);
+  const amounts = codes
     .filter((projectId) => can(actor, moneyView, { projectId }))
-    .flatMap((projectId) =>
-      read(
-        { s, projectId },
-        "SELECT amount_paise,approved_on FROM ctr_work_orders WHERE company_id=? AND project_id=? AND source<>'OPENING' AND state IN ('APPROVED','ISSUED','CLOSED') AND approved_on IS NOT NULL AND deleted_at IS NULL",
-      ),
-    );
-  return rows.length
-    ? sum(
-        rows.filter((r) => monthOf(r.approved_on) === monthOf(today(deps))),
-        "amount_paise",
-      )
-    : null;
+    .flatMap((projectId) => {
+      const g = { s, projectId },
+        live =
+          "o.state IN ('APPROVED','ISSUED','CLOSED') AND o.deleted_at IS NULL";
+      const changes = read(
+        g,
+        "SELECT r.work_order_id,r.change_paise,r.decided_on FROM ctr_wo_revisions r JOIN ctr_work_orders o ON o.id=r.work_order_id WHERE r.company_id=? AND r.project_id=? AND r.kind='AMEND' AND r.state='APPROVED' AND r.deleted_at IS NULL AND " +
+          live,
+      );
+      const placed = read(
+        g,
+        "SELECT o.id,o.amount_paise,o.approved_on FROM ctr_work_orders o WHERE o.company_id=? AND o.project_id=? AND o.source<>'OPENING' AND o.approved_on IS NOT NULL AND " +
+          live,
+      );
+      // The value of an order holds its changes. Each counts in its own month.
+      return placed.length || changes.length
+        ? [
+            ...now(placed, "approved_on").map(
+              (o) =>
+                o.amount_paise -
+                sum(
+                  changes.filter((c) => c.work_order_id === o.id),
+                  "change_paise",
+                ),
+            ),
+            ...now(changes, "decided_on").map((c) => c.change_paise),
+            0,
+          ]
+        : [];
+    });
+  return amounts.length ? amounts.reduce((n, x) => n + x, 0) : null;
 }
 // What needs a person, beside their approvals.
 export function ctrNeeds(deps, actor, projectId) {

@@ -2,6 +2,7 @@ import { figureColumns, num } from "../../platform/workdesk/figures.js";
 import { DeskSection, DeskTabs } from "../../platform/workdesk/DeskParts";
 import { Calculator as SectionCalculator } from "lucide-react";
 import { Review } from "./Review";
+import { PhoneDrafts } from "./PhoneDrafts";
 import { useState } from "react";
 import { say } from "../../../shared/words/say";
 import { day } from "../../../shared/words/format";
@@ -595,6 +596,12 @@ export default function Measurements({ actor, scope, route, go }) {
         back={back}
         status={m ? t(states[m.state] || m.state) : null}
       />
+      {!entry && !books && (
+        <PhoneDrafts
+          {...{ actor, root, project, t, dates }}
+          refresh={() => set((v) => v + 1)}
+        />
+      )}
       {entry && d ? (
         <MeasurementEntry
           key={id || project}
