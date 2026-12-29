@@ -1,12 +1,7 @@
 import { test, expect } from "@playwright/test";
 import { sitePhoto } from "../seeds/demo/site-photo.js";
 import { seedMaterial } from "../seeds/demo/subMaterial.js";
-import {
-  everySize,
-  noOverflow,
-  bigEnough,
-  noCutText,
-} from "./cls-page-helpers";
+import { noOverflow, bigEnough, noCutText } from "./cls-page-helpers";
 import { projectSession } from "./two-projects-fixture";
 import { usePersonalServer } from "./personal-fixture";
 import { designD } from "./design-measures";
@@ -30,9 +25,26 @@ usePersonalServer(
     code = m.code;
   },
 );
-everySize(
-  "A draft written without signal, and changed on the server meanwhile",
-  async (page, w) => {
+test("A draft written without signal, and changed on the server meanwhile", async ({
+  page,
+}) => {
+  test.setTimeout(420000);
+  const errors = [],
+    refused = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.on("console", (m) => {
+    if (m.type() === "error") errors.push(m.text());
+  });
+  page.on("response", (r) => {
+    if (r.status() >= 400) refused.push([r.status(), r.request().method()]);
+  });
+  const width = page.viewportSize().width;
+  for (const w of width === 390 ? [360, 390] : [width]) {
+    await page.setViewportSize({
+      width: w,
+      height: { 360: 740, 390: 844, 768: 1024, 1280: 800 }[w],
+    });
+    errors.length = refused.length = 0;
     const root = page.locator(".jmsPage"),
       card = root.locator(".phoneDraft"),
       button = (name, place = root) =>
@@ -206,6 +218,15 @@ everySize(
     expect((await call("get", "ctr/debit-notes/" + made.id)).input.people).toBe(
       5,
     );
-  },
-  420000,
-);
+    // The server refused the sheet and the note once each, and nothing else.
+    expect(refused).toEqual([
+      [409, "PATCH"],
+      [409, "PATCH"],
+    ]);
+    expect(errors).toEqual(
+      Array(2).fill(
+        "Failed to load resource: the server responded with a status of 409 (Conflict)",
+      ),
+    );
+  }
+});
