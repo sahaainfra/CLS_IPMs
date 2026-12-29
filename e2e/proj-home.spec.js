@@ -22,7 +22,7 @@ everySize("Projects dashboard", async (page, w) => {
     "3",
     "1",
     "2",
-    (w < 768 ? "₹0.00" : cash(0)),
+    (w < 768 ? "₹86.00 L" : cash(860000000)), // M-04, kept back from SPS-14
     "1",
     (w < 768 ? "₹72.39 Cr" : cash(72390000000)),
     "106",
@@ -113,7 +113,7 @@ everySize("Projects dashboard", async (page, w) => {
     "2",
     "1",
     "2",
-    (w < 768 ? "₹0.00" : cash(0)),
+    (w < 768 ? "₹86.00 L" : cash(860000000)), // M-04, kept back from SPS-14
     "1",
     (w < 768 ? "₹4.90 Cr" : cash(4902000000)),
     "30",
@@ -141,7 +141,7 @@ everySize("Projects dashboard", async (page, w) => {
   await expect(tiles.first()).toHaveText("38%");
   await tiles.nth(6).click();
   await expect(page.locator(".msRegister .chips")).toContainText(
-    "Still held 0",
+    "Still held 1",
   );
   await page.goto(home);
   await h.locator(".pageHeader .sheetToggle").click();
