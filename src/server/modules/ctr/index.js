@@ -1,4 +1,9 @@
 import {resolver as materialResolver,materialFiles} from "./materialRecons.js";
+import {noteFiles,noteResolver} from "./debitNotes.js";
+import {sendNote} from "./debitAnswer.js";
+import {sourceFiles} from "./debitSources.js";
+import {safetyMakers,safetyRight} from "../hse/observations.js";
+import {debitNoteType} from "../../../shared/subcontracts.js";
 import {resolver,sad,rtr} from "./financePapers.js";
 import {billResolver,invoiceFiles} from "./subBills.js";
 import { reviewResolver,notifyReduction } from "./jmsReview.js";
@@ -24,6 +29,9 @@ export const withCtr = (deps) => ({
   ...deps,
   fileResolvers: {
     ...deps.fileResolvers,
+    ctr_debit_notes:noteFiles(deps),
+    qa_ncrs:sourceFiles(deps,"NCR","ui.quality.view",["SE","QCE","QCMGR"]),
+    hse_observations:sourceFiles(deps,"SAFETY",safetyRight,safetyMakers),
     ctr_material_accounts:materialFiles(deps),
     ctr_bills:invoiceFiles(deps),
     ctr_measurements:measurementFiles(deps),
@@ -33,6 +41,7 @@ export const withCtr = (deps) => ({
   },
   revisionResolvers:{...deps.revisionResolvers,[changeType]:owner(deps)},
   workflowResolvers: {
+    [debitNoteType]:noteResolver(deps),
     [sad.type]:resolver(deps,sad),
     [rtr.type]:resolver(deps,rtr),
     CTR_MAT_RECON:materialResolver(deps),
@@ -85,6 +94,7 @@ export const ctr = {
     for (const [method, path, , answer, created = 200] of ctrRoutes)
       api[method](path, (req, res) => {
         res.set("Cache-Control", "no-store");
+        if(path==="/ctr/debit-notes/:id/send")return sendNote(deps,req,res);
         if(path.endsWith("/send-for-signature"))return sendCode(deps,req,res);
         if(path.endsWith("/issue")||path.endsWith("/code")) return dispatchOrder(deps,req,res,path.endsWith("/code"));
         if(path.endsWith("/schedules/:lineId"))return res.attachment("BBS.xlsx").send(answer(deps,req));

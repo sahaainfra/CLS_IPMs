@@ -91,7 +91,7 @@ export function ApprovalProtocol({
   const [target, chooseTarget] = useState(0),
     [reject, rejecting] = useState(false);
   const budget = docType.startsWith("BUD_"),
-    canReject = budget || docType === "PLANT_SERVICE_BILL" || ["CTR_WO","CTR_WO_RELEASE"].includes(docType);
+    canReject = budget || docType === "PLANT_SERVICE_BILL" || ["CTR_WO","CTR_WO_RELEASE","CTR_DEBIT_NOTE"].includes(docType);
   const planning = docType.startsWith("PLAN_");
   // These pages name the people of every step and who is next.
   const named = planning || budget || /^(PROC|INV|CTR)_/.test(docType) || docType === "FMC_CHANGE";

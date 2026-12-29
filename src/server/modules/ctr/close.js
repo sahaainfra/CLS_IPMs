@@ -48,6 +48,11 @@ item("ctr.bills", "Subcontractor bills of the month decided", [
   ),
 ]);
 item("ctr.recoveries", "Debit notes and material accounts decided", [
-  open("ctr_debit_notes", "day", "Waiting for a decision"),
+  open(
+    "ctr_debit_notes",
+    "day",
+    "Waiting for a decision",
+    "'DRAFT','SENT','SUBMITTED'",
+  ),
   open("ctr_material_accounts", "period_to", "Waiting for a decision"),
 ]);

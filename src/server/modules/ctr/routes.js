@@ -10,7 +10,12 @@ import {billPrint} from "./subBillPrint.js";
 import * as bills from "./subBills.js";
 import {reviewedSheet,checkSheet,testSheet} from "./jmsReview.js";
 import {pool,exportAbstract} from "./jmsPool.js";
-import {listNcrs,writeNcr} from "../qa/ncrs.js";
+import {listNcrs,writeNcr,listBackcharges} from "../qa/ncrs.js";
+import {listObservations,raiseObservation,safetyRight} from "../hse/observations.js";
+import {debitView,debitMake} from "../../../shared/debitNotes.js";
+import * as sdn from "./debitNotes.js";
+import {sendNote,acknowledge,dispute} from "./debitAnswer.js";
+import {notePrint} from "./debitPrint.js";
 import {measurementSheet,barSchedule} from "./jmsPrint.js";
 import * as jms from "./measurements.js";
 import {sendCode,sign} from "./jmsSignature.js";
@@ -47,6 +52,20 @@ import {choices,readOrder,listOrders,saveOrder,copyOrder} from "./workOrders.js"
 import {submitChange,amend,revisionList,compareChange,changeBudget,measureCheck} from "./amendments.js";
 import {amendRight,closeRight} from "./changeLines.js";
 export const ctrRoutes = [
+ ["get","/ctr/debit-notes",debitView,sdn.listNotes],
+ ["post","/ctr/debit-notes",debitMake,sdn.create,201],
+ ["get","/ctr/debit-notes/choices",debitMake,sdn.choices],
+ ["get","/ctr/debit-notes/machine-log",debitMake,sdn.machineLog],
+ ["get","/ctr/debit-notes/:id",debitView,sdn.get],
+ ["patch","/ctr/debit-notes/:id",debitMake,sdn.update],
+ ["post","/ctr/debit-notes/:id/send",debitMake,sendNote],
+ ["post","/ctr/debit-notes/:id/acknowledge",debitMake,acknowledge],
+ ["post","/ctr/debit-notes/:id/dispute",debitMake,dispute],
+ ["post","/ctr/debit-notes/:id/submit",debitMake,sdn.submit],
+ ["get","/ctr/debit-notes/:id/print",debitView,notePrint],
+ ["get","/qa/ncrs/backcharges","ui.quality.view",listBackcharges],
+ ["get","/hse/observations",safetyRight,listObservations],
+ ["post","/hse/observations",safetyRight,raiseObservation,201],
  ["get","/ctr/work-orders/:id/material-account",matView,smr.live],
  ["get","/ctr/work-orders/:id/material-issues",matView,(d,r)=>({rows:issueRows(materialScope(d,r.actor,r.params.id),r.query)})],
  ["post","/ctr/work-orders/:id/ask-return",matView,askReturn],

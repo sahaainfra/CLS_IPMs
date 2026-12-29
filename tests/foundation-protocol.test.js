@@ -139,6 +139,8 @@ test("templates match seeded versions, module visibility and skipped steps", () 
   for (const row of service.definitions(actor("sridhar.v")))
     if(row.id==="BUD_CHANGE:3")assert.deepEqual(row.steps.map(s=>[s.role,s.when?.min]),[["PCMGR",undefined],["PD",201],["DIR",501]])
     else if(row.id==="CTR_WO_RELEASE:1")assert.deepEqual(row.steps,chains.CTR_WO.filter(step=>["COMMGR","PROCMGR","FIN"].includes(step.code)))
+    // Version 2 leaves out the Project Manager who wrote the note.
+    else if(row.id==="CTR_DEBIT_NOTE:1")assert.deepEqual(row.steps,chains.CTR_DEBIT_NOTE.map(s=>s.code==="PM"?{code:s.code,role:s.role,label:s.label}:s))
     else if(row.id==="FIN_MASTER:1")assert.deepEqual(row.steps.map(s=>[s.code,s.role,s.label,s.when]),[["FIN","ACCMGR","Accounts Manager",{field:"makerRole",except:"ACCMGR"}],["CFO","CFO","Chief Financial Officer",undefined]])
     else if(["BUD_BUDGET:2","BUD_CONTINGENCY:2","BUD_CHANGE:2"].includes(row.id)) assert.deepEqual(row.steps,chains[row.chain].filter(s=>row.chain!=="BUD_CHANGE"||!s.when).map(({dueHours,...step})=>step))
     else assert.deepEqual(row.steps, chains[row.chain]);

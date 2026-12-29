@@ -7,6 +7,7 @@ import {
 } from "../../../shared/registration.js";
 import { subcontractorView } from "../../../shared/subcontracts.js";
 import { lazy } from "react";
+import {debitFlag,debitMake,debitPath,debitView} from "../../../shared/debitNotes.js";
 import {
   comparisonPath,
   ctrFlag,
@@ -18,6 +19,14 @@ import {
   workOrderView,
 } from "../../../shared/subcontracts.js";
 export const ctrPages = [
+  ...[false,true].map(make=>({
+    path:debitPath+(make?"/new":""),
+    label:make?"New debit note":"Debit notes",
+    permission:make?debitMake:debitView,
+    flag:debitFlag,
+    icon:"folder",
+    Page:lazy(()=>import("./DebitNotes"))
+  })),
   {path:"/ctr/material-recons",label:"Material reconciliations",permission:"ctr.matrecon.view",flag:"ff.ctr.p1712",icon:"folder",Page:lazy(()=>import("./MaterialRecons"))},
   ...["advances","retention","sub-guarantees","defect-liability"].map((name,i)=>({
     path:"/ctr/"+name,label:["Advances","Retention","Guarantees received","Defect liability"][i],

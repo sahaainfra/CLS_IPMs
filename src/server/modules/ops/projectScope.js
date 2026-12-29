@@ -35,6 +35,7 @@ export const scope = {
   ctr_measurement_books: project(),
   site_daily_measures: project(),
   qa_ncrs: project(),
+  hse_observations: project(),
   ctr_jms_daily_links: project(),
   ctr_pv_indices: project(),
   ctr_pv_periods: project(),

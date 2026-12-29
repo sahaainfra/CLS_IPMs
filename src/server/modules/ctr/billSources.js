@@ -54,12 +54,45 @@ export function evidence(d, r) {
   }
   return result;
 }
+// A debit note names its cost code and WBS. Without a budget line of that code
+// there, the credit still goes to the code.
+function unbudgeted(s, l) {
+  const code =
+    l.place &&
+    s.one(
+      "SELECT code,name FROM fin_cost_codes WHERE company_id=? AND code=? AND deleted_at IS NULL",
+      s.c,
+      l.costCode ?? "",
+    );
+  const heads = {
+    MAT: "MATERIAL",
+    LAB: "LABOUR",
+    PLT: "EQUIPMENT",
+    SUB: "SUBCONTRACT",
+  };
+  return (
+    code && {
+      id: null,
+      wbs_code: l.place,
+      cost_code: code.code,
+      category: heads[code.code.slice(0, 3)] ?? "OVERHEAD",
+      resource: code.name,
+    }
+  );
+}
 export function credit(g, x) {
   const { s, o, bill: b, projectId: p } = g;
   const lines =
     x.code === "MATERIAL"
       ? x.proof
-      : [{ budgetLine: x.budgetLine, costCode: x.costCode, cost: x.amount }];
+      : [
+          {
+            budgetLine: x.budgetLine,
+            costCode: x.costCode,
+            cost: x.cost ?? x.amount,
+            place: x.wbs,
+          },
+        ];
   let posted = 0;
   for (const [i, l] of lines.entries()) {
     if (!l.cost) continue;
@@ -78,9 +111,9 @@ export function credit(g, x) {
       l.itemId || "",
       l.costCode || "",
       o.id,
-      l.wbs_code || null,
-      l.wbs_code || null,
-    );
+      l.wbs_code || l.place || null,
+      l.wbs_code || l.place || null,
+    ) ?? unbudgeted(s, l);
     check(budget, 409, "Check the recovery cost code");
     const amount = Math.min(x.amount - posted, l.cost);
     if (amount <= 0) continue;

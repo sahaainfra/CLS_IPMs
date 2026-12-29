@@ -267,7 +267,9 @@ export function projectData(deps, actor, s, projectId) {
       }),
   };
 }
-const disputed = (n) => n.answer === "DISPUTED";
+// A dispute is open until the managers decide the note.
+const disputed = (n) =>
+  n.answer === "DISPUTED" && ["SENT", "SUBMITTED"].includes(n.state);
 export function workRows(x) {
   const { g } = x,
     { s, deps, actor } = g,
