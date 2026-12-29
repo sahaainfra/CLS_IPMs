@@ -24,12 +24,27 @@ export const copiesOf = (g, revisionId) =>
     g.s.c,
     revisionId,
   );
+const onProject = (g, person) =>
+  !!person?.roles.some((r) => !r.projectId || r.projectId === g.projectId);
+export const stillHere = (g, copy) =>
+  copy.holder_id
+    ? onProject(g, g.s.person(copy.holder_id))
+    : !copy.partner_id ||
+      !!g.s.one(
+        "SELECT 1 FROM mdm_catalog WHERE company_id=? AND id=? AND state='APPROVED' AND deleted_at IS NULL",
+        g.s.c,
+        copy.partner_id,
+      );
 // One copy for each holder: a person of the project, a firm, or a place that is
 // only a name. A holder who has this revision already gets no second copy.
 export function sendCopies(g, revision, holders, transmittalId = null) {
   if (!holders.length) return [];
   check(isReleased(revision), 409, "Release the drawing before you send copies");
-  const has = copiesOf(g, revision.id),
+  const has = new Set(
+      copiesOf(g, revision.id).map(
+        (c) => c.holder_id ?? c.partner_id ?? c.holder_name,
+      ),
+    ),
     ids = [];
   for (const h of holders) {
     const person = h.personId ? g.s.person(h.personId) : null,
@@ -37,8 +52,7 @@ export function sendCopies(g, revision, holders, transmittalId = null) {
         ? partnerOf(g, h.partnerId, "Choose who gets the copy")
         : null;
     check(
-      !h.personId ||
-        person?.roles.some((r) => !r.projectId || r.projectId === g.projectId),
+      !h.personId || onProject(g, person),
       422,
       "Choose who gets the copy",
     );
@@ -46,14 +60,9 @@ export function sendCopies(g, revision, holders, transmittalId = null) {
       person?.name ??
       partner?.name ??
       textOf(h.name, "Choose who gets the copy", { needed: true });
-    if (
-      has.some(
-        (c) =>
-          (c.holder_id ?? c.partner_id ?? c.holder_name) ===
-          (person?.userId ?? partner?.id ?? name),
-      )
-    )
-      continue;
+    const holder = person?.userId ?? partner?.id ?? name;
+    if (has.has(holder)) continue;
+    has.add(holder);
     ids.push(
       g.s.save(copies, {
         project_id: g.projectId,

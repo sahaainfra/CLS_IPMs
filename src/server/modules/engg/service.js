@@ -121,9 +121,19 @@ export function textOf(value, message, { needed = false, most = 200 } = {}) {
   );
   return text || null;
 }
+// A list of a request: nothing sent is an empty list.
+export function listOf(value, message, most = 100) {
+  check(
+    value === undefined || (Array.isArray(value) && value.length <= most),
+    422,
+    message,
+  );
+  return value ?? [];
+}
 // A partner of the company, of one kind when one is asked.
 export function partnerOf(g, id, message, kind) {
   if (!id) return null;
+  check(valid(id), 422, message);
   const p = g.s.one(
     "SELECT id,code,name,json_extract(details,'$.kind') AS kind FROM mdm_catalog WHERE company_id=? AND page='partners' AND state='APPROVED' AND deleted_at IS NULL AND (id=? OR code=?)",
     g.s.c,

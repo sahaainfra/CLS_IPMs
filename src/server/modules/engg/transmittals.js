@@ -17,6 +17,8 @@ import { paperResolver, sendForApproval } from "./papers.js";
 import {
   dayOf,
   enggScope,
+  isReleased,
+  listOf,
   nextNumber,
   partnerOf,
   recordScope,
@@ -37,7 +39,7 @@ export const itemsOf = (g, id) =>
 export function createTransmittal(deps, actor, b, key) {
   const g = enggScope(deps, actor, b?.projectId, transmittalCreate, flag),
     incoming = b.direction === "IN",
-    ids = [...new Set(b.revisionIds ?? [])],
+    ids = [...new Set(listOf(b.revisionIds, "Add a drawing"))],
     partner = partnerOf(g, b.partnerId, "Choose the other party");
   check(["IN", "OUT"].includes(b.direction), 422, "Choose in or out");
   check(
@@ -55,7 +57,7 @@ export function createTransmittal(deps, actor, b, key) {
     422,
     "Choose the priority",
   );
-  check(ids.length > 0 && ids.length <= 100, 422, "Add a drawing");
+  check(ids.length > 0 && ids.every(valid), 422, "Add a drawing");
   const list = ids.map((id) => {
     const r = g.s.find(revisions, id);
     check(r?.project_id === g.projectId, 422, "Choose a drawing from the register");
@@ -110,19 +112,25 @@ export function sendTransmittal(deps, r, key) {
     flag,
   );
   check(t.direction === "OUT" && t.state === "DRAFT", 409, "Choose a draft");
+  const list = itemsOf(g, t.id),
+    to = listOf(r.body?.copies, "Choose who gets the copy");
+  check(
+    t.purpose !== "CONSTRUCTION" ||
+      list.every((x) => {
+        const revision = g.s.find(revisions, x.revision_id);
+        return isReleased(revision) && !revision.superseded_at;
+      }),
+    409,
+    "Only a released drawing goes out for construction",
+  );
   return atomic(deps.db, () => {
     if (t.purpose === "APPROVAL") {
       g.s.save(transmittals, { state: "SUBMITTED", sent_back: null }, t);
       return sendForApproval(g, { type, id: t.id, number: t.reference }, key);
     }
     goesOut(g, t);
-    for (const item of itemsOf(g, t.id))
-      sendCopies(
-        g,
-        g.s.find(revisions, item.revision_id),
-        r.body?.copies ?? [],
-        t.id,
-      );
+    for (const item of list)
+      sendCopies(g, g.s.find(revisions, item.revision_id), to, t.id);
     return null;
   });
 }
@@ -198,14 +206,18 @@ export function recordResponse(deps, r) {
     });
     if (t.state === "SENT" && all.every((x) => x.id === item.id || x.response_code))
       g.s.save(transmittals, { state: "ANSWERED" }, g.s.find(transmittals, t.id));
-    // The answer of the proof consultant is not the answer of the client.
-    const proof = submittalOf(g, item.revision_id)?.proof_id;
-    if (!proof || proof !== t.partner_id)
-      setClientResponse(g, g.s.find(revisions, item.revision_id), {
-        code: b.code,
-        on,
-        note,
-      });
+    // It counts for the approval for construction when the client or the
+    // consultant answers a letter for approval. The answer of the proof
+    // consultant does not, and one that comes after the approval changes nothing.
+    const revision = g.s.find(revisions, item.revision_id),
+      proof = submittalOf(g, item.revision_id)?.proof_id;
+    if (
+      t.purpose === "APPROVAL" &&
+      ["CLIENT", "CONSULTANT"].includes(t.party_kind) &&
+      revision.state === "DRAFT" &&
+      (!proof || proof !== t.partner_id)
+    )
+      setClientResponse(g, revision, { code: b.code, on, note });
     return item.id;
   });
 }

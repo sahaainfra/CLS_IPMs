@@ -149,5 +149,6 @@
   "Where it counts": {"en": "Where it counts", "te": "ఎక్కడ వర్తిస్తుంది", "hi": "कहां लागू", "state": "new"},
   "Keeps its own value": {"en": "Keeps its own value", "te": "సొంత విలువ ఉంటుంది", "hi": "अपना मान रहेगा", "state": "new"},
   "The site asks for a check of finished work before it is covered.": {"en": "The site asks for a check of finished work before it is covered.", "te": "పూర్తైన పనిని కప్పే ముందు చెక్ చేయమని సైట్ అడుగుతుంది.", "hi": "पूरे हुए काम को ढकने से पहले साइट उसकी जांच मांगती है.", "state": "new"},
-  "The site asks the designer a question about a drawing.": {"en": "The site asks the designer a question about a drawing.", "te": "డ్రాయింగ్ గురించి సైట్ డిజైనర్‌ని ప్రశ్న అడుగుతుంది.", "hi": "साइट ड्रॉइंग के बारे में डिज़ाइनर से सवाल पूछती है.", "state": "new"}
+  "The site asks the designer a question about a drawing.": {"en": "The site asks the designer a question about a drawing.", "te": "డ్రాయింగ్ గురించి సైట్ డిజైనర్‌ని ప్రశ్న అడుగుతుంది.", "hi": "साइट ड्रॉइंग के बारे में डिज़ाइनर से सवाल पूछती है.", "state": "new"},
+  "Only a released drawing goes out for construction": {"en": "Only a released drawing goes out for construction", "te": "రిలీజ్ అయిన డ్రాయింగ్ మాత్రమే పనికి పంపాలి", "hi": "निर्माण के लिए सिर्फ जारी की गई ड्रॉइंग भेजें", "state": "new"}
 }

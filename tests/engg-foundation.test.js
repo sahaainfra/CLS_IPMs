@@ -12,7 +12,7 @@ import { addRevision, revisionFiles } from "../src/server/modules/engg/register.
 import { releasedFor, releaseRevision, submitForIssue } from "../src/server/modules/engg/issue.js";
 import { acknowledgeCopy } from "../src/server/modules/engg/copies.js";
 import { recordStage, submittalOf } from "../src/server/modules/engg/submittals.js";
-import { recordResponse } from "../src/server/modules/engg/transmittals.js";
+import { createTransmittal, recordResponse, sendTransmittal } from "../src/server/modules/engg/transmittals.js";
 import { enggScope } from "../src/server/modules/engg/service.js";
 import { files } from "../src/server/modules/core/files/service.js";
 import { workflow } from "../src/server/platform/workflow/service.js";
@@ -386,7 +386,10 @@ test("a refused drawing leaves its line in the log although the save is undone",
     ["REFUSED", "SUPERSEDED"],
     ["REFUSED", "NOT_IFC"],
   ]);
-  assert.throws(() => ask("gopal.k", "NH44-B", [{ revisionId: rev("LVR-STR-TB-112", "C").id }]), /another project/);
+  const lake = [{ revisionId: rev("LVR-STR-TB-112", "C").id }];
+  assert.throws(() => ask("arvind.s", "NH44-B", lake), /LVR-STR-TB-112 Rev C is a drawing of another project/);
+  // Who may not open that project does not learn the number of its drawing.
+  fails(() => ask("gopal.k", "NH44-B", lake), 422, "Choose a drawing from the register");
   // With the option off the record is saved, and the log says why it was warned.
   s.save("engg_options", { key: "engg.opt.block_superseded", project_id: "LVR-A", value: "false", reason: "Test" });
   const [kept] = ask("kiran.j", "LVR-A", refs.slice(0, 1));
@@ -490,6 +493,67 @@ test("a new revision takes over the controlled copies of the old one", () => {
     all("SELECT r.revision,c.state,count(*) FROM engg_copies c JOIN engg_drawing_revisions r ON r.id=c.revision_id WHERE r.drawing_id=? GROUP BY 1,2 ORDER BY 1", two.drawing_id),
     [["2", "SUPERSEDED", 3], ["3", "SENT", 3]],
   );
+});
+test("a letter for construction carries only released drawings, and only the client's answer counts", () => {
+  const maker = actor("swathi.k"),
+    drawing = one("SELECT * FROM engg_drawings WHERE drawing_no='LVR-STR-TB-112'"),
+    d = addRevision(deps, maker, { drawingId: drawing.id, revision: "D", statusCode: "IFR", receivedOn: "2026-12-18" }),
+    letter = (purpose, partyKind) => {
+      const id = createTransmittal(deps, maker, { projectId: "LVR-A", direction: "OUT", purpose, partyKind, partyName: "Tower B", subject: "Rev D", revisionIds: [d] }, key());
+      return { id, send: (body) => sendTransmittal(deps, { actor: maker, params: { id }, body }, key()) };
+    },
+    answer = (id, code) =>
+      recordResponse(deps, { actor: maker, params: { id }, body: { revisionId: d, code, on: "2026-12-18", note: "Seen" } });
+  fails(letter("CONSTRUCTION", "SITE").send, 409, "Only a released drawing goes out for construction");
+  fails(() => letter("INFORMATION", "SITE").send({ copies: "all" }), 422);
+  const site = letter("INFORMATION", "SITE");
+  site.send();
+  answer(site.id, "A");
+  assert.equal(s.find("engg_drawing_revisions", d).client_response, null);
+  // The answer of the client that comes after the approval stays on its letter.
+  const client = letter("APPROVAL", "CLIENT");
+  client.send();
+  act("arvind.s", "ENGG_TRANSMITTAL", client.id);
+  s.save("engg_drawing_revisions", { state: "APPROVED", status_code: "IFC", issued_at: today }, s.find("engg_drawing_revisions", d));
+  answer(client.id, "C");
+  assert.equal(s.find("engg_drawing_revisions", d).client_response, null);
+  assert.equal(s.find("engg_transmittals", client.id).state, "ANSWERED");
+});
+test("an older revision cannot overtake a newer one, and a holder who left gets no copy", () => {
+  const maker = actor("swathi.k"),
+    drawing = one("SELECT * FROM engg_drawings WHERE drawing_no='LVR-STR-TB-112'"),
+    d = rev("LVR-STR-TB-112", "D"),
+    pdf = Buffer.from("%PDF-1.4\n1 0 obj\n<<>>\nendobj\n%%EOF\n"),
+    draft = (revision) => {
+      const id = addRevision(deps, maker, { drawingId: drawing.id, revision, statusCode: "IFR", receivedOn: "2026-12-18" });
+      s.save("engg_drawing_revisions", { file_id: files(deps).generatedPdf(maker, { projectId: "LVR-A", name: revision + ".pdf" }, pdf, key()).id }, s.find("engg_drawing_revisions", id));
+      return id;
+    },
+    submit = (id) => submitForIssue(deps, { actor: maker, params: { id } }, key()),
+    approve = (id) => ["arvind.s", "ramesh.p"].forEach((who) => act(who, "ENGG_DRAWING_IFC", id)),
+    release = (id, body = { scope: "PROJECT" }) => releaseRevision(deps, { actor: actor("ramesh.p"), params: { id }, body });
+  s.save("engg_drawing_revisions", { state: "WITHDRAWN" }, d);
+  const e = draft("E"),
+    f = draft("F");
+  submit(e);
+  act("arvind.s", "ENGG_DRAWING_IFC", e);
+  submit(f);
+  approve(f);
+  fails(() => release(f, { scope: "WBS", wbsCodes: 7 }), 422, "Check the WBS codes");
+  // Kiran leaves the project before Rev F is released.
+  const seat = one("SELECT * FROM iam_assignments WHERE user_id='CLS:kiran.j' AND project_id='LVR-A' AND deleted_at IS NULL"),
+    set = (at) => db.prepare("UPDATE iam_assignments SET deleted_at=? WHERE id=?").run(at, seat.id);
+  set(today);
+  release(f);
+  set(null);
+  assert.deepEqual(
+    all("SELECT holder_name FROM engg_copies WHERE revision_id=? AND deleted_at IS NULL", f),
+    [["Bhavani Constructions"]],
+  );
+  fails(() => act("ramesh.p", "ENGG_DRAWING_IFC", e), 409, "A newer revision is in use");
+  act("ramesh.p", "ENGG_DRAWING_IFC", e, { action: "return", comment: "Rev F is in use" });
+  assert.equal(s.find("engg_drawings", drawing.id).current_revision_id, f);
+  assert.equal(rev("LVR-STR-TB-112", "E").state, "DRAFT");
 });
 test("the menu opens only the pages that are there, and never says RFI", async () => {
   const { groups } = await (await as("arvind.s"))("ui/navigation"),

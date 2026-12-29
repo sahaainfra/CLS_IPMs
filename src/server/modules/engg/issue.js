@@ -15,7 +15,7 @@ import {
 import { fullDate } from "../../../shared/longDate.js";
 import { check, valid } from "../eng/validators.js";
 import { atomic, instant } from "../updates/store.js";
-import { sendCopies, copiesOf, supersedeCopies } from "./copies.js";
+import { copiesOf, sendCopies, stillHere, supersedeCopies } from "./copies.js";
 import { drawingFields } from "./events.js";
 import { optionOf } from "./options.js";
 import { paperResolver, sendForApproval } from "./papers.js";
@@ -23,6 +23,7 @@ import { waitsAtClient } from "./register.js";
 import {
   drawings,
   isReleased,
+  listOf,
   managesRelease,
   maySee,
   named,
@@ -100,6 +101,8 @@ export const replacedBy = (g, revision) =>
       (x.status_code === "AB") === (revision.status_code === "AB"),
   );
 function issued(g, row) {
+  // A newer revision went to the site while this one waited: it can only go back.
+  check(!row.superseded_at, 409, "A newer revision is in use");
   const at = instant(g.deps);
   g.s.save(
     revisions,
@@ -169,12 +172,13 @@ function release(g, { scope, codes, note = null }) {
       at,
     });
   }
-  // Who holds a copy of the old revision gets one of the new revision.
+  // Who holds a copy of the old revision gets one of the new revision, unless
+  // the person has left the project or the firm is no longer a partner.
   sendCopies(
     g,
     s.find(revisions, revision.id),
     holders
-      .filter((c) => c.state !== "SUPERSEDED")
+      .filter((c) => c.state !== "SUPERSEDED" && stillHere(g, c))
       .map((c) => ({
         personId: c.holder_id,
         partnerId: c.partner_id,
@@ -196,8 +200,11 @@ function release(g, { scope, codes, note = null }) {
 export function releaseRevision(deps, r) {
   const g = revisionScope(deps, r.actor, r.params.id, drawingRelease, flag),
     { revision } = g,
-    { scope, wbsCodes = [], note } = r.body ?? {},
-    codes = scope === "WBS" ? [...new Set(wbsCodes)] : [];
+    { scope, wbsCodes, note } = r.body ?? {},
+    codes =
+      scope === "WBS"
+        ? [...new Set(listOf(wbsCodes, "Check the WBS codes"))]
+        : [];
   check(managesRelease(g), 403, "Only the Project Manager releases a drawing");
   check(revision.state === "APPROVED", 409, "Approve this revision first");
   check(!revision.superseded_at, 409, "A newer revision is in use");
@@ -205,7 +212,6 @@ export function releaseRevision(deps, r) {
   check(
     scope === "PROJECT" ||
       (codes.length > 0 &&
-        codes.length <= 100 &&
         codes.every(
           (code) =>
             valid(code) &&

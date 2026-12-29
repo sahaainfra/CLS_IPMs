@@ -10,7 +10,7 @@ const count = (g, sql, ...args) =>
   g.s.one("SELECT count(*) n FROM " + sql, g.s.c, g.projectId, ...args).n;
 // What the look-ahead or the programme waits for: the drawing has no revision in
 // use, or not yet the one that is named. The day comes from the constraint or
-// the activity itself, so a change there is seen here at once.
+// the activity of the programme in force, so a change there is seen here at once.
 export function neededDrawings(g, until = null) {
   const rows = g.s
     .all(
@@ -20,6 +20,7 @@ export function neededDrawings(g, until = null) {
        FROM engg_drawing_links l JOIN engg_drawings d ON d.id=l.drawing_id
         LEFT JOIN plan_constraints c ON l.kind='CONSTRAINT' AND c.id=l.code AND c.company_id=l.company_id AND c.deleted_at IS NULL
         LEFT JOIN plan_activities a ON l.kind='ACTIVITY' AND a.code=l.code AND a.company_id=l.company_id AND a.project_id=l.project_id AND a.deleted_at IS NULL
+         AND EXISTS(SELECT 1 FROM plan_documents p WHERE p.id=a.schedule_id AND p.kind='SCHEDULE' AND p.state='APPROVED' AND p.deleted_at IS NULL)
        WHERE l.company_id=? AND l.project_id=? AND l.needed=1 AND l.deleted_at IS NULL AND d.deleted_at IS NULL
         AND (l.kind<>'CONSTRAINT' OR c.state<>'CLOSED')
         AND NOT EXISTS(SELECT 1 FROM engg_drawing_revisions r WHERE r.drawing_id=d.id AND ${inUseSql}

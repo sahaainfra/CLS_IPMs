@@ -11,12 +11,14 @@
 //   IFC              set by the approval for construction in issue.js
 import { emit } from "../../platform/events/index.js";
 import {
+  disciplines,
   passes,
   responses,
   stageDays,
   submittalCreate,
   submittalFlag as flag,
   submittalRecord,
+  submittalStages,
 } from "../../../shared/engg.js";
 import { check } from "../eng/validators.js";
 import { atomic, offset, today } from "../updates/store.js";
@@ -24,6 +26,7 @@ import { optionOf } from "./options.js";
 import {
   dayOf,
   enggScope,
+  listOf,
   nextNumber,
   partnerName,
   partnerOf,
@@ -67,19 +70,24 @@ export function addDeliverable(deps, actor, b) {
   const g = enggScope(deps, actor, b?.projectId, submittalCreate, flag),
     designer = partnerOf(g, b.designerId, "Choose the designer", "Consultant");
   switchedOn(g);
+  const code = textOf(b.code, "Check the drawing number", {
+    needed: true,
+    most: 60,
+  });
+  check(Object.hasOwn(disciplines, b.discipline), 422, "Choose a discipline");
   check(
     !g.s.one(
       "SELECT 1 FROM engg_deliverables WHERE company_id=? AND project_id=? AND code=?",
       g.s.c,
       g.projectId,
-      b.code,
+      code,
     ),
     409,
     "This drawing is already planned",
   );
   return g.s.save(deliverables, {
     project_id: g.projectId,
-    code: textOf(b.code, "Check the drawing number", { needed: true, most: 60 }),
+    code,
     title: textOf(b.title, "Check the title", { needed: true }),
     discipline: b.discipline,
     package: textOf(b.package, "Check the package"),
@@ -113,6 +121,11 @@ export function createSubmittal(deps, r, key) {
     !revision || !submittalOf(g, revision.id),
     409,
     "This revision already has its submittal",
+  );
+  check(
+    Object.keys(b.planned ?? {}).every((x) => Object.hasOwn(submittalStages, x)),
+    422,
+    "Check the planned date",
   );
   const plan = Object.fromEntries(
     Object.entries(b.planned ?? {}).map(([stage, day]) => [
@@ -179,7 +192,8 @@ function step(g, b) {
     all = stagesOf(g, d.id),
     last = all.at(-1),
     on = dayOf(b.on, "Check the date", { needed: true, latest: g.day }),
-    note = textOf(b.note, "The note is too long", { most: 1000 });
+    note = textOf(b.note, "The note is too long", { most: 1000 }),
+    comments = listOf(b.comments, "Write the comment");
   check(d.revision_id, 422, "Add the drawing to the register first");
   check(
     Object.hasOwn(follows, stage) && follows[stage](g, d, last),
@@ -236,16 +250,16 @@ function step(g, b) {
         left_on: on,
         response_code: code,
         person_id: stage === "OUR_CHECK" ? g.actor.userId : null,
-        comment_count: b.comments?.length ?? 0,
+        comment_count: comments.length,
         ...(note && { note }),
       },
       last,
     );
-    comment(g, last, b.comments ?? [], on);
+    comment(g, last, comments, on);
     if (stage === "CLIENT_APPROVED")
       setClientResponse(g, s.find(revisions, d.revision_id), { code, on, note });
     if (!passes(code)) {
-      check(b.comments?.length || note, 422, "Give the comments");
+      check(comments.length || note, 422, "Give the comments");
       now("FROM_DESIGNER");
     } else if (stage === "OUR_CHECK") {
       // It stays with our team until it is sent on.
@@ -260,7 +274,7 @@ function step(g, b) {
     if (last && !last.left_on) s.save(stages, { left_on: on }, last);
     if (stage === "FROM_DESIGNER") {
       cycle++;
-      reply(g, b.answers ?? [], on);
+      reply(g, listOf(b.answers, "Write the answer"), on);
       enter(stage, {
         left_on: on,
         party: partnerName(s, d.designer_id),
@@ -324,7 +338,7 @@ function comment(g, stage, list, on) {
       stage_id: stage.id,
       position: first + n + 1,
       party: stage.party ?? g.actor.name,
-      comment: textOf(c.text, "Write the comment", { needed: true, most: 2000 }),
+      comment: textOf(c?.text, "Write the comment", { needed: true, most: 2000 }),
       answer: textOf(c.answer, "The answer is too long", { most: 2000 }),
       answered_on: c.answer ? on : null,
       state: c.closed ? "CLOSED" : c.answer ? "RESPONDED" : "OPEN",

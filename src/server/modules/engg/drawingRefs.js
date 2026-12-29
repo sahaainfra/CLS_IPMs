@@ -1,5 +1,7 @@
 // The one check of a drawing that a record names. Every module that keeps
 // drawing references calls checkDrawingRefs inside its own save.
+import { can } from "../../platform/authz/index.js";
+import { drawingView } from "../../../shared/engg.js";
 import { fullDate } from "../../../shared/longDate.js";
 import { check, valid } from "../eng/validators.js";
 import { store } from "../updates/store.js";
@@ -48,6 +50,13 @@ export function checkDrawingRefs({ deps, actor, projectId, refs, source }) {
       drawing = revision && s.find(drawings, revision.drawing_id);
     check(
       drawing && (!ref.drawingId || ref.drawingId === drawing.id),
+      422,
+      "Choose a drawing from the register",
+    );
+    // A drawing of a project that this person may not open does not exist here.
+    check(
+      drawing.project_id === projectId ||
+        can(actor, drawingView, { projectId: drawing.project_id }),
       422,
       "Choose a drawing from the register",
     );

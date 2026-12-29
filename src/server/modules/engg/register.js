@@ -17,6 +17,7 @@ import {
   drawings,
   enggScope,
   inUse,
+  listOf,
   maySee,
   partnerOf,
   recordScope,
@@ -128,7 +129,7 @@ export function createDrawing(deps, actor, b) {
       sheet_size: textOf(b.size, "Check the sheet size", { most: 20 }),
       originator_id: originator?.id ?? null,
     });
-    for (const link of b.links ?? []) addLink(g, { id }, link);
+    for (const link of listOf(b.links, "Choose what to link")) addLink(g, { id }, link);
     return id;
   });
 }
