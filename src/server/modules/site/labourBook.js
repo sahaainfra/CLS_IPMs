@@ -2,7 +2,6 @@
 // with, and the month. The rules of an entry stand in labour.js.
 import {
   labourCategories,
-  labourCheck,
   labourCreate,
   labourFlag as flag,
   labourType,
@@ -29,7 +28,6 @@ import {
 import { lateDays } from "./labourDue.js";
 import { optionOf } from "./options.js";
 import {
-  hasRole,
   may,
   nameOf,
   siteProjects,
@@ -38,7 +36,7 @@ import {
 } from "./service.js";
 const pageSize = 50,
   money = "bud.ledger.view";
-export const labourFilters = Object.keys(labourChips);
+const labourFilters = Object.keys(labourChips);
 const filterSql = {
   all: "",
   check: " AND h.state='SUBMITTED'",
@@ -278,7 +276,6 @@ export function getLabour(deps, { actor, params }) {
       maker && row.state === "DRAFT" && row.created_by === actor.userId,
     canCorrect:
       maker && row.state === "APPROVED" && !row.reversed_at && !next,
-    canCheck: may(g, labourCheck) || hasRole(actor, "SE", g.projectId),
   };
 }
 // ---------- what a new paper starts with ----------

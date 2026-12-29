@@ -205,7 +205,6 @@ function EntryForm({ actor, t, open, home, start, paper, day, setDay }) {
     paid = counted.filter((l) => paidKinds.includes(l.category) && l.head > 0),
     works = worksOf(paid, start),
     total = paid.reduce((n, l) => n + milli(manOf(l)), 0),
-    draft = paper && { ...paper },
     projectId = start.projectId,
     theDay = paper?.day ?? day;
   function gap(send) {
@@ -242,7 +241,7 @@ function EntryForm({ actor, t, open, home, start, paper, day, setDay }) {
         projectId,
         body: {
           ...(paper
-            ? { version: draft.version }
+            ? { version: paper.version }
             : { projectId, day: theDay, ...(site && { siteId: site }) }),
           // A gang with nobody has no man-days and no work.
           lines: counted
