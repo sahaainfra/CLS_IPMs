@@ -194,8 +194,8 @@
   overflow-wrap: normal;
 }
 /* Space for the finger between a section bar and the choices under it. */
-.siteCard .deskTabs {
-  margin: 8px 6px;
+.frame.frame .content .siteCard .deskTabs {
+  margin: 12px 6px 6px;
 }
 .siteSums tfoot :is(th, td) {
   font-weight: 700;

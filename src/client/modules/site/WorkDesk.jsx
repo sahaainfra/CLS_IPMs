@@ -88,6 +88,8 @@ export default function WorkDesk({ actor, go, route, scope, hasPath }) {
     window.addEventListener("cls-files-synced", refresh);
     return () => window.removeEventListener("cls-files-synced", refresh);
   }, []);
+  // An item opens at its top, however far the queue was scrolled.
+  useEffect(() => scrollTo(0, 0), [route.id]);
   const reset = (fn) => (v) => {
       move(0);
       fn(v);

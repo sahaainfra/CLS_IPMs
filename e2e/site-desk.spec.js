@@ -22,6 +22,7 @@ usePersonalServer(
 );
 const pictures = "audit-reports/fresh-ui/ERP-092/";
 async function review(page, w, name, full = true) {
+  await page.evaluate(() => scrollTo(0, 0));
   for (const large of [true, false]) {
     await page
       .locator(".frame")
@@ -31,7 +32,6 @@ async function review(page, w, name, full = true) {
     await noCutText(page);
     await designD(page, ".sitePage");
   }
-  if (full) await page.evaluate(() => scrollTo(0, 0));
   await page.screenshot({
     path: pictures + name + "-" + w + ".png",
     ...(full && {

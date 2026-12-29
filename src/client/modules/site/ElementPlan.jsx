@@ -29,7 +29,13 @@ const views = {
   requests: "Requests",
   concrete: "Concrete",
 };
-const nameOf = (g) => [g.material, g.grade].filter(Boolean).join(" · ");
+// The bar of a material has its short name; the whole one stands under it.
+const nameOf = (g) => g.grade || g.material;
+const Whole = ({ g }) => (
+  <p className="siteNote">
+    {[g.material, g.grade, g.itemCode].filter(Boolean).join(" · ")}
+  </p>
+);
 export function ElementPlan({ actor, id, day, go, back, hasPath, t }) {
   const [version, bump] = useState(0),
     { data, error } = useServerData(
@@ -125,6 +131,7 @@ function Plan({ actor, data, go, back, hasPath, refresh, t }) {
     clearTimeout(timer.current);
     chain.current = chain.current.then(savePicks);
   };
+  useEffect(() => scrollTo(0, 0), []);
   const last = useRef(flush);
   last.current = flush;
   // Who leaves the page at once keeps the picks too.
@@ -483,11 +490,9 @@ function Sources({ groups, t }) {
     <>
       {groups.map((g) => (
         <section className="siteCard" key={g.id}>
-          <DeskSection
-            title={nameOf(g)}
-            icon={Boxes}
-            summary={quantity(g.gross, g.unit)}
-          >
+          <DeskSection title={nameOf(g)} icon={Boxes} count={g.lines.length}>
+            <Whole g={g} />
+            <Facts rows={[[t("Total"), quantity(g.gross, g.unit)]]} />
             <ul className="siteChanges">
               {g.lines.map((l) => (
                 <li key={l.key} data-source={l.elementCode}>
@@ -524,6 +529,7 @@ function Request({ g, t }) {
   return (
     <section className="siteCard" data-request={g.material}>
       <DeskSection title={nameOf(g)} icon={Send}>
+        <Whole g={g} />
         <Facts
           rows={[
             [t("Needed in all"), quantity(g.gross, g.unit)],
@@ -574,6 +580,7 @@ function Concrete({ g, codeOf, t }) {
   return (
     <section className="siteCard" data-concrete={g.grade}>
       <DeskSection title={nameOf(g)} icon={Truck}>
+        <Whole g={g} />
         <Facts
           rows={[
             [t("Planned"), quantity(g.gross, g.unit)],

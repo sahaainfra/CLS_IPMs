@@ -1,6 +1,6 @@
 // The approved quantities of the elements of a drawing: the sheets, one sheet
 // with its approval, and the form that makes or corrects one.
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Boxes,
   FileText,
@@ -64,6 +64,7 @@ export default function Quantities({ actor, go, route, scope, hasPath }) {
       true,
     ),
     home = () => go(quantitiesPath, "All", "", project);
+  useEffect(() => scrollTo(0, 0), [route.id, route.q]);
   if (route.id)
     return (
       <Sheet
