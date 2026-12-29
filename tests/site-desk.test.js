@@ -344,6 +344,10 @@ test("one, two and three elements give their own totals", async () => {
   // Remove the first of two: the rest is the second alone.
   assert.equal(total(await needs(["C02"]), "kg", "Fe500D").gross, 135000);
   assert.deepEqual((await needs([])).totals, []);
+  // The Storekeeper sees the work, not its drawing and not the quantities.
+  const store = await needs(["C01"], "naresh.p");
+  assert.deepEqual([store.canSeeQuantities, store.lines, store.totals, store.elements, store.selection.missing.includes("You may not open the drawing of this work")], [false, [], [], [], true]);
+  await (await as("naresh.p"))("site/needs/ask", "POST", { workItemId: item("WI-0101").id, elementId: ids.C04 }, 403);
   // The page counts with the same sum, whatever is tapped.
   assert.deepEqual(sumUp(three.lines, [ids.C01, ids.C02]), two.totals);
   const line = three.lines.find((l) => l.elementId === ids.C01 && l.grade === "Fe500D");

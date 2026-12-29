@@ -215,7 +215,8 @@ export function getNeeds(deps, { actor, query: q = {} }) {
           const x = elements.find((y) => y.id === o);
           return x.drawingNo + " Rev " + x.revision;
         }),
-        ready: withLines.has(id),
+        // A person who may not read the quantities is not told that they are missing.
+      ready: !may(g, quantityView) || withLines.has(id),
         asked: !withLines.has(id) && !!g.s.find("ui_work_items", gapTask(id)),
       };
     }),
@@ -231,7 +232,8 @@ export function getNeeds(deps, { actor, query: q = {} }) {
 // ---------- a gap goes to the person who can close it ----------
 export const gapTask = (elementId) => "site-quantity:" + elementId;
 export function askQuantities(deps, { actor, body: b = {} }) {
-  const { item, ...g } = openItem(deps, actor, b.workItemId),
+  siteProjects(deps, actor, null, quantityView, flag);
+  const { item, ...g } = openItem(deps, actor, b.workItemId, quantityView),
     { drawings } = getSelection(deps, { actor, query: b }),
     elements = elementsOf(g, item, drawings),
     e = valid(b.elementId) && elements.find((x) => x.id === b.elementId);
@@ -258,5 +260,5 @@ export function askQuantities(deps, { actor, body: b = {} }) {
 }
 export const routes = [
   ["get", "/site/needs", deskView, getNeeds],
-  ["post", "/site/needs/ask", deskView, askQuantities],
+  ["post", "/site/needs/ask", quantityView, askQuantities],
 ];

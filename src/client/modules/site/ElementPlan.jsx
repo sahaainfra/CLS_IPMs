@@ -301,6 +301,11 @@ function Plan({ actor, data, go, back, hasPath, refresh, t }) {
         )}
       </section>
       <div className="siteList">
+        {!data.canSeeQuantities && (
+          <p className="siteCard siteNote" role="status">
+            {t("The quantities are not open to you")}
+          </p>
+        )}
         {bare.length > 0 && (
           <Bare
             {...{ bare, s, t }}
@@ -308,7 +313,7 @@ function Plan({ actor, data, go, back, hasPath, refresh, t }) {
             go={go}
           />
         )}
-        {!known.length ? (
+        {!data.canSeeQuantities ? null : !known.length ? (
           elements.length > 0 && (
             <p className="siteCard siteNote" role="status">
               {t("Pick an element to see what it needs")}

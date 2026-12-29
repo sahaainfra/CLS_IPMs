@@ -244,5 +244,6 @@
   "Write the paper that the figures come from": {"en": "Write the paper that the figures come from", "te": "అంకెలు ఉన్న కాగితం పేరు రాయండి", "hi": "जिस कागज़ से आंकड़े लिए, वह लिखें", "state": "new"},
   "Written in the daily measurement too": {"en": "Written in the daily measurement too", "te": "రోజు కొలతలో కూడా రాశాం", "hi": "रोज़ की माप में भी लिखा गया", "state": "new"},
   "You do not enter the daily measurement": {"en": "You do not enter the daily measurement", "te": "రోజు కొలత మీరు వేయరు", "hi": "रोज़ की माप आप नहीं भरते", "state": "new"},
-  "Which one": {"en": "Which one", "te": "ఏది", "hi": "कौन सा", "state": "new"}
+  "Which one": {"en": "Which one", "te": "ఏది", "hi": "कौन सा", "state": "new"},
+  "The quantities are not open to you": {"en": "The quantities are not open to you", "te": "ఈ క్వాంటిటీలు మీకు కనిపించవు", "hi": "ये मात्रा आपके लिए खुली नहीं हैं", "state": "new"}
 }
