@@ -180,6 +180,7 @@ export function seedMdmRows(db, config) {
             ["SSE", "Sri Sai Electricals", "Hyderabad", "Subcontractor"],
             ["VEW", "Vijaya Electrical Works", "Hyderabad", "Subcontractor"],
             ["BES", "Bharat Electro Services", "Secunderabad", "Subcontractor"],
+            ["SSC", "Sai Structural Consultants", "Hyderabad", "Consultant"],
           ]
         : [
             ["RSS", "Rayalaseema Steel Stockists", "Kurnool"],
@@ -189,6 +190,8 @@ export function seedMdmRows(db, config) {
             ["SGE", "Sri Ganga Earthworks", "Kurnool", "Subcontractor"],
             ["GBE", "Godavari Bridge Erectors", "Rajahmundry", "Subcontractor"],
             ["CCE", "Coastal Cranes and Erectors", "Visakhapatnam", "Subcontractor"],
+            ["DBD", "Deccan Bridge Designs", "Hyderabad", "Consultant"],
+            ["GPC", "Godavari Proof Consultants", "Hyderabad", "Consultant"],
           ]
       ).map(([code, name, city, kind = "Supplier"], n) => [
         "partners",

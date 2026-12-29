@@ -452,10 +452,12 @@ import {seedProcRows} from "./proc.js";
 import {seedGrnRows,seedInvRows} from "./inv.js";
 import {seedIssueRows,seedReqRows,seedTransferRows,seedCountRows,seedReconRows} from "./inv-work.js";
 import {seedCtrRows} from "./ctr.js";
+import {seedEnggRows} from "./engg.js";
 import {seedMdmRows} from "./mdm.js";
 import {seedPlantRows} from "./plant.js";
+export {seedEnggRows};
 export {seedMdmRows,seedPlantRows,seedRmcRows,seedEstRows};
-export const moduleRows = [seedCoreRows,seedIamRows,seedHrRows,seedPayRows,seedReportRows,seedMdmRows,seedPlantRows,seedRmcRows,seedEstRows,seedProjRows,seedCoordination,seedProjSetupRows,seedProjBillingRows,seedProjectReports,seedBudRows,seedPlanRows,seedFinSetupRows,seedProcRows,seedInvRows,seedGrnRows,seedIssueRows,seedReqRows,seedTransferRows,seedCountRows,seedReconRows,seedCtrRows];
+export const moduleRows = [seedCoreRows,seedIamRows,seedHrRows,seedPayRows,seedReportRows,seedMdmRows,seedPlantRows,seedRmcRows,seedEstRows,seedProjRows,seedCoordination,seedProjSetupRows,seedProjBillingRows,seedProjectReports,seedBudRows,seedPlanRows,seedFinSetupRows,seedProcRows,seedInvRows,seedGrnRows,seedIssueRows,seedReqRows,seedTransferRows,seedCountRows,seedReconRows,seedCtrRows,seedEnggRows];
 export function seedTwoProjects(db, env = process.env,fileRoot=undefined,baselineOnly=false,skipPlanning=false,skipFinance=false,skipProcurement=false) {
   const config = loadConfig(env);
   if (!config.demo) throw Error("Demo seeding disabled");

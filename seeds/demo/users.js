@@ -18,6 +18,16 @@ export const subcontractPeople = [
 ];
 // The safety engineer joins with the no-dues of a work order.
 export const safetyPeople = [["Rafi K", "HSEE", "AB"]];
+// The document controller and the design coordinator join with the Drawings step.
+export const drawingPeople = [
+  ["Swathi K", "DOCCTRL", "AB"],
+  ["Arvind S", "DESIGN", "AB"],
+];
+// The site supervisors: one holds a controlled copy, one named an old drawing.
+export const sitePeople = [
+  ["Raju B", "SUPERVISOR", "A"],
+  ["Mahender G", "SUPERVISOR", "B"],
+];
 export function seedUsers(db, config) {
   if (!config.demo || !["development", "test"].includes(config.mode))
     throw Error("Demo seeding disabled");
@@ -27,6 +37,8 @@ export function seedUsers(db, config) {
     ...storesPeople,
     ...subcontractPeople,
     ...safetyPeople,
+    ...drawingPeople,
+    ...sitePeople,
   ].forEach(([name, role, scope], i) =>
     provision(db, {
       company: "CLS",

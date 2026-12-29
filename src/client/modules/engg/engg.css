@@ -1,0 +1,182 @@
+/* What every page of Drawings shares: cards, rows, status words and forms.
+   Sizes come from src/client/platform/layout.css. */
+.enggPage,
+.enggForm {
+  color: var(--ink);
+  font-size: var(--body-size);
+  font-variant-numeric: tabular-nums;
+}
+.enggPage,
+.enggPage *,
+.enggForm,
+.enggForm * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.enggPage {
+  display: grid;
+  align-content: start;
+  gap: var(--section-gap);
+}
+.enggGrid {
+  display: grid;
+  align-items: start;
+  gap: var(--card-gap);
+  grid-template-columns: minmax(0, 1fr);
+}
+.enggCard {
+  border: 1px solid var(--edge);
+  border-radius: var(--card-corner);
+  background: var(--surface);
+  padding-block: 7px;
+}
+.enggCard > .deskSection > h2 {
+  margin-inline: 7px;
+}
+/* The value on a folded bar keeps its one line. */
+.enggCard .deskToggle small {
+  flex: none;
+  white-space: nowrap;
+}
+.enggPage small,
+.enggForm small {
+  color: var(--muted);
+  font-size: var(--detail-size);
+}
+.frame .enggPage .enggNote {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--detail-size);
+}
+.frame .enggCard .enggWords {
+  margin: 8px 13px 4px;
+}
+/* A state is a word with a colour, never a colour alone. */
+.enggState {
+  flex: none;
+  padding: 2px 8px;
+  border-radius: 12px;
+  font-size: var(--detail-size);
+  font-weight: 650;
+  white-space: nowrap;
+  color: var(--brand-desk-action);
+  background: var(--brand-desk-section);
+}
+.enggState[data-tone="good"] {
+  color: var(--good);
+  background: color-mix(in srgb, var(--good) 9%, var(--surface));
+}
+.enggState[data-tone="bad"] {
+  color: var(--error);
+  background: color-mix(in srgb, var(--error) 9%, var(--surface));
+}
+/* ---------- a form in a pop-up ---------- */
+.enggForm {
+  display: grid;
+  gap: 12px;
+}
+.enggForm label {
+  display: grid;
+  gap: 5px;
+}
+.enggForm :is(input, select, textarea) {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.enggForm textarea {
+  resize: vertical;
+  min-height: 72px;
+  padding: 9px 10px;
+  font: inherit;
+  font-size: var(--input-size);
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.frame .enggForm p {
+  margin: 0;
+}
+.enggPairs {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.enggActs {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+.frame.frame .enggActs > button {
+  --target-margin: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  margin: 0;
+  font-weight: 650;
+  border-radius: 9px;
+}
+.frame.frame .enggActs > button:not(.primary) {
+  color: var(--brand-desk-action);
+  border-color: var(--brand-desk-icon-edge);
+  background-color: var(--surface);
+}
+/* ---------- the settings ---------- */
+.enggValues {
+  list-style: none;
+  margin: 0;
+  padding: 0 13px;
+}
+.enggValues > li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 34px;
+  padding-block: 7px;
+  border-top: 1px solid var(--edge);
+}
+.enggValues > li > :first-child {
+  flex: 1;
+}
+.enggValues small {
+  display: block;
+}
+.frame.frame .content .enggValues button {
+  --target-margin: 0;
+  margin: 0;
+  padding-inline: 12px;
+  border-radius: 9px;
+  font-weight: 650;
+  color: var(--brand-desk-action);
+  border-color: var(--brand-desk-icon-edge);
+  background-color: var(--surface);
+}
+.enggReach {
+  list-style: none;
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 9px;
+  background: var(--brand-desk-record);
+}
+.enggReach > li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding-block: 3px;
+}
+.enggReach b {
+  text-align: end;
+}
+@media (min-width: 700px) {
+  .enggGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1600px) {
+  .enggGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

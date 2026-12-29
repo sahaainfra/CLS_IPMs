@@ -1,3 +1,4 @@
+import {pageBuilt} from "../../../shared/enggPages.js";
 import {groupNotes} from "../../../shared/procurement.js";
 const groupNote=(title,lang)=>groupNotes[title] && say(lang,groupNotes[title]);
 import {say} from "../../../shared/words/say.js";
@@ -65,6 +66,7 @@ export function workspace(deps, actor, projectId) {
         (p.path!=="/settings/words" || enabled("ff.core.words1")) &&
         (!p.path.startsWith("/plan/") || (enabled("ff.plan.p1301") && allowed("plan.schedule.view"))) &&
         (!p.path.startsWith("/proj/") || enabled("ff.proj.p1004")) &&
+        pageBuilt(p.path) &&
         (p.path!=="/admin/backups" || allowed("admin.super.view") || enabled("ff.ops.project_backup")) &&
         (p.path!=="/rmc/power-staff" || (enabled("ff.hse.p1905") && enabled("ff.rmc.p2004"))) &&
         (p.path!=="/est/rates" || enabled("ff.mdm.register")) &&

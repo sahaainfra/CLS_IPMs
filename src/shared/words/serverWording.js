@@ -4,12 +4,20 @@ import server from "./text/server.json" with { type: "json" };
 import stores from "./text/inv.json" with { type: "json" };
 import purchase from "./text/proc.json" with { type: "json" };
 import budget from "./text/bud.json" with { type: "json" };
+import engg from "./text/engg.json" with { type: "json" };
+import enggRegister from "./text/enggRegister.json" with { type: "json" };
+import enggMovement from "./text/enggMovement.json" with { type: "json" };
+import enggDesign from "./text/enggDesign.json" with { type: "json" };
 
 const match = templates([
   ...Object.keys(server),
   ...Object.keys(stores),
   ...Object.keys(purchase),
   ...Object.keys(budget),
+  ...Object.keys(engg),
+  ...Object.keys(enggRegister),
+  ...Object.keys(enggMovement),
+  ...Object.keys(enggDesign),
 ]);
 
 // Preserve the API's English message for clients that act on it. Only split

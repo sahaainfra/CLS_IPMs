@@ -80,6 +80,7 @@ const glyphs = {
   "mis-close": FileCheck2,
   budgets: Calculator,
   drawings: Ruler,
+  engg: Ruler,
   tenders: ClipboardList,
   agentic: ListChecks,
   ui: Settings,

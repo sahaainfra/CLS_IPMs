@@ -76,6 +76,20 @@ The API checks the IAM flag on sign-in and on authenticated IAM requests. Root a
 | ff.ctr.p1716 | Approvals and history of subcontract documents | OFF | ON | ON | ON | OFF | OFF |
 | ff.ctr.p1717 | Statements and balance confirmation | OFF | ON | ON | ON | OFF | OFF |
 | ff.ctr.p1718 | Subcontract reports | OFF | ON | ON | ON | OFF | OFF |
+| ff.engg.p1101 | Drawing register and revisions | OFF | ON | ON | ON | OFF | OFF |
+| ff.engg.p1102 | Current drawings for the site | OFF | ON | ON | ON | OFF | OFF |
+| ff.engg.p1103 | Transmittals and controlled copies | OFF | ON | ON | ON | OFF | OFF |
+| ff.engg.p1104 | Technical queries (TQ) | OFF | ON | ON | ON | OFF | OFF |
+| ff.engg.p1105 | Deliverables of the designers and comment sheets | OFF | ON | ON | ON | OFF | OFF |
+| ff.engg.p1801 | Drawings foundation, settings and options | OFF | ON | ON | ON | OFF | OFF |
+| ff.engg.p1802 | Drawings dashboard | OFF | ON | ON | ON | OFF | OFF |
+| ff.engg.p1803 | Issue, release to the site and superseded drawings | OFF | ON | ON | ON | OFF | OFF |
+| ff.engg.p1804 | Drawing picker and use log | OFF | ON | ON | ON | OFF | OFF |
+| ff.engg.p1805 | Transmittals, copies and queries, new parts | OFF | ON | ON | ON | OFF | OFF |
+| ff.engg.p1806 | Design submittals (EPC) | OFF | ON | ON | ON | OFF | OFF |
+| ff.engg.p1807 | Drawings approvals and history | OFF | ON | ON | ON | OFF | OFF |
+| ff.engg.p1808 | Drawings reports | OFF | ON | ON | ON | OFF | OFF |
+| ff.engg.p1809 | Drawings, the whole step checked | OFF | ON | ON | ON | OFF | OFF |
 | ff.fin.p2302 | Posting rules | OFF | ON | ON | ON | OFF | OFF |
 | ff.mdm.p0606 | Schedule editions, analysis list and record, rate impact | OFF | ON | ON | ON | OFF | OFF |
 | ff.mdm.p0603 | Item Master home, requests, catalogues, migration, rates, partners and approvals | OFF | ON | ON | ON | OFF | OFF |
