@@ -852,7 +852,25 @@ export async function subcontractsWalk(login, db, config, clock, letters) {
   );
   say(12, "the bill register and the print of SRA-0001 carry their names");
 
-  // 13. The no-dues, and the retention on its day.
+  // 13. The server refuses who has no right and who is of another project.
+  const lists =
+      "sub/home sub-reports/ra-bill-register sub-approvals my-day statements/account balance-confirmations closures no-dues completion-certificates sub-labour sub-manpower sub-compliance debit-notes material-recons advances retention sub-guarantees defect-liability sub-bills client-compare measurement-abstract ready-to-bill ncr-holds measurement-books measurements work-orders subcontractors opening-work-orders options tax-lines posting-queue budget-comparison".split(
+        " ",
+      ),
+    clerk = await as("kavitha.n");
+  for (const list of lists)
+    for (const [person, projectId] of [
+      [clerk, lake],
+      [clerk, road],
+      [pavan, road],
+      [gopal, lake],
+    ])
+      await person("ctr/" + list + "?projectId=" + projectId, undefined, {
+        status: 403,
+      });
+  say(13, lists.length + " lists are refused without the right or the project");
+
+  // 14. The no-dues, and the retention on its day.
   const dues = await mounika("ctr/no-dues/NDC-0001"),
     duesBy = await approve(mounika, "CTR_NO_DUES", dues.id);
   assert.match(duesBy[0], /^Deepa S/);
@@ -865,9 +883,9 @@ export async function subcontractsWalk(login, db, config, clock, letters) {
   await later("ctr/retention-releases/" + release.id + "/submit", {});
   const releaseBy = await approve(later, "CTR_RET_RELEASE", release.id);
   assert.match(releaseBy[0], /Venkat S, Lakshmi V$/);
-  say(13, "RTR-0001 gives 1,12,400.00 back: " + releaseBy.join(" · "));
+  say(14, "RTR-0001 gives 1,12,400.00 back: " + releaseBy.join(" · "));
 
-  // 14. The figures after the walk.
+  // 15. The figures after the walk.
   const director = await as("mahesh.r"),
     finance = await as("lakshmi.v");
   const read = async (projectId) => {
@@ -943,5 +961,5 @@ export async function subcontractsWalk(login, db, config, clock, letters) {
       }
   }
   const count = moneyHolds(db);
-  say(14, "the money of " + count + " work orders holds after the walk");
+  say(15, "the money of " + count + " work orders holds after the walk");
 }
