@@ -6,12 +6,14 @@ const events = {
   // Approved for construction. With the release by the Project Manager switched
   // on it is not visible at the site yet. supersedes: the revisions it replaces.
   "revision.issued": [...drawing, "issuedAt", "supersedes"],
+  // constraintIds: the constraints of the look-ahead that waited for it.
   "revision.released": [
     ...drawing,
     "scope",
     "wbsCodes",
     "supersedes",
     "releasedAt",
+    "constraintIds",
   ],
   "revision.superseded": [...drawing, "byRevisionId", "byRevision", "at"],
   "copy.acknowledged": [...drawing, "copyId", "holderId", "holderName", "at"],

@@ -7,9 +7,9 @@ export const enggPages = {
   // ERP-082
   "/engg/home": false,
   // ERP-083
-  "/engg/drawings": false,
-  "/engg/drawing": false,
-  "/engg/site": false,
+  "/engg/drawings": true,
+  "/engg/drawing": true,
+  "/engg/site": true,
   // ERP-084
   "/engg/uses": false,
   // ERP-085

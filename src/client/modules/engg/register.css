@@ -1,0 +1,400 @@
+/* The register, one drawing and the drawings of the site. Sizes come from
+   src/client/platform/layout.css. */
+.enggState[data-tone="wait"] {
+  color: var(--brand-desk-heading);
+  background: var(--brand-desk-middle);
+}
+.enggState[data-tone="none"] {
+  color: var(--muted);
+  background: var(--bg-nav-active);
+}
+.regPage .enggState {
+  white-space: normal;
+  text-align: center;
+}
+.regPage :is(.enggBand, .enggNotice),
+.enggCompare .enggBand {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  margin: 0;
+  padding: 7px 10px;
+  border-radius: 9px;
+}
+.frame .regPage .enggBand,
+.frame .enggCompare .enggBand {
+  margin: 6px 0 2px;
+  color: var(--error);
+  background: color-mix(in srgb, var(--error) 9%, var(--surface));
+}
+.frame .regPage .enggNotice {
+  margin: 0;
+  color: var(--brand-desk-heading);
+  background: var(--brand-desk-middle);
+}
+.regPage .enggCard > .enggNotice {
+  margin: 0 13px 8px;
+}
+.regPage :is(.enggBand, .enggNotice) svg,
+.enggCompare .enggBand svg {
+  flex: none;
+  margin-top: 2px;
+}
+.frame .regPage .enggEmpty {
+  margin: 0;
+  padding: 10px 13px;
+  color: var(--muted);
+}
+.regPage small.enggBack {
+  color: var(--error);
+}
+/* ---------- the row of a revision, a copy, an element ---------- */
+.enggRows,
+.regList ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.enggRows > li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: var(--list-height);
+  margin-inline: 13px;
+  padding-block: 7px;
+}
+.enggRows > li + li {
+  border-top: 1px solid var(--edge);
+}
+.enggRows > li > div {
+  flex: 1;
+  display: grid;
+  gap: 2px;
+}
+.enggRows b {
+  font-weight: 650;
+}
+.enggRevisions > li[data-asked="true"] {
+  margin-inline: 6px;
+  padding-inline: 7px;
+  border-radius: 9px;
+  background: var(--brand-desk-record);
+}
+.enggSide {
+  flex: none;
+  max-width: 42%;
+  display: grid;
+  justify-items: end;
+  gap: 6px;
+}
+/* The buttons and file links of these pages have one look. */
+.frame.frame .enggOpen,
+.frame.frame .content .regActs > button,
+.frame.frame .content .regPages > button {
+  --target-margin: 0;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: var(--control);
+  margin: 0;
+  padding: 0 12px;
+  box-sizing: border-box;
+  border: 1px solid var(--brand-desk-icon-edge);
+  border-radius: 9px;
+  background-color: var(--surface);
+  color: var(--brand-desk-action);
+  font-size: var(--body-size);
+  font-weight: 650;
+  line-height: 1.22;
+  text-align: center;
+  text-decoration: none;
+}
+.frame.frame .enggOpen.main {
+  border-color: var(--brand-primary);
+  background-color: var(--brand-primary);
+  color: var(--text-on-primary);
+}
+.frame.frame .enggOpen::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: 50%;
+  height: max(100%, var(--touch));
+  transform: translateY(-50%);
+}
+.frame .enggOpen svg {
+  flex: none;
+}
+.frame .phoneAction > .enggOpen {
+  flex: 1;
+  min-height: var(--main-action);
+}
+/* ---------- the list ---------- */
+.regColumns,
+.regSide {
+  display: grid;
+  align-items: start;
+  gap: var(--card-gap);
+  grid-template-columns: minmax(0, 1fr);
+}
+.frame .regPage .kitToolbar > select {
+  max-width: 34%;
+}
+.regChips span {
+  color: var(--muted);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.regList {
+  padding-block: 0;
+  overflow: hidden;
+}
+.regHead,
+.frame.frame .content .regRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1px 10px;
+}
+.regHead {
+  display: none;
+  color: var(--brand-desk-heading);
+  background: var(--brand-desk-record);
+  font-size: var(--detail-size);
+  font-weight: 650;
+}
+.frame.frame .content .regRow {
+  --target-margin: 0;
+  width: 100%;
+  min-height: var(--list-height);
+  margin: 0;
+  padding: 8px 13px;
+  border: 0;
+  border-radius: 0;
+  background-color: transparent;
+  color: var(--ink);
+  font-weight: 400;
+  text-align: start;
+}
+.regList li + li {
+  border-top: 1px solid var(--edge);
+}
+.frame.frame .content .regRow[aria-current="true"] {
+  background-color: var(--brand-desk-section);
+  box-shadow: inset 3px 0 var(--brand-desk-accent);
+}
+.regRow b {
+  font-weight: 650;
+}
+.regRow small {
+  display: block;
+  line-height: 1.35;
+}
+.regName {
+  grid-area: 1 / 1;
+}
+.regRev {
+  grid-area: 2 / 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 8px;
+  align-items: baseline;
+}
+.regRow > .regCopies {
+  display: none;
+}
+.regState {
+  grid-area: 1 / 2 / 3 / 3;
+  display: grid;
+  justify-items: end;
+  gap: 4px;
+  max-width: 150px;
+  text-align: end;
+}
+.regPages {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 8px 13px;
+  border-top: 1px solid var(--edge);
+}
+.regTop {
+  padding: 6px 13px 10px;
+}
+.frame .regTop :is(h2, p) {
+  margin: 1px 0 0;
+}
+.frame .regTop h2 {
+  font-size: var(--title-size);
+  color: var(--brand-desk-heading);
+}
+.regPanel > .deskSection > h2,
+.regSide .deskSection > h2 {
+  margin-inline: 7px;
+}
+.enggCard > .deskSection + .deskSection {
+  margin-top: 7px;
+}
+.regActs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px 13px 6px;
+}
+/* ---------- one drawing ---------- */
+.regNow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 13px;
+  border-block: 1px solid var(--brand-desk-edge);
+  background: var(--brand-desk-record);
+}
+.regNow[data-usable="true"] {
+  background: color-mix(in srgb, var(--good) 9%, var(--surface));
+}
+.regNow b {
+  display: block;
+  font-size: 17px;
+  color: var(--brand-desk-heading);
+}
+.frame .regNow[data-usable="true"] small {
+  color: var(--good);
+  font-weight: 650;
+}
+.regPicture {
+  display: block;
+  padding: 10px 13px 4px;
+}
+.regPicture img {
+  display: block;
+  width: 100%;
+  border: 1px solid var(--edge);
+  border-radius: 9px;
+}
+.regFacts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 14px;
+  margin: 0;
+  padding: 10px 13px 6px;
+}
+.regFacts dt {
+  color: var(--muted);
+  font-size: var(--detail-size);
+}
+.regFacts dd {
+  margin: 0;
+  font-weight: 650;
+}
+/* ---------- the site ---------- */
+.siteRows > li > div > span {
+  line-height: 1.35;
+}
+.frame.frame .content .siteName {
+  --target-margin: 0;
+  justify-self: start;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background-color: transparent;
+  color: var(--brand-desk-action);
+  font-weight: 650;
+  text-align: start;
+}
+/* ---------- pop-ups ---------- */
+.enggCompare table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.enggCompare :is(th, td) {
+  padding: 7px 6px;
+  border-top: 1px solid var(--edge);
+  text-align: start;
+  vertical-align: top;
+}
+.enggCompare thead th {
+  border-top: 0;
+  color: var(--brand-desk-heading);
+}
+.enggCompare tbody th {
+  color: var(--muted);
+  font-weight: 500;
+}
+.enggCompare tr[data-changed="true"] td {
+  font-weight: 700;
+}
+.enggChoice {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 6px 10px;
+  border: 1px solid var(--edge);
+  border-radius: 9px;
+}
+.enggForm .enggChoice label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: max(var(--control), var(--touch));
+}
+.enggForm .enggChoice input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+}
+.regImport {
+  padding: 13px;
+}
+.regImport .enggRows > li {
+  margin-inline: 0;
+}
+@media (min-width: 700px) {
+  .regColumns.even {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .regHead,
+  .frame.frame .content .regRow {
+    grid-template-columns: minmax(0, 1fr) 128px 62px 168px;
+    gap: 10px;
+    padding-inline: 13px;
+  }
+  .regHead {
+    display: grid;
+    padding-block: 7px;
+  }
+  .regName,
+  .regRev,
+  .regState,
+  .regRow > .regCopies {
+    grid-area: auto;
+    display: block;
+    max-width: none;
+    text-align: start;
+  }
+  .regState .enggState {
+    display: inline-block;
+  }
+  .regState small {
+    margin-top: 3px;
+  }
+  .siteRows .enggSide {
+    grid-auto-flow: column;
+    align-items: center;
+    max-width: 55%;
+  }
+}
+@media (min-width: 1080px) {
+  .regColumns:not(.even) {
+    grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr);
+  }
+  .regHead,
+  .frame.frame .content .regRow {
+    grid-template-columns: minmax(0, 1fr) 112px 58px 150px;
+  }
+}

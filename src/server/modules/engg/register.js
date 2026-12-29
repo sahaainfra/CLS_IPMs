@@ -9,6 +9,8 @@ import {
   registerFlag as flag,
   statusCodes,
 } from "../../../shared/engg.js";
+import { supersededWords, withdrawnWords } from "../../../shared/enggRegister.js";
+import { fullDate } from "../../../shared/longDate.js";
 import { files } from "../core/files/service.js";
 import { check, valid } from "../eng/validators.js";
 import { atomic, store } from "../updates/store.js";
@@ -208,19 +210,30 @@ export const waitsAtClient = (g, revisionId) =>
     g.s.c,
     revisionId,
   ) ?? null;
-export function revisionWord(g, r) {
+// `letter` is the open transmittal when the caller has read it already.
+export function revisionWord(g, r, letter = undefined) {
   if (r.state === "WITHDRAWN") return "Withdrawn";
   if (r.superseded_at) return "Superseded";
   if (inUse(r)) return "In use";
   if (r.state === "APPROVED")
     return r.status_code === "AB" ? "As-built" : "Approved, waiting for release";
   if (r.state === "SUBMITTED") return "Waiting for approval";
-  return waitsAtClient(g, r.id) ? "With client" : "Not usable";
+  return (letter === undefined ? waitsAtClient(g, r.id) : letter)
+    ? "With client"
+    : "Not usable";
 }
 // The word of the whole drawing: the revision in force, else the newest one.
 export function drawingWord(g, all) {
   const current = all.find(inUse) ?? all[0];
   return current ? revisionWord(g, current) : "Not usable";
+}
+// The words on every page of a file that is not for work any more, or null.
+export function bandOf(g, r) {
+  if (r.state === "WITHDRAWN")
+    return withdrawnWords + " · " + fullDate(r.withdrawn_at);
+  if (!r.superseded_at) return null;
+  const next = g.s.find(revisions, r.superseded_by_id);
+  return `${supersededWords} · replaced by ${next ? revName(next.revision) : "a newer revision"} on ${fullDate(r.superseded_at)}`;
 }
 // The files of a revision follow the revision: who may not see it, may not open
 // its file either.
@@ -228,9 +241,11 @@ export const revisionFiles = (deps) => (actor, id) => {
   const s = store(deps, actor),
     r = s.find(revisions, id);
   check(r, 404, "Record not found");
-  const g = { deps, actor, s, projectId: r.project_id };
+  const g = { deps, actor, s, projectId: r.project_id },
+    band = bandOf(g, r);
   return {
     projectId: r.project_id,
+    ...(band && { band }),
     canView: can(actor, drawingView, { projectId: r.project_id }) && maySee(g, r),
     canAttach:
       can(actor, drawingCreate, { projectId: r.project_id }) &&
@@ -239,5 +254,4 @@ export const revisionFiles = (deps) => (actor, id) => {
     attachmentKinds: [fileKind],
   };
 };
-// ERP-083 adds the list, the drawing page, the compare and the import here.
-export const routes = [];
+// Its routes stand in registerRoutes.js, with those of issue.js.
