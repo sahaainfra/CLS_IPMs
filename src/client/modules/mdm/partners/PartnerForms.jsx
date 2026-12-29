@@ -104,10 +104,7 @@ export function StatutoryForm({ d, actor, t, close, done, change = null }) {
     const reason = String(new FormData(e.currentTarget).get("reason")).trim(),
       pan = f.pan.trim().toUpperCase();
     // Seen here before any paper is sent.
-    if (
-      pan &&
-      gstins.some((g) => gstPan(g.gstin.trim().toUpperCase()) !== pan)
-    )
+    if (pan && gstins.some((g) => gstPan(g.gstin.trim().toUpperCase()) !== pan))
       return fail("The PAN inside the GSTIN is not the PAN of the partner");
     send(async (key) => {
       const papers = await sendPapers(actor, d.partner.project, picked),
