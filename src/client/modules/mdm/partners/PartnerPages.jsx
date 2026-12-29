@@ -239,8 +239,7 @@ function Register({ actor, route, go, scope }) {
                       "GST states",
                       "MSME",
                       "Certificate to",
-                      "Bank",
-                      "Account ending",
+                      "Bank account",
                       "Status",
                     ].map((h) => (
                       <th key={h}>{t(h)}</th>
@@ -255,29 +254,41 @@ function Register({ actor, route, go, scope }) {
                       onClick={() => open(r.code, r.project)}
                     >
                       <td>
-                        <button
-                          type="button"
-                          className="noteOpen"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            open(r.code, r.project);
-                          }}
-                        >
-                          {r.name}
-                        </button>
+                        <b>{r.name}</b>
                         <small>
-                          {r.code} · {t(r.kind)}
+                          <button
+                            type="button"
+                            className="noteOpen"
+                            aria-label={r.code + " · " + r.name}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              open(r.code, r.project);
+                            }}
+                          >
+                            {r.code}
+                          </button>
+                          {t(r.kind)}
                         </small>
                       </td>
-                      <td>{r.pan || "—"}</td>
+                      <td className="partnerEnd">{r.pan || "—"}</td>
                       <td>
                         {r.states.map((c) => gstStateNames[c]).join(", ") ||
                           "—"}
                       </td>
-                      <td>{r.msme ? t(msmeCategories[r.msme]) : "—"}</td>
-                      <td>{dates(r.ldcTo)}</td>
-                      <td>{r.bank || "—"}</td>
-                      <td>{r.last4 ? "•••• " + r.last4 : "—"}</td>
+                      <td className="partnerEnd">
+                        {r.msme ? t(msmeCategories[r.msme]) : "—"}
+                      </td>
+                      <td className="partnerEnd">{dates(r.ldcTo)}</td>
+                      <td>
+                        {r.last4 ? (
+                          <>
+                            <span className="partnerEnd">•••• {r.last4}</span>
+                            <small>{r.bank}</small>
+                          </>
+                        ) : (
+                          "—"
+                        )}
+                      </td>
                       <td>
                         <Badge state={r.badge} t={t} />
                         {r.waiting && <small>{r.waiting}</small>}

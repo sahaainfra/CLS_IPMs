@@ -83,7 +83,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: 36px;
+  min-height: var(--control);
   color: var(--brand-desk-action);
 }
 .noteRow.partnerGst > span,
@@ -207,6 +207,20 @@
   background-color: transparent;
   color: var(--brand-desk-action);
   font-weight: 650;
+  white-space: nowrap;
+}
+/* Words stay whole. The name of the partner takes the lines it needs. */
+.frame.frame .content .partnerTable :is(th, td) {
+  overflow-wrap: normal;
+  word-break: normal;
+}
+.partnerTable .partnerEnd {
+  white-space: nowrap;
+}
+.partnerTable td > small {
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
 @media (min-width: 700px) {
   .partnerFields {
