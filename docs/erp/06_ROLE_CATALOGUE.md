@@ -32,3 +32,6 @@
 | BPIC | Batching Plant In-charge |
 | PLANTMGR | Plant Manager |
 | EST | Estimator |
+| DOCCTRL | Document Controller |
+| DESIGN | Design Coordinator |
+| SUPERVISOR | Site Supervisor |

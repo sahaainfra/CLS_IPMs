@@ -132,6 +132,11 @@ export const chains = {
   CTR_NO_DUES: [{"code": "SK", "role": "SK", "label": "Material"}, {"code": "PMSUP", "role": "PMSUP", "label": "Machines and tools"}, {"code": "HSEE", "role": "HSEE", "label": "Safety and camp"}, {"code": "HRMGR", "role": "HRMGR", "label": "Labour dues, PF and ESI"}, {"code": "QCE", "role": "QCE", "label": "No open NCR"}, {"code": "PM", "role": "PM", "label": "Project Manager"}, {"code": "FIN", "role": "ACCMGR", "label": "Finance"}],
   CTR_WO_CLOSE: [{"code": "SE", "role": "SE", "label": "Final measurement", "when": {"field": "full", "equals": true}, "reason": "The closing checklist is switched off"}, {"code": "PM", "role": "PM", "label": "Project Manager"}, {"code": "FIN", "role": "ACCMGR", "label": "Finance", "when": {"field": "full", "equals": true}, "reason": "The closing checklist is switched off"}, {"code": "PD", "role": "PD", "label": "Project Director", "when": {"field": "full", "equals": true}, "reason": "The closing checklist is switched off"}],
   CTR_SUB_CERT: [{"code": "SE", "role": "SE", "label": "Site Engineer check"}, {"code": "PM", "role": "PM", "label": "Project Manager"}, {"code": "PD", "role": "PD", "label": "Project Director"}],
+  // Drawings, provisional until Step 24. The rows of wf_definitions decide.
+  ENGG_DRAWING_IFC: [{"code": "DESIGN", "role": "DESIGN", "label": "Design Coordinator"}, {"code": "PM", "role": "PM", "label": "Project Manager"}],
+  ENGG_TRANSMITTAL: [{"code": "DESIGN", "role": "DESIGN", "label": "Design Coordinator"}],
+  ENGG_RFI_ISSUE: [{"code": "DESIGN", "role": "DESIGN", "label": "Design Coordinator"}],
+  ENGG_RFI_CLOSE: [{"code": "CM", "role": "CM", "label": "Construction Manager"}],
   STANDARD_PROJECT_NO_MONEY: [pm, noMoney, pd],
   FIN_MASTER: [
     {

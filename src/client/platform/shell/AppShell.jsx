@@ -9,6 +9,7 @@ import {finPages} from "../../modules/fin";
 import {procPages} from "../../modules/proc";
 import {invPages} from "../../modules/inv";
 import {ctrPages} from "../../modules/ctr";
+import {enggPages} from "../../modules/engg";
 import {plantPages} from "../../modules/plant";
 import {mdmPages} from "../../modules/mdm";
 import {masterPath} from "../../../shared/payComponents";
@@ -138,7 +139,7 @@ function current() {
   return {
     ...route,
     path:
-      { "/company": "/core/home", "/users": "/iam/home", "/finance": "/finance/setup", "/procurement": "/proc", "/inventory": "/inv", "/contracts": "/ctr/sub" }[route.path] ||
+      { "/company": "/core/home", "/users": "/iam/home", "/finance": "/finance/setup", "/procurement": "/proc", "/inventory": "/inv", "/contracts": "/ctr/sub", "/drawings": "/engg/drawings" }[route.path] ||
       route.path,
     tab: params.get("tab"),
     listParams: Object.fromEntries(["search","page","sort","from","to","category","itemType","status","by","plantId","period","subcontractorId"].filter(k=>params.has(k)).map(k=>[k,params.get(k)])),
@@ -696,7 +697,7 @@ function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
     }
     if(actor && path===masterPath)return hasPath(path)?<Suspense fallback={<p className="setupLoading" role="status">{text("Loading")}</p>}><CommonMasterPage key={key+scope} {...{actor,go,scope}}/></Suspense>:<ApiState error={{state:"forbidden"}} t={text}/>;
     // Item Master owns rate analysis, including the original Estimates shortcut.
-    const modulePage=planPages.find(p=>p.path===path) ?? budPages.find(p=>p.path===path) ?? projPages.find(p=>p.path===path) ?? mdmPages.find(p=>p.path===path) ?? estPages.find(p=>p.path===path) ?? rmcPages.find(p=>p.path===path) ?? plantPages.find(p=>p.path===path) ?? finPages.find(p=>p.path===path) ?? procPages.find(p=>p.path===path) ?? invPages.find(p=>p.path===path) ?? ctrPages.find(p=>p.path===path);
+    const modulePage=planPages.find(p=>p.path===path) ?? budPages.find(p=>p.path===path) ?? projPages.find(p=>p.path===path) ?? mdmPages.find(p=>p.path===path) ?? estPages.find(p=>p.path===path) ?? rmcPages.find(p=>p.path===path) ?? plantPages.find(p=>p.path===path) ?? finPages.find(p=>p.path===path) ?? procPages.find(p=>p.path===path) ?? invPages.find(p=>p.path===path) ?? ctrPages.find(p=>p.path===path) ?? enggPages.find(p=>p.path===path);
     if(actor && modulePage) return hasPath(path)?<Suspense fallback={<p className="setupLoading" role="status">{text("Loading")}</p>}><modulePage.Page key={path+scope+route.q} {...{actor,route,go,access,choose,follow,hasPath,scope}}/></Suspense>:<ApiState error={{state:"forbidden"}} t={text}/>;
     const reportPage=reportPages.find(p=>p.path===path);
     if(actor && reportPage) return hasPath(path)?<Suspense fallback={<p className="setupLoading" role="status">{text("Loading")}</p>}><reportPage.Page key={path} part={reportPage} actor={actor} project={scope} reports={path==="/payroll/reports"}/></Suspense>:<ApiState error={{state:"forbidden"}} t={text}/>;

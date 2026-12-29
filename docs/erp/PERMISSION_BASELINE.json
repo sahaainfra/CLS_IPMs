@@ -1,5 +1,6 @@
 {
   "iam.session.view": [
+    "DOCCTRL", "DESIGN", "SUPERVISOR",
     "DIR",
     "CFO",
     "ACCMGR",
@@ -34,6 +35,7 @@
     "SUPERADMIN"
   ],
   "iam.session.end": [
+    "DOCCTRL", "DESIGN", "SUPERVISOR",
     "DIR",
     "CFO",
     "ACCMGR",
@@ -68,6 +70,7 @@
     "SUPERADMIN"
   ],
   "iam.factor.manage": [
+    "DOCCTRL", "DESIGN", "SUPERVISOR",
     "DIR",
     "CFO",
     "ACCMGR",
@@ -102,6 +105,7 @@
     "SUPERADMIN"
   ],
   "iam.password.change": [
+    "DOCCTRL", "DESIGN", "SUPERVISOR",
     "DIR",
     "CFO",
     "ACCMGR",
@@ -286,6 +290,7 @@
     "SYSADM"
   ],
   "core.calendar.view": [
+    "DOCCTRL", "DESIGN", "SUPERVISOR",
     "PLANTOP",
     "FOREMAN",
     "DIR",
@@ -328,7 +333,7 @@
   "core.words.approve": ["ITADM", "ITADMIN", "SYSADM", "DIR"],
   "core.formats.view": ["SYSADM", "DIR", "PROCMGR", "COMMGR", "ACCMGR", "HRMGR"],
   "core.formats.edit": ["SYSADM"],
-  "core.signature.own": ["PLANTOP", "FOREMAN", "DIR", "CFO", "ACCMGR", "PROCMGR", "COMMGR", "HRMGR", "QCMGR", "PCMGR", "PD", "PM", "CM", "SE", "PMSUP", "SK", "SACC", "QCE", "HSEE", "ACC", "PCE", "PLAN", "PAY", "QS", "FINEX", "PROCIC", "MDSTEW", "SYSADM", "ITADM", "BPIC", "PLANTMGR", "EST", "ITADMIN", "SUPERADMIN"],
+  "core.signature.own": ["DOCCTRL", "DESIGN", "SUPERVISOR", "PLANTOP", "FOREMAN", "DIR", "CFO", "ACCMGR", "PROCMGR", "COMMGR", "HRMGR", "QCMGR", "PCMGR", "PD", "PM", "CM", "SE", "PMSUP", "SK", "SACC", "QCE", "HSEE", "ACC", "PCE", "PLAN", "PAY", "QS", "FINEX", "PROCIC", "MDSTEW", "SYSADM", "ITADM", "BPIC", "PLANTMGR", "EST", "ITADMIN", "SUPERADMIN"],
   "core.signature.admin": ["SYSADM"],
   "core.settings.view": [
     "SYSADM",
@@ -369,6 +374,7 @@
     "ITADM"
   ],
   "workflow.protocol.view": [
+    "DOCCTRL", "DESIGN", "SUPERVISOR",
     "PLANTOP", "FOREMAN",
     "DIR",
     "CFO",
@@ -404,6 +410,7 @@
     "SUPERADMIN"
   ],
   "workflow.protocol.submit": [
+    "DOCCTRL", "DESIGN", "SUPERVISOR",
     "PLANTOP", "FOREMAN",
     "DIR",
     "CFO",
@@ -439,6 +446,7 @@
     "SUPERADMIN"
   ],
   "workflow.protocol.act": [
+    "DOCCTRL", "DESIGN", "SUPERVISOR",
     "PLANTOP", "FOREMAN",
     "DIR",
     "CFO",
@@ -477,6 +485,7 @@
     "SYSADM"
   ],
   "core.revision.view": [
+    "DOCCTRL", "DESIGN", "SUPERVISOR",
     "DIR",
     "CFO",
     "ACCMGR",
@@ -511,6 +520,7 @@
     "SUPERADMIN"
   ],
   "core.revision.create": [
+    "DOCCTRL", "DESIGN", "SUPERVISOR",
     "DIR",
     "CFO",
     "ACCMGR",
@@ -545,6 +555,7 @@
     "SUPERADMIN"
   ],
   "core.file.view": [
+    "DOCCTRL", "DESIGN", "SUPERVISOR",
     "PLANTOP", "FOREMAN",
     "DIR",
     "CFO",
@@ -580,6 +591,7 @@
     "SUPERADMIN"
   ],
   "core.file.attach": [
+    "DOCCTRL", "DESIGN", "SUPERVISOR",
     "PLANTOP", "FOREMAN",
     "DIR",
     "CFO",
@@ -658,6 +670,7 @@
     "DIR"
   ],
   "core.audit.view": [
+    "DOCCTRL", "DESIGN", "SUPERVISOR",
     "DIR",
     "CFO",
     "ACCMGR",
@@ -916,6 +929,27 @@
   "ctr.subsettings.edit": ["ACCMGR", "CFO"],
   "ctr.options.manage": ["COMMGR", "PD"],
   "ctr.tax.manage": ["ACCMGR", "CFO"],
+  "engg.home.view": ["DOCCTRL", "DESIGN", "PM", "PD", "DIR", "PCMGR", "PLAN", "CM", "SE", "SUPERVISOR", "QCE", "QCMGR"],
+  "engg.drawing.view": ["DOCCTRL", "DESIGN", "PM", "PD", "DIR", "PCMGR", "PLAN", "CM", "SE", "SUPERVISOR", "QCE", "QCMGR", "QS"],
+  "engg.drawing.create": ["DOCCTRL"],
+  "engg.drawing.import": ["DOCCTRL"],
+  "engg.drawing.unreleased": ["DOCCTRL", "DESIGN", "PM", "PD", "DIR"],
+  "engg.drawing.release": ["PM"],
+  "engg.transmittal.view": ["DOCCTRL", "DESIGN", "PM", "PD", "DIR", "PCMGR", "PLAN", "CM", "SE", "SUPERVISOR", "QCE", "QCMGR"],
+  "engg.transmittal.create": ["DOCCTRL"],
+  "engg.transmittal.respond": ["DOCCTRL", "DESIGN"],
+  "engg.copy.acknowledge": ["SE", "SUPERVISOR", "QCE", "CM"],
+  "engg.rfi.view": ["DOCCTRL", "DESIGN", "PM", "PD", "DIR", "PCMGR", "PLAN", "CM", "SE", "SUPERVISOR", "QCE", "QCMGR"],
+  "engg.rfi.create": ["SE", "SUPERVISOR", "QCE"],
+  "engg.rfi.answer": ["DOCCTRL", "DESIGN"],
+  "engg.rfi.close": ["DESIGN"],
+  "engg.dsp.view": ["DOCCTRL", "DESIGN", "PM", "PD", "DIR", "PCMGR", "PLAN", "CM"],
+  "engg.dsp.create": ["DOCCTRL", "DESIGN"],
+  "engg.dsp.record": ["DOCCTRL", "DESIGN"],
+  "engg.drawing_ref.pick": ["DOCCTRL", "DESIGN", "PM", "PD", "DIR", "PCMGR", "PLAN", "CM", "SE", "SUPERVISOR", "QCE", "QCMGR", "QS"],
+  "engg.use_log.view": ["DOCCTRL", "DESIGN", "PM", "PD", "DIR", "PCMGR", "PLAN", "CM", "QCE", "QCMGR"],
+  "engg.report.view": ["DOCCTRL", "DESIGN", "PM", "PD", "DIR", "PCMGR", "PLAN", "CM"],
+  "engg.settings.edit": ["PM", "PD"],
   "inv.receipt.create": [
     "SK"
   ],
@@ -956,6 +990,7 @@
     "COMMGR"
   ],
   "ui.home.view": [
+    "DOCCTRL", "DESIGN", "SUPERVISOR",
     "PLANTOP", "FOREMAN",
     "DIR",
     "CFO",

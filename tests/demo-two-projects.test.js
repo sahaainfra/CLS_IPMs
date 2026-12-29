@@ -125,7 +125,7 @@ test("two-project fixture refuses unsafe environments and replays without writes
     ["inv_issues", 114, 214],
     ["rmc_batches", 60, 180],
     ["rmc_tickets", 7, 14],
-    ["core_number_issues", 416], // Includes two work packages, three subcontractors and their work orders placed before the ERP, a material reconciliation, a stock count and its adjustment, a site transfer, a gate pass, sixty-six issue slips, five site requisitions, three goods receipts, three purchase orders, a hire and a service order, two orders and two stocks from before the ERP, both project delays, budgets and changes, five service visits, three service bills and six finance changes
+    ["core_number_issues", 431], // Includes five transmittal, two technical query and eight design submittal numbers, two work packages, three subcontractors and their work orders placed before the ERP, a material reconciliation, a stock count and its adjustment, a site transfer, a gate pass, sixty-six issue slips, five site requisitions, three goods receipts, three purchase orders, a hire and a service order, two orders and two stocks from before the ERP, both project delays, budgets and changes, five service visits, three service bills and six finance changes
     ["fin_accounts", 116],
     ["fin_cost_heads", 31],
     ["fin_cost_codes", 19],
@@ -161,6 +161,23 @@ test("two-project fixture refuses unsafe environments and replays without writes
     db.prepare("SELECT sum(amount_paise) n FROM bud_cost_entries WHERE kind='COMMITTED' AND wbs_code='LVR-A.04.002'").get().n,
     14327300000 + 332010000,
   );
+  // Drawings: the document controller and the design coordinator on both projects,
+  // twelve drawings and the revision that the site uses of each.
+  assert.deepEqual(
+    db
+      .prepare("SELECT u.name,u.designation,count(*) FROM iam_users u JOIN iam_assignments a ON a.user_id=u.id WHERE u.login IN ('swathi.k','arvind.s') GROUP BY u.id ORDER BY u.name")
+      .all()
+      .map(Object.values),
+    [["Arvind S", "Design Coordinator", 2], ["Swathi K", "Document Controller", 2]],
+  );
+  assert.deepEqual(
+    db.prepare("SELECT d.drawing_no,r.revision FROM engg_drawings d LEFT JOIN engg_drawing_revisions r ON r.id=d.current_revision_id ORDER BY 1").all().map(Object.values),
+    [["LVR-ARC-TB-401", null], ["LVR-MEP-TB-610", "B"], ["LVR-STR-CH-101", "0"], ["LVR-STR-TB-112", "C"], ["LVR-STR-TB-208", "B"], ["LVR-STR-TB-305", "B"], ["NH44-STR-AB-01", null], ["NH44-STR-GR-11", null], ["NH44-STR-PC-07", "1"], ["NH44-STR-PC-08", "1"], ["NH44-STR-PL-03", "1"], ["NH44-STR-PS-04", "2"]],
+  );
+  assert.equal(db.prepare("SELECT count(*) n FROM engg_drawing_revisions WHERE superseded_at IS NOT NULL").get().n, 5);
+  assert.deepEqual(db.prepare("SELECT reference FROM engg_transmittals ORDER BY 1").all().map((r) => r.reference), ["TRN-0029", "TRN-0031", "TRN-0032", "TRN-0033"]);
+  assert.deepEqual(db.prepare("SELECT reference,state FROM engg_rfis ORDER BY 1").all().map(Object.values), [["TQ-0014", "CLOSED"], ["TQ-0015", "WITH_DESIGNER"]]);
+  assert.deepEqual(db.prepare("SELECT drawing_no,revision,reason FROM engg_drawing_uses WHERE result='REFUSED'").all().map(Object.values), [["LVR-STR-TB-112", "B", "SUPERSEDED"]]);
   // Subcontracts: three subcontractors and what is open of their work orders.
   assert.deepEqual(
     db.prepare("SELECT reference,paper_no,state,amount_paise FROM ctr_work_orders ORDER BY reference").all().map(Object.values),
