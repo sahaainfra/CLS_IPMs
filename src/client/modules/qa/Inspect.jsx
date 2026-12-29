@@ -51,7 +51,10 @@ export default function Inspect({ actor, route, go }) {
       true,
     ),
     back = () => go(registerPath, "All", route.id, data?.projectId);
-  useEffect(() => scrollTo(0, 0), []);
+  useEffect(() => {
+    // Without the braces its promise would be taken for the clean-up of the page.
+    scrollTo(0, 0);
+  }, []);
   return (
     <div className="sitePage lookPage" data-look={data?.reference}>
       <PageHeader
@@ -284,6 +287,8 @@ function Look({ actor, d, t, back, refresh }) {
       photos < rules.photosToDecide &&
         t("Photos") + ": " + photos + " / " + rules.photosToDecide,
       (dirty || busy || !!entry) && online && "Saving",
+      // What the server refused is not part of the decision.
+      !!error && !dirty && !busy && !entry && "Your changes are not saved.",
     ].filter(Boolean),
     free = !stops.length,
     can = {
@@ -359,7 +364,7 @@ function Look({ actor, d, t, back, refresh }) {
             <Distance {...{ t, place, metres, far, fenced, where }} />
             {!started && !phone && <div className="siteButtons">{startButton}</div>}
             {started && (
-              <p className="siteNote" role="status" data-saved={!dirty && !busy && !entry}>
+              <p className="siteNote" role="status" data-saved={!dirty && !busy && !entry && !error}>
                 {t("Began")} {moment(form?.startedAt ?? began)}
                 {told && " · " + t(told)}
               </p>
@@ -607,8 +612,8 @@ function Elements({ d, chosen, disabled, change, t }) {
         title={t("Elements")}
         icon={Shapes}
         count={chosen.length + " / " + d.lines.length}
-        summary={open.length > 1 ? t("Choose which ones you decide now") : null}
       >
+        {open.length > 1 && <p className="siteNote">{t("Choose which ones you decide now")}</p>}
         <div className="siteElements" role="group" aria-label={t("Elements")}>
           {open.map((e) => (
             <button

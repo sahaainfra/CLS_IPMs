@@ -13,6 +13,9 @@ const clock = Date.parse("2026-12-18T05:10:00Z"),
   lake = "LVR-A",
   widths = [360, 390, 768, 1280];
 let code, data;
+test.beforeEach(({ page }) => {
+  page.on("console", (m) => m.type() === "error" && console.log("PAGE " + m.text().slice(0, 1500)));
+});
 usePersonalServer(
   ({ db, config }) => {
     data = db;
@@ -140,6 +143,7 @@ everySize(
     await sheet.getByLabel("What is corrected").fill("Blocks are placed at C2 now");
     await review(page, w, "reject");
     await button(sheet, "Reject").click();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
     // Both decisions stand on the request, each with its own evidence.
     await expect(root.locator("[data-decision]")).toHaveCount(2);
     await expect(root.locator('[data-decision="1"]')).toContainText("Approved");

@@ -332,6 +332,8 @@ test("a decision without signal is refused, and the answers of the phone are kep
   // An older entry of the phone does not go over a newer one.
   const newer = await sunitha("qa/inspections/" + x.id + "/answers", "PUT", { version: x.version, answers: [{ key: "CLEAN", answer: "NA" }] });
   await sunitha("qa/inspections/" + x.id + "/answers", "PUT", { version: x.version, answers: [{ key: "CLEAN", answer: "OK" }], offline }, 409);
+  // The part that came without signal is not forgotten by an entry with signal.
+  assert.equal((await sunitha("qa/inspections/" + x.id)).enteredOffline, true);
   // What comes again unchanged leaves no second trace.
   const trace = () => one("SELECT count(*) n FROM core_audit WHERE entity='qa_inspection_answers'").n, before = trace();
   await sunitha("qa/inspections/" + x.id + "/answers", "PUT", { version: newer.version, answers: [{ key: "CLEAN", answer: "NA" }] });

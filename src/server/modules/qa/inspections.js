@@ -208,6 +208,8 @@ function keepAnswers(g, row, b) {
     inspections,
     {
       ...late,
+      // Once a part of it came from a phone without signal it stays such an entry.
+      entered_offline: Math.max(row.entered_offline, late.entered_offline ?? 0),
       photo_ids_json: JSON.stringify(photos),
       elements_json: JSON.stringify(chosen),
       look_at: row.look_at ?? late.made_at ?? instant(g.deps),

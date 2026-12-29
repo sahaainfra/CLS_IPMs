@@ -48,7 +48,7 @@ jobs:
         run: |
           rm -f out/words/*/widths.jsonl
           mkdir -p out/shots; git status --porcelain -uall audit-reports/fresh-ui | cut -c4- | xargs -r cp -t out/shots --parents || true
-          find test-results -name '*.png' -size -400k -exec cp --parents {} out/ \; 2>/dev/null || true
+          find test-results \( -name '*.png' -o -name '*.md' \) -size -400k -exec cp --parents {} out/ \; 2>/dev/null || true
           tar czf /tmp/out.tgz -C out .
           node -e 'const fs=require("fs");fs.writeFileSync("/tmp/b.json",JSON.stringify({encoding:"base64",content:fs.readFileSync("/tmp/out.tgz","base64")}))'
           sha=$(gh api "repos/$GITHUB_REPOSITORY/git/blobs" --input /tmp/b.json --jq .sha)
