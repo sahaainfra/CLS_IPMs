@@ -107,6 +107,7 @@ const metrics = {
   "hr-requisitions": ".worklist .workRow",
   "admin-items-reports": ".reportTiles > *",
   "admin-schedule-of-rates": ".raBooks > button",
+  "admin-partners-settings": ".partnerOption",
   "admin-master-data-common-pay-components": ".masterList article",
   "payroll-reports": ".payCharts",
   "payroll-costs": ".payCharts",

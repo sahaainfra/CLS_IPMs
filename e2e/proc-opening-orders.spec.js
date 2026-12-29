@@ -16,6 +16,8 @@ const root = ".procPage",
 everySize("Orders placed before the ERP", async (page, w) => {
   const m = page.locator(root);
   const as = async (who) => {
+    // Leave the page first, or its open requests lose their session.
+    await page.goto("about:blank");
     await page.context().clearCookies();
     if (sessions[who]) await page.context().addCookies(sessions[who]);
     else {
