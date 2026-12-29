@@ -11,7 +11,7 @@ Server modules live under `src/server/modules`. Import each module's index in `r
 | server | core, eng, hr, iam, msg, pay, proj, ui, updates, ops, mdm, plant, rmc |
 | client | core, files, hr, iam, revisions, ui, updates, workflow, ops, pay, mdm, plant, rmc |
 | Future work | est, ctr, bud, plan, fin, proc, inv, sub, site, qc, hse, bill, close, portal, bi, ai, admin, tst, bd |
-| Workflow | eng mounts at /api/v1/workflow. The future drawings module uses engg. |
+| Workflow | eng mounts at /api/v1/workflow. The drawings module uses engg and mounts at /api/v1/engg. |
 
 ## Flags
 
@@ -35,6 +35,8 @@ Check `isEnabled(db, flag, config.mode, companyId)` in `src/server/modules/core/
 | ff.proc.p1501 to p1505 | proc foundation and opening orders; plan and indents; vendors, RFQ and comparisons; orders; follow-up, rates and reports |
 | ff.inv.p1601 to p1610 | inv foundation and opening stock; goods receipts; requisitions; issues and returns; transfers and gate passes; stock, item card and reorder; counts, adjustments and scrap; ageing and value reductions; approvals and the Storekeeper's day; reports and material reconciliation |
 | ff.ctr.p1701 to p1718 | ctr, subcontracts: one flag for each prompt ERP-061 to ERP-078 |
+| ff.engg.p1101 to p1105 | engg, drawings: register, site view, transmittals, technical queries, reports |
+| ff.engg.p1801 to p1809 | engg, drawings: one flag for each prompt ERP-081 to ERP-089 |
 | ff.mdm.p0603 | mdm |
 | ff.mdm.register | mdm |
 | ff.mdm.p16608 | mdm |
@@ -190,6 +192,27 @@ Check `can(actor, key, { projectId })` in `src/server/platform/authz/index.js`. 
 | ctr.subsettings.edit | ACCMGR, CFO | Current |
 | ctr.options.manage | COMMGR, PD | Current |
 | ctr.tax.manage | ACCMGR, CFO | Current |
+| engg.home.view | DOCCTRL, DESIGN, PM, PD, DIR, PCMGR, PLAN, CM, SE, SUPERVISOR, QCE, QCMGR | Current |
+| engg.drawing.view | DOCCTRL, DESIGN, PM, PD, DIR, PCMGR, PLAN, CM, SE, SUPERVISOR, QCE, QCMGR, QS | Reserved |
+| engg.drawing.create | DOCCTRL | Reserved |
+| engg.drawing.import | DOCCTRL | Reserved |
+| engg.drawing.unreleased | DOCCTRL, DESIGN, PM, PD, DIR | Reserved |
+| engg.drawing.release | PM | Reserved |
+| engg.transmittal.view | DOCCTRL, DESIGN, PM, PD, DIR, PCMGR, PLAN, CM, SE, SUPERVISOR, QCE, QCMGR | Reserved |
+| engg.transmittal.create | DOCCTRL | Reserved |
+| engg.transmittal.respond | DOCCTRL, DESIGN | Reserved |
+| engg.copy.acknowledge | SE, SUPERVISOR, QCE, CM | Reserved |
+| engg.rfi.view | DOCCTRL, DESIGN, PM, PD, DIR, PCMGR, PLAN, CM, SE, SUPERVISOR, QCE, QCMGR | Reserved |
+| engg.rfi.create | SE, SUPERVISOR, QCE | Reserved |
+| engg.rfi.answer | DOCCTRL, DESIGN | Reserved |
+| engg.rfi.close | DESIGN | Reserved |
+| engg.dsp.view | DOCCTRL, DESIGN, PM, PD, DIR, PCMGR, PLAN, CM | Reserved |
+| engg.dsp.create | DOCCTRL, DESIGN | Reserved |
+| engg.dsp.record | DOCCTRL, DESIGN | Reserved |
+| engg.drawing_ref.pick | DOCCTRL, DESIGN, PM, PD, DIR, PCMGR, PLAN, CM, SE, SUPERVISOR, QCE, QCMGR, QS | Reserved |
+| engg.use_log.view | DOCCTRL, DESIGN, PM, PD, DIR, PCMGR, PLAN, CM, QCE, QCMGR | Reserved |
+| engg.report.view | DOCCTRL, DESIGN, PM, PD, DIR, PCMGR, PLAN, CM | Reserved |
+| engg.settings.edit | PM, PD | Current |
 | inv.receipt.create | SK | Reserved |
 | mdm.item.category.edit | MDSTEW | Current |
 | mdm.item.rate.view | MDSTEW, ACCMGR, CFO, PD, DIR | Current |
@@ -321,7 +344,8 @@ Add each dashboard at `/<module>/home`. Migrate its existing row in `ui_navigati
 | /ctr/sub | ctr | ERP-062 | ctr.subhome.view | ff.ctr.p1702 |
 | /ctr/sub/budget | ctr | ERP-062 | ctr.subhome.view | ff.ctr.p1702 |
 | /contracts | ctr | goes to /ctr/sub | ctr.subhome.view | ff.ctr.p1702 |
-| /drawings | engg | 214 | proj.project.view | ff.ui.p0307 |
+| /engg/settings | engg | ERP-081 | engg.home.view | ff.engg.p1801 |
+| /drawings | engg | goes to /engg/drawings once ERP-083 builds it; not in the menu | proj.project.view | ff.ui.p0307 |
 | /site | site | 223 | site.dpr.create | ff.ui.p0307 |
 | /quality | qa | 234 | ui.quality.view | ff.ui.p0307 |
 | /safety | hse | 248 | ui.safety.view | ff.ui.p0307 |
@@ -593,3 +617,5 @@ Read [PRINT_FORMATS](PRINT_FORMATS.md). The page engine is in `src/shared/print/
 Own signatures: `src/server/modules/core/signatures.js` (`sig_profiles`, `sig_signatures`). `place` runs only in `workflow.transition`. `sign(boxes, { docType, docId })` gives a paper its boxes, pictures and check code; pass its answer to `printPaper` as `signed`. A printed document names `formatNo` and `printed` in its workflow resolver, and `outsideStep` when a step belongs to the other party.
 
 Stores: use `src/server/modules/inv/`. `post` in `posting.js` is the only writer of stock. Document types of its moves are the chain names (`INV_ISSUE` is what the days of stock are counted from). `nextNumber` and `invScope` are in `service.js`, `setUpStore`, `setLevel` and `setItemRule` in `stores.js`. A receipt that waits for its order has the kind `AWAITED` until `order_id` is set. A transfer on the road has the state `DISPATCHED`. The challan photo is a file of the record `INV_GRN`.
+
+Drawings: use `src/server/modules/engg/`. A revision is in use only when `inUse` in `service.js` says so. Any module that records work from a drawing calls `checkDrawingRefs` in `drawingRefs.js` inside its own transaction. `optionOf` in `options.js` gives an option in force for a project. Every service file exports `routes`, and `routes.js` collects them. The pages that are built stand in `src/shared/enggPages.js`; the server leaves the others out of the menu. On screen a question to the designer is a Technical query (TQ), and RFI means Request for Inspection. The route `/engg/rfis`, the table `engg_rfis` and the rights `engg.rfi.*` keep their names.
