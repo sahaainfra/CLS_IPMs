@@ -56,6 +56,8 @@ export function openNumber(deps, sealed) {
     return null;
   }
 }
+// One way to close an account number, for the company and for its partners.
+export const sealNumber = (deps, number) => crypto(deps).seal(number);
 export const kinds = {
   ...commonKinds,
   ACCOUNT: {
@@ -336,7 +338,7 @@ export const kinds = {
       return {
         ...v,
         last4: number.slice(-4),
-        sealed: crypto(deps).seal(number),
+        sealed: sealNumber(deps, number),
       };
     },
     read(s, code) {

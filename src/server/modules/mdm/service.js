@@ -1,3 +1,5 @@
+import { partnerChange } from "../../../shared/partners.js";
+import { partnerFiles, partnerResolver } from "./partnerChanges.js";
 import { scheduleResolver } from "./schedules.js";
 import { active } from "./access.js";
 import { revisionOwner } from "./revisions.js";
@@ -22,6 +24,7 @@ export function withMdm(deps) {
     ...deps,
     fileResolvers: {
       ...deps.fileResolvers,
+      ...partnerFiles(deps),
       mdm_change: (a, id) => {
         const s = store(deps, a),
           r = s.find("mdm_changes", id);
@@ -45,6 +48,7 @@ export function withMdm(deps) {
     },
     workflowResolvers: {
       ...deps.workflowResolvers,
+      [partnerChange]: partnerResolver(deps),
       MDM_SOR: scheduleResolver(deps),
       MDM_CHANGE: changeResolver(deps),
       MDM_WORK: {

@@ -134,6 +134,7 @@ export const scope = {
      fin_accounts fin_bank_accounts fin_category_mappings fin_change_items fin_changes fin_cost_codes
      fin_cost_heads fin_dimension_rules fin_gst_settings fin_posting_rules
      mdm_banks mdm_currencies mdm_exchange_rates mdm_payment_terms mdm_tds_forms mdm_tds_sections
+     mdm_partner_ids mdm_partner_banks mdm_partner_changes mdm_partner_groups
      inv_ageing_settings mdm_label_settings mis_defaults mis_periods
      ops_backup_checks ops_backup_schedules ops_backups
      ops_project_backup_schedules ops_project_backups ops_restore_requests

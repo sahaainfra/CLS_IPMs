@@ -22,6 +22,10 @@ export const mdm = {
     "mdm_exchange_rates",
     "mdm_banks",
     "mdm_payment_terms",
+    "mdm_partner_ids",
+    "mdm_partner_banks",
+    "mdm_partner_changes",
+    "mdm_partner_groups",
   ],
   mount,
 };
