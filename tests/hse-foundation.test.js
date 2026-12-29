@@ -657,6 +657,19 @@ test("the routes answer 403 without the right, also without a project, and only 
   await kiran("hse/permits?state=HOPEFUL&projectId=" + lake, "GET", undefined, 422);
 });
 
+test("every list opens for the Safety Manager, and asks in words for what is missing", () => {
+  const asks = [];
+  for (const [, path, , answer] of hseRoutes.filter(([m, p]) => m === "get" && !p.includes(":")))
+    try {
+      assert.ok(call(answer, "naveen.t", { projectId: lake }), path);
+    } catch (e) {
+      assert.ok([403, 422].includes(e.status), path + " " + e.message);
+      asks.push(path);
+    }
+  // The options belong to the Project Manager; the others need the work or the type.
+  assert.deepEqual(asks, ["/hse/settings", "/hse/permits/draft", "/hse/permit-gate", "/hse/checklist-settings"]);
+});
+
 test("the safety budget and the penalties of December, as in the story", () => {
   undone(() => {
     const config = { mode: "test", demo: true };

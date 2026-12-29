@@ -119,6 +119,7 @@
   "High-risk permits": {"en": "High-risk permits", "te": "ప్రమాదం ఎక్కువ ఉన్న పర్మిట్లు", "hi": "ज़्यादा खतरे वाले परमिट", "state": "new"},
   "Hot work": {"en": "Hot work", "te": "వెల్డింగ్, మంటతో పని", "hi": "वेल्डिंग और आग वाला काम", "state": "new"},
   "Hours after the end of a permit to hand it back and close it. After that the supervisor gets no new permit at that place.": {"en": "Hours after the end of a permit to hand it back and close it. After that the supervisor gets no new permit at that place.", "te": "పర్మిట్ ముగిశాక ఇన్ని గంటల్లో తిరిగి ఇచ్చి క్లోజ్ చేయాలి. తర్వాత ఆ చోట సూపర్‌వైజర్‌కి కొత్త పర్మిట్ రాదు.", "hi": "परमिट खत्म होने के इतने घंटे में उसे वापस देकर बंद करें. उसके बाद उस जगह सुपरवाइज़र को नया परमिट नहीं मिलता.", "state": "new"},
+  "In a shift": {"en": "In a shift", "te": "షిఫ్ట్‌లో", "hi": "शिफ़्ट में", "state": "new"},
   "Incident to take up": {"en": "Incident to take up", "te": "విచారించాల్సిన సంఘటన", "hi": "घटना की जांच शुरू करें", "state": "new"},
   "Incidents": {"en": "Incidents", "te": "సంఘటనలు", "hi": "घटनाएं", "state": "new"},
   "Inspect every, days": {"en": "Inspect every, days", "te": "ఎన్ని రోజులకోసారి చెక్", "hi": "कितने दिन में जांच", "state": "new"},
