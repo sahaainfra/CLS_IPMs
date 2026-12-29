@@ -257,21 +257,23 @@ export default function SubReports({ actor, go, scope, hasPath }) {
                   icon={FileText}
                   count={statementKinds.length}
                 >
-                  {statementKinds.map(([key, , label]) => (
-                    <button
-                      key={key}
-                      type="button"
-                      className="workRow closingItem"
-                      onClick={() =>
-                        go(statementsPath, "All", "", scope, { kind: key })
-                      }
-                    >
-                      <span>
-                        <b>{t(label)}</b>
-                      </span>
-                      <ChevronRight size={18} aria-hidden="true" />
-                    </button>
-                  ))}
+                  <div className="repLinks">
+                    {statementKinds.map(([key, , label]) => (
+                      <button
+                        key={key}
+                        type="button"
+                        className="workRow closingItem"
+                        onClick={() =>
+                          go(statementsPath, "All", "", scope, { kind: key })
+                        }
+                      >
+                        <span>
+                          <b>{t(label)}</b>
+                        </span>
+                        <ChevronRight size={18} aria-hidden="true" />
+                      </button>
+                    ))}
+                  </div>
                 </DeskSection>
               </section>
             )}

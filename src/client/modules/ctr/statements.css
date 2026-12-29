@@ -143,6 +143,9 @@
   align-items: start;
   gap: 10px;
 }
+.repLinks {
+  padding-top: 4px;
+}
 .repList {
   margin: 0;
   padding: 0;
