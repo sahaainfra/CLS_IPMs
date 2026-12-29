@@ -1,0 +1,250 @@
+/* Sizes come from src/client/platform/layout.css. */
+.ratePage {
+  display: grid;
+  gap: var(--section-gap);
+  min-width: 0;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.ratePage > * {
+  min-width: 0;
+}
+.rateGrid,
+.rateSide {
+  display: grid;
+  align-content: start;
+  gap: var(--card-gap);
+  grid-template-columns: minmax(0, 1fr);
+}
+.rateCard {
+  min-width: 0;
+  padding: 7px;
+  border: 1px solid var(--edge);
+  border-radius: var(--card-corner);
+  background: var(--surface);
+}
+.frame .content .rateNote {
+  margin: 8px 6px 4px;
+  color: var(--muted);
+  font-size: var(--detail-size);
+}
+.rateRows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.rateRows > li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 44px;
+  padding: 6px;
+  box-sizing: border-box;
+}
+.rateRows > li + li {
+  border-top: 1px solid var(--edge);
+}
+.rateRows > li > span:first-child {
+  display: grid;
+  flex: 1;
+  gap: 1px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.rateRows b {
+  font-size: var(--body-size);
+  font-weight: 650;
+}
+.rateRows small {
+  color: var(--muted);
+  font-size: var(--detail-size);
+}
+.rateRows small.rateNext {
+  color: var(--brand-desk-action);
+}
+.rateState {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  gap: 5px;
+  padding: 2px 8px;
+  border-radius: 12px;
+  font-size: var(--detail-size);
+  font-weight: 650;
+  color: var(--brand-desk-action);
+  background: var(--brand-desk-section);
+}
+.frame.frame .content :is(button.rateState, .rateSwitch) {
+  --target-margin: 0;
+  --paint-size: var(--small-control);
+  flex: none;
+  min-width: 56px;
+  font-size: var(--detail-size);
+  font-weight: 650;
+  white-space: nowrap;
+}
+.frame.frame .content button.rateState {
+  gap: 2px;
+  padding-inline: 8px 5px;
+  border-inline-color: var(--brand-desk-icon-edge);
+  background-color: var(--brand-desk-section);
+  color: var(--brand-desk-action);
+}
+.frame.frame .content button.rateState.good {
+  color: var(--good);
+}
+.frame .content .rateSwitch[aria-checked="true"] {
+  background-color: var(--brand-primary);
+  color: var(--text-on-primary);
+}
+.rateFoot {
+  padding: 6px;
+  border-top: 1px solid var(--edge);
+}
+.frame.frame .content .rateAdd,
+.frame.frame .rateView {
+  --target-margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--brand-desk-action);
+  border-inline-color: var(--brand-desk-icon-edge);
+  font-weight: 650;
+  white-space: nowrap;
+}
+.rateChain {
+  padding: 8px 6px 6px;
+}
+.rateChain + .rateChain {
+  border-top: 1px solid var(--edge);
+}
+.frame .content .rateChain h3 {
+  margin: 0 0 4px;
+  font-size: var(--body-size);
+  font-weight: 700;
+  color: var(--brand-desk-heading);
+}
+.rateChain ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.rateChain li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding-block: 3px;
+  font-size: var(--detail-size);
+}
+.rateChain li > span {
+  min-width: 0;
+  color: var(--muted);
+}
+.rateChain li small {
+  display: block;
+  font-size: var(--detail-size);
+}
+.rateChain li > b {
+  flex: none;
+  max-width: 56%;
+  text-align: end;
+  font-weight: 650;
+}
+.rateChain b.vacant {
+  color: var(--error);
+}
+.rateSheet label,
+.rateSheet .rateKinds {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.rateSheet :is(input:not([type="checkbox"]), select, textarea) {
+  width: 100%;
+  box-sizing: border-box;
+}
+.rateSheet .rateKinds {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.rateSheet .rateKinds legend {
+  padding: 0;
+}
+.rateSheet .rateKinds label {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  min-height: max(var(--small-control), var(--touch));
+}
+/* The whole line is the target; the box itself is small. */
+.frame.frame .rateSheet .rateKinds input[type="checkbox"] {
+  flex: none;
+  width: 20px;
+  min-width: 20px;
+  height: 20px;
+  min-height: 20px;
+  margin: 0;
+  accent-color: var(--brand-primary-text);
+}
+.rateSheet .rateDecides {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--detail-size);
+}
+.ratePair,
+.rateFrom,
+.rateActs {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+}
+.ratePair {
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+}
+.rateFrom {
+  margin: 0;
+}
+.rateFrom > div {
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--brand-desk-section);
+}
+.rateFrom dt {
+  color: var(--muted);
+  font-size: var(--detail-size);
+}
+.rateFrom dd {
+  margin: 0;
+  font-weight: 700;
+}
+.rateActs {
+  position: sticky;
+  bottom: 0;
+  padding-top: 6px;
+  background: var(--surface);
+  /* Covers the edge of the sheet below the buttons. */
+  box-shadow: 0 24px 0 var(--surface);
+}
+.frame .rateActs > button {
+  width: 100%;
+  margin: 0;
+}
+/* On a phone the approvals stand last, after the options. */
+@media (max-width: 699px) {
+  .rateGrid > .rateSide {
+    display: contents;
+  }
+  .rateChains {
+    order: 1;
+  }
+}
+@media (min-width: 700px) {
+  .rateGrid {
+    align-items: start;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

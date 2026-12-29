@@ -35,3 +35,7 @@
 | DOCCTRL | Document Controller |
 | DESIGN | Design Coordinator |
 | SUPERVISOR | Site Supervisor |
+| ESTMGR | Estimation Manager |
+| TDRMGR | Tender Manager |
+| TDREX | Tender Executive |
+| MD | Managing Director |

@@ -1,3 +1,4 @@
+import { matrix10 } from "../../../../seeds/base/approval-matrix-10.js";
 const pm = { code: "PM", role: "PM", label: "Project Manager" };
 const finance = { code: "FIN", role: "ACCMGR", label: "Finance" };
 const control = {
@@ -139,6 +140,8 @@ export const chains = {
   ENGG_RFI_ISSUE: [{"code": "DESIGN", "role": "DESIGN", "label": "Design Coordinator"}],
   ENGG_RFI_CLOSE: [{"code": "CM", "role": "CM", "label": "Construction Manager"}],
   STANDARD_PROJECT_NO_MONEY: [pm, noMoney, pd],
+  // Tenders and rate schedules. The rows of wf_definitions decide.
+  ...matrix10,
   FIN_MASTER: [
     {
       ...finance,

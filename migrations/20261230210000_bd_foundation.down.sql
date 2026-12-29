@@ -1,0 +1,47 @@
+DELETE FROM ui_navigation_entries WHERE id='/bd/settings/rate-schedules';
+UPDATE ui_navigation_entries SET group_name='Business Development' WHERE group_name='Tenders';
+DELETE FROM wf_definitions WHERE id IN ('SOR_EDITION:1','OWN_RATE:1','OH_PROFIT_PROFILE:1','TENDER_COSTING:1','TENDER_REQUIREMENTS:1','TDR_TENDER:1','TDR_BID_DECISION:1','TDR_SUBMISSION:1','TDR_EMD:1','TDR_AWARD:1','BD_CREDENTIAL:1','BD_LEAD:1','BD_OPPORTUNITY:1','BD_DIRECT_AWARD:1','BD_OPTION:1') AND created_by='migration' AND NOT EXISTS (SELECT 1 FROM wf_instances i WHERE i.definition_id=wf_definitions.id) AND NOT EXISTS (SELECT 1 FROM wf_activations a WHERE a.definition_id=wf_definitions.id);
+DELETE FROM core_feature_flags WHERE origin='20261230210000_bd_foundation';
+DELETE FROM iam_roles WHERE id IN ('ESTMGR','TDRMGR','TDREX','MD') AND NOT EXISTS (SELECT 1 FROM iam_assignments WHERE role_code=iam_roles.id);
+DROP TABLE IF EXISTS tdr_awards;
+DROP TABLE IF EXISTS tdr_negotiations;
+DROP TABLE IF EXISTS tdr_bid_results;
+DROP TABLE IF EXISTS tdr_competitors;
+DROP TABLE IF EXISTS tdr_submissions;
+DROP TABLE IF EXISTS tdr_emd;
+DROP TABLE IF EXISTS tdr_amendments;
+DROP TABLE IF EXISTS tdr_date_log;
+DROP TABLE IF EXISTS tdr_queries;
+DROP TABLE IF EXISTS tdr_addenda;
+DROP TABLE IF EXISTS tdr_bid_decisions;
+DROP TABLE IF EXISTS tdr_tender_credentials;
+DROP TABLE IF EXISTS tdr_eligibility;
+DROP TABLE IF EXISTS tdr_credentials;
+DROP TABLE IF EXISTS tdr_team_tasks;
+DROP TABLE IF EXISTS tdr_team;
+DROP TABLE IF EXISTS bd_interactions;
+DROP TABLE IF EXISTS tdr_tenders;
+DROP TABLE IF EXISTS bd_amendments;
+DROP TABLE IF EXISTS bd_stage_log;
+DROP TABLE IF EXISTS bd_contacts;
+DROP TABLE IF EXISTS bd_opportunities;
+DROP TABLE IF EXISTS bd_leads;
+DROP TABLE IF EXISTS bd_options;
+DROP TABLE IF EXISTS bd_changes;
+DROP TABLE IF EXISTS ra_ohp_lines;
+DROP TABLE IF EXISTS ra_ohp_profiles;
+DROP TABLE IF EXISTS ra_own_rates;
+DROP TABLE IF EXISTS ra_cost_indexes;
+-- Books of the project pages get their older words back. The names come from the authorities.
+UPDATE ra_sor_books SET authority_id=CASE authority_id WHEN 'STATE-PWD-TS' THEN 'Telangana PWD' WHEN 'STATE-PWD-AP' THEN 'Andhra Pradesh PWD' ELSE coalesce((SELECT CASE WHEN a.company_id IS NULL THEN a.code ELSE a.name END FROM ra_sor_authorities a WHERE a.id=ra_sor_books.authority_id),authority_id) END,
+ discipline=CASE discipline WHEN 'CIVIL' THEN 'Civil' WHEN 'ELECTRICAL' THEN 'Electrical' WHEN 'HORTICULTURE' THEN 'Horticulture' WHEN 'ROADS' THEN 'Roads and highways' ELSE discipline END,
+ book_kind=CASE authority WHEN 'CPWD' THEN 'CPWD DSR' WHEN 'STATE_PWD' THEN 'State PWD' WHEN 'CLIENT' THEN 'Client SOR' ELSE book_kind END;
+DROP INDEX IF EXISTS ra_sor_books_company_wide;
+DROP INDEX IF EXISTS ra_sor_books_file;
+ALTER TABLE ra_sor_books DROP COLUMN file_id;
+ALTER TABLE ra_sor_books DROP COLUMN source_note;
+ALTER TABLE ra_sor_books DROP COLUMN base_place;
+ALTER TABLE ra_sor_books DROP COLUMN company_wide;
+ALTER TABLE ra_sor_books DROP COLUMN authority;
+DROP TABLE IF EXISTS ra_disciplines;
+DROP TABLE IF EXISTS ra_sor_authorities;

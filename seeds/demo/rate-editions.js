@@ -1,12 +1,25 @@
+import { readAuthority, saveAuthority } from "../../src/server/modules/mdm/masters.js";
 import { saveEdition } from "../../src/server/modules/mdm/schedules.js";
 // Illustrative published schedules for the two training projects.
 export function seedEditions(g, p) {
   const lake = p === "LVR-A";
-  for (const [index, kind] of [
-    "CPWD DSR",
-    "State PWD",
-    "Client SOR",
-  ].entries()) {
+  if (
+    !g.s.one(
+      "SELECT 1 FROM ra_sor_authorities WHERE company_id=? AND code=?",
+      g.s.c,
+      "CLIENT-LDL",
+    )
+  )
+    saveAuthority(
+      g.s,
+      readAuthority(g.s, {
+        code: "LDL",
+        name: "Lakeview Developers",
+        kind: "CLIENT",
+        bookKinds: ["CLIENT_SOR"],
+      }),
+    );
+  for (const [index, kind] of ["SOR", "SOR", "CLIENT_SOR"].entries()) {
     const code = ["DSR", lake ? "TS-SOR" : "AP-SOR", "CLIENT"][index];
     if (
       g.s.one(
@@ -23,12 +36,13 @@ export function seedEditions(g, p) {
         projectId: p,
         authority_id: [
           "CPWD",
-          lake ? "Telangana PWD" : "Andhra Pradesh PWD",
-          lake ? "Lakeview" : "NH-44",
+          lake ? "STATE-PWD-TS" : "STATE-PWD-AP",
+          // The highway client works to the books of the Ministry.
+          lake ? g.s.c + ":CLIENT-LDL" : "MORTH",
         ][index],
         book_kind: kind,
         code,
-        discipline: lake ? "Civil" : "Roads and highways",
+        discipline: lake ? "CIVIL" : "ROADS",
         state_code: lake ? "TS" : "AP",
         region_label: lake ? "Hyderabad" : "Andhra Pradesh",
         year_label: "2026–27",

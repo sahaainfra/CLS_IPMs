@@ -217,7 +217,7 @@ export function builder(g, id, b, action, key) {
     p,
   );
   const sor = s.all(
-    "SELECT i.id,i.code,i.unit,i.rate_paise,b.code edition,b.year_label year,b.state_code FROM ra_sor_items i JOIN ra_sor_books b ON i.book_id=b.id WHERE i.company_id=? AND i.project_id=? AND i.deleted_at IS NULL AND b.deleted_at IS NULL AND b.state='APPROVED'",
+    "SELECT i.id,i.code,i.unit,i.rate_paise,b.code edition,b.year_label year,b.state_code FROM ra_sor_items i JOIN ra_sor_books b ON i.book_id=b.id WHERE i.company_id=? AND i.project_id=? AND i.deleted_at IS NULL AND b.deleted_at IS NULL AND b.company_wide=0 AND b.state='APPROVED'",
     s.c,
     p,
   );

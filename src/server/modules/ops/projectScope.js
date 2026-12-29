@@ -103,6 +103,8 @@ export const scope = {
 
   // `key` is a second column that project rows may hold in place of the id.
   bud_reason_codes: shared({ key: "code" }),
+  ra_sor_authorities: shared(),
+  ra_disciplines: shared({ key: "code" }),
   core_companies: shared({ all: true }),
   core_migrations: shared({ all: true }),
   core_number_counters: shared(),
@@ -128,7 +130,11 @@ export const scope = {
   ),
   ...list(
     "company",
-    `core_word_changes core_word_editors core_word_reviews core_word_options
+    `ra_cost_indexes ra_own_rates ra_ohp_profiles ra_ohp_lines bd_options bd_changes
+     bd_leads bd_opportunities bd_contacts bd_interactions bd_stage_log bd_amendments
+     tdr_tenders tdr_team tdr_team_tasks tdr_eligibility tdr_bid_decisions tdr_addenda tdr_queries tdr_date_log tdr_amendments
+     tdr_emd tdr_submissions tdr_bid_results tdr_competitors tdr_negotiations tdr_awards tdr_credentials tdr_tender_credentials
+     core_word_changes core_word_editors core_word_reviews core_word_options
      core_audit core_audit_chain core_audit_checks core_company_holidays core_company_profile core_feature_flags
      core_file_uploads core_holiday_sources core_pincodes core_print_settings qa_formats core_signoff_chains
      core_signoff_versions core_state_holidays core_states core_work_weeks est_settings iam_policy iam_profiles

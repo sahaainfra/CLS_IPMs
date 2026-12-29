@@ -25,13 +25,13 @@ const sign = (api, r, extra = {}, status = 200, project = "all") =>
     },
     status,
   );
-test("cost heads and codes: 6 heads, 19 codes and the three names", async () => {
+test("cost heads and codes: 6 heads, 20 codes and the three names", async () => {
   const naveen = await login("naveen.k"),
     r = await get(naveen, "cost-codes");
   assert.equal(new Set(r.rows.map((x) => x.head)).size, 6);
-  assert.equal(r.rows.filter((x) => x.code).length, 19);
+  assert.equal(r.rows.filter((x) => x.code).length, 20);
   assert.equal(r.totals.head, "6 heads");
-  assert.equal(r.totals.code, "19 codes");
+  assert.equal(r.totals.code, "20 codes");
   const done = await sign(naveen, r);
   assert.deepEqual(
     done.signOff.map((x) => [x.role, x.name]),

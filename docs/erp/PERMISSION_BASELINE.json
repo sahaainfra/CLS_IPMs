@@ -32,7 +32,11 @@
     "PLANTMGR",
     "EST",
     "ITADMIN",
-    "SUPERADMIN"
+    "SUPERADMIN",
+    "ESTMGR",
+    "TDRMGR",
+    "TDREX",
+    "MD"
   ],
   "iam.session.end": [
     "DOCCTRL", "DESIGN", "SUPERVISOR",
@@ -67,7 +71,11 @@
     "PLANTMGR",
     "EST",
     "ITADMIN",
-    "SUPERADMIN"
+    "SUPERADMIN",
+    "ESTMGR",
+    "TDRMGR",
+    "TDREX",
+    "MD"
   ],
   "iam.factor.manage": [
     "DOCCTRL", "DESIGN", "SUPERVISOR",
@@ -102,7 +110,11 @@
     "PLANTMGR",
     "EST",
     "ITADMIN",
-    "SUPERADMIN"
+    "SUPERADMIN",
+    "ESTMGR",
+    "TDRMGR",
+    "TDREX",
+    "MD"
   ],
   "iam.password.change": [
     "DOCCTRL", "DESIGN", "SUPERVISOR",
@@ -137,7 +149,11 @@
     "PLANTMGR",
     "EST",
     "ITADMIN",
-    "SUPERADMIN"
+    "SUPERADMIN",
+    "ESTMGR",
+    "TDRMGR",
+    "TDREX",
+    "MD"
   ],
   "proj.baseline_pack.edit": ["PCMGR", "COMMGR"],
   "proj.boq.import": ["EST", "QS", "PCMGR", "COMMGR"],
@@ -324,7 +340,11 @@
     "PLANTMGR",
     "EST",
     "ITADMIN",
-    "SUPERADMIN"
+    "SUPERADMIN",
+    "ESTMGR",
+    "TDRMGR",
+    "TDREX",
+    "MD"
   ],
   "core.company_holiday.declare": ["HRMGR"],
   "core.theme.edit": ["ITADM", "ITADMIN", "SYSADM"],
@@ -333,7 +353,7 @@
   "core.words.approve": ["ITADM", "ITADMIN", "SYSADM", "DIR"],
   "core.formats.view": ["SYSADM", "DIR", "PROCMGR", "COMMGR", "ACCMGR", "HRMGR"],
   "core.formats.edit": ["SYSADM"],
-  "core.signature.own": ["DOCCTRL", "DESIGN", "SUPERVISOR", "PLANTOP", "FOREMAN", "DIR", "CFO", "ACCMGR", "PROCMGR", "COMMGR", "HRMGR", "QCMGR", "PCMGR", "PD", "PM", "CM", "SE", "PMSUP", "SK", "SACC", "QCE", "HSEE", "ACC", "PCE", "PLAN", "PAY", "QS", "FINEX", "PROCIC", "MDSTEW", "SYSADM", "ITADM", "BPIC", "PLANTMGR", "EST", "ITADMIN", "SUPERADMIN"],
+  "core.signature.own": ["DOCCTRL", "DESIGN", "SUPERVISOR", "PLANTOP", "FOREMAN", "DIR", "CFO", "ACCMGR", "PROCMGR", "COMMGR", "HRMGR", "QCMGR", "PCMGR", "PD", "PM", "CM", "SE", "PMSUP", "SK", "SACC", "QCE", "HSEE", "ACC", "PCE", "PLAN", "PAY", "QS", "FINEX", "PROCIC", "MDSTEW", "SYSADM", "ITADM", "BPIC", "PLANTMGR", "EST", "ITADMIN", "SUPERADMIN", "ESTMGR", "TDRMGR", "TDREX", "MD"],
   "core.signature.admin": ["SYSADM"],
   "core.settings.view": [
     "SYSADM",
@@ -407,7 +427,11 @@
     "PLANTMGR",
     "EST",
     "ITADMIN",
-    "SUPERADMIN"
+    "SUPERADMIN",
+    "ESTMGR",
+    "TDRMGR",
+    "TDREX",
+    "MD"
   ],
   "workflow.protocol.submit": [
     "DOCCTRL", "DESIGN", "SUPERVISOR",
@@ -443,7 +467,11 @@
     "PLANTMGR",
     "EST",
     "ITADMIN",
-    "SUPERADMIN"
+    "SUPERADMIN",
+    "ESTMGR",
+    "TDRMGR",
+    "TDREX",
+    "MD"
   ],
   "workflow.protocol.act": [
     "DOCCTRL", "DESIGN", "SUPERVISOR",
@@ -479,7 +507,11 @@
     "PLANTMGR",
     "EST",
     "ITADMIN",
-    "SUPERADMIN"
+    "SUPERADMIN",
+    "ESTMGR",
+    "TDRMGR",
+    "TDREX",
+    "MD"
   ],
   "workflow.definition.manage": [
     "SYSADM"
@@ -517,7 +549,11 @@
     "PLANTMGR",
     "EST",
     "ITADMIN",
-    "SUPERADMIN"
+    "SUPERADMIN",
+    "ESTMGR",
+    "TDRMGR",
+    "TDREX",
+    "MD"
   ],
   "core.revision.create": [
     "DOCCTRL", "DESIGN", "SUPERVISOR",
@@ -552,7 +588,11 @@
     "PLANTMGR",
     "EST",
     "ITADMIN",
-    "SUPERADMIN"
+    "SUPERADMIN",
+    "ESTMGR",
+    "TDRMGR",
+    "TDREX",
+    "MD"
   ],
   "core.file.view": [
     "DOCCTRL", "DESIGN", "SUPERVISOR",
@@ -588,7 +628,11 @@
     "PLANTMGR",
     "EST",
     "ITADMIN",
-    "SUPERADMIN"
+    "SUPERADMIN",
+    "ESTMGR",
+    "TDRMGR",
+    "TDREX",
+    "MD"
   ],
   "core.file.attach": [
     "DOCCTRL", "DESIGN", "SUPERVISOR",
@@ -624,7 +668,11 @@
     "PLANTMGR",
     "EST",
     "ITADMIN",
-    "SUPERADMIN"
+    "SUPERADMIN",
+    "ESTMGR",
+    "TDRMGR",
+    "TDREX",
+    "MD"
   ],
   "ui.profile.team.view": [
     "PM",
@@ -702,7 +750,11 @@
     "PLANTMGR",
     "EST",
     "ITADMIN",
-    "SUPERADMIN"
+    "SUPERADMIN",
+    "ESTMGR",
+    "TDRMGR",
+    "TDREX",
+    "MD"
   ],
   "proj.project.amend": ["PCMGR","PD","COMMGR"],
   "proj.project.transition": ["PCMGR","PM","PD"],
@@ -718,13 +770,13 @@
   "pay.report.bank": ["PAY", "HRMGR", "ACCMGR", "DIR"],
   "pay.report.statutory": ["PAY", "HRMGR", "ACCMGR", "DIR"],
   "mdm.item.migrate": ["MDSTEW", "ACCMGR", "CFO"],
-  "mdm.analyse.edit": ["EST", "MDSTEW"],
-  "mdm.analyse.submit": ["EST","MDSTEW"],
-  "mdm.analyse.amend": ["EST","MDSTEW"],
+  "mdm.analyse.edit": ["EST", "MDSTEW", "ESTMGR"],
+  "mdm.analyse.submit": ["EST","MDSTEW", "ESTMGR"],
+  "mdm.analyse.amend": ["EST","MDSTEW", "ESTMGR"],
   "mdm.rate.edit": ["EST","MDSTEW"],
   "est.bid.edit": ["DIR"],
   "est.settings.edit": ["COMMGR"],
-  "mdm.analyse.view": ["EST","COMMGR","MDSTEW", "ACCMGR", "CFO", "PM", "PD", "DIR"],
+  "mdm.analyse.view": ["EST","COMMGR","MDSTEW", "ACCMGR", "CFO", "PM", "PD", "DIR", "ESTMGR", "TDRMGR", "TDREX", "MD"],
   "mdm.partner.edit": ["MDSTEW", "ACCMGR", "CFO"],
   "mdm.partner.queue": ["MDSTEW", "ACCMGR", "CFO"],
   "mdm.register.view": ["MDSTEW", "ITADM", "ACCMGR", "CFO", "DIR"],
@@ -778,15 +830,15 @@
   ],
   "rmc.register.view": ["BPIC","PLANTMGR","PM","PD","DIR","PLAN","PMSUP"],
   "rmc.batch.view": ["BPIC","PLANTMGR","PM","PD","DIR","PLAN","PMSUP"],
-  "est.rate.view": ["EST","COMMGR","BPIC","PLANTMGR","PM","PD","DIR","ACCMGR"],
-  "est.estimate.view": ["EST","COMMGR","PM","PD","DIR"],
-  "est.estimate.cost": ["EST","COMMGR","PD","DIR"],
-  "est.estimate.import": ["EST"],
-  "est.takeoff.view": ["EST", "COMMGR", "PM", "PD", "DIR"],
-  "est.bb.view": ["EST", "COMMGR", "PM", "PD", "DIR"],
-  "est.review.view": ["EST", "COMMGR", "PM", "PD", "DIR"],
-  "est.review.perform": ["EST", "COMMGR"],
-  "est.estimate.edit": ["EST"],
+  "est.rate.view": ["EST","COMMGR","BPIC","PLANTMGR","PM","PD","DIR","ACCMGR", "ESTMGR", "TDRMGR"],
+  "est.estimate.view": ["EST","COMMGR","PM","PD","DIR", "ESTMGR", "TDRMGR"],
+  "est.estimate.cost": ["EST","COMMGR","PD","DIR", "ESTMGR", "TDRMGR"],
+  "est.estimate.import": ["EST", "ESTMGR"],
+  "est.takeoff.view": ["EST", "COMMGR", "PM", "PD", "DIR", "ESTMGR", "TDRMGR"],
+  "est.bb.view": ["EST", "COMMGR", "PM", "PD", "DIR", "ESTMGR", "TDRMGR"],
+  "est.review.view": ["EST", "COMMGR", "PM", "PD", "DIR", "ESTMGR", "TDRMGR"],
+  "est.review.perform": ["EST", "COMMGR", "ESTMGR"],
+  "est.estimate.edit": ["EST", "ESTMGR"],
   "rmc.consumption.view": ["BPIC", "PLANTMGR", "PM", "PD", "DIR", "PLAN", "PMSUP"],
   "rmc.requisition.view": ["BPIC", "PLANTMGR", "PM", "PD", "DIR", "PLAN", "PMSUP", "SE", "QCE"],
   "rmc.ticket.view": ["BPIC", "PLANTMGR", "PM", "PD", "DIR", "PLAN", "PMSUP", "SE", "QCE"],
@@ -799,7 +851,8 @@
     "BPIC"
   ],
   "est.estimate.create": [
-    "EST"
+    "EST",
+    "ESTMGR"
   ],
   "ctr.contract.create": [
     "COMMGR"
@@ -1026,7 +1079,11 @@
     "PLANTMGR",
     "EST",
     "ITADMIN",
-    "SUPERADMIN"
+    "SUPERADMIN",
+    "ESTMGR",
+    "TDRMGR",
+    "TDREX",
+    "MD"
   ],
   "iam.requisition.raise": [
     "PM",
@@ -1084,5 +1141,38 @@
     "ITADMIN",
     "SUPERADMIN",
     "DIR"
-  ]
+  ],
+  "bd.lead.view": ["TDREX", "TDRMGR", "COMMGR", "DIR", "MD"],
+  "bd.lead.create": ["TDREX", "TDRMGR", "COMMGR"],
+  "bd.lead.edit": ["TDREX", "TDRMGR", "COMMGR"],
+  "bd.lead.submit": ["TDREX", "TDRMGR", "COMMGR"],
+  "bd.opportunity.view": ["TDREX", "TDRMGR", "COMMGR", "DIR", "MD"],
+  "bd.opportunity.create": ["TDREX", "TDRMGR", "COMMGR"],
+  "bd.opportunity.edit": ["TDREX", "TDRMGR", "COMMGR"],
+  "bd.opportunity.submit": ["TDREX", "TDRMGR", "COMMGR"],
+  "bd.client.view": ["TDREX", "TDRMGR", "COMMGR", "EST", "ESTMGR", "DIR", "MD"],
+  "bd.contact.manage": ["TDREX", "TDRMGR", "COMMGR"],
+  "bd.tender.view": ["TDREX", "TDRMGR", "COMMGR", "EST", "ESTMGR", "CFO", "DIR", "MD"],
+  "bd.tender.create": ["TDREX", "TDRMGR", "COMMGR"],
+  "bd.tender.edit": ["TDREX", "TDRMGR", "COMMGR"],
+  "bd.tender.submit": ["TDREX", "TDRMGR", "COMMGR"],
+  "bd.tender.ready": ["TDRMGR", "COMMGR"],
+  "bd.tender.cancel": ["TDRMGR", "COMMGR", "DIR"],
+  "bd.tender.amend": ["TDREX", "TDRMGR", "COMMGR"],
+  "bd.tender.print": ["TDREX", "TDRMGR", "COMMGR", "EST", "ESTMGR", "CFO", "DIR", "MD"],
+  "bd.tender.export": ["TDREX", "TDRMGR", "COMMGR", "EST", "ESTMGR", "CFO", "DIR", "MD"],
+  "bd.tender.import": ["TDREX", "TDRMGR"],
+  "bd.tender.manage": ["TDRMGR", "COMMGR", "DIR", "MD"],
+  "bd.bid_decision.view": ["TDREX", "TDRMGR", "COMMGR", "DIR", "MD"],
+  "bd.bid_decision.create": ["TDRMGR", "COMMGR"],
+  "bd.emd.view": ["TDREX", "TDRMGR", "COMMGR", "ACC", "ACCMGR", "CFO", "DIR", "MD"],
+  "bd.emd.instrument": ["ACC", "ACCMGR", "TDRMGR"],
+  "bd.emd.view_all": ["TDRMGR", "COMMGR", "ACCMGR", "CFO", "DIR", "MD"],
+  "bd.submission.view": ["TDREX", "TDRMGR", "COMMGR", "DIR", "MD"],
+  "bd.award.view": ["TDREX", "TDRMGR", "COMMGR", "ACCMGR", "CFO", "DIR", "MD"],
+  "bd.credential.view": ["TDREX", "TDRMGR", "COMMGR", "EST", "ESTMGR", "DIR", "MD"],
+  "bd.credential.manage": ["TDREX", "TDRMGR"],
+  "bd.forecast.view": ["TDRMGR", "COMMGR", "CFO", "DIR", "MD"],
+  "bd.settings.manage": ["ESTMGR", "TDRMGR", "COMMGR", "DIR"],
+  "bd.option.create": ["ESTMGR", "TDRMGR", "COMMGR", "DIR"]
 }

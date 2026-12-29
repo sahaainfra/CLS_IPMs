@@ -23,7 +23,7 @@ const propose = async (who, items, status = 202) =>
 test("usage counts match the budgets in force", async () => {
   const get = await login("naveen.k"),
     { rows, defaults, counts } = await get("fin/cost-codes?withUsage=true");
-  assert.deepEqual(counts, { heads: 6, codes: 19 });
+  assert.deepEqual(counts, { heads: 6, codes: 20 });
   const inForce = db
     .prepare(
       `SELECT l.cost_code code,l.project_id project,count(*) n FROM bud_lines l JOIN bud_documents d ON d.id=l.budget_id

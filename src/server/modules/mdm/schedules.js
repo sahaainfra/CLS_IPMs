@@ -4,13 +4,9 @@ import { store } from "../updates/store.js";
 import { check, valid } from "../eng/validators.js";
 import { date } from "../hr/validators.js";
 import { rateGate, rateScope } from "./rates.js";
-const disciplines = [
-  "Civil",
-  "Electrical",
-  "Horticulture",
-  "Roads and highways",
-];
-const kinds = ["CPWD DSR", "State PWD", "Client SOR"];
+import { authorities, disciplines } from "./masters.js";
+import { bookKinds } from "../../../shared/rateSchedules.js";
+const kinds = Object.entries(bookKinds).map(([code, name]) => ({ code, name }));
 const edit = (a, p) => can(a, "mdm.analyse.edit", { projectId: p });
 export function scheduleResolver(deps) {
   return {
@@ -50,7 +46,7 @@ export function scheduleResolver(deps) {
     },
   };
 }
-function items(s, book) {
+export function items(s, book) {
   return s.all(
     "SELECT code,chapter_id,level,full_description,unit,rate_paise FROM ra_sor_items WHERE company_id=? AND project_id=? AND book_id=? AND deleted_at IS NULL ORDER BY code",
     s.c,
@@ -59,16 +55,27 @@ function items(s, book) {
   );
 }
 export function schedules(deps, a, q, id) {
-  const { s, projects } = rateScope(deps, a, q);
+  const { s, projects } = rateScope(deps, a, q),
+    publishers = authorities(s),
+    works = disciplines(s),
+    nameOf = (list, code, key = "code") =>
+      list.find((x) => x[key] === code)?.name ?? code;
+  // The schedules of the whole company have their own list (ERP-361).
   const rows = projects.flatMap((p) =>
     s.all(
-      "SELECT b.*, (SELECT count(*) FROM ra_sor_items i WHERE i.company_id=b.company_id AND i.project_id=b.project_id AND i.book_id=b.id AND i.deleted_at IS NULL) AS itemCount FROM ra_sor_books b WHERE b.company_id=? AND b.project_id=? AND b.deleted_at IS NULL ORDER BY b.effective_from DESC,b.code",
+      "SELECT b.*, (SELECT count(*) FROM ra_sor_items i WHERE i.company_id=b.company_id AND i.project_id=b.project_id AND i.book_id=b.id AND i.deleted_at IS NULL) AS itemCount FROM ra_sor_books b WHERE b.company_id=? AND b.project_id=? AND b.company_wide=0 AND b.deleted_at IS NULL ORDER BY b.effective_from DESC,b.code",
       s.c,
       p.code,
-    ),
+    ).map((b) => ({
+      ...b,
+      authorityName: nameOf(publishers, b.authority_id, "id"),
+      disciplineName: nameOf(works, b.discipline),
+      kindName: bookKinds[b.book_kind] ?? b.book_kind,
+    })),
   );
   const options = {
-    disciplines,
+    authorities: publishers,
+    disciplines: works,
     kinds,
     projects: projects.filter((p) => edit(a, p.code)),
   };
@@ -99,14 +106,8 @@ export function schedules(deps, a, q, id) {
     ),
   };
 }
-export function saveEdition(g, b, state) {
-  const { s } = g,
-    p = b.projectId;
-  check(
-    edit(g.actor, p) && g.projects.some((r) => r.code === p),
-    403,
-    "Edition permission required",
-  );
+// The facts and items of an edition, checked against the masters.
+export function readEdition(s, b, most = 500) {
   const {
     authority_id,
     code,
@@ -119,11 +120,12 @@ export function saveEdition(g, b, state) {
     effective_to,
   } = b;
   check(
-    [authority_id, code, year_label, region_label].every(valid) &&
+    authorities(s).some((x) => x.id === authority_id) &&
+      disciplines(s).some((x) => x.code === discipline) &&
+      [code, year_label, region_label].every(valid) &&
       code.length <= 40 &&
       year_label.length <= 40 &&
-      kinds.includes(book_kind) &&
-      disciplines.includes(discipline) &&
+      Object.hasOwn(bookKinds, book_kind ?? "") &&
       (!state_code || valid(state_code)) &&
       date(effective_from) &&
       (!effective_to || (date(effective_to) && effective_to >= effective_from)),
@@ -131,9 +133,9 @@ export function saveEdition(g, b, state) {
     "Check edition details and dates",
   );
   check(
-    Array.isArray(b.items) && b.items.length > 0 && b.items.length <= 500,
+    Array.isArray(b.items) && b.items.length > 0 && b.items.length <= most,
     422,
-    "Include 1 to 500 items",
+    "Include 1 to " + most + " items",
   );
   const seen = new Set();
   const lines = b.items.map((i) => {
@@ -166,19 +168,32 @@ export function saveEdition(g, b, state) {
       rate_paise: i.rate_paise,
     };
   });
-  const fields = {
-    project_id: p,
-    authority_id: authority_id.trim(),
-    code: code.trim().toUpperCase(),
-    year_label: year_label.trim(),
-    book_kind,
-    discipline,
-    region_label: region_label.trim(),
-    state_code: state_code || null,
-    effective_from,
-    effective_to: effective_to || null,
-    state,
+  return {
+    lines,
+    fields: {
+      // The older fixed list of publishers is kept for the older books only.
+      authority: "OTHER",
+      authority_id,
+      code: code.trim().toUpperCase(),
+      year_label: year_label.trim(),
+      book_kind,
+      discipline,
+      region_label: region_label.trim(),
+      state_code: state_code || null,
+      effective_from,
+      effective_to: effective_to || null,
+    },
   };
+}
+export function saveEdition(g, b, state) {
+  const { s } = g,
+    p = b.projectId;
+  check(
+    edit(g.actor, p) && g.projects.some((r) => r.code === p),
+    403,
+    "Edition permission required",
+  );
+  const { fields, lines } = readEdition(s, b);
   check(
     !s.one(
       "SELECT id FROM ra_sor_books WHERE company_id=? AND project_id=? AND authority_id=? AND code=? AND year_label=?",
@@ -191,7 +206,7 @@ export function saveEdition(g, b, state) {
     409,
     "Edition already exists",
   );
-  const id = s.save("ra_sor_books", fields);
+  const id = s.save("ra_sor_books", { ...fields, project_id: p, state });
   for (const line of lines)
     s.save("ra_sor_items", { ...line, project_id: p, book_id: id });
   return id;

@@ -55,7 +55,7 @@
   "ESI wage": {"en": "ESI wage", "te": "ESI కూలి", "hi": "ESI की मज़दूरी", "state": "new"},
   "Earning": {"en": "Earning", "te": "ఆదాయం", "hi": "कमाई", "state": "new"},
   "Earnings": {"en": "Earnings", "te": "ఆదాయం", "hi": "कमाई", "state": "new"},
-  "Edition": {"en": "Edition", "te": "ఎడిషన్", "hi": "एडिशन", "state": "new"},
+  "Edition": {"en": "Edition", "term": "bd.edition", "state": "new"},
   "Effective to": {"en": "Effective to", "te": "ముగింపు తేదీ", "hi": "कब तक लागू", "state": "new"},
   "Electrical": {"en": "Electrical", "te": "ఎలక్ట్రికల్", "hi": "बिजली", "state": "new"},
   "Enter only the last four digits. Two reviewers must approve.": {"en": "Enter only the last four digits. Two reviewers must approve.", "te": "చివరి నాలుగు అంకెలే ఇవ్వండి. ఇద్దరు అప్రూవ్ చేయాలి.", "hi": "सिर्फ़ आख़िरी चार अंक भरें। दो लोगों की मंज़ूरी चाहिए।", "state": "new"},

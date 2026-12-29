@@ -91,6 +91,10 @@ The API checks the IAM flag on sign-in and on authenticated IAM requests. Root a
 | ff.engg.p1807 | Drawings approvals and history | OFF | ON | ON | ON | OFF | OFF |
 | ff.engg.p1808 | Drawings reports | OFF | ON | ON | ON | OFF | OFF |
 | ff.engg.p1809 | Drawings, the whole step checked | OFF | ON | ON | ON | OFF | OFF |
+| ff.bd.p0801 | Tenders: leads, opportunities and contacts | OFF | ON | ON | ON | OFF | OFF |
+| ff.bd.p0802 | Tenders: the tender record, its team and credentials | OFF | ON | ON | ON | OFF | OFF |
+| ff.bd.p0803 | Tenders: earnest money, submission, results and awards | OFF | ON | ON | ON | OFF | OFF |
+| ff.bd.p0850 | Rate setup: authorities, disciplines, options and approvals of tenders and rate schedules | OFF | ON | ON | ON | OFF | OFF |
 | ff.fin.p2302 | Posting rules | OFF | ON | ON | ON | OFF | OFF |
 | ff.mdm.p0606 | Schedule editions, analysis list and record, rate impact | OFF | ON | ON | ON | OFF | OFF |
 | ff.mdm.p0603 | Item Master home, requests, catalogues, migration, rates, partners and approvals | OFF | ON | ON | ON | OFF | OFF |

@@ -201,6 +201,7 @@ export const headRows = [
   ["5.11", "Closing costs"],
   ["6", "Head office"],
   ["6.1", "Administration"],
+  ["6.2", "Tendering"],
 ].map(([code, name]) => ({
   code,
   name,
@@ -226,6 +227,8 @@ export const costCodeRows = [
   ["SOH-EST", "Site establishment", "5.2", "560004"],
   ["SOH-UTIL", "Site electricity and water", "5.3", "560004"],
   ["HOH-ADMIN", "Head office administration", "6.1", "560005"],
+  // Running cost of the Tendering department: staff, fees, documents, visits, bank charges.
+  ["SOH-TDR", "Tendering", "6.2", "560005"],
 ].map(([code, name, head, account]) => ({
   code,
   name,
