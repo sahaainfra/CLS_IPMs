@@ -144,7 +144,7 @@ Check `can(actor, key, { projectId })` in `src/server/platform/authz/index.js`. 
 | iam.session.end | DIR, CFO, ACCMGR, PROCMGR, COMMGR, HRMGR, QCMGR, PCMGR, PD, PM, CM, SE, PMSUP, SK, SACC, QCE, HSEE, ACC, PCE, PLAN, PAY, QS, FINEX, PROCIC, MDSTEW, SYSADM, ITADM, BPIC, PLANTMGR, EST, ITADMIN, SUPERADMIN | Current |
 | iam.session.view | DIR, CFO, ACCMGR, PROCMGR, COMMGR, HRMGR, QCMGR, PCMGR, PD, PM, CM, SE, PMSUP, SK, SACC, QCE, HSEE, ACC, PCE, PLAN, PAY, QS, FINEX, PROCIC, MDSTEW, SYSADM, ITADM, BPIC, PLANTMGR, EST, ITADMIN, SUPERADMIN | Current |
 | iam.user.view | ITADM | Current |
-| inv.home.view | SK, SE, BPIC, PMSUP, PROCIC, PROCMGR, PM, ACCMGR, PD, DIR, PCMGR, PLAN, SACC | Current |
+| inv.home.view | SK, SE, BPIC, PMSUP, PROCIC, PROCMGR, PM, ACCMGR, PD, DIR, PCMGR, PLAN, SACC, SUPERVISOR | Current |
 | inv.store.edit | SK | Current |
 | inv.opening.import | SK | Current |
 | inv.grn.view | SK, SE, QCE, QCMGR, PROCIC, PROCMGR, PM, ACCMGR, PD, DIR, PCMGR, PLAN | Current |
@@ -152,7 +152,7 @@ Check `can(actor, key, { projectId })` in `src/server/platform/authz/index.js`. 
 | inv.grn.link_order | PROCIC, PROCMGR | Current |
 | inv.quality_hold.edit | PM, PD | Current |
 | inv.needs_test.edit | QCMGR | Current |
-| inv.req.create | SE, SK | Reserved |
+| inv.req.create | SE, SK, SUPERVISOR | Reserved |
 | inv.req.allocate | SK | Reserved |
 | inv.issue.create | SK | Reserved |
 | inv.return.create | SE, SK | Reserved |
@@ -892,3 +892,11 @@ Accounts: use `src/server/modules/fin/`. Read an option with `optionValue(s, "fi
 | /finance/postings | ff.fin.p2318 | fin.posting.view; to post again and to replay fin.posting.create |
 
 The prompts say `gl.js`, `posting.js`, `EVENTS`, `fin_posting_rules` with versions. Here: `journals.js` is the only writer of `fin_journals` and `fin_journal_lines` (`writeJournal`, `reverseJournal`, `journalOf`, `balanceOf`, `closedPeriod`, `registerPeriodLock`), `engine.js` posts the queue (`postWaiting`, `repost`), `posting/registry.js` holds the events (`definePostingEvent`, `awaitPostingEvent`, `definePostingCheck`), and each module registers its own in `src/server/modules/<module>/posting-events.js`, listed in `fin/posting/all.js`. A rule is a finance master (`POSTING_RULE`), its versions are the revisions of that master. The first rules are in `fin/posting/defaults.js`. A journal tells the other modules with the event `fin.journal.posted`. `inv.transfer.posted` of the prompt is `inv.transfer.dispatched` here, `pay.wage_run.approved` is `pay.wages.approved`, `pay.wage_run.paid` is `pay.payment.approved`, `pay.fnf.approved` is `pay.settlement.approved`, `plant.hire_bill.approved` is `plant.hire.approved`, `plant.repair.approved` is `plant.service_bill.approved`, `proj.advance.received` and `proj.milestone.withheld` stand for the opening advances and withheld money of a project.
+
+### Material from the work desk (ERP-093)
+
+| Page | Gate | Permission |
+| --- | --- | --- |
+| /site/requisitions, the work desk at its Requests | ff.site.p1904 and the option `site.opt.desk_requisition` | site.desk.view; to ask `inv.req.create` |
+
+Requisitions from the desk: the paper is in `inv_requisitions` with `source_work_item_id`, and nowhere in Site work. Only `askMaterial` of `src/server/modules/site/requisitions.js` sets it; it calls `createRequisition` of Stores. The elements of a line are in `inv_requisition_elements`, written by the same call. `coverage.js` answers the planning (`coverageOf`), holds the norm of an activity (`normsOf`), used against allowed (`materialUse`), and the place for the module that takes concrete (`registerConcreteDesk`, for ERP-105). The prompt says `inv.requisition.create`; the right here is `inv.req.create`. Listen to `inv.requisition.moved` (only for requisitions of the desk) and `inv.issue.acknowledged`.

@@ -11,3 +11,14 @@ for (const name of [
   "inv.reconciliation.approved",
 ])
   defineEvent(name, { module: "inv", fields: ["projectId", "docNo"] });
+// The steps of a requisition that the work desk asked for. step: RAISED, ALLOCATED,
+// or the state that the requisition has now.
+defineEvent("inv.requisition.moved", {
+  module: "inv",
+  fields: ["projectId", "docId", "docNo", "workItemId", "step"],
+});
+// The receiver confirmed the material of a slip.
+defineEvent("inv.issue.acknowledged", {
+  module: "inv",
+  fields: ["projectId", "docId", "docNo"],
+});

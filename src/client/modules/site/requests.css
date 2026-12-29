@@ -1,0 +1,216 @@
+/* The request for material and its steps. Cards, rows and forms come from
+   siteOptions.css and workDesk.css; sizes from src/client/platform/layout.css. */
+.askCard {
+  container-type: inline-size;
+  display: grid;
+  gap: 6px;
+  padding: 4px 0 10px;
+}
+.askCard + .askCard,
+.askUse + .askCard {
+  border-top: 1px solid var(--edge);
+}
+.askCard .siteHead > .siteState {
+  max-width: 55%;
+  white-space: normal;
+}
+.askLines,
+.askForm ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.askLines > li,
+.askUse > div {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px;
+}
+.askLines > li > :first-child,
+.askUse > div > :first-child,
+.askSlip > :first-child {
+  flex: 1;
+}
+.askLines > li > b,
+.askSum {
+  flex: none;
+  text-align: end;
+}
+.askCard small,
+.askUse small,
+.askForm small {
+  display: block;
+  color: var(--muted);
+  font-weight: 400;
+}
+.askCard small.siteGap,
+.askUse small.siteGap,
+.askForm small.siteGap {
+  color: var(--error);
+}
+/* ---------- the five steps: under each other, side by side where the card is wide ---------- */
+.askSteps {
+  list-style: none;
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 4px 6px;
+}
+.askSteps > li {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr) minmax(0, 1.2fr);
+  align-items: center;
+  gap: 8px;
+  min-height: 28px;
+  color: var(--muted);
+}
+.askSteps b {
+  font-weight: 600;
+}
+.askSteps small {
+  text-align: end;
+}
+.askDot {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  font-size: var(--detail-size);
+  background: var(--surface);
+}
+.askSteps > [data-done] {
+  color: var(--ink);
+}
+.askSteps > [data-done] > .askDot {
+  color: var(--good);
+  border-color: var(--good);
+  background: color-mix(in srgb, var(--good) 9%, var(--surface));
+}
+.askSteps > [aria-current] {
+  color: var(--ink);
+}
+.askSteps > [aria-current] > .askDot {
+  color: var(--brand-desk-action);
+  border-color: var(--brand-desk-action);
+  background: var(--brand-desk-section);
+}
+@container (min-width: 760px) {
+  .askSteps {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .askSteps > li {
+    grid-template-columns: 22px minmax(0, 1fr);
+    align-content: start;
+    align-items: start;
+    gap: 2px 6px;
+  }
+  .askSteps small {
+    grid-column: 2;
+    text-align: start;
+  }
+}
+/* ---------- the slip at the work front ---------- */
+.askSlip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0 6px;
+  padding: 8px 10px;
+  border-radius: 9px;
+  background: var(--brand-desk-section);
+}
+.askSlip > :first-child {
+  flex: 1 1 160px;
+}
+.askFoot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 0 6px;
+}
+.askFoot > small {
+  flex: 1 1 180px;
+}
+.frame.frame :is(.askSlip, .askFoot, .askLine, .askLeft) button:not(.primary, .workRow) {
+  --target-margin: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 0;
+  padding-inline: 12px;
+  border-radius: 9px;
+  font-weight: 650;
+  color: var(--brand-desk-action);
+  border-color: var(--brand-desk-icon-edge);
+  background-color: var(--surface);
+}
+.frame.frame .askSlip button.primary {
+  --target-margin: 0;
+  margin: 0;
+}
+/* ---------- the form ---------- */
+.askForm h3 {
+  margin: 0;
+  font-size: var(--body-size);
+  color: var(--ink);
+}
+.askForm section {
+  display: grid;
+  gap: 6px;
+}
+.askLine {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 4px 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--edge);
+}
+.askLine > :is(.askNorm, .askGate) {
+  grid-column: 1 / -1;
+}
+.askLine > button {
+  justify-self: end;
+  grid-column: 1 / -1;
+}
+.askForm .askQuantity {
+  width: 130px;
+}
+.askGate {
+  display: grid;
+  justify-items: start;
+  gap: 3px;
+}
+.askGate > .siteState {
+  white-space: normal;
+}
+.askFind {
+  display: grid;
+  gap: 6px;
+}
+.askLeft summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 650;
+  color: var(--brand-desk-action);
+  cursor: pointer;
+}
+.askForm .siteFacts,
+.askForm .siteNote,
+.askForm .siteWarn {
+  margin-inline: 0;
+  padding-inline: 0;
+}
+.askForm .siteWarn {
+  padding-inline: 10px;
+}

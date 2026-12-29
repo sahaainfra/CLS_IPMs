@@ -32,6 +32,7 @@ import { defaultDrawingRefs, shownRefs } from "../engg/drawingRefs.js";
 import { listOf, textOf } from "../engg/service.js";
 import { atomic, instant, store, today } from "../updates/store.js";
 import { writeActual } from "./deskMeasure.js";
+import { openRequests, requestFacts } from "./requisitions.js";
 import { may, siteProjects, siteScope } from "./service.js";
 import {
   actOnItem,
@@ -300,9 +301,13 @@ export function getDesk(deps, { actor, query: q = {} }) {
     tab,
     filter,
     scope,
-    counts: Object.fromEntries(
-      Object.entries(counts).map(([k, v]) => [k, v ?? 0]),
-    ),
+    counts: {
+      ...Object.fromEntries(
+        Object.entries(counts).map(([k, v]) => [k, v ?? 0]),
+      ),
+      // The tab holds the work that is a request and the requisitions of the desk.
+      requests: (counts.requests ?? 0) + openRequests(scopes),
+    },
     filters: {
       open: filters.open_count ?? 0,
       overdue: filters.overdue ?? 0,
@@ -451,6 +456,7 @@ function detail(g, item) {
     blockerLink: blockerLink(row.blockedBy, g.projectId),
     today: g.day,
     canCreate: may(g, deskCreate),
+    ...requestFacts(g, item),
     // The pages of the day's work that are there to open.
     pages: {
       requisition: sitePageBuilt("/site/requisitions"),

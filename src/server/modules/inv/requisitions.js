@@ -1,6 +1,6 @@
 import { can } from "../../platform/authz/index.js";
 import { cash } from "../../../shared/rupees.js";
-import { on } from "../../platform/events/index.js";
+import { emit, on } from "../../platform/events/index.js";
 import { workflow } from "../../platform/workflow/service.js";
 import {
   gateWords,
@@ -221,8 +221,22 @@ function keep(g, req, rows) {
     );
   return amount_paise;
 }
-const change = (s, id, fields) =>
+function change(s, id, fields) {
   s.save("inv_requisitions", fields, s.find("inv_requisitions", id));
+  tellDesk(s, id, fields.state);
+}
+// A requisition that came from a work item says every step to the desk.
+function tellDesk(s, id, step) {
+  const req = s.find("inv_requisitions", id);
+  if (req.source_work_item_id)
+    emit(s.deps, { companyId: s.c, userId: s.me }, "inv.requisition.moved", {
+      projectId: req.project_id,
+      docId: req.id,
+      docNo: req.reference,
+      workItemId: req.source_work_item_id,
+      step,
+    });
+}
 // "₹5 lakh", or the whole amount when it is not a round one.
 const short = (paise) =>
   paise % 10000000 ? cash(paise) : "₹" + paise / 10000000 + " lakh";
@@ -271,7 +285,9 @@ const checkWork = (g, wbsCode) =>
     422,
     "Choose a WBS code of this project",
   );
-export function createRequisition(deps, actor, b, key) {
+// `source` is for the work desk alone (site/requisitions.js): the work item that
+// asks. A call of the page never sets it.
+export function createRequisition(deps, actor, b, key, source = null) {
   const g = invScope(deps, actor, b?.projectId, reqCreate, flag),
     { s } = g;
   const place = s.find("inv_stores", String(b.storeId ?? ""));
@@ -304,6 +320,16 @@ export function createRequisition(deps, actor, b, key) {
     const unit = unitOf(s, item.id);
     check(valid(unit), 422, item.name + " has no stock unit yet");
     check(whole(l.quantityMilli), 422, "Enter a quantity");
+    // Ready concrete has its own way with its inspections, whoever asks.
+    check(
+      !s.one(
+        "SELECT 1 FROM site_quantity_lines WHERE company_id=? AND item_id=? AND kind='CONCRETE' AND deleted_at IS NULL",
+        s.c,
+        item.id,
+      ),
+      422,
+      "Ready concrete does not come from Stores",
+    );
     if (l.budgetLineId)
       check(
         placeOf(g, item, l.wbsCode).budget_line_id === l.budgetLineId,
@@ -326,6 +352,7 @@ export function createRequisition(deps, actor, b, key) {
       raised_by: s.me,
       need_by: b.needBy,
       purpose,
+      source_work_item_id: source?.workItemId ?? null,
     });
     lines.forEach((l, position) =>
       s.save("inv_requisition_lines", {
@@ -338,6 +365,7 @@ export function createRequisition(deps, actor, b, key) {
         quantity_milli: l.quantityMilli,
       }),
     );
+    tellDesk(s, id, "RAISED");
     settle(deps, s.find("inv_requisitions", id), key + ":submit");
     return oneRequisition(deps, actor, id);
   });
@@ -436,6 +464,7 @@ export function allocate(deps, actor, id, b) {
         line,
       );
     }
+    tellDesk(s, req.id, "ALLOCATED");
     return oneRequisition(deps, actor, id);
   });
 }

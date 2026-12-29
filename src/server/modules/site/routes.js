@@ -10,6 +10,7 @@ import { routes as desk } from "./desk.js";
 import { routes as needs } from "./needs.js";
 import { routes as planning } from "./planning.js";
 import { routes as quantities } from "./quantities.js";
+import { routes as requisitions } from "./requisitions.js";
 export const siteRoutes = [
   ...settings,
   ...desk,
@@ -21,4 +22,5 @@ export const siteRoutes = [
   ...needs,
   ...quantities,
   ...dprs,
+  ...requisitions,
 ];

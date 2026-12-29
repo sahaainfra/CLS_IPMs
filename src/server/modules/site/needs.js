@@ -2,7 +2,8 @@
 // quantities, what is asked for and came already, what is left, and how much of
 // the concrete is cleared by an inspection. This only reads. A request, an
 // inspection and a measurement read the same lines and check them again.
-import { deskFlag as flag, deskView } from "../../../shared/site.js";
+import { deskFlag as flag, deskView, doneStates } from "../../../shared/site.js";
+import { reqCreate } from "../../../shared/stores.js";
 import {
   quantitiesPath,
   quantityCreate,
@@ -16,6 +17,7 @@ import { elementRows } from "../engg/elements.js";
 import { factorOf } from "../mdm/units.js";
 import { offset } from "../updates/store.js";
 import { getSelection, registerElementSource } from "./selections.js";
+import { optionOf } from "./options.js";
 import { may, siteProjects } from "./service.js";
 import { openItem } from "./workItems.js";
 // ---------- what later modules add ----------
@@ -135,6 +137,7 @@ export function linesOf(g, item, elements) {
       gaps.push("The item master has no factor for this unit");
     made.set(key, {
       key,
+      lineId: l.id,
       elementId: e.id,
       elementCode: e.code,
       wbsCode: e.wbsCode,
@@ -225,6 +228,11 @@ export function getNeeds(deps, { actor, query: q = {} }) {
     totals: sumUp(lines, picks),
     // What is not connected yet is said, never guessed.
     sources: { requests: !!cover, inspections: !!clearance },
+    canAsk:
+      !!cover &&
+      may(g, reqCreate) &&
+      !doneStates.includes(item.state) &&
+      optionOf(g.s, g.projectId, "site.opt.desk_requisition"),
     canSeeQuantities: may(g, quantityView),
     canEditQuantities: may(g, quantityCreate),
   };

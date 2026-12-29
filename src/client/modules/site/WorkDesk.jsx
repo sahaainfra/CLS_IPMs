@@ -9,6 +9,7 @@ import {
   deskTabs,
   planningPath,
 } from "../../../shared/siteDesk";
+import { requestsPath } from "../../../shared/siteRequisitions";
 import { useServerData } from "../../platform/shell/useNavigation";
 import { DeskTabs } from "../../platform/workdesk/DeskParts";
 import {
@@ -19,6 +20,7 @@ import {
 import { AssignWork } from "./DeskAction";
 import { DeskItem, ItemWait, useItem } from "./DeskItem";
 import { ItemState, shortDay, SiteQueue } from "./deskParts";
+import RequestsTab from "./RequestsTab";
 import { siteText } from "./words";
 export function DeskRow({ row, open, current, t }) {
   return (
@@ -50,11 +52,20 @@ export function DeskRow({ row, open, current, t }) {
     </li>
   );
 }
-export default function WorkDesk({ actor, go, route, scope, hasPath }) {
+// The menu entry Requisitions from site opens the desk at its Requests.
+export const RequestsDesk = (props) => <WorkDesk {...props} start="requests" />;
+export default function WorkDesk({
+  actor,
+  go,
+  route,
+  scope,
+  hasPath,
+  start = "monitoring",
+}) {
   const t = siteText(actor.language),
     phone = usePhone(699),
     [version, bump] = useState(0),
-    [tab, pick] = useState("monitoring"),
+    [tab, pick] = useState(start),
     [filter, narrow] = useState("open"),
     [whose, choose] = useState("all"),
     [owner, person] = useState(""),
@@ -113,7 +124,7 @@ export default function WorkDesk({ actor, go, route, scope, hasPath }) {
   return (
     <div className="sitePage">
       <PageHeader
-        title={t("My work desk")}
+        title={t(start === "requests" ? "Requisitions from site" : "My work desk")}
         parent={t("Site work")}
         glyph={<ClipboardList />}
         t={t}
@@ -237,6 +248,13 @@ export default function WorkDesk({ actor, go, route, scope, hasPath }) {
               </DeskTabs>
             }
           />
+          {tab === "requests" && hasPath(requestsPath) && (
+            <RequestsTab
+              {...{ actor, project, refresh, t }}
+              version={String(version)}
+              open={(r) => go(deskPath, "All", r.item.id, r.projectId)}
+            />
+          )}
           <div className={"siteSplit" + (beside ? "" : " siteLone")}>
             <section className="siteCard">
               {data.rows.length ? (

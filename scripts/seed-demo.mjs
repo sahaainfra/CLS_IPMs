@@ -5,6 +5,7 @@ import { seedDemo } from "../seeds/demo/index.js";
 import { seedSiteDprRows } from "../seeds/demo/siteDpr.js";
 import { seedSiteLabourRows } from "../seeds/demo/siteLabour.js";
 import { seedAccountsPeople } from "../seeds/demo/users.js";
+import { seedSiteRequestRows } from "../seeds/demo/siteRequests.js";
 import { seedPostings } from "../seeds/demo/postings.js";
 const config = loadConfig();
 if (!config.demo)
@@ -30,6 +31,11 @@ try {
   console.log(
     "Daily labour rows including audit:",
     seedSiteLabourRows(db, config),
+  );
+  // What the work desk asked Stores for, with materials of its own.
+  console.log(
+    "Requisitions of the desk, rows including audit:",
+    seedSiteRequestRows(db, config),
   );
   // They gather the labour and the measurement, so they come last.
   console.log(

@@ -11,7 +11,7 @@ export const sitePages = {
   "/site/planning": true,
   "/site/quantities": true,
   // ERP-093
-  "/site/requisitions": false,
+  "/site/requisitions": true,
   // ERP-094
   "/site/labour": true,
   // ERP-095

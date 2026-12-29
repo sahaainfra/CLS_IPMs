@@ -381,5 +381,9 @@
   "would release": {"en": "would release", "te": "విడుదల అవుతుంది", "hi": "छूटेगा", "state": "new"},
   "{item} is not Active in the Item Master": {"en": "{item} is not Active in the Item Master", "te": "{item} ఐటమ్ మాస్టర్‌లో వాడుకలో లేదు", "hi": "{item} आइटम मास्टर में चालू नहीं है", "state": "new"},
   "{item} is not in the approved budget": {"en": "{item} is not in the approved budget", "te": "{item} అప్రూవ్ అయిన బడ్జెట్‌లో లేదు", "hi": "{item} मंज़ूर बजट में नहीं है", "state": "new"},
-  "{item} is not in the approved budget at this WBS code": {"en": "{item} is not in the approved budget at this WBS code", "te": "ఈ WBS కోడ్ అప్రూవ్ అయిన బడ్జెట్‌లో {item} లేదు", "hi": "इस WBS कोड के मंज़ूर बजट में {item} नहीं है", "state": "new"}
+  "{item} is not in the approved budget at this WBS code": {"en": "{item} is not in the approved budget at this WBS code", "te": "ఈ WBS కోడ్ అప్రూవ్ అయిన బడ్జెట్‌లో {item} లేదు", "hi": "इस WBS कोड के मंज़ूर बजट में {item} नहीं है", "state": "new"},
+  "In the {month} plan": {"en": "In the {month} plan", "te": "{month} ప్లాన్‌లో", "hi": "{month} के प्लान में", "state": "new"},
+  "Not in the {month} plan": {"en": "Not in the {month} plan", "te": "{month} ప్లాన్‌లో లేదు", "hi": "{month} के प्लान में नहीं", "state": "new"},
+  "No approved plan for {month}": {"en": "No approved plan for {month}", "te": "{month} కు అప్రూవ్ అయిన ప్లాన్ లేదు", "hi": "{month} के लिए मंज़ूर प्लान नहीं", "state": "new"},
+  "More than the {month} plan: {planned} planned, {asked} asked": {"en": "More than the {month} plan: {planned} planned, {asked} asked", "te": "{month} ప్లాన్ కంటే ఎక్కువ · ప్లాన్ {planned}, అడిగింది {asked}", "hi": "{month} के प्लान से ज़्यादा · तय {planned}, माँगा {asked}", "state": "new"}
 }

@@ -54,6 +54,7 @@ export const scope = {
   site_dpr_equipment: project(),
   site_dpr_photos: project(),
   site_dpr_notes: project(),
+  inv_requisition_elements: project(),
   qa_ncrs: project(),
   qa_itps: project(),
   qa_planned_points: project(),

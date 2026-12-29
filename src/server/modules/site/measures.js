@@ -43,6 +43,7 @@ import {
 } from "./service.js";
 import { items as workItems } from "./workItems.js";
 import "../ctr/events.js";
+import "../qa/events.js";
 export const sheets = "site_daily_measure_sheets",
   rowsTable = "site_daily_measures";
 export const rowsOf = (g, sheetId) =>
