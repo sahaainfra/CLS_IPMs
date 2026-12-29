@@ -20,6 +20,7 @@ import {
   Answers,
   ChooseOrder,
   ClosingPage,
+  Decide,
   Failed,
   Papers,
   Projects,
@@ -177,6 +178,9 @@ function Record({ x, actor, go, hasPath }) {
                 detail={d.reference + " · " + t(d.word)}
                 open={() => pick("Approvals")}
               />
+              {act && !act.department && (
+                <Decide {...{ post, pick, t, busy }} protocol={d.protocol} />
+              )}
             </DeskSection>
           </section>
         </div>

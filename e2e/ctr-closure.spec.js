@@ -156,9 +156,7 @@ everySize(
         await page.goto("/#/ctr/no-dues/NDC-0001?project=NH44-B");
         await expect(root).toContainText("5 / 6");
         if (login === "venkat.s") {
-          await button("Approvals").click();
           await button("Approve").click();
-          await button("Details").click();
         } else {
           await button("Confirm nil").click();
           await button("Confirm nil", dialog).click();

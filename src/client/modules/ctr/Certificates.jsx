@@ -1,13 +1,5 @@
 import { useState } from "react";
-import {
-  Award,
-  Check,
-  FileText,
-  ListChecks,
-  Plus,
-  Printer,
-  Send,
-} from "lucide-react";
+import { Award, FileText, ListChecks, Plus, Printer, Send } from "lucide-react";
 import { certificatePath as path, closurePath } from "../../../shared/closure";
 import { PrintSheet } from "../../platform/print/PrintSheet";
 import { ApprovalProtocol } from "../../platform/workdesk/ApprovalProtocol";
@@ -19,6 +11,7 @@ import { Row, Step } from "./labourParts";
 import {
   ChooseOrder,
   ClosingPage,
+  Decide,
   Failed,
   Papers,
   Projects,
@@ -38,8 +31,9 @@ function Record({ x, actor, go, hasPath }) {
     [tab, pick] = useState("Details"),
     [remarks, write] = useState(""),
     [printing, print] = useState(false);
-  const mine = d.protocol?.canAct?.includes("approve"),
-    manager = mine && d.protocol.waitingWith?.role === "PM";
+  const manager =
+    d.protocol?.canAct?.includes("approve") &&
+    d.protocol.waitingWith?.role === "PM";
   return (
     <ClosingPage
       title={t("Certificate")}
@@ -110,24 +104,13 @@ function Record({ x, actor, go, hasPath }) {
                       onChange={(e) => write(e.target.value)}
                     />
                   </label>
-                  <div className="noteActs">
-                    <button
-                      type="button"
-                      className="primary"
-                      disabled={busy}
-                      onClick={() =>
-                        post("workflow/tasks/" + d.protocol.taskId + "/act", {
-                          action: "approve",
-                          comment: remarks.trim(),
-                        })
-                      }
-                    >
-                      <Check size={16} aria-hidden="true" />
-                      {t("Approve")}
-                    </button>
-                  </div>
                 </div>
               )}
+              <Decide
+                {...{ post, pick, t, busy }}
+                protocol={d.protocol}
+                comment={remarks}
+              />
               <Row label={t("Made by")}>
                 {d.maker} · {dates(d.madeAt)}
               </Row>

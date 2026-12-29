@@ -25,6 +25,7 @@ import { money } from "./OrderList";
 import { Row, Step } from "./labourParts";
 import {
   ClosingPage,
+  Decide,
   Failed,
   Papers,
   Projects,
@@ -391,6 +392,7 @@ function Record({ x, actor, go, hasPath }) {
                 </p>
               )}
             </DeskSection>
+            <Decide {...{ post, pick, t, busy }} protocol={d.protocol} />
             {!phone && actions.length > 0 && (
               <div className="noteActs closingAnswers">{actions}</div>
             )}

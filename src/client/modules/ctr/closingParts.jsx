@@ -1,5 +1,10 @@
 import { useState } from "react";
-import { Check, ClipboardCheck, IndianRupee } from "lucide-react";
+import {
+  Check,
+  ClipboardCheck,
+  CornerDownLeft,
+  IndianRupee,
+} from "lucide-react";
 import { say, texts } from "../../../shared/words/say";
 import { day } from "../../../shared/words/format";
 import { registerPath } from "../../../shared/registration";
@@ -208,6 +213,33 @@ export const Papers = ({ heads, rows, t, empty, open }) => (
     )}
   </section>
 );
+// The person whose step it is approves here. Send back asks for the reason
+// beside the history of the approvals.
+export const Decide = ({ protocol, post, pick, t, busy, comment = "" }) =>
+  protocol?.canAct?.includes("approve") ? (
+    <div className="noteActs closingAnswers">
+      {protocol.canAct.includes("return") && (
+        <button type="button" onClick={() => pick("Approvals")}>
+          <CornerDownLeft size={16} aria-hidden="true" />
+          {t("Send back")}
+        </button>
+      )}
+      <button
+        type="button"
+        className="primary"
+        disabled={busy}
+        onClick={() =>
+          post("workflow/tasks/" + protocol.taskId + "/act", {
+            action: "approve",
+            comment: comment.trim(),
+          })
+        }
+      >
+        <Check size={16} aria-hidden="true" />
+        {t("Approve")}
+      </button>
+    </div>
+  ) : null;
 // The orders for which a new paper can be made.
 export function ChooseOrder({ title, orders, t, busy, error, send, close }) {
   return (
