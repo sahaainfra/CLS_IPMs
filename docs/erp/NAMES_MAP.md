@@ -295,8 +295,8 @@ Check `can(actor, key, { projectId })` in `src/server/platform/authz/index.js`. 
 | site.dpr.create | SE | Reserved |
 | site.workhome.view | SUPERVISOR, SE, CM, PM, PD, DIR, PCMGR, PLAN, QS | Reserved |
 | site.desk.view | SUPERVISOR, SE, CM, PM, PD, DIR, PLAN, SK | Current |
-| site.desk.create | SUPERVISOR, SE, CM, PM | Reserved |
-| site.desk.assign | SE, CM, PM | Reserved |
+| site.desk.create | SUPERVISOR, SE, CM, PM | Current |
+| site.desk.assign | SE, CM, PM | Current |
 | site.labour.view | SUPERVISOR, SE, CM, PM, PD, DIR, PLAN | Reserved |
 | site.labour.create | SUPERVISOR, SE | Reserved |
 | site.labour.check | CM | Reserved |
@@ -333,6 +333,8 @@ Check `can(actor, key, { projectId })` in `src/server/platform/authz/index.js`. 
 | qa.report.view | QCE, QCMGR, CM, PM, PD, DIR | Reserved |
 | qa.settings.edit | PM, PD | Current |
 | qa.consultant.witness | CONSULTANT | Current |
+| site.quantity.view | SUPERVISOR, SE, CM, PM, PD, DIR, PLAN, QS | Current |
+| site.quantity.create | SE, QS | Current |
 | ui.agentic.configure | DIR | Current |
 | ui.agentic.project | PM, PD, DIR | Current |
 | ui.agentic.team | PM, PD, DIR, HRMGR | Current |
@@ -437,6 +439,9 @@ Add each dashboard at `/<module>/home`. Migrate its existing row in `ui_navigati
 | /engg/uses | engg | ERP-084 | engg.use_log.view | ff.engg.p1804 |
 | /engg/file?id=<revision> (not in the menu) | engg | ERP-084 | engg.drawing.view | ff.engg.p1804 |
 | /engg/design-submittals | engg | ERP-086; in the menu only where a project has the option `engg.opt.design_submittals` | engg.dsp.view | ff.engg.p1806 |
+| /site/desk | site | ERP-092 | site.desk.view | ff.site.p1903 |
+| /site/planning | site | ERP-092; one work item with `id`, another day with `q=2026-12-19` | site.desk.view | ff.site.p1903 |
+| /site/quantities | site | ERP-092; one sheet with `id`, a new one with `q=<revision>` | site.quantity.view | ff.site.p1903 |
 | /site/settings | site | ERP-090 | site.settings.edit | ff.site.p1901 |
 | /qa/settings | qa | ERP-101 | qa.settings.edit | ff.qa.p2001 |
 | /bill/settings | bill | ERP-130 | bill.settings.edit | ff.bill.p2210 |
@@ -722,7 +727,7 @@ Own signatures: `src/server/modules/core/signatures.js` (`sig_profiles`, `sig_si
 Stores: use `src/server/modules/inv/`. `post` in `posting.js` is the only writer of stock. Document types of its moves are the chain names (`INV_ISSUE` is what the days of stock are counted from). `nextNumber` and `invScope` are in `service.js`, `setUpStore`, `setLevel` and `setItemRule` in `stores.js`. A receipt that waits for its order has the kind `AWAITED` until `order_id` is set. A transfer on the road has the state `DISPATCHED`. The challan photo is a file of the record `INV_GRN`.
 
 Drawings: use `src/server/modules/engg/`. A revision is in use only when `inUse` in `service.js` says so. Any module whose records name drawings uses `drawingRefs.js` and nothing else of the module: `attachDrawingRefs` inside its own save when the record has a WBS code, an activity or a place, `checkDrawingRefs` when it has none, `registerDrawingUseSource` once, `shownRefs` for the page, `drawingRefsBlock` for the paper, and `DrawingRefPicker` and `DrawingRefChips` on the screen (`docs/erp/prompt-log/ERP-084.md` shows how). `optionOf` in `options.js` gives an option in force for a project. Every service file exports `routes`, and `routes.js` collects them. The pages that are built stand in `src/shared/enggPages.js`; the server leaves the others out of the menu. On screen a question to the designer is a Technical query (TQ), and RFI means Request for Inspection. The route `/engg/rfis`, the table `engg_rfis` and the rights `engg.rfi.*` keep their names. An element of the structure is a row of `engg_elements`: it names the revision it was read from, and `elementRows` in `elements.js` says which revision to work from. The file of a revision opens at `/api/v1/engg/revisions/:id/file`; a resolver of files that answers `band` gets that text on every page of the file (`platform/files/band.js`).
-Site work: use `src/server/modules/site/`. `siteScope`, `siteRecord` and the checks of the named work are in `service.js`, `optionOf` in `options.js`, the approval papers in `papers.js`. The pages that are built stand in `src/shared/sitePages.js`; the server leaves the others out of the menu. The rows of the daily measurement stay in `site_daily_measures`, with their sheet in `site_daily_measure_sheets`. An entry from the phone carries `offline.madeAt`; a changed record answers 409 with `details.conflict`. `src/shared/siteKeys.js` names a work, day, activity and selection.
+Site work: use `src/server/modules/site/`. `siteScope`, `siteRecord` and the checks of the named work are in `service.js`, `optionOf` in `options.js`, the approval papers in `papers.js`. The pages that are built stand in `src/shared/sitePages.js`; the server leaves the others out of the menu. The rows of the daily measurement stay in `site_daily_measures`, with their sheet in `site_daily_measure_sheets`. An entry from the phone carries `offline.madeAt`; a changed record answers 409 with `details.conflict`. `src/shared/siteKeys.js` names a work, day, activity and selection. The desk (ERP-092): every action goes through POST `/site/desk`; `needs.js` answers what the picked elements need and takes the requests of Stores through `registerCoverSource` and the inspections of Quality through `registerClearanceSource`; `quantities.js` holds the approved quantities; `sumUp` in `src/shared/siteDesk.js` is the one sum of the server and the page. The old `/api/v1/ui/agentic` shows the same items through `registerAgenticSource("site")`.
 
 Quality: use `src/server/modules/qa/`. RFI means Request for Inspection; a question to the designer is a Technical query (TQ). `qaScope`, `qaRecord`, the numbers and `onlineOnly` are in `service.js`, `optionOf` in `options.js`, ITPs, planned points and the three purposes in `itps.js`, requests in `requests.js`, the hold of a pour in `pourCards.js` (`holdsOf`, `pourStop`), NCRs in `ncrWork.js`, the quality budget in `budget.js`. The built pages stand in `src/shared/qaPages.js`. The options of Site work and Quality share `core/optionBook.js`, `src/shared/optionKinds.js` and `platform/workdesk/OptionsPage.jsx`; a new module uses these and `core/moduleScope.js`, `core/mountRoutes.js`. The interface for ERP-102 to ERP-114 is in `prompt-log/ERP-101.md`.
 

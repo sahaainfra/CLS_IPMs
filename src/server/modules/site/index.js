@@ -7,8 +7,12 @@ import { mountRoutes } from "../core/mountRoutes.js";
 import { hindranceResolver } from "./hindrances.js";
 import { labourResolver } from "./labour.js";
 import { measureResolver } from "./measures.js";
+import { quantityType } from "../../../shared/siteDesk.js";
+import { itemFiles } from "./desk.js";
+import { quantityResolver } from "./quantities.js";
 import { siteRoutes } from "./routes.js";
 import "./drawingUses.js";
+import "./deskNotices.js";
 import "./events.js";
 import "./myDay.js";
 // The papers of Site work in the approval engine.
@@ -21,6 +25,12 @@ export function withSite(deps) {
     [labourType]: labourResolver(out),
     [measureType]: measureResolver(out),
     [hindranceType]: hindranceResolver(out),
+    [quantityType]: quantityResolver(out),
+  };
+  // The photos of a work item open for everybody who sees the item.
+  out.fileResolvers = {
+    ...deps.fileResolvers,
+    site_work_items: itemFiles(out),
   };
   return out;
 }
@@ -37,6 +47,8 @@ export const site = {
     "daily_measures",
     "hindrances",
     "selections",
+    "quantity_sheets",
+    "quantity_lines",
   ].map((t) => "site_" + t),
   mount: (api, deps) => mountRoutes(api, deps, siteRoutes),
 };

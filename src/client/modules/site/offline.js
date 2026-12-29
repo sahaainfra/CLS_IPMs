@@ -40,6 +40,9 @@ export async function saveEntry(
       name,
       projectId,
       madeAt: new Date().toISOString(),
+      // Made with signal. The server still calls it an entry without signal when
+      // it comes late.
+      direct: navigator.onLine,
     },
   };
   // A second save of the same record before the first went out takes its place.

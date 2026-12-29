@@ -10,6 +10,7 @@ import { materialResolver } from "./material.js";
 import { budgetScope } from "../bud/service.js";
 import { network } from "./network.js";
 import { can } from "../../platform/authz/index.js";
+import { defineEvent, emit } from "../../platform/events/index.js";
 import { isEnabled } from "../core/flags.js";
 import { issueNumber } from "../core/numbering/index.js";
 import { store, instant } from "../updates/store.js";
@@ -25,6 +26,11 @@ import { offset } from "../updates/store.js";
 import { files } from "../core/files/service.js";
 export const view = "plan.schedule.view",
   flag = "ff.plan.p1301";
+// Site work puts the days of an approved weekly plan on the desk of their owners.
+defineEvent("plan.weekly_plan.approved", {
+  module: "plan",
+  fields: ["projectId", "docId", "docNo", "makerId"],
+});
 const series = { SCHEDULE: "SCH", BASELINE: "BL", WEEKLY: "WP", DELAY: "DL" };
 export function scope(deps, actor, projectId = "all", right = view) {
   check(actor?.userId, 401, "Sign in required");
@@ -153,6 +159,13 @@ export function withPlan(deps) {
           );
         }
         s.save("plan_documents", { state: instance.status }, d);
+        if (kind === "WEEKLY" && instance.status === "APPROVED")
+          emit(deps, a, "plan.weekly_plan.approved", {
+            projectId: d.project_id,
+            docId: d.id,
+            docNo: d.reference,
+            makerId: d.created_by,
+          });
         if (kind === "BASELINE")
           syncBaseline(group, s.find("plan_documents", d.id), instance);
       },

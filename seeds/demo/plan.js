@@ -455,7 +455,7 @@ function seedPlanning(db, config, setupOnly) {
   return atomic(db, () => {
     let at = "2025-03-01T06:00:00Z";
     const deps = withBudget(
-        withPlan({ db, config, clock: () => Date.parse(at) }),
+        withPlan({ db, config, clock: () => Date.parse(at), beforeDesk: true }),
       ),
       s = store(deps, { companyId: "CLS" }),
       f = workflow(deps);

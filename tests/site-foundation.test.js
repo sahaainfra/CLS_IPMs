@@ -14,6 +14,7 @@ import { costParts, labourPaper, linesOf, saveLabour, sendLabour } from "../src/
 import { measureResolver, saveSheet, sendSheet, sheetPaper } from "../src/server/modules/site/measures.js";
 import { closeHindrance, daysLost, hindrancePaper, raiseHindrance } from "../src/server/modules/site/hindrances.js";
 import { registerElementSource } from "../src/server/modules/site/selections.js";
+import { dropElements } from "../src/server/modules/site/needs.js";
 import { dueEntries } from "../src/server/modules/site/myDay.js";
 import { phoneSlots } from "../src/server/modules/ui/phone.js";
 import { workflow } from "../src/server/platform/workflow/service.js";
@@ -56,6 +57,9 @@ test("the demo work desk and hindrances on 18 Dec 2026", () => {
   assert.deepEqual(
     all("SELECT reference,state,owner_id,holder_id,actual_milli,planned_milli,crew,crew_needed FROM site_work_items ORDER BY 1"),
     [
+      // Two days before, for the daily planning of ERP-092.
+      ["WI-0097", "CLOSED", "CLS:kiran.j", "CLS:ramya.d", 2500, 2540, 34, 34],
+      ["WI-0098", "CLOSED", "CLS:kiran.j", "CLS:ramya.d", 2500, 2540, 34, 34],
       ["WI-0099", "ASSIGNED", "CLS:anitha.r", "CLS:anitha.r", null, null, null, null],
       ["WI-0101", "WORKING", "CLS:kiran.j", "CLS:raju.b", 2500, 2540, 26, 34],
       ["WI-0102", "WORKING", "CLS:kiran.j", "CLS:raju.b", 96000, 120000, 8, 8],
@@ -359,6 +363,8 @@ test("the selection of a work item: drawing first, one record, never stale", asy
   assert.equal(one("SELECT count(*) n FROM site_selections").n, 1);
   assert.deepEqual([saved.version, saved.elements.map((e) => e.id)], [1, ["C01", "C02"]]);
   // Without a list of the elements it may be shown and not be sent on.
+  // Here the test gives its own list in place of the one of ERP-092.
+  dropElements();
   assert.deepEqual([saved.ready, saved.missing, saved.stale], [false, ["The elements of this drawing are not listed yet"], []]);
   const end = registerElementSource((g, { elements }) => elements.map((id) => ({ id, mapped: true, wbsCode: "LVR-A.04.002" })));
   assert.equal((await raju(q)).ready, true);
@@ -677,11 +683,11 @@ test("what a person owes today, and the menu and My work before and after the pa
   assert.equal(day.sections.some((x) => x.code === "site"), false);
   const nav = await (await as("mahesh.r"))("ui/navigation"),
     group = nav.groups.find((g) => g.title === "Site work");
-  assert.deepEqual(group.pages.map((p) => p.path), ["/site/settings"]);
-  assert.deepEqual(["/site/settings", "/site/desk", "/work"].map(sitePageBuilt), [true, false, true]);
+  assert.deepEqual(group.pages.map((p) => p.path), ["/site/desk", "/site/planning", "/site/settings", "/site/quantities"]);
+  assert.deepEqual(["/site/settings", "/site/desk", "/site/requisitions", "/work"].map(sitePageBuilt), [true, true, false, true]);
   assert.deepEqual(
     all("SELECT label FROM ui_navigation_entries WHERE group_name='Site work' ORDER BY position").flat(),
-    ["Site work dashboard", "My work desk", "Daily planning", "Requisitions from site", "Daily labour", "Daily measurement", "Hindrances", "Daily progress report", "Site work approvals", "Site work reports", "Site options", "Site diary (DPR)"],
+    ["Site work dashboard", "My work desk", "Daily planning", "Requisitions from site", "Daily labour", "Daily measurement", "Hindrances", "Daily progress report", "Site work approvals", "Site work reports", "Site options", "Element quantities", "Site diary (DPR)"],
   );
   const entries = [{ path: "/home" }, { path: "/work", name: "My work" }, { path: "/site/desk" }],
     slot = (roles, list = entries) => phoneSlots(list, roles).compactBar[1].path;

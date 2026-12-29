@@ -9,6 +9,7 @@ import {
   measureCreate,
   siteFlag,
 } from "../../../shared/site.js";
+import { quantityCreate } from "../../../shared/siteDesk.js";
 import { isEnabled } from "../core/flags.js";
 import { ensureSeries, issueNumber } from "../core/numbering/index.js";
 import { check, valid } from "../eng/validators.js";
@@ -83,6 +84,7 @@ export const series = {
   DLR: labourCreate,
   DMS: measureCreate,
   HND: hindranceCreate,
+  EQS: quantityCreate,
 };
 export function nextNumber(g, prefix, requestKey) {
   ensureSeries(g.deps.db, {
@@ -131,7 +133,12 @@ export function offlineFacts(g, offline) {
     422,
     `An entry may be ${days} days old at most`,
   );
-  return { entered_offline: 1, made_at: new Date(at).toISOString() };
+  // An entry that was made with signal and came at once did not wait anywhere.
+  const waited = offline.direct !== true || now - at > 120000;
+  return {
+    entered_offline: Number(waited),
+    made_at: new Date(at).toISOString(),
+  };
 }
 // The record changed after the phone read it. The answer carries what stands on
 // the server now and what was sent, for the person to pick.

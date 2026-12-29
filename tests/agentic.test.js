@@ -10,14 +10,14 @@ test("scope, external rows, audited move, draft, help, proof, close and replay",
   await site("ui/agentic?scope=bad", "GET", undefined, 422);
   const path = "ui/agentic",
     projectId = "LVR-A";
-  const off = registerAgenticSource("site", () => ({
+  const off = registerAgenticSource("visits", () => ({
     rows: [
       { id: "visit", title: "Visit", link: "/site", ownerId: "CLS:mahesh.r" },
     ],
   }));
   const data = await who(path + "?projectId=LVR-A");
   off();
-  assert.ok(data.rows.some((r) => r.id === "site:visit"));
+  assert.ok(data.rows.some((r) => r.id === "visits:visit"));
   const row = data.rows.find((r) => r.native);
   assert.equal(
     data.summary.tiles.today.length,

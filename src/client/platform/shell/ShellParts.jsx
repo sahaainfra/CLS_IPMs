@@ -345,7 +345,7 @@ export function BottomNav({ go, open, path, unread, slots, t }) {
               />
               {chat && unread > 0 && <i>{unread}</i>}
             </span>
-            {t(to === "/work" ? "My Work" : name)}
+            {t(["/work", "/site/desk"].includes(to) ? "My Work" : name)}
           </button>
         );
       })}

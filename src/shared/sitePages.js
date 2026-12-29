@@ -7,8 +7,9 @@ export const sitePages = {
   // ERP-091
   "/site/work": false,
   // ERP-092
-  "/site/desk": false,
-  "/site/planning": false,
+  "/site/desk": true,
+  "/site/planning": true,
+  "/site/quantities": true,
   // ERP-093
   "/site/requisitions": false,
   // ERP-094

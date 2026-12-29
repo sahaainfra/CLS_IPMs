@@ -463,6 +463,7 @@ import {seedPlantRows} from "./plant.js";
 export {seedEnggRows};
 import {seedSiteRows} from "./site.js";
 export {seedSiteRows};
+import {seedSiteDeskRows} from "./siteDesk.js";
 export {seedMdmRows,seedPlantRows,seedRmcRows,seedEstRows};
 export const moduleRows = [
   seedCoreRows,
@@ -493,6 +494,7 @@ export const moduleRows = [
   seedCtrRows,
   seedEnggRows,
   seedSiteRows,
+  seedSiteDeskRows,
   seedBdRows,
   seedBillRows,
   seedShutRows,
