@@ -179,6 +179,12 @@ export function writeNcr(d, r, key) {
     const old = s.find("qa_ncrs", id);
     check(old?.project_id === p, 404, "NCR unavailable");
     check(has("SE", "QCE", "QCMGR"), 403, "Quality or site engineer required");
+    check(
+      old.status !== "CLOSURE_REVIEW",
+      409,
+      "The closure of this NCR is being approved",
+    );
+    check(old.responsible_type === "SUBCONTRACTOR", 422, "Only the cost of a subcontractor is charged back");
     s.save("qa_ncrs", costFields(s, old, b), old);
     event = null;
   } else {
@@ -202,6 +208,12 @@ export function writeNcr(d, r, key) {
     );
     const final = ["CLOSED", "CONCESSION_APPROVED"].includes(status);
     if (final) onlineOnly(b);
+    // An NCR of the chain has its cost, its re-inspection and its steps.
+    check(
+      status !== "CLOSED" || !old.cost_owner,
+      409,
+      "Send this NCR for its closure",
+    );
     check(
       final ? has("QCE", "QCMGR") : has("QCE", "QCMGR", "SE"),
       403,

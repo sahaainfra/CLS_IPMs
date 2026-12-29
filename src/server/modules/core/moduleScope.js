@@ -18,6 +18,8 @@ export function moduleScope(baseFlag, denied) {
   // One project.
   function scope(deps, actor, projectId, right, flag) {
     open(deps, actor, flag);
+    // Without the right anywhere the answer is the same with and without a project.
+    check(can(actor, right), 403, denied);
     check(valid(projectId) && projectId !== "all", 422, "Choose one project");
     check(can(actor, right, { projectId }), 403, denied);
     const s = store(deps, actor);
@@ -51,7 +53,8 @@ export function moduleScope(baseFlag, denied) {
   // A record in the scope of its own project. A record of another company or
   // project answers the same as one that is not there.
   function record(deps, actor, table, id, right, flag) {
-    check(actor?.userId, 401, "Sign in required");
+    open(deps, actor, flag);
+    check(can(actor, right), 403, denied);
     const row = store(deps, actor).find(table, String(id ?? ""));
     check(
       row && can(actor, right, { projectId: row.project_id }),

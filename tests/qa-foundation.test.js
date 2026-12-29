@@ -337,6 +337,7 @@ test("deciding: the checklist, the photos, the place, the maker and the way afte
     fails(() => save([{ key: "PROPS", answer: "NA" }]), 422, "This line must be checked: Props and bracing firm");
     fails(() => save([{ key: "PROPS", valueMilli: 5 }]), 422, "Check the value");
     fails(() => save([{ key: "NOTHING" }]), 422, "Check the check line");
+    fails(() => judge("deepa.s", id), 403, "This request is with another Quality Engineer");
     save(["LINE", "PROPS", "JOINTS"].map((k) => ({ key: k })));
     save([{ key: "CLEAN", answer: "NOT_OK", photoIds: photos("sunitha.k", lake, 1) }]);
     fails(() => judge("sunitha.k", id), 422, "A line is not OK: approve with comments or reject");
@@ -409,14 +410,14 @@ test("the client's witness holds the point until the signature, or the word of t
       fn(row.id, (who, body) => call(witness, who, { version: request(row.reference).version, ...body }, { id: row.id }));
     });
   seen((id, sign) => {
-    fails(() => sign("rajesh.v", { result: "SIGNED" }), 404);
+    fails(() => sign("rajesh.v", { result: "SIGNED" }), 403);
     const answer = sign("sanjay.m", { result: "SIGNED" });
     assert.deepEqual(Object.keys(answer), ["id", "reference", "state", "version"]);
     assert.equal(one("SELECT state FROM qa_planned_points WHERE id=?", steel.id).state, "DONE");
     fails(() => sign("sanjay.m", { result: "SIGNED" }), 409);
   });
   seen((id, sign) => {
-    fails(() => sign("sanjay.m", { result: "DECLINED", note: "Nobody came here" }), 404);
+    fails(() => sign("sanjay.m", { result: "DECLINED", note: "Nobody came here" }), 403);
     fails(() => sign("venkat.s", { result: "DECLINED", note: "No" }), 422, "Give a reason");
     const row = sign("venkat.s", { result: "DECLINED", note: "Invited twice, nobody came" });
     assert.deepEqual([row.state, row.consultantState, row.consultantBy], ["APPROVED", "DECLINED", "Venkat S"]);
@@ -455,7 +456,7 @@ test("a pour card waits for its points at every step, and the plant asks it", ()
       fails(() => call(releaseCard, "ramesh.p", { version: at().version }, { id: pour.id }), 409, "Pour card PC-0053 is held: Shuttering RFI-0144");
       fails(() => press("ramesh.p"), 409, "Pour card PC-0053 is held: Shuttering RFI-0144");
     });
-    fails(() => call(releaseCard, "kiran.j", { version: at().version }, { id: pour.id }), 404);
+    fails(() => call(releaseCard, "kiran.j", { version: at().version }, { id: pour.id }), 403);
     const released = call(releaseCard, "ramesh.p", { version: at().version }, { id: pour.id });
     assert.deepEqual([released.state, released.releasedBy], ["RELEASED", "Ramesh P"]);
     assert.equal(one("SELECT count(*) n FROM wf_outbox WHERE event='qa.pourcard.released' AND json_extract(payload,'$.docNo')='PC-0053' AND json_extract(payload,'$.requisitionId')=?", order.id).n, 1);
@@ -539,7 +540,7 @@ test("an NCR closes after a checked repair, with the Project Manager for a Major
     const row = call(openNcr, "sunitha.k", { projectId: lake, kind: "WORKMANSHIP", severity: "MINOR", defect: "Edge broken", location: "Tower B, slab 12", wbsCode: lake + ".03.004" }),
       at = () => one("SELECT * FROM qa_ncrs WHERE id=?", row.id), params = { id: row.id },
       step = (fn, who, body) => call(fn, who, { version: at().version, ...body }, params);
-    fails(() => step(planRepair, "sunitha.k", { disposition: "REPAIR" }), 404);
+    fails(() => step(planRepair, "sunitha.k", { disposition: "REPAIR" }), 403);
     step(planRepair, "murali.d", { disposition: "REPAIR", costPaise: 500000 });
     fails(() => step(sendClosure, "sunitha.k", { reinspectionId: request("RFI-0138").id }), 409, "Repair the NCR first");
     step(rectify, "kiran.j", { words: "Edge made good" });
@@ -582,6 +583,12 @@ test("the older door of the NCRs gives the next number and respects a running cl
   assert.equal((await qce("qa/ncrs", "POST", { ...body, reference: "NCR-LVR-7" }, 201)).reference, "NCR-LVR-7");
   await qce("qa/ncrs/" + made.id, "POST", { projectId: lake, status: "RECTIFIED", reason: "Repaired" });
   await qce("qa/ncrs/" + made.id, "POST", { projectId: lake, status: "CLOSED", reason: "Checked", reinspectionPassed: true, offline: { madeAt: new Date(clock()).toISOString() } }, 409);
+  // An NCR of the chain keeps its cost and its steps: the older door closes none.
+  await qce("qa/ncrs/" + ncr("NCR-0019").id, "POST", { projectId: lake, rectificationPaise: 100 }, 409);
+  const plant = "qa/ncrs/" + ncr("NCR-0020").id, other = await as("rajesh.v");
+  await other(plant, "POST", { projectId: bridge, rectificationPaise: 100 }, 422);
+  await other(plant, "POST", { projectId: bridge, status: "RECTIFIED", reason: "Cores are taken" });
+  await other(plant, "POST", { projectId: bridge, status: "CLOSED", reason: "Checked", reinspectionPassed: true }, 409);
   const done = await qce("qa/ncrs/" + made.id, "POST", { projectId: lake, status: "CLOSED", reason: "Checked", reinspectionPassed: true });
   assert.ok(done.closed_at && done.rectified_at);
 });
@@ -609,14 +616,14 @@ test("my day and my work say what waits today", () => {
 test("the routes answer 403 without the right and only for the own project", async () => {
   const no = await as("naresh.p"), kiran = await as("kiran.j"), consultant = await as("sanjay.m");
   for (const path of ["qa/inspection-requests", "qa/purposes", "qa/pour-cards", "qa/settings", "qa/inspection-requests/draft"]) {
-    await no(path, "GET", undefined, path === "qa/settings" ? 403 : 422);
+    await no(path, "GET", undefined, 403);
     await no(path + "?projectId=" + lake, "GET", undefined, 403);
     await consultant(path + "?projectId=" + bridge, "GET", undefined, 403);
   }
   await kiran("qa/inspection-requests?projectId=" + bridge, "GET", undefined, 403);
   await kiran("qa/inspection-requests/" + request("RFI-0213").id, "GET", undefined, 404);
-  await no("qa/inspection-requests/" + request("RFI-0144").id, "GET", undefined, 404);
-  await no("qa/pour-cards/" + card("PC-0053").id, "GET", undefined, 404);
+  await no("qa/inspection-requests/" + request("RFI-0144").id, "GET", undefined, 403);
+  await no("qa/pour-cards/nothing", "GET", undefined, 403);
   const list = await kiran("qa/inspection-requests?projectId=" + lake + "&state=OPEN");
   assert.ok(list.rows.some((r) => r.reference === "RFI-0144" && r.waitingWith.join() === "Sunitha K"));
   assert.equal(list.total, list.rows.length);

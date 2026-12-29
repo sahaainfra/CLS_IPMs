@@ -258,5 +258,8 @@
   "Write what was done": {"en": "Write what was done", "te": "ఏం చేశారో రాయండి", "hi": "क्या किया, लिखें", "state": "new"},
   "You are {km} km from the site": {"en": "You are {km} km from the site", "te": "మీరు సైట్ నుంచి {km} km దూరంలో ఉన్నారు", "hi": "आप साइट से {km} km दूर हैं", "state": "new"},
   "minutes": {"en": "minutes", "te": "నిమిషాలు", "hi": "मिनट", "state": "new"},
-  "{grade} needs no pour card": {"en": "{grade} needs no pour card", "te": "{grade} కి పోర్ కార్డ్ అక్కర్లేదు", "hi": "{grade} को पोर कार्ड नहीं चाहिए", "state": "new"}
+  "{grade} needs no pour card": {"en": "{grade} needs no pour card", "te": "{grade} కి పోర్ కార్డ్ అక్కర్లేదు", "hi": "{grade} को पोर कार्ड नहीं चाहिए", "state": "new"},
+  "Only the cost of a subcontractor is charged back": {"en": "Only the cost of a subcontractor is charged back", "te": "సబ్‌కాంట్రాక్టర్ ఖర్చు మాత్రమే తిరిగి వసూలు చేస్తారు", "hi": "सिर्फ सबकॉन्ट्रैक्टर का खर्च वापस वसूला जाता है", "state": "new"},
+  "Send this NCR for its closure": {"en": "Send this NCR for its closure", "te": "ఈ NCRని క్లోజింగ్‌కు పంపండి", "hi": "इस NCR को क्लोज़िंग के लिए भेजें", "state": "new"},
+  "The Quality Engineer has not checked this card yet": {"en": "The Quality Engineer has not checked this card yet", "te": "క్వాలిటీ ఇంజనీర్ ఈ కార్డును ఇంకా చెక్ చేయలేదు", "hi": "क्वालिटी इंजीनियर ने यह कार्ड अभी चेक नहीं किया है", "state": "new"}
 }

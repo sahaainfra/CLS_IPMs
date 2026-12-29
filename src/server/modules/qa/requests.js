@@ -388,7 +388,13 @@ export function decide(deps, { actor, params, body: b }, key) {
     needed = option(g, "rfi_min_photos").decide,
     limit = option(g, "geo_check_m"),
     metres = distanceOf(g, b.place);
-  drawingsNow(g, row);
+  check(
+    [actor.userId, null].includes(inspection?.inspector_id ?? row.inspector_id),
+    403,
+    "This request is with another Quality Engineer",
+  );
+  // Work by an old drawing can still be rejected.
+  if (!rejected) drawingsNow(g, row);
   check(
     !unanswered(list, answers).length,
     422,
