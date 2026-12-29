@@ -385,6 +385,16 @@ test("Finance sends the balance, and the subcontractor answers by link and code"
   );
   const { data: said } = await post("/answer", { ...no, code });
   assert.equal(said.state, "NOT_AGREED");
+  // The history of the letter tells who sent it and who answered, and no code.
+  const told = await fin(
+    "core/audit/record?size=100&entityType=ctr_balance_confirmations&entityId=" +
+      letter.id,
+  );
+  const story = JSON.stringify(told);
+  assert.match(story, /not agreed/);
+  assert.match(story, /Lakshmi V/);
+  assert.doesNotMatch(story, /link_check|code_check|link_until|figures_json/);
+  assert.ok(!story.includes(link) && !story.includes(code));
   assert.equal((await post("/answer", { ...no, code })).status, 409);
   const after = await fin("ctr/balance-confirmations/" + letter.id);
   assert.deepEqual(
