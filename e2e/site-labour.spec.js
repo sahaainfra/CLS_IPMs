@@ -145,7 +145,7 @@ everySize(
     await dialog.getByLabel("Agreed rate for a day").fill("950");
     await dialog.getByLabel("Where the rate was agreed").fill("Note 21 of 16 Dec");
     await review(page, w, "hired", false);
-    await button(dialog, "Close").click();
+    await button(dialog.locator("form"), "Close").click();
     await expect(dialog).toHaveCount(0);
   },
   300000,
@@ -207,6 +207,8 @@ test("The labour of a day without signal, its check and its correction", async (
   await page.context().setOffline(false);
   await expect(root.locator(".siteQueue")).toHaveCount(0, { timeout: 30000 });
   await expect.poll(() => today().length).toBe(1);
+  // The page shows it without a new start.
+  await expect(root.locator(".deskRow").first()).toContainText("18 Dec 2026");
   const { reference, id, entered_offline, state } = today()[0];
   expect([entered_offline, state]).toEqual([1, "SUBMITTED"]);
   // The Construction Manager finds it under Waiting check.
@@ -258,6 +260,8 @@ test("The labour of a day without signal, its check and its correction", async (
   await expect(page.locator("h1")).toHaveText(reference);
   await expect(root).toContainText("Waiting check");
   await projectSession(page, "ramya.d", () => code);
+  await page.goto("/#/site/labour?project=LVR-A&id=" + id);
+  await expect(page.locator("h1")).toHaveText(reference);
   await act({ action: "approve" });
   expect(paper(reference).amount_paise).toBe(1130000);
   // Approved: nothing changes in it. The correction is a new entry.

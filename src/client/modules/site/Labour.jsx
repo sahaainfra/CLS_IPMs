@@ -58,6 +58,7 @@ function LabourList({ actor, t, go, open, scope, project, hasPath }) {
   const [filter, choose] = useState("all"),
     [month, pick] = useState(""),
     [offset, move] = useState(0),
+    [version, bump] = useState(0),
     phone = usePhone(699),
     { data, error } = useServerData(
       true,
@@ -69,7 +70,7 @@ function LabourList({ actor, t, go, open, scope, project, hasPath }) {
         offset,
         ...(month && { from: month + "-01", to: lastDay(month) }),
       },
-      "",
+      String(version),
       true,
     ),
     // The project of a new entry: the one that is open, or the only one.
@@ -91,6 +92,15 @@ function LabourList({ actor, t, go, open, scope, project, hasPath }) {
       </button>
     ),
     several = data?.projects.length > 1;
+  // An entry that waited on this phone went out, or the signal is back.
+  useEffect(() => {
+    const refresh = () => bump((n) => n + 1),
+      events = ["cls-files-synced", "online"];
+    for (const e of events) window.addEventListener(e, refresh);
+    return () => {
+      for (const e of events) window.removeEventListener(e, refresh);
+    };
+  }, []);
   return (
     <div className="sitePage">
       <PageHeader
@@ -104,7 +114,11 @@ function LabourList({ actor, t, go, open, scope, project, hasPath }) {
         primary={phone ? null : enter}
       />
       <SiteQueue actor={actor} project={project} />
-      {!data ? (
+      {!data && error && !error.status ? (
+        <p className="siteCard siteNote" role="status">
+          {t("No signal. The list comes back with the signal.")}
+        </p>
+      ) : !data ? (
         <ItemWait error={error} t={t} />
       ) : (
         <>
