@@ -1,7 +1,5 @@
 DELETE FROM ui_navigation_entries WHERE id='/qa/inspection-requests/inspect' AND created_by='migration';
-DELETE FROM wf_definitions WHERE id='QA_INSPECTION_REQUEST:2' AND created_by='migration' AND NOT EXISTS (SELECT 1 FROM wf_instances i WHERE i.definition_id=wf_definitions.id);
-UPDATE wf_definitions SET active=0 WHERE id='QA_INSPECTION_REQUEST:2';
-UPDATE wf_definitions SET active=1 WHERE id='QA_INSPECTION_REQUEST:1' AND NOT EXISTS (SELECT 1 FROM wf_definitions d WHERE d.chain=wf_definitions.chain AND d.active=1);
+DELETE FROM wf_definitions WHERE id='QA_INSPECTION_REQUEST_PM:1' AND created_by='migration' AND NOT EXISTS (SELECT 1 FROM wf_instances i WHERE i.definition_id=wf_definitions.id);
 DROP INDEX IF EXISTS qa_inspection_requests_open_idx;
 ALTER TABLE qa_inspection_requests DROP COLUMN escalated_at;
 ALTER TABLE qa_planned_points DROP COLUMN manager;

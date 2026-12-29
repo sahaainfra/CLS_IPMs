@@ -57,11 +57,9 @@ INSERT INTO qa_request_decisions(id,company_id,project_id,created_at,created_by,
   CAST(round((julianday(r.decided_at)-julianday(r.requested_for))*1440) AS INTEGER),r.ncr_id,r.finalized_at
  FROM qa_inspection_requests r WHERE r.result IS NOT NULL AND r.decided_by IS NOT NULL AND r.decided_at IS NOT NULL AND r.deleted_at IS NULL;
 UPDATE qa_request_lines SET decision_id='first:'||request_id WHERE EXISTS (SELECT 1 FROM qa_request_decisions d WHERE d.id='first:'||qa_request_lines.request_id);
--- The Project Manager may take the step where the ITP says so, else the Quality Engineer.
-UPDATE wf_definitions SET active=0 WHERE id='QA_INSPECTION_REQUEST:1' AND created_by='migration' AND active=1;
+-- The Quality Engineer or the Project Manager, at a step where the ITP says so.
 INSERT INTO wf_definitions(id,chain,revision,steps,active,created_at,created_by,updated_at,updated_by) VALUES
-('QA_INSPECTION_REQUEST:2','QA_INSPECTION_REQUEST',2,'[{"code": "QCE", "role": "QCE", "label": "Quality Engineer", "when": {"field": "manager", "equals": false}, "reason": "The ITP lets the Project Manager inspect too"}, {"code": "QCPM", "role": "QCE,PM", "label": "Quality Engineer or Project Manager", "when": {"field": "manager", "equals": true}, "reason": "The ITP asks for the Quality Engineer"}]',0,'2027-01-02','migration','2027-01-02','migration') ON CONFLICT DO NOTHING;
-UPDATE wf_definitions SET active=1 WHERE id='QA_INSPECTION_REQUEST:2' AND created_by='migration' AND NOT EXISTS (SELECT 1 FROM wf_definitions d WHERE d.chain=wf_definitions.chain AND d.active=1);
+('QA_INSPECTION_REQUEST_PM:1','QA_INSPECTION_REQUEST_PM',1,'[{"code": "QCPM", "role": "QCE,PM", "label": "Quality Engineer or Project Manager"}]',1,'2027-01-02','migration','2027-01-02','migration') ON CONFLICT DO NOTHING;
 -- The inspection of a request, opened from the request, My work and My day.
 INSERT INTO ui_navigation_entries(id,group_name,group_order,label,permission,icon,flag,menu,position,created_at,updated_at,created_by,updated_by) VALUES
 ('/qa/inspection-requests/inspect','Quality',7,'Inspect','qa.inspection.create','work','ff.qa.p2004',0,13,'2027-01-02','2027-01-02','migration','migration') ON CONFLICT DO NOTHING;

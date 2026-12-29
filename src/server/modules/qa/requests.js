@@ -570,42 +570,45 @@ export function requestRow(g, row) {
     ncrId: row.ncr_id,
   };
 }
-export const requestPage = (g, row) => ({
-  ...requestRow(g, row),
-  description: row.description,
-  activityId: row.activity_id,
-  workItemId: row.work_item_id,
-  subcontractorId: row.subcontractor_id,
-  workOrderItemId: row.work_order_item_id,
-  checklist: JSON.parse(row.checklist_json),
-  elements: JSON.parse(row.elements_json),
-  inspectorId: row.inspector_id,
-  photoIds: JSON.parse(row.photo_ids_json),
-  decisionPhotoIds: JSON.parse(row.decision_photo_ids_json),
-  reasonCode: row.reason_code,
-  remark: row.remark,
-  correction: row.correction,
-  decidedBy: nameOf(g.s, row.decided_by),
-  distanceM: row.geo_distance_m,
-  consultantBy: nameOf(g.s, row.consultant_by),
-  consultantAt: row.consultant_at,
-  escalatedAt: row.escalated_at,
-  raisedOffline: !!row.raised_offline,
-  madeAt: row.made_at,
-  partial: partOf(linesOf(g, row.id), row.state),
-  lines: linesOf(g, row.id).map((l) => ({
-    element: l.element,
-    state: l.state,
-    decidedAt: l.decided_at,
-    decisionId: l.decision_id,
-  })),
-  drawings: shownRefs({
-    deps: g.deps,
-    actor: g.actor,
-    projectId: g.projectId,
-    refs: JSON.parse(row.drawing_refs_json),
-  }),
-});
+export function requestPage(g, row) {
+  const mine = linesOf(g, row.id);
+  return {
+    ...requestRow(g, row),
+    description: row.description,
+    activityId: row.activity_id,
+    workItemId: row.work_item_id,
+    subcontractorId: row.subcontractor_id,
+    workOrderItemId: row.work_order_item_id,
+    checklist: JSON.parse(row.checklist_json),
+    elements: JSON.parse(row.elements_json),
+    inspectorId: row.inspector_id,
+    photoIds: JSON.parse(row.photo_ids_json),
+    decisionPhotoIds: JSON.parse(row.decision_photo_ids_json),
+    reasonCode: row.reason_code,
+    remark: row.remark,
+    correction: row.correction,
+    decidedBy: nameOf(g.s, row.decided_by),
+    distanceM: row.geo_distance_m,
+    consultantBy: nameOf(g.s, row.consultant_by),
+    consultantAt: row.consultant_at,
+    escalatedAt: row.escalated_at,
+    raisedOffline: !!row.raised_offline,
+    madeAt: row.made_at,
+    partial: partOf(mine, row.state),
+    lines: mine.map((l) => ({
+      element: l.element,
+      state: l.state,
+      decidedAt: l.decided_at,
+      decisionId: l.decision_id,
+    })),
+    drawings: shownRefs({
+      deps: g.deps,
+      actor: g.actor,
+      projectId: g.projectId,
+      refs: JSON.parse(row.drawing_refs_json),
+    }),
+  };
+}
 export const requestResolver = (deps) => {
   const base = qaPaper(deps, {
     type: requestType,
@@ -614,14 +617,6 @@ export const requestResolver = (deps) => {
     right: requestView,
     flag: requestFlag,
     waiting: "SUBMITTED",
-    // The ITP says at which steps the Project Manager may inspect too.
-    context: (actor, projectId, id) => ({
-      manager: !!deps.db
-        .prepare(
-          "SELECT p.manager FROM qa_planned_points p JOIN qa_inspection_requests r ON r.point_id=p.id WHERE r.id=?",
-        )
-        .get(id)?.manager,
-    }),
     link: (x) => requestLink(x.doc_id, x.project_id),
     approved: () => {},
     returned: () => {},
@@ -629,6 +624,15 @@ export const requestResolver = (deps) => {
   });
   return {
     ...base,
+    // The ITP says at which steps the Project Manager may inspect too.
+    chain: ({ docId }) =>
+      deps.db
+        .prepare(
+          "SELECT p.manager FROM qa_planned_points p JOIN qa_inspection_requests r ON r.point_id=p.id WHERE r.id=?",
+        )
+        .get(docId)?.manager
+        ? requestType + "_PM"
+        : requestType,
     // The inspector who was named, or else every Quality Engineer of the project.
     assignee: (d) =>
       deps.db

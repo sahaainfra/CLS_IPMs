@@ -23,7 +23,7 @@
 .lookPlace > span[data-tone="bad"] {
   color: var(--error);
 }
-.frame.frame .content :is(.lookPlace, .lookPhotos, .lookPhoto) > button {
+.frame.frame :is(.lookPlace, .lookPhotos, .lookPhoto) button {
   --target-margin: 0;
   display: inline-flex;
   align-items: center;
@@ -68,8 +68,9 @@
   flex: 1 1 190px;
   gap: 6px;
 }
-.frame.frame .content .lookPick > button {
+.frame.frame .lookPick button {
   --target-margin: 0;
+  --picked: var(--brand-desk-action);
   flex: 1 1 0;
   margin: 0;
   padding-inline: 6px;
@@ -80,20 +81,16 @@
   border-color: var(--edge);
   background: var(--surface);
 }
-.frame.frame .content .lookPick > button[aria-pressed="true"] {
-  color: var(--brand-desk-action);
-  border-color: var(--brand-desk-action);
-  background: var(--brand-desk-section);
+.frame.frame .lookPick button[data-pick="OK"] {
+  --picked: var(--good);
 }
-.frame.frame .content .lookPick > button[data-pick="OK"][aria-pressed="true"] {
-  color: var(--good);
-  border-color: var(--good);
-  background: color-mix(in srgb, var(--good) 9%, var(--surface));
+.frame.frame .lookPick button[data-pick="NOT_OK"] {
+  --picked: var(--error);
 }
-.frame.frame .content .lookPick > button[data-pick="NOT_OK"][aria-pressed="true"] {
-  color: var(--error);
-  border-color: var(--error);
-  background: color-mix(in srgb, var(--error) 7%, var(--surface));
+.frame.frame .lookPick button[aria-pressed="true"] {
+  color: var(--picked);
+  border-color: var(--picked);
+  background: color-mix(in srgb, var(--picked) 9%, var(--surface));
 }
 .lookPhoto {
   display: inline-flex;
@@ -123,8 +120,8 @@
 }
 .frame.frame .lookValue[data-bad] input {
   color: var(--error);
-  border-color: var(--error);
-  background: color-mix(in srgb, var(--error) 7%, var(--surface));
+  box-shadow: inset 0 0 0 1px var(--error);
+  background-color: color-mix(in srgb, var(--error) 7%, var(--surface));
 }
 .frame.frame .lookNote {
   width: 100%;

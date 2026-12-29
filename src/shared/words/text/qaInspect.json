@@ -35,7 +35,5 @@
   "Until you look at the new drawing you can only reject": {"en": "Until you look at the new drawing you can only reject", "te": "కొత్త డ్రాయింగ్ చూసేదాకా రిజెక్ట్ మాత్రమే చేయగలరు", "hi": "नई ड्रॉइंग देखने तक सिर्फ़ रिजेक्ट कर सकते हैं", "state": "new"},
   "What is corrected": {"en": "What is corrected", "te": "ఏం సరిచేశారు", "hi": "क्या ठीक किया", "state": "new"},
   "You are too far from the site": {"en": "You are too far from the site", "te": "మీరు సైట్‌కి దూరంగా ఉన్నారు", "hi": "आप साइट से दूर हैं", "state": "new"},
-  "Quality Engineer or Project Manager": {"en": "Quality Engineer or Project Manager", "te": "క్వాలిటీ ఇంజనీర్, ప్రాజెక్ట్ మేనేజర్‌లో ఒకరు", "hi": "क्वालिटी इंजीनियर, प्रोजेक्ट मैनेजर में से एक", "state": "new"},
-  "The ITP asks for the Quality Engineer": {"en": "The ITP asks for the Quality Engineer", "te": "ITP ప్రకారం క్వాలిటీ ఇంజనీర్ చూడాలి", "hi": "ITP के मुताबिक क्वालिटी इंजीनियर देखें", "state": "new"},
-  "The ITP lets the Project Manager inspect too": {"en": "The ITP lets the Project Manager inspect too", "te": "ITP ప్రకారం ప్రాజెక్ట్ మేనేజర్ కూడా చూడవచ్చు", "hi": "ITP के मुताबिक प्रोजेक्ट मैनेजर भी देख सकते हैं", "state": "new"}
+  "Quality Engineer or Project Manager": {"en": "Quality Engineer or Project Manager", "te": "క్వాలిటీ ఇంజనీర్, ప్రాజెక్ట్ మేనేజర్‌లో ఒకరు", "hi": "क्वालिटी इंजीनियर, प्रोजेक्ट मैनेजर में से एक", "state": "new"}
 }

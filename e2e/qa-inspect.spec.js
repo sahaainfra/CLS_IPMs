@@ -96,7 +96,7 @@ everySize(
     await button(w < 768 ? page.locator(".phoneAction") : root, "Inspect").click();
     await expect(page.locator("h1")).toHaveText(row().reference);
     await expect(place).toContainText("1.2 km from site");
-    await expect(root.locator('[data-drawing="LVR-STR-TB-208"]')).toContainText("Rev B");
+    await expect(root.locator('[data-drawing="LVR-STR-TB-112"]')).toContainText("Rev C");
     await expect(root.locator("[data-check]")).toHaveCount(4);
     // Nothing is entered before the start, and nothing decided far from the site.
     await expect(root.locator('[data-pick="OK"]').first()).toBeDisabled();
