@@ -519,7 +519,7 @@ export function ProjectPacks({ actor, t, tabs }) {
                   <th>{t("Project")}</th>
                   <th>{t("Last weekly")}</th>
                   <th>{t("Last monthly")}</th>
-                  {data.full && <th>{t("Size")}</th>}
+                  {data.full && <th className="num">{t("Size")}</th>}
                   <th>{t("Next run")}</th>
                   {data.full && <th aria-label={t("Actions")} />}
                 </tr>
@@ -548,7 +548,7 @@ export function ProjectPacks({ actor, t, tabs }) {
                         </div>
                       )}
                     </td>
-                    {data.full && <td>{size(p.size)}</td>}
+                    {data.full && <td className="num">{size(p.size)}</td>}
                     <td>{p.next ? near(p.next) : "—"}</td>
                     {data.full && (
                       <td>

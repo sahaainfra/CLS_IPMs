@@ -24,6 +24,8 @@ async function review(page, w, key) {
             .filter((el) => {
               const css = getComputedStyle(el);
               return (
+                // The one-line page title: density.spec.js checks its tooltip.
+                !el.matches(".pageTitle[title] > h1") &&
                 el.checkVisibility() &&
                 el.clientWidth &&
                 ((css.overflowX !== "visible" &&

@@ -37,6 +37,8 @@ everySize("Estimates rate pages", async (page, w) => {
               .filter((el) => {
                 const css = getComputedStyle(el);
                 return (
+                  // The one-line page title: density.spec.js checks its tooltip.
+                  !el.matches(".pageTitle[title] > h1") &&
                   el.checkVisibility() &&
                   el.clientWidth &&
                   ((el.scrollWidth > el.clientWidth + 2 &&
@@ -90,9 +92,11 @@ everySize("Estimates rate pages", async (page, w) => {
   await expect(view).toContainText("RCC slab and beam");
   const header = view.locator(".raRecordHeader");
   await expect(header.locator(".raReference")).toHaveText("RA-0231 · v1");
-  await expect(header).toContainText("RCC M30 slabs and beams");
+  await expect(w < 768 ? view.locator(".raRecordName") : header).toContainText(
+    "RCC M30 slabs and beams",
+  );
   if (w < 768) {
-    const name = header.locator(".raRecordName");
+    const name = view.locator(".raRecordName");
     await expect(name).toBeVisible();
     const title = await header.locator("h1").boundingBox();
     expect((await name.boundingBox()).y).toBeGreaterThanOrEqual(title.y + title.height);

@@ -1,5 +1,8 @@
-import { DeskSection } from "../../platform/workdesk/DeskParts";
-import { Files as SectionFiles, ScrollText as SectionScrollText } from "lucide-react";
+import { DeskSection, DeskTabs } from "../../platform/workdesk/DeskParts";
+import {
+  Files as SectionFiles,
+  ScrollText as SectionScrollText,
+} from "lucide-react";
 import { useState } from "react";
 import { say } from "../../../shared/words/say";
 import { cash } from "../../../shared/rupees";
@@ -92,12 +95,14 @@ function List({ t, data, open, compare, projectId }) {
   return (
     <>
       <div className="workButtons">
-        <button aria-pressed={!compare} onClick={() => open("rfqs")}>
-          {t("Work RFQs")}
-        </button>
-        <button aria-pressed={compare} onClick={() => open("comparisons")}>
-          {t("Work comparisons")}
-        </button>
+        <DeskTabs>
+          <button aria-pressed={!compare} onClick={() => open("rfqs")}>
+            {t("Work RFQs")}
+          </button>
+          <button aria-pressed={compare} onClick={() => open("comparisons")}>
+            {t("Work comparisons")}
+          </button>
+        </DeskTabs>
         {data.canCreate && !compare && (
           <>
             {data.projects.length > 1 && (
@@ -404,7 +409,11 @@ function Request({ data: d, actor, t, open, reload }) {
             · {l.costCode}
           </div>
         ))}
-        <DeskSection title={t("Proposed terms")} icon={SectionScrollText} initial={false}>
+        <DeskSection
+          title={t("Proposed terms")}
+          icon={SectionScrollText}
+          initial={false}
+        >
           <p>
             {t("Retention %")} {pct(d.retentionBp / 100)} · {t("Advance %")}{" "}
             {pct(d.advanceBp / 100)} · {t("Payment days")} {d.paymentDays}
@@ -418,7 +427,11 @@ function Request({ data: d, actor, t, open, reload }) {
               ),
           )}
         </DeskSection>
-        <DeskSection title={t("Drawings and specifications")} icon={SectionFiles} initial={false}>
+        <DeskSection
+          title={t("Drawings and specifications")}
+          icon={SectionFiles}
+          initial={false}
+        >
           <RecordFiles
             actor={actor}
             entityType="proc_rfqs"
@@ -656,15 +669,18 @@ function Matrix({ d, t }) {
               {t("BOQ item")} · {t("Quantity")}
             </th>
             {d.vendors.map((v) => (
-              <th key={v.id} className={v.id === d.chosenId ? "workPick" : ""}>
+              <th
+                key={v.id}
+                className={v.id === d.chosenId ? "num workPick" : "num"}
+              >
                 {v.name}
               </th>
             ))}
-            <th>{t("Budget rate")}</th>
+            <th className="num">{t("Budget rate")}</th>
             {client && (
               <>
-                <th>{t("Client rate")}</th>
-                <th>{t("Margin")}</th>
+                <th className="num">{t("Client rate")}</th>
+                <th className="num">{t("Margin")}</th>
               </>
             )}
           </tr>
@@ -681,16 +697,16 @@ function Matrix({ d, t }) {
               {l.offers.map((o) => (
                 <td
                   key={o.vendorId}
-                  className={o.vendorId === d.chosenId ? "workPick" : ""}
+                  className={o.vendorId === d.chosenId ? "num workPick" : "num"}
                 >
                   <Offer offer={o} t={t} />
                 </td>
               ))}
-              <td>{money(l.budgetRatePaise)}</td>
+              <td className="num">{money(l.budgetRatePaise)}</td>
               {client && (
                 <>
-                  <td>{money(l.clientRatePaise)}</td>
-                  <td>
+                  <td className="num">{money(l.clientRatePaise)}</td>
+                  <td className="num">
                     <Margin row={l} t={t} />
                   </td>
                 </>
@@ -702,15 +718,18 @@ function Matrix({ d, t }) {
           <tr>
             <th>{t("Total")}</th>
             {d.vendors.map((v) => (
-              <td key={v.id} className={v.id === d.chosenId ? "workPick" : ""}>
+              <td
+                key={v.id}
+                className={v.id === d.chosenId ? "num workPick" : "num"}
+              >
                 {v.totalPaise == null ? t("Not quoted") : money(v.totalPaise)}
               </td>
             ))}
-            <td>—</td>
+            <td className="num">—</td>
             {client && (
               <>
-                <td>{money(d.clientPaise)}</td>
-                <td>
+                <td className="num">{money(d.clientPaise)}</td>
+                <td className="num">
                   <Margin row={d} t={t} />
                 </td>
               </>

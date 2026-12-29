@@ -64,12 +64,6 @@
   min-height: 6rem;
   background: var(--bg-hover);
 }
-@media (min-width: 768px) {
-  .iamPage > form,
-  .iamPage > .panel {
-    max-width: 44rem;
-  }
-}
 
 .frame .iamPage .kitToolbar {
   display: flex;

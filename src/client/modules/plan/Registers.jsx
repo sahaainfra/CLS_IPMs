@@ -436,16 +436,16 @@ export function Registers({ go, path, g, actor, run, retry, Protocol, t }) {
                 <thead>
                   <tr>
                     <th>{t(key === "byParty" ? "Responsibility" : "Cause")}</th>
-                    <th>{t("Days")}</th>
-                    <th>{t("Impact days")}</th>
+                    <th className="num">{t("Days")}</th>
+                    <th className="num">{t("Impact days")}</th>
                   </tr>
                 </thead>
                 <tbody>
                   {f[key].map((r) => (
                     <tr key={r.name}>
                       <th>{t(r.name)}</th>
-                      <td>{r.days}</td>
-                      <td>{r.impact}</td>
+                      <td className="num">{r.days}</td>
+                      <td className="num">{r.impact}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -471,8 +471,16 @@ export function Registers({ go, path, g, actor, run, retry, Protocol, t }) {
                 row={{
                   title: [row.reference, row.title].join(" · "),
                   meta: [
-                    t(p.cause), t(p.responsibility),
-                    [p.days, t("days · Impact"), p.impactDays, t("days ·"), row.evidence, t("evidence items")].join(" "),
+                    t(p.cause),
+                    t(p.responsibility),
+                    [
+                      p.days,
+                      t("days · Impact"),
+                      p.impactDays,
+                      t("days ·"),
+                      row.evidence,
+                      t("evidence items"),
+                    ].join(" "),
                   ].join(" · "),
                   status: "",
                   label: t(row.label),

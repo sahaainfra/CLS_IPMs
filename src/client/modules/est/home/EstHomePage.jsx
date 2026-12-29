@@ -1,4 +1,4 @@
-import {BudgetCompare} from "../../../platform/workdesk/BudgetCompare";
+import { BudgetCompare } from "../../../platform/workdesk/BudgetCompare";
 import { useState } from "react";
 import { Calculator, FileText, Table2 } from "lucide-react";
 import { ScopedHome } from "../../../platform/workdesk/ScopedHome";
@@ -155,7 +155,9 @@ function Sidebar({ data, t, go, scope, actor }) {
                   <tr>
                     <th>{t("Resource")}</th>
                     {chart.data.map(([code]) => (
-                      <th key={code}>{code}</th>
+                      <th key={code} className="num">
+                        {code}
+                      </th>
                     ))}
                   </tr>
                 </thead>
@@ -167,7 +169,9 @@ function Sidebar({ data, t, go, scope, actor }) {
                         {t(name)}
                       </td>
                       {chart.data.map(([code, ...values]) => (
-                        <td key={code}>{values[i]}%</td>
+                        <td key={code} className="num">
+                          {values[i]}%
+                        </td>
                       ))}
                     </tr>
                   ))}
@@ -239,4 +243,13 @@ function HomeBody(props) {
   );
 }
 
-export default function EstHomePage(props){return <><HomeBody {...props}/>{!props.route.id&&<BudgetCompare module="est" scope={props.scope} actor={props.actor}/>}</>}
+export default function EstHomePage(props) {
+  return (
+    <>
+      <HomeBody {...props} />
+      {!props.route.id && (
+        <BudgetCompare module="est" scope={props.scope} actor={props.actor} />
+      )}
+    </>
+  );
+}

@@ -1,3 +1,4 @@
+import { figureColumns, num } from "../../platform/workdesk/figures.js";
 import { useState } from "react";
 import { useServerData } from "../../platform/shell/useNavigation";
 import { ApiState } from "../../platform/workdesk/ApiState";
@@ -413,6 +414,7 @@ function Dimensions({ row, t }) {
 }
 function History({ title, columns, rows }) {
   if (!rows.length) return null;
+  const figures = figureColumns(rows);
   return (
     <section className="panel padBox">
       <h2>{title}</h2>
@@ -420,8 +422,8 @@ function History({ title, columns, rows }) {
         <table>
           <thead>
             <tr>
-              {columns.map((c) => (
-                <th key={c} scope="col">
+              {columns.map((c, i) => (
+                <th key={c} scope="col" className={num(figures[i])}>
                   {c}
                 </th>
               ))}
@@ -431,7 +433,9 @@ function History({ title, columns, rows }) {
             {rows.map((cells) => (
               <tr key={cells.join()}>
                 {cells.map((cell, i) => (
-                  <td key={columns[i]}>{cell}</td>
+                  <td key={columns[i]} className={num(figures[i])}>
+                    {cell}
+                  </td>
                 ))}
               </tr>
             ))}

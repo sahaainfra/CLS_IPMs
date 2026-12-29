@@ -78,6 +78,14 @@ export async function noCutText(page) {
       const cs = getComputedStyle(el);
       if (cs.visibility !== "visible" || cs.opacity === "0") continue;
       const text = node.textContent.trim();
+      // A long page title ends in an ellipsis on its one line. The whole words
+      // stay in the tooltip of the heading.
+      const heading = el.closest(".deskHeader h1");
+      const ellipsis =
+        heading &&
+        getComputedStyle(heading).textOverflow === "ellipsis" &&
+        heading.closest("[title]")?.getAttribute("title") ===
+          heading.textContent;
       const range = document.createRange();
       range.selectNodeContents(node);
       // A fixed opaque bar hides the scrolled rows below it. Only compare painted text.
@@ -100,7 +108,10 @@ export async function noCutText(page) {
                 bounds.top + ancestor.clientTop + ancestor.clientHeight,
               );
             }
-            if (["scroll", "auto"].includes(style.overflowX)) {
+            if (
+              ["scroll", "auto"].includes(style.overflowX) ||
+              (ellipsis && ancestor === heading)
+            ) {
               left = Math.max(left, bounds.left + ancestor.clientLeft);
               right = Math.min(
                 right,
@@ -129,6 +140,10 @@ export async function noCutText(page) {
           );
         });
       if (!rects.length) continue;
+      // The browser reports a line with an ellipsis twice, whole and cut. Both
+      // are clipped to the heading above, so they are the same painted line.
+      if (ellipsis && new Set(rects.map((r) => Math.round(r.top))).size === 1)
+        rects.splice(0, rects.length, rects.reduce((a, b) => (b.width > a.width ? b : a)));
       const control = el.closest(
         "button,.bottom a,th,h1,h2,h3,[role=tab],.status,.figure",
       );
@@ -141,12 +156,13 @@ export async function noCutText(page) {
         new Set(rects.map((r) => Math.round(r.top))).size > 1
       )
         fail("two lines");
-      let parent = el;
+      let parent = ellipsis ? heading.parentElement : el;
       while (parent && parent !== document.body) {
         const css = getComputedStyle(parent),
           box = parent.getBoundingClientRect();
         if (
           ["hidden", "clip"].includes(css.overflowX) &&
+          !ellipsis &&
           rects.some((r) => r.left < box.left - 1 || r.right > box.right + 1)
         )
           fail("cut horizontally");

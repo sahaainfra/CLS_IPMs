@@ -1,16 +1,20 @@
-import {useWords} from "../../platform/LanguagePicker.jsx";
+import { figureColumns, num } from "../../platform/workdesk/figures.js";
+import { useWords } from "../../platform/LanguagePicker.jsx";
 import { FigureTile } from "../../platform/workdesk/HomeWidgets";
 import { currency as money } from "./home/homeConfig";
 import { resourceGroup, wbsRef } from "./budgetSplit";
 export const pct = (n) => (n == null ? "—" : n.toFixed(2) + " %");
 export function Table({ heads, rows }) {
+  const figures = figureColumns(rows);
   return (
     <div className="budScroll">
       <table data-no-cards="">
         <thead>
           <tr>
-            {heads.map((h) => (
-              <th key={h}>{h}</th>
+            {heads.map((h, i) => (
+              <th key={h} className={num(figures[i])}>
+                {h}
+              </th>
             ))}
           </tr>
         </thead>
@@ -18,7 +22,9 @@ export function Table({ heads, rows }) {
           {rows.map((cells, i) => (
             <tr key={i}>
               {cells.map((c, j) => (
-                <td key={j}>{c}</td>
+                <td key={j} className={num(figures[j])}>
+                  {c}
+                </td>
               ))}
             </tr>
           ))}
@@ -80,10 +86,14 @@ export function Lines({ lines, edit = undefined, revision = 0 }) {
         ) : (
           <b className="missing">{word("Rate required")}</b>
         ),
-        <>{l.cost_code} {word("· default code")}</>,
+        <>
+          {l.cost_code} {word("· default code")}
+        </>,
         <>
           {revision > 0 && !l.generated_paise && (
-            <strong>{word("New in Rev")} {revision}</strong>
+            <strong>
+              {word("New in Rev")} {revision}
+            </strong>
           )}
           {l.reason && (
             <>

@@ -60,7 +60,7 @@ everySize("mis-close", async (page, w) => {
   await page.goto("/#/mis-close?project=LVR-A");
   const view = page.locator(".updates");
   await expect(view).toContainText("Final");
-  await view.locator(".tiles button").filter({ hasText: "Stores" }).click();
+  await view.locator(".tiles button").filter({ hasText: "Stock register" }).click();
   await expect(view).toContainText("Late");
   await expect(view.locator("textarea")).toBeVisible();
   await updateView(page, w, "I", "mis-close");

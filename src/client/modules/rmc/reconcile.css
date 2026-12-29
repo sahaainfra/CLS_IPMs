@@ -162,3 +162,12 @@
     padding-block: 4px;
   }
 }
+
+@media (max-width: 767px) {
+  .frame.comfortable .content .rmcReconcile .rmcWeights .workRow {
+    min-height: 68px;
+  }
+  .frame.comfortable .rmcReconcile .rmcWeights tr {
+    padding-block-end: 1px;
+  }
+}

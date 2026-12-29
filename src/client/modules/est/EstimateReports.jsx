@@ -1,3 +1,4 @@
+import { figureColumns } from "../../platform/workdesk/figures.js";
 import { PageHeader } from "../../platform/workdesk/PageHeader";
 import { estimateEntries } from "../../../shared/reportSignOff";
 import { useState } from "react";
@@ -156,6 +157,11 @@ function ReportBrowser({ actor, scope, go }) {
     : [];
   const r = result.data;
   const doc = r ? makeDoc(r, queryFor(r.key), actor, t) : null;
+  const figures = doc
+    ? figureColumns(
+        doc.rows.map((row) => doc.columns.map((c) => value(row[c.key], c))),
+      )
+    : [];
   function phoneReport() {
     const chain = chains.data[r.chain],
       designations = [...chain.designations];
@@ -270,7 +276,8 @@ function ReportBrowser({ actor, scope, go }) {
             {!selected && <option value="">{t("All")}</option>}
             {versions.map((x) => (
               <option key={x.id} value={x.id}>
-                {t("v")}{x.version} · {t(x.state)}
+                {t("v")}
+                {x.version} · {t(x.state)}
               </option>
             ))}
           </select>
@@ -285,7 +292,8 @@ function ReportBrowser({ actor, scope, go }) {
               <option value="">{t("All analyses")}</option>
               {data.analyses.map((x) => (
                 <option key={x.id} value={x.id}>
-                  {x.code} · {t("v")}{x.version}
+                  {x.code} · {t("v")}
+                  {x.version}
                 </option>
               ))}
             </select>
@@ -429,24 +437,39 @@ function ReportBrowser({ actor, scope, go }) {
                       <table data-no-cards="">
                         <thead>
                           <tr>
-                            {doc.columns.map((c) => (
-                              <th key={c.key}>{c.label}</th>
+                            {doc.columns.map((c, n) => (
+                              <th
+                                key={c.key}
+                                className={figures[n] ? "num" : undefined}
+                              >
+                                {c.label}
+                              </th>
                             ))}
                           </tr>
                         </thead>
                         <tbody>
                           {doc.rows.slice(0, 10).map((row, i) => (
                             <tr key={i}>
-                              {doc.columns.map((c) => (
-                                <td key={c.key}>{value(row[c.key], c)}</td>
+                              {doc.columns.map((c, n) => (
+                                <td
+                                  key={c.key}
+                                  className={figures[n] ? "num" : undefined}
+                                >
+                                  {value(row[c.key], c)}
+                                </td>
                               ))}
                             </tr>
                           ))}
                         </tbody>
                         <tfoot>
                           <tr>
-                            {doc.columns.map((c) => (
-                              <td key={c.key}>{value(doc.totals[c.key], c)}</td>
+                            {doc.columns.map((c, n) => (
+                              <td
+                                key={c.key}
+                                className={figures[n] ? "num" : undefined}
+                              >
+                                {value(doc.totals[c.key], c)}
+                              </td>
                             ))}
                           </tr>
                         </tfoot>

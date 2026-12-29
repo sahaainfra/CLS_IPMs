@@ -1,4 +1,4 @@
-import { PageHeader } from "../../platform/workdesk/PageHeader";
+import { PageHeader, usePhone } from "../../platform/workdesk/PageHeader";
 import {
   Camera,
   LayoutGrid,
@@ -90,27 +90,33 @@ export function LaunchpadPage({
         .filter((p) => !project || p.code === project)
         .map((p) => p.short)
         .join(" and ");
+  const narrow = usePhone(1023);
+  const summary = (
+    <p className="summary">
+      {now.toLocaleDateString("en-IN", {
+        weekday: "short",
+        day: "numeric",
+        month: "short",
+      })}{" "}
+      · <span className="nonphone">{names}</span>
+      <span className="phone">
+        {project ? names : (dashboard?.projects.length ?? 2) + " " + t("Projects").toLocaleLowerCase(language)}
+      </span>{" "}
+      · {dashboard?.totals.needsYou ?? tasks.length}{" "}
+      {t(
+        (dashboard?.totals.needsYou ?? tasks.length) === 1
+          ? "thing needs you"
+          : "things need you",
+      )}
+    </p>
+  );
   return (
     <>
-      <PageHeader title={<>{t(greeting)}, {person}</>} detail={
-        <p className="summary">
-          {now.toLocaleDateString("en-IN", {
-            weekday: "short",
-            day: "numeric",
-            month: "short",
-          })}{" "}
-          · <span className="nonphone">{names}</span>
-          <span className="phone">
-            {project ? names : (dashboard?.projects.length ?? 2) + " " + t("Projects").toLocaleLowerCase(language)}
-          </span>{" "}
-          · {dashboard?.totals.needsYou ?? tasks.length}{" "}
-          {t(
-            (dashboard?.totals.needsYou ?? tasks.length) === 1
-              ? "thing needs you"
-              : "things need you",
-          )}
-        </p>
-      }/>
+      <PageHeader
+        title={<>{t(greeting)}, {person}</>}
+        subtitle={!narrow && summary}
+        detail={narrow && summary}
+      />
       {dashboard?.close && (
         <button
           className="monthClose"

@@ -415,6 +415,10 @@ dialog.planHome {
 .frame .content .monthDays button {
   padding: 2px;
 }
+.monthDays > b {
+  font-size: var(--detail-size);
+  overflow-wrap: normal;
+}
 
 /* Baseline revisions */
 .revBanner {
@@ -535,6 +539,7 @@ dialog.planHome {
 }
 .planTools > small {
   flex: 1 1 0;
+  min-width: 5.5rem;
 }
 @media (max-width: 767px) {
   .frame .content .planPages .photoTools {
@@ -565,7 +570,7 @@ dialog.planHome {
   .frame .content .planPages .photoTools {
     display: grid;
     padding-block: var(--section-gap);
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) minmax(0, 1fr);
     align-items: end;
   }
   .photoTools > details[open] {
@@ -769,6 +774,9 @@ dialog.planHome {
 }
 
 @media (min-width: 1024px) and (pointer: fine) {
+  .planPages:has(.ganttRow) .planFacts {
+    padding-block: 3px;
+  }
   .planPages .ganttRow {
     padding-block: 1px;
     line-height: 1.18;
@@ -883,5 +891,21 @@ dialog.planHome {
   }
   .planPages .deskTabs + .programmeTable.planRows {
     margin-block-start: 4px;
+  }
+}
+
+/* The band is taller than before, so the parts above the first record of these
+   pages stand closer together on a phone. */
+@media (max-width: 479px) {
+  .frame:not(.comfortable) .content .planPages:has(.ganttRow, .planBarRow, .proofGrid, .milestoneRow) {
+    row-gap: 1px;
+  }
+  .frame:not(.comfortable) .content .planPages:has(.ganttRow, .planBarRow) h2 {
+    margin-block: 0;
+    line-height: 1.2;
+  }
+  .frame:not(.comfortable) .content .planPages .planHead > .status:last-child {
+    padding-block: 0;
+    line-height: 1.2;
   }
 }

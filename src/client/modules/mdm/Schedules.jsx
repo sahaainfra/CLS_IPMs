@@ -22,7 +22,7 @@ function Badge({ book, t }) {
     />
   );
 }
-function Edition({ data, go, t, close }) {
+function Edition({ data, go, t, close, rateBar }) {
   const book = data.book;
   const [items, update] = useState(
       book ? data.rows : [{ key: crypto.randomUUID(), level: 1 }],
@@ -99,6 +99,7 @@ function Edition({ data, go, t, close }) {
       <PageHeader
         t={t}
         title={t("New edition")}
+        detail={rateBar}
         parent={t("Cancel")}
         back={close}
       />{" "}
@@ -184,7 +185,7 @@ function Edition({ data, go, t, close }) {
   );
 }
 export function Schedules(props) {
-  const { data, t, go, route, scope } = props;
+  const { data, t, go, route, scope, rateBar } = props;
   const [q, search] = useState("");
   const { book, rows } = data;
   const edit = (newEdition) =>
@@ -206,6 +207,7 @@ export function Schedules(props) {
     <>
       <PageHeader
         title={t("Schedule of rates")}
+        detail={rateBar}
         t={t}
         back={() => go("/mdm/home")}
         icon={
@@ -241,7 +243,7 @@ export function Schedules(props) {
                 <tr>
                   <th>{t("Items")}</th>
                   <th>{t("Work item")}</th>
-                  <th>{t("Rates")}</th>
+                  <th className="num">{t("Rates")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -249,7 +251,7 @@ export function Schedules(props) {
                   <tr key={r.code}>
                     <th className="priceItem">{r.code}</th>
                     <td className="priceSource">{r.full_description}</td>
-                    <td className="priceValue">
+                    <td className="num priceValue">
                       <b>
                         {rupees(r.rate_paise)} / {r.unit}
                       </b>

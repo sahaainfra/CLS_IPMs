@@ -25,6 +25,8 @@ async function checkPage(page, w, key, group) {
         ]
           .filter(
             (el) =>
+              // The one-line page title: density.spec.js checks its tooltip.
+              !el.matches(".pageTitle[title] > h1") &&
               el.checkVisibility() &&
               el.clientWidth > 0 &&
               ((getComputedStyle(el).overflowX !== "visible" &&

@@ -357,19 +357,19 @@ function Moves({ data, open, t }) {
       <tr className="storesSum">
         <th scope="row">{more.on ?? ""}</th>
         <th scope="row">{t(label)}</th>
-        <td>{n(more.in)}</td>
-        <td>{n(more.out)}</td>
+        <td className="num">{n(more.in)}</td>
+        <td className="num">{n(more.out)}</td>
         {v && (
           <>
-            <td />
-            <td />
+            <td className="num" />
+            <td className="num" />
           </>
         )}
-        <td>{quantity(r.quantityMilli, "").trim()}</td>
+        <td className="num">{quantity(r.quantityMilli, "").trim()}</td>
         {v && (
           <>
-            <td>{cash(r.valuePaise)}</td>
-            <td>{cash(r.averagePaise)}</td>
+            <td className="num">{cash(r.valuePaise)}</td>
+            <td className="num">{cash(r.averagePaise)}</td>
           </>
         )}
       </tr>
@@ -392,7 +392,13 @@ function Moves({ data, open, t }) {
             ]
               .filter(Boolean)
               .map((c) => (
-                <th key={c} scope="col">
+                <th
+                  key={c}
+                  scope="col"
+                  className={
+                    ["Date", "Document"].includes(c) ? undefined : "num"
+                  }
+                >
                   {t(c)}
                 </th>
               ))}
@@ -404,19 +410,21 @@ function Moves({ data, open, t }) {
             <tr key={r.id}>
               <td>{fullDate(r.on)}</td>
               <td>{open(r)}</td>
-              <td>{n(r.inMilli)}</td>
-              <td>{n(r.outMilli)}</td>
+              <td className="num">{n(r.inMilli)}</td>
+              <td className="num">{n(r.outMilli)}</td>
               {v && (
                 <>
-                  <td>{r.ratePaise ? cash(r.ratePaise) : ""}</td>
-                  <td>{cash(r.valuePaise)}</td>
+                  <td className="num">
+                    {r.ratePaise ? cash(r.ratePaise) : ""}
+                  </td>
+                  <td className="num">{cash(r.valuePaise)}</td>
                 </>
               )}
-              <td>{quantity(r.balanceMilli, "").trim()}</td>
+              <td className="num">{quantity(r.balanceMilli, "").trim()}</td>
               {v && (
                 <>
-                  <td>{cash(r.balancePaise)}</td>
-                  <td>{cash(r.averagePaise)}</td>
+                  <td className="num">{cash(r.balancePaise)}</td>
+                  <td className="num">{cash(r.averagePaise)}</td>
                 </>
               )}
             </tr>

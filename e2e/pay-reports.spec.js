@@ -37,7 +37,7 @@ everySize("Payroll", async (page, width) => {
             ]),
         ]);
       for (const el of document.querySelectorAll(
-        ".payPage button,.payPage input,.payPage select,.payPage a",
+        ".payPage button,.payPage input,.payPage select,.payPage a,.payEntry .downloads",
       )) {
         const { width, height } = el.getBoundingClientRect();
         if (

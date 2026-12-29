@@ -147,12 +147,16 @@ function Table({ data, open, card, t }) {
           <tr>
             <th scope="col">{t("Item")}</th>
             {data.stores.map((x) => (
-              <th key={x.id} scope="col">
+              <th key={x.id} scope="col" className="num">
                 {x.name}
               </th>
             ))}
-            <th scope="col">{t("In transit")}</th>
-            <th scope="col">{t("Total")}</th>
+            <th scope="col" className="num">
+              {t("In transit")}
+            </th>
+            <th scope="col" className="num">
+              {t("Total")}
+            </th>
           </tr>
         </thead>
         <tbody>
@@ -167,7 +171,7 @@ function Table({ data, open, card, t }) {
                 {data.stores.map((x) => {
                   const c = r.cells.find((y) => y.storeId === x.id);
                   return (
-                    <td key={x.id}>
+                    <td key={x.id} className="num">
                       {c ? (
                         <>
                           {card(c, x, q(c.quantityMilli))}
@@ -181,7 +185,7 @@ function Table({ data, open, card, t }) {
                     </td>
                   );
                 })}
-                <td>
+                <td className="num">
                   {r.transit.length ? (
                     <>
                       {q(sum(r.transit, "quantityMilli"))}
@@ -193,7 +197,7 @@ function Table({ data, open, card, t }) {
                     "—"
                   )}
                 </td>
-                <td>
+                <td className="num">
                   <b>{q(r.totalMilli)}</b>
                   {value(r.totalPaise)}
                 </td>

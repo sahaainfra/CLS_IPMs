@@ -130,7 +130,7 @@ export function Chat({
         title={actor
           ? projectName + " · " + t("Project team")
           : (project === "NH44-B" ? "NH-44" : "Lakeview") + " · " + t("Stores team")}
-        subtitle={actor ? (
+        detail={actor ? (
             <>
               {data?.covering?.map((r, i) => (
                 <small key={i}>

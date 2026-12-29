@@ -175,7 +175,7 @@
   table-layout: auto;
   text-align: right;
   font-size: var(--detail-size);
-  margin-block: 4px 8px;
+  margin-block: 2px 8px;
 }
 .payGrid th:first-child {
   text-align: left;
@@ -186,6 +186,9 @@
   height: var(--list-height);
   white-space: nowrap;
   border-bottom: 1px solid var(--edge);
+}
+.payGrid thead th {
+  height: var(--control);
 }
 .payGrid tr:last-child,
 .payCards article:last-of-type {
@@ -256,7 +259,14 @@
     font-size: var(--detail-size);
   }
 }
+.frame .payPage select {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
 @media (max-width: 600px) {
+  .frame .payPage .payFilters:not(:has(> :nth-child(3))) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
   .payFilters :is(select, input) {
     padding-inline: 3px;
   }
@@ -467,6 +477,9 @@
 }
 
 @media (max-width: 479px) {
+  .frame .payGrid > .payLine > small {
+    flex: 1 0 100%;
+  }
   .frame .payGrid > .payLine > .downloads:has(> select:only-child) {
     flex: 0 1 45%;
     min-width: 0;
@@ -474,5 +487,33 @@
   .frame .payGrid > .payLine > .downloads > select:only-child {
     width: 100%;
     min-width: 0;
+  }
+}
+
+/* The report language and the two files take a second line when they must. */
+.frame .payEntry .downloads,
+.frame .payGrid .downloads {
+  flex-wrap: wrap;
+}
+.frame .payEntry .downloads select,
+.frame .payGrid .downloads select {
+  width: auto;
+  padding-inline: 4px;
+}
+
+/* On a phone the period stands beside the language and the two files. */
+@media (max-width: 479px) {
+  .frame .payPage:has(> .payReportFields) .payGrid > .payLine {
+    flex-wrap: nowrap;
+  }
+  .frame .payPage:has(> .payReportFields) .payGrid > .payLine > small {
+    flex: 1 1 0;
+    min-width: 5rem;
+    line-height: 1.15;
+    overflow-wrap: normal;
+  }
+  .frame .payPage:has(> .payReportFields) .payGrid > .payLine > .downloads {
+    flex: none;
+    flex-wrap: nowrap;
   }
 }

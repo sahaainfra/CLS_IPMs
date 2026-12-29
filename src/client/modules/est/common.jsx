@@ -83,6 +83,7 @@ export function SelectEstimate({ data, route, go, scope, t }) {
     <label>
       {t("Estimate")}
       <select
+        title={data.selected.title}
         value={data.selected.id}
         onChange={(e) => go(route.path, "All", e.target.value, scope)}
       >

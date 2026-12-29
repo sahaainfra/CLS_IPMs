@@ -804,6 +804,35 @@ export function workflow(deps) {
     transition,
     protocol,
     describe: (actor, id) => describe(actor, read(actor, id)),
+    // Only simple project workflows with a batch visibility check opt in.
+    waitingForPage(actor, ids) {
+      authorize(actor);
+      const groups = repo.pageTasks(actor.companyId, ids, now());
+      const docs = ids.map((id) => {
+        const doc = groups.get(id)?.[0];
+        check(doc, 404, "Document not found");
+        const resolver = workflowResolvers[doc.doc_type];
+        check(resolver?.canViewPage && !resolver.companyWide && !resolver.places &&
+          !JSON.parse(doc.context).revision &&
+          can(actor, "workflow.protocol.view", { projectId: doc.project_id }), 403, "Forbidden");
+        return doc;
+      });
+      for (const [type, page] of Map.groupBy(docs, (doc) => doc.doc_type))
+        check(workflowResolvers[type].canViewPage(actor, page), 403, "Forbidden");
+      const pending = new Map();
+      for (const doc of docs) {
+        if (doc.seq == null) continue;
+        const users = new Map();
+        for (const row of groups.get(doc.id))
+          if (row.userId) users.set(row.userId, row.userName);
+        const names = [...users.values()];
+        if (doc.roles?.includes(",")) names.sort((a, b) => a.localeCompare(b));
+        pending.set(doc.id, doc.seq
+          ? { step: JSON.parse(doc.definitions)[doc.seq - 1].label, names }
+          : { step: "Maker", names: [doc.maker_name] });
+      }
+      return pending;
+    },
     // For a service that names who decides a paper, to a person who may not
     // open it. Never answer a request with more than these names.
     waitingNames(actor, docType, docId) {

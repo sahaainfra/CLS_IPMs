@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { db, deps as base, actor, login } from "./helpers/catchup.js";
+import { listVisits } from "../src/server/modules/plant/serviceVisits.js";
 import { withPlant } from "../src/server/modules/plant/index.js";
 import { workflow } from "../src/server/platform/workflow/service.js";
 import { files } from "../src/server/modules/core/files/service.js";
@@ -154,6 +155,37 @@ test("the call is authorised by the Project Manager, also after an urgent visit"
   assert.equal((await read("ramesh.p", late.id)).authorisedAfter, true);
 });
 
+test("the operator queue reads assignments once per project and profiles with visits", async () => {
+  const first = await create("anitha.r", call(work()));
+  const second = await create("anitha.r", call(work()));
+  const viewer = actor("harish.m");
+  const prepare = db.prepare;
+  let assignments = 0,
+    profiles = 0;
+  db.prepare = function (sql) {
+    if (sql.includes("JOIN iam_assignments r") && sql.includes("r.role_code=?"))
+      assignments++;
+    if (sql.includes("SELECT operator_name FROM plant_profiles")) profiles++;
+    return prepare.call(this, sql);
+  };
+  try {
+    const { rows } = listVisits(deps, viewer, {
+      projectId,
+      waiting: "OPERATOR",
+    });
+    for (const { id } of [first, second]) {
+      const row = rows.find((r) => r.id === id);
+      assert.equal(row.projectId, projectId);
+      assert.equal(row.waiting.key, "OPERATOR");
+      assert.ok(row.waiting.names.length);
+    }
+    assert.equal(assignments, 1);
+    assert.equal(profiles, 0);
+  } finally {
+    db.prepare = prepare;
+  }
+});
+
 test("the certificate waits for the result, the photos and the operator", async () => {
   const { id } = await create("anitha.r", call(work({ result: null })));
   await proof("anitha.r", id);
@@ -296,8 +328,28 @@ test("the same fault within 30 days came again, on day 31 it did not", async () 
   db.prepare(
     "UPDATE plant_service_visits SET arrived_at='2026-11-20T04:00:00.000Z',left_at='2026-11-20T09:00:00.000Z' WHERE id=?",
   ).run(first);
-  assert.equal((await later("2026-12-20")).cameAgainOf.id, first);
-  assert.equal((await later("2026-12-21")).cameAgain, false);
+  const within = await later("2026-12-20");
+  const outside = await later("2026-12-21");
+  assert.equal(within.cameAgainOf.id, first);
+  assert.equal(outside.cameAgain, false);
+  const viewer = actor("ramesh.p");
+  const prepare = db.prepare;
+  let reads = 0;
+  db.prepare = function (sql) {
+    if (/FROM plant_service_visits/i.test(sql)) reads++;
+    return prepare.call(this, sql);
+  };
+  try {
+    const { rows } = listVisits(deps, viewer, {
+      projectId,
+      machineId: machine("EQ-12"),
+    });
+    assert.equal(rows.find((v) => v.id === within.id).cameAgain, true);
+    assert.equal(rows.find((v) => v.id === outside.id).cameAgain, false);
+    assert.equal(reads, 1, "use the scoped visit history for all repeat flags");
+  } finally {
+    db.prepare = prepare;
+  }
   assert.equal(
     (await later("2026-12-20", { faultGroup: "ENGINE" })).cameAgain,
     false,
@@ -365,4 +417,44 @@ test("parts, the machine's list and the paper that covers it", async () => {
   assert.equal(list.canRecord, false);
   const waiting = await (await as("ramesh.p"))(root + "?waiting=CERTIFICATE");
   assert.ok(waiting.rows.every((r) => r.waiting.names.length));
+});
+
+test("the call queue resolves approvers in one batch per page", async () => {
+  const ids = [];
+  for (let i = 0; i < 2; i++) {
+    const { id } = await create(
+      "ganesh.p",
+      call({ estimatePaise: 2500000, payer: "WE" }),
+    );
+    await send("ganesh.p", id, "call/submit");
+    ids.push(id);
+  }
+  const viewer = actor("ramesh.p");
+  const papers = ids.map((docId) =>
+    flow().protocol(viewer, { docType: "PLANT_SERVICE_CALL", docId }),
+  );
+  assert.throws(
+    () => flow().waitingForPage(actor("srinu.m"), papers.map((p) => p.instanceId)),
+    (e) => e.status === 403,
+  );
+  const prepare = db.prepare;
+  let taskReads = 0;
+  db.prepare = function (sql) {
+    if (/\b(?:FROM|JOIN)\s+wf_tasks\b/i.test(sql)) taskReads++;
+    return prepare.call(this, sql);
+  };
+  try {
+    const { rows } = listVisits(deps, viewer, { projectId, waiting: "CALL" });
+    for (const id of ids) {
+      const row = rows.find((v) => v.id === id);
+      assert.equal(row.waiting.key, "CALL");
+      const expected = papers[ids.indexOf(id)].waitingWith;
+      assert.ok(row.waiting.names.includes(viewer.name));
+      assert.deepEqual(row.waiting.names, expected.names);
+      assert.equal(row.waiting.step, expected.step);
+    }
+    assert.equal(taskReads, 1);
+  } finally {
+    db.prepare = prepare;
+  }
 });

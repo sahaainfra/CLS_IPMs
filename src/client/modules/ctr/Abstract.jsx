@@ -29,8 +29,10 @@ function Summary({ d, t, go }) {
         <table className="abstractTable">
           <thead>
             <tr>
-              {cols.map((k) => (
-                <th key={k}>{t(k)}</th>
+              {cols.map((k, i) => (
+                <th key={k} className={i ? "num" : undefined}>
+                  {t(k)}
+                </th>
               ))}
             </tr>
           </thead>
@@ -43,7 +45,11 @@ function Summary({ d, t, go }) {
                     {r.code} · {r.wbs}
                   </small>
                   {r.parts.length > 1 && (
-                    <DeskSection title={t("BOQ item")} icon={SectionListChecks} initial={false}>
+                    <DeskSection
+                      title={t("BOQ item")}
+                      icon={SectionListChecks}
+                      initial={false}
+                    >
                       {r.parts.map((x, i) => (
                         <div key={i}>
                           {x.order} · {qty(x.measured, r.unit)}
@@ -64,18 +70,18 @@ function Summary({ d, t, go }) {
                 </td>
                 {["ordered", "measured", "billed", "unbilled", "balance"].map(
                   (k, i) => (
-                    <td data-label={t(cols[i + 1])} key={k}>
+                    <td className="num" data-label={t(cols[i + 1])} key={k}>
                       {qty(r[k], r.unit)}
                     </td>
                   ),
                 )}
-                <td data-label={t("Done")}>
+                <td className="num" data-label={t("Done")}>
                   <span>
                     {pct(r.done)}
                     <progress max="100" value={r.done} />
                   </span>
                 </td>
-                <td data-label={t("Budget")}>
+                <td className="num" data-label={t("Budget")}>
                   <span>
                     {r.budget != null && qty(r.budget, r.budgetUnit)}
                     {r.budgetAmount != null && (

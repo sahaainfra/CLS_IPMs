@@ -154,7 +154,13 @@ function Rates({ item, q, order, name, t }) {
               "Library rate",
               "Order no.",
             ].map((label) => (
-              <th key={label} scope="col">
+              <th
+                key={label}
+                scope="col"
+                className={
+                  label.includes("ate") && label !== "Date" ? "num" : undefined
+                }
+              >
                 {t(label)}
               </th>
             ))}
@@ -167,7 +173,7 @@ function Rates({ item, q, order, name, t }) {
               <td className="procDate">{fullDate(r.on)}</td>
               <td>{name(r.project)}</td>
               {figures(r).map(([label, paise]) => (
-                <td key={label}>
+                <td key={label} className="num">
                   {money(paise)}
                   {label === "Rate" && (
                     <small>

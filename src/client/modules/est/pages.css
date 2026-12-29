@@ -37,7 +37,7 @@
 .estPages .estLine {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
-.estPages .estLine :last-child,
+.estPages .estLine > :last-child,
 .estPages td,
 .estSummary th:last-child {
   text-align: right;
@@ -127,10 +127,6 @@
 }
 .estPages .estTable :is(th, td) {
   white-space: nowrap;
-  text-align: right;
-}
-.estPages .estTable td:first-child {
-  text-align: left;
 }
 .estPages .estSummary {
   table-layout: fixed;
@@ -228,11 +224,6 @@
   object-fit: contain;
 }
 
-.frame .estPages .pageHeader > .status {
-  flex: none;
-  max-width: 38%;
-  white-space: normal;
-}
 .frame .estPages .estPhoneTabs {
   margin: 0;
 }
@@ -267,25 +258,13 @@
   flex: none;
 }
 
-.frame .estPages .pageHeader .pageTitle h1 {
-  line-height: 1.15;
-}
 .frame .estPages .phoneAction > .sheetToggle {
   flex: none;
   width: max(var(--touch), var(--main-action));
 }
 
 @media (max-width: 479px) {
-  .estPages .estimateRecordHeader.deskHeader {
-    column-gap: 4px;
-  }
   .frame .estRecords:has(.estimateRecordHeader) {
     row-gap: 1px;
-  }
-  .frame .estRecords .estimateRecordHeader .status {
-    max-width: 7em;
-    padding-inline: 4px;
-    white-space: normal;
-    overflow-wrap: anywhere;
   }
 }

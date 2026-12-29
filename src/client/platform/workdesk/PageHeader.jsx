@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 
 import { ModuleGlyph } from "./DeskParts";
+import { plainWords } from "./figures.js";
 
 export function usePhone(width = 767) {
   const query = useMemo(
@@ -150,54 +151,65 @@ export function PageHeader({
     actions.length === 1 &&
     isValidElement(actions[0]) &&
     actions[0].type === "details";
+  // On a phone a state beside a project choice would leave the title no room.
+  const lower = phone && project && status;
+  // One band of a fixed height: logo, title and action share a centre line.
+  // Whatever else belongs to the heading stands in its own row underneath.
   return (
-    <Container
-      className={["heading pageHeader deskHeader", className]
-        .filter(Boolean)
-        .join(" ")}
-    >
-      {back ? (
-        <button
-          type="button"
-          className="pageBack"
-          title={t("Back")}
-          aria-label={parent || t("Back")}
-          onClick={back}
-        >
+    <>
+      <Container
+        className={["heading pageHeader deskHeader", className]
+          .filter(Boolean)
+          .join(" ")}
+      >
+        {back ? (
+          <button
+            type="button"
+            className="pageBack"
+            title={t("Back")}
+            aria-label={parent || t("Back")}
+            onClick={back}
+          >
+            <span className="deskGlyph" aria-hidden="true">
+              {glyph || <ModuleGlyph />}
+              <ArrowLeft className="deskReturn" size={14} />
+            </span>
+          </button>
+        ) : (
           <span className="deskGlyph" aria-hidden="true">
             {glyph || <ModuleGlyph />}
-            <ArrowLeft className="deskReturn" size={14} />
-          </span>
-        </button>
-      ) : (
-        <span className="deskGlyph" aria-hidden="true">
-          {glyph || <ModuleGlyph />}
-        </span>
-      )}
-      {parent && <span className="nonphone muted">{parent}</span>}
-      <div className="pageTitle">
-        <h1 ref={headingRef} tabIndex={headingRef ? -1 : undefined}>
-          {title}
-        </h1>
-        {subtitle}
-        {switcher && (
-          <span className="deskSwitch">
-            <ChevronDown size={16} aria-hidden="true" />
-            {switcher}
           </span>
         )}
-      </div>
-      {status && <span className="status">{status}</span>}
-      {project}
-      {icon}
-      <HeaderActions
-        limit={phone && !iconOnly ? (primary && !phoneAction ? 1 : 0) : 2}
-        t={t}
-      >
-        {actions}
-      </HeaderActions>
-      {detail}
-    </Container>
+        {parent && <span className="nonphone muted">{parent}</span>}
+        <div className="pageTitle" title={plainWords(title) || undefined}>
+          <h1 ref={headingRef} tabIndex={headingRef ? -1 : undefined}>
+            {title}
+          </h1>
+          {subtitle}
+          {switcher && (
+            <span className="deskSwitch">
+              <ChevronDown size={16} aria-hidden="true" />
+              {switcher}
+            </span>
+          )}
+        </div>
+        {status && !lower && <span className="status">{status}</span>}
+        {project}
+        {icon}
+        <HeaderActions
+          limit={phone && !iconOnly ? (primary && !phoneAction ? 1 : 0) : 2}
+          t={t}
+        >
+          {actions}
+        </HeaderActions>
+      </Container>
+      {(detail || lower) && (
+        <div className="deskDetail">
+          {lower && <span className="status">{status}</span>}
+          {detail}
+        </div>
+      )}
+    </>
   );
 }
 

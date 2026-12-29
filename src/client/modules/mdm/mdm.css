@@ -25,6 +25,9 @@
   align-content: start;
   overflow-wrap: anywhere;
 }
+.mdmBook {
+  grid-template-columns: minmax(0, 1fr);
+}
 .mdmBook label {
   font-size: var(--detail-size);
   font-weight: 600;
@@ -73,6 +76,7 @@
 .mdmBook dd {
   margin: 0;
   font-weight: 600;
+  text-align: end;
 }
 .mdmBook .workRow {
   width: 100%;
@@ -128,9 +132,6 @@
   }
   .mdmLayout.showing:has(.mdmList) .mdmDetail {
     grid-area: 1/2;
-  }
-  .mdmLayout:not(.showing) .mdmList {
-    max-width: 60rem;
   }
 }
 .frame .mdmBook .mdmSearch select {
@@ -524,6 +525,11 @@
   border-block: max(0px, calc((44px - var(--control)) / 2)) solid transparent;
   background-clip: padding-box;
 }
+@media (max-width: 767px) {
+  .frame:not(.comfortable) .mdmBook .taxGrid .groupTitle {
+    padding-block: 4px;
+  }
+}
 @media (max-width: 479px) {
   .mdmBook:has(.categoryTree),
   .mdmBook .mdmList:has(.categoryTree) {
@@ -548,4 +554,13 @@
     padding-block: 1px;
     line-height: 1.15;
   }
+}
+
+.frame .mdmBook .mdmActions .downloads,
+.frame .mdmReports .registerRow .downloads {
+  flex-wrap: wrap;
+}
+.frame .mdmBook .mdmActions .downloads select,
+.frame .mdmReports .registerRow .downloads select {
+  width: auto;
 }

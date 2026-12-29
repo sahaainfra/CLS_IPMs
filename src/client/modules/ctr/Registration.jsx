@@ -2,6 +2,7 @@ import { useState } from "react";
 import { api } from "../../platform/api/client";
 import { useServerData } from "../../platform/shell/useNavigation";
 import { ApprovalProtocol } from "../../platform/workdesk/ApprovalProtocol";
+import { DeskTabs } from "../../platform/workdesk/DeskParts";
 import { PageHeader, usePhone } from "../../platform/workdesk/PageHeader";
 import { Shell } from "../proc/parts";
 import { fullDate } from "../fin/words";
@@ -175,7 +176,7 @@ export default function Registration({ actor, go, route, scope, hasPath }) {
                 </>
               )}
             </div>
-            <div className="scrChoices scrChips">
+            <DeskTabs>
               {Object.entries(chips).map(([code, name]) => (
                 <button
                   key={code}
@@ -191,7 +192,7 @@ export default function Registration({ actor, go, route, scope, hasPath }) {
                   {t(name)}
                 </button>
               ))}
-            </div>
+            </DeskTabs>
             <div className="scrHead">
               {[
                 "Registration",
@@ -463,13 +464,13 @@ function Record({ record: r, actor, t, go, back, refresh, hasPath }) {
         )}
         {error && <div role="alert">{error}</div>}
       </section>
-      <div className="scrChoices scrChips">
+      <DeskTabs>
         {["Details", "Documents", "Changes", "Protocol", "History"].map((x) => (
           <button key={x} aria-pressed={x === tab} onClick={() => choose(x)}>
             {t(x)}
           </button>
         ))}
-      </div>
+      </DeskTabs>
       <div className="scrStack">
         {tab === "Details" && <Details f={r.fields} t={t} />}
         {tab === "Documents" && <Documents docs={r.documents} t={t} />}

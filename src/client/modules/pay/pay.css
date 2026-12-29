@@ -54,6 +54,7 @@
 }
 .payRegister > b,
 .taxNote {
+  line-height: 1.2;
   font-size: var(--detail-size);
   padding-inline: var(--section-gap);
   color: var(--muted);
@@ -190,4 +191,10 @@
 
 .frame .payMenu:not([open]) > a.panel {
   display: none;
+}
+
+@media (max-width: 767px) {
+  .frame:not(.comfortable) .content .payBook:has(> .taxNote) {
+    row-gap: 2px;
+  }
 }

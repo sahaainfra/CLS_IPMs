@@ -88,7 +88,7 @@ function Breakdown({ row: r, t }) {
     </div>
   );
 }
-function List({ data, scope, t, go, route, rateTools }) {
+function List({ data, scope, t, go, route, rateTools, rateBar }) {
   const phone = usePhone();
   const [key, select] = useState("");
   const [selectedProject, selectProject] = useState("");
@@ -122,6 +122,7 @@ function List({ data, scope, t, go, route, rateTools }) {
       <PageHeader
         title={t("Rate analyses")}
         t={t}
+        detail={rateBar}
         secondary={rateTools}
         back={() => go("/mdm/home")}
         icon={phone ? create : null}
@@ -202,7 +203,7 @@ function List({ data, scope, t, go, route, rateTools }) {
     </>
   );
 }
-function Record({ data, t, go, actor, rateTools }) {
+function Record({ data, t, go, actor, rateTools, rateBar }) {
   const phone = usePhone();
   const [expanded, setExpanded] = useState(false);
   const r = data.record;
@@ -214,11 +215,16 @@ function Record({ data, t, go, actor, rateTools }) {
         className="raRecordHeader"
         title={
           <>
-            <span className="raReference">{r.code} · {t("v")}{r.version}</span>
+            <span className="raReference">
+              {r.code} · {t("v")}
+              {r.version}
+            </span>
             {!phone && <> · {r.title}</>}
           </>
         }
-        detail={phone && <div className="raRecordName">{r.title}</div>}
+        detail={
+          phone ? <div className="raRecordName">{r.title}</div> : rateBar
+        }
         t={t}
         back={() => go(analysisPath)}
         icon={<Status row={row} />}
@@ -227,7 +233,10 @@ function Record({ data, t, go, actor, rateTools }) {
       {r.newerVersionReleased && <b>{t("Newer version released")}</b>}
       {r.outOfDate && !r.newerVersionReleased && <b>{t("Out of date")}</b>}
 
-      <details className="raFacts" onToggle={(e) => setExpanded(e.currentTarget.open)}>
+      <details
+        className="raFacts"
+        onToggle={(e) => setExpanded(e.currentTarget.open)}
+      >
         <summary>
           {r.workItem} · {r.basis} · {r.project}
         </summary>
@@ -276,8 +285,8 @@ function Record({ data, t, go, actor, rateTools }) {
           <thead>
             <tr>
               <th>{t("Resources")}</th>
-              <th>{t("Quantity")}</th>
-              {r.directPaise != null && <th>{t("Cost")}</th>}
+              <th className="num">{t("Quantity")}</th>
+              {r.directPaise != null && <th className="num">{t("Cost")}</th>}
             </tr>
           </thead>
           <tbody>
@@ -287,11 +296,11 @@ function Record({ data, t, go, actor, rateTools }) {
                   {l.label}
                   <span className="raGroup">{t(l.group)}</span>
                 </th>
-                <td className="priceSource">
+                <td className="num priceSource">
                   {num(l.quantityMilli / 1000)} {l.unit}
                 </td>
                 {r.directPaise != null && (
-                  <td className="priceValue">
+                  <td className="num priceValue">
                     {l.amountPaise != null && rupees(l.amountPaise)}
                   </td>
                 )}
@@ -303,7 +312,9 @@ function Record({ data, t, go, actor, rateTools }) {
               <th colSpan={2}>
                 {t("Resources")} · {r.resources.length}
               </th>
-              {r.directPaise != null && <td>{rupees(r.directPaise)}</td>}
+              {r.directPaise != null && (
+                <td className="num">{rupees(r.directPaise)}</td>
+              )}
             </tr>
           </tfoot>
         </table>
@@ -341,6 +352,7 @@ function Content(props) {
       <>
         <PageHeader
           title={t("New analysis")}
+          detail={props.rateBar}
           secondary={props.rateTools}
           t={t}
           back={() => props.go(analysisPath)}
@@ -354,7 +366,12 @@ function Content(props) {
       </>
     );
   if (!data || error)
-    return <Pending error={error} reload={() => retry(attempt + 1)} t={t} />;
+    return (
+      <>
+        {props.rateBar}
+        <Pending error={error} reload={() => retry(attempt + 1)} t={t} />
+      </>
+    );
   if (schedule) return <Schedules {...props} data={data} />;
   if (path === impactPath) return <Impact {...props} data={data} />;
   return record ? (
@@ -373,6 +390,7 @@ export default function RatePages(props) {
       {tabs.map(([path, label]) => (
         <button
           key={path}
+          type="button"
           aria-current={path === active ? "page" : undefined}
           onClick={() => go(path, "All", "", scope)}
         >
@@ -383,16 +401,14 @@ export default function RatePages(props) {
   );
   const compactTools =
     usePhone() && [libraryPath, analysisPath, recordPath].includes(route.path);
-  const rateTools = compactTools ? bar : null;
+  // On a wide screen the tools stand right under the heading band.
+  const rateTools = compactTools ? bar : null,
+    rateBar = compactTools ? null : bar;
   return route.path === libraryPath ? (
-    <>
-      {!compactTools && bar}
-      <Library {...props} rateTools={rateTools} />
-    </>
+    <Library {...props} rateTools={rateTools} rateBar={rateBar} />
   ) : (
     <section className="estPages estRecords stack raPages">
-      {!compactTools && bar}
-      <Content {...props} rateTools={rateTools} t={t} />
+      <Content {...props} rateTools={rateTools} rateBar={rateBar} t={t} />
     </section>
   );
 }

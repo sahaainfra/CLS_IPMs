@@ -18,6 +18,8 @@ async function checkPage(page, w, name) {
       [...el.querySelectorAll("button,label,h1,h2,.status,dd,select,p")]
         .filter(
           (e) =>
+            // The one-line page title: density.spec.js checks its tooltip.
+            !e.matches(".pageTitle[title] > h1") &&
             e.checkVisibility() &&
             e.clientWidth > 0 &&
             getComputedStyle(e).overflowX !== "visible" &&

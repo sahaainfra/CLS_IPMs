@@ -148,11 +148,10 @@
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
-.frame .raRecordHeader .raRecordName {
-  flex: 1 0 100%;
+.frame .deskDetail .raRecordName {
   min-width: 0;
   box-sizing: border-box;
-  padding: 0 8px 8px;
+  padding: 0 4px;
   color: var(--brand-desk-heading);
   font-size: var(--body-size);
   font-weight: 600;
@@ -160,26 +159,6 @@
   text-wrap: balance;
   word-break: normal;
   overflow-wrap: break-word;
-}
-
-/* The rate reference is a record identifier, with its own density scale. */
-.frame .raPages .raRecordHeader .pageTitle h1 {
-  font-size: var(--title-size);
-  font-weight: 650;
-  letter-spacing: -0.015em;
-  line-height: 1.25;
-}
-.frame .raRecordHeader .deskGlyph {
-  --desk-icon-size: calc(var(--title-size) + 13px);
-  border-radius: 8px;
-}
-.frame .raRecordHeader .deskGlyph > svg:not(.deskReturn) {
-  width: var(--title-size);
-  height: var(--title-size);
-}
-.frame .raRecordHeader .deskGlyph > .deskReturn {
-  width: 12px;
-  height: 12px;
 }
 
 @media (max-width: 767px) {

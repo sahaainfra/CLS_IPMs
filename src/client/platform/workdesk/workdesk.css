@@ -446,7 +446,7 @@
 }
 .frame .content :is(.homeList, .worklist, .directoryRows) .workRow {
   display: flex;
-  flex-direction: row;
+  flex-flow: row nowrap;
   align-items: center;
   gap: var(--section-gap);
   margin: 0;
@@ -580,6 +580,8 @@
 .frame .content .facts dd {
   margin: 0;
   font-size: var(--body-size);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 @media (max-width: 767px) {
   .frame .content :is(.stats, .setupHome > .stats) {
@@ -657,9 +659,6 @@
 .frame .treeTable :is(th, td) {
   border-bottom: 1px solid var(--edge);
   padding: 2px var(--section-gap);
-  text-align: right;
-}
-.frame .treeTable th:first-child {
   text-align: left;
 }
 .frame .treeTable tbody th {
@@ -802,90 +801,118 @@
 .monthClose time {
   white-space: nowrap;
 }
-.frame .pageHeader .summary {
+.frame .deskDetail .summary {
   font-size: var(--detail-size);
   margin: 0;
   line-height: 1.25;
 }
-@media (max-width: 1023px) {
-  .frame .deskHeader:has(.summary) {
-    align-items: center;
-    padding: 6px;
-  }
-  .frame .deskHeader .summary {
-    flex-basis: 100%;
-    padding-bottom: 4px;
-  }
-}
 
-/* The name stays static. Back and page selection have independent targets. */
+/* The heading band of the approved screen. One row of a fixed height on every
+   page: logo, title and action stand on one centre line, a long title is cut
+   with an ellipsis and its full words stay in the tooltip and accessible name. */
 .deskHeader {
-  --header-height:var(--desk-height);
-  --target-margin:0;
-  isolation:isolate;
-  position:relative;
-  padding-inline:2px 4px;
-  color:var(--brand-desk-heading);
+  --header-height: var(--desk-height);
+  --target-margin: 0;
+  color: var(--brand-desk-heading);
 }
-.frame .heading.deskHeader {
-  gap:0 5px;
-  flex-wrap:wrap;
-  justify-content:flex-start;
-}
-.deskHeader::before {
-  content:"";
-  position:absolute;
-  z-index:-1;
-  inset:var(--desk-inset) 0;
-  border-radius:11px;
-  border:1px solid var(--brand-desk-edge);
-  background:linear-gradient(100deg,var(--brand-desk-start),var(--brand-desk-middle) 42%,var(--brand-desk-end) 75%,var(--brand-desk-tail));
+.frame .heading.pageHeader.deskHeader {
+  box-sizing: border-box;
+  flex-wrap: nowrap;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 0 var(--desk-gap);
+  height: var(--desk-height);
+  min-height: 0;
+  margin: 3px 0 4px;
+  padding: 0 4px 0 9px;
+  border: 1px solid var(--brand-desk-edge);
+  border-radius: 11px;
+  background: linear-gradient(
+    100deg,
+    var(--brand-desk-start),
+    var(--brand-desk-middle) 42%,
+    var(--brand-desk-end) 75%,
+    var(--brand-desk-tail)
+  );
 }
 .deskGlyph {
-  position:relative;
-  display:grid;
-  flex:none;
-  place-items:center;
-  border-radius:10px;
-  width:var(--desk-icon-size);
-  height:var(--desk-icon-size);
-  background:var(--brand-desk-icon);
-  color:var(--brand-desk-action);
-  border:1px solid var(--brand-desk-icon-edge);
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  box-sizing: border-box;
+  border-radius: 8px;
+  width: var(--desk-icon-size);
+  height: var(--desk-icon-size);
+  background: var(--brand-desk-icon);
+  color: var(--brand-desk-action);
+  border: 1px solid var(--brand-desk-icon-edge);
+}
+.deskGlyph > :is(svg, img):not(.deskReturn) {
+  width: var(--desk-art);
+  height: var(--desk-art);
 }
 .deskGlyph > .deskReturn {
-  position:absolute;
-  inset:auto auto -2px -3px;
-  border-radius:50%;
-  color:var(--brand-desk-action);
-  background:var(--surface);
+  position: absolute;
+  inset: auto auto -3px -4px;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  color: var(--brand-desk-action);
+  background: var(--surface);
 }
-.frame .deskHeader .pageBack {
-  display:grid;
-  place-items:center;
-  min-width:44px;
-  height:max(var(--touch),var(--control));
-  padding:0;
+/* The target is 44 px wide, the row counts only the painted square. */
+.frame .content .deskHeader .pageBack {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  min-width: 44px;
+  height: max(var(--touch), var(--control));
+  min-height: 0;
+  margin: 0 calc((var(--desk-icon-size) - 44px) / 2);
+  padding: 0;
+  border: 0;
 }
-.frame .deskHeader .pageBack:hover .deskGlyph { border-color:var(--brand-desk-accent) }
+.frame .deskHeader .pageBack:hover .deskGlyph {
+  border-color: var(--brand-desk-accent);
+}
 .frame .deskHeader .pageTitle {
-  gap:0;
-  min-width:min(100%,6em);
-  flex:1 1 6em;
-  max-width:100%;
+  flex: 1 1 0;
+  gap: 2px;
+  min-width: 0;
+  max-width: 100%;
+  margin: 0;
 }
-.frame .deskHeader .pageTitle h1 {
-  color:var(--brand-desk-heading);
-  font-size:max(var(--desk-type),var(--title-size));
-  font-weight:720;
-  line-height:1.15;
-  letter-spacing:-.03em;
-  overflow-wrap:anywhere;
-  padding-block:6px;
+.frame.frame .deskHeader .pageTitle h1 {
+  flex: 0 1 auto;
+  min-width: 0;
+  padding: 0;
+  overflow: hidden;
+  color: var(--brand-desk-heading);
+  font-size: var(--desk-type);
+  font-weight: 720;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
-.frame .deskHeader:lang(te) h1,.frame .deskHeader:lang(hi) h1 {
-  line-height:1.4;
-  letter-spacing:normal;
+.frame.frame .deskHeader:lang(te) .pageTitle h1,
+.frame.frame .deskHeader:lang(hi) .pageTitle h1 {
+  line-height: 1.6;
+  letter-spacing: normal;
+}
+.frame .deskHeader > .status {
+  flex: 0 1 auto;
+  max-width: 42%;
+  line-height: 1.25;
+  text-align: center;
+  overflow-wrap: normal;
+}
+.frame .deskHeader > .nonphone.muted {
+  color: var(--brand-desk-action);
+}
+.deskDetail:empty {
+  display: none;
 }
 .deskSwitch {
   display:grid;
@@ -921,13 +948,22 @@
   justify-content:flex-start;
   text-align:start;
 }
+.frame.frame .content .deskToggle,
+.frame.frame dialog .deskToggle {
+  --paint-size:var(--section-bar);
+}
 .frame .deskToggle {
   background-color:var(--brand-desk-section);
+  border-color:var(--brand-desk-edge);
+  border-radius:10px;
   width:100%;
-  gap:7px;
-  font-size:var(--section-size);
+  gap:8px;
+  padding-inline:10px;
+  min-height:var(--section-bar);
+  font-size:14px;
+  line-height:1.25;
 }
-.frame .deskToggle small {margin-left:auto;color:var(--brand-desk-action);font-size:var(--detail-size)}
+.frame .deskToggle small {margin-left:auto;color:var(--brand-desk-action);font-size:12px;font-weight:500;line-height:1.25}
 .frame .deskToggle > svg:last-child:not(small + svg) {margin-left:auto}
 .deskToggle[aria-expanded=true] > svg:last-child {transform:rotate(180deg)}
 .deskCount {
@@ -983,8 +1019,7 @@
   .frame .deskTabs.chips button {padding-inline:3px;font-size:var(--detail-size)}
 }
 @media(min-width:700px){
-  .deskHeader {padding-inline:7px}
-  .frame .heading.deskHeader {column-gap:8px}
+  .frame .heading.pageHeader.deskHeader {padding-inline:11px 6px}
   .frame .deskHeader > .deskAction {padding-inline:15px}
 }
 @media(min-width:1024px) and (pointer:fine){
@@ -1078,13 +1113,191 @@
   }
 }
 
-/* Keep translated register titles within the phone title scale. */
-@media (max-width: 767px) {
-  .frame :is(.mdmBook, .estRecords, .calendarPage, .plantOps, .planPages, .adminView, .payBook, .payPage, .projPage, .budDesk) .deskHeader {
-    --desk-height: max(44px, var(--control));
-    --desk-type: var(--title-size);
+/* The same bar for a native disclosure: one light blue row, the words, the
+   figure and the arrow on one centre line. Rows of a list keep their own look. */
+.frame.frame .content details > summary:not(.workRow, .planRegisterRow, .barRow, :is(td, th, .deskHeader) *) {
+  --paint-size: var(--section-bar);
+  box-sizing: border-box;
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 4px 8px;
+  width: 100%;
+  min-height: max(var(--touch), var(--section-bar));
+  padding: 0 10px;
+  color: var(--brand-desk-action);
+  background-color: var(--brand-desk-section);
+  background-clip: padding-box;
+  border: 0 solid transparent;
+  border-block-width: max(0px, calc((var(--touch) - var(--section-bar)) / 2));
+  border-radius: 10px;
+  box-shadow: none;
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.25;
+  text-align: start;
+  list-style: none;
+  cursor: pointer;
+}
+.frame.frame .content details > summary:not(.workRow, .planRegisterRow, .barRow, :is(td, th, .deskHeader) *)::-webkit-details-marker {
+  display: none;
+}
+.frame.frame .content details > summary:not(.workRow, .planRegisterRow, .barRow, :is(td, th, .deskHeader) *)::before {
+  content: none;
+}
+.frame.frame .content details > summary:not(.workRow, .planRegisterRow, .barRow, :is(td, th, .deskHeader) *)::after {
+  content: "";
+  position: static;
+  flex: none;
+  width: 7px;
+  height: 7px;
+  margin: 0 3px 3px auto;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+.frame.frame .content details[open] > summary:not(.workRow, .planRegisterRow, .barRow)::after {
+  margin-block: 3px 0;
+  transform: rotate(225deg);
+}
+.frame.frame .content details > summary:not(.workRow, .planRegisterRow, .barRow, :is(td, th, .deskHeader) *) > :last-child:not(:first-child) {
+  margin-inline-start: auto;
+  text-align: end;
+}
+.frame.frame .content details > summary:not(:is(td, th, .deskHeader) *):has(> :nth-child(2))::after {
+  margin-inline-start: 0;
+}
+
+/* Cards of the approved screen. */
+.frame .content .panel {
+  border-radius: var(--card-corner);
+}
+
+/* Tables: words on the left, figures and their headings on the right. */
+.frame .content :is(th, td) {
+  vertical-align: middle;
+}
+.frame.frame .content :is(th, td).num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.frame.frame .content :is(tbody, tfoot) :is(th, td).num {
+  white-space: nowrap;
+}
+/* Below 1024 px many tables draw their rows as cards, where a height would cut
+   the words, so the row height is set only where rows are rows. */
+@media (min-width: 1024px) {
+  .frame .content tbody tr:not(:has(> [colspan])) > :is(th, td) {
+    height: 34px;
   }
-  .frame :is(.mdmBook, .estRecords, .calendarPage, .plantOps, .planPages, .adminView, .payBook, .payPage, .projPage, .budDesk) .deskHeader .pageTitle h1 {
-    padding-block: 1px;
+}
+
+/* A row of filters is the same grey strip as the tabs: one choice is white. */
+.frame.frame .content .chips:not(.deskTabs, .downloads, form *, .mdmWizard *):has(> button[aria-pressed]):not(:has(> :not(button[aria-pressed]))) {
+  width: max-content;
+  max-width: 100%;
+  gap: 1px;
+  padding: 1px 2px;
+  background: var(--brand-desk-strip);
+  border-radius: 11px;
+  overscroll-behavior-inline: contain;
+}
+.frame.frame .content .chips:not(.deskTabs, .downloads, form *, .mdmWizard *):has(> button[aria-pressed]):not(:has(> :not(button[aria-pressed]))) > button {
+  --paint-size: var(--control);
+  flex: 1 0 auto;
+  border-color: transparent;
+  border-radius: 9px;
+  color: var(--brand-desk-heading);
+  background-color: transparent;
+  font-weight: 600;
+}
+.frame.frame .content .chips:not(.deskTabs, .downloads, form *, .mdmWizard *):has(> button[aria-pressed]):not(:has(> :not(button[aria-pressed]))) > button[aria-pressed="true"] {
+  color: var(--brand-desk-action);
+  background-color: var(--surface);
+  box-shadow: 0 1px 3px var(--line);
+}
+
+/* Steps keep whole words; the row scrolls or takes a second line. */
+.frame .steps li {
+  flex: none;
+  max-width: 100%;
+  overflow-wrap: normal;
+}
+
+/* A date or a code at the right end of a row stays in one piece. */
+.frame .content .workRow > span + span,
+.frame .content .workRow > span + span > .muted {
+  overflow-wrap: break-word;
+}
+@media (max-width: 767px) {
+  .frame .content .workRow:not(.treeLeaf, .planTask, .planRegisterRow) > span:nth-child(2):last-child:not(.status) {
+    /* Of the screen, not of the cell: some rows are grids. */
+    max-width: 46vw;
+  }
+  /* The last figure of the row: its icon stands before the words. */
+  .frame:not(.comfortable) .content .setupHome > .stats > button:last-child:nth-child(3n + 1) {
+    padding-inline: var(--panel-inset);
+  }
+  .frame:not(.comfortable) .content .setupHome > .stats > button:last-child:nth-child(3n + 1) > span:has(.machineBadge) {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .frame:not(.comfortable) .content .setupHome > .stats > button:last-child:nth-child(3n + 1) .machineBadge {
+    position: static;
+  }
+}
+
+/* A choice in the heading band: its label stands beside it on the same line. */
+.frame.frame .content .deskHeader > label {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  white-space: nowrap;
+}
+.frame.frame .content .deskHeader > label > select {
+  width: auto;
+  min-width: 0;
+}
+.frame.frame .content .deskHeader > label > small {
+  display: none;
+}
+
+/* With a mouse the band stands right under the top bar, so lists start as high
+   as before. A line under the heading moves beside the title. */
+@media (min-width: 1024px) and (pointer: fine) {
+  .frame:not(.comfortable) .content .heading.pageHeader.deskHeader {
+    margin: 0;
+  }
+}
+/* The same on a phone: the first records stay in view under the taller band. */
+@media (max-width: 767px) {
+  .frame.frame .content {
+    padding-block-start: 0;
+  }
+  .frame.frame .content .heading.pageHeader.deskHeader {
+    margin: 0 0 1px;
+  }
+}
+.frame .deskHeader .pageTitle > .summary {
+  margin: 0 0 0 12px;
+  font-size: var(--detail-size);
+  white-space: nowrap;
+}
+
+/* Three figures side by side on a phone leave the label one line. */
+@media (max-width: 767px) {
+  .frame:not(.comfortable) .content :is(.stats, .setupHome > .stats) button {
+    padding-inline: 5px;
+  }
+  .frame:not(.comfortable) .content .setupHome > .stats > button:not(:last-child:nth-child(3n + 1)):has(.machineBadge) {
+    padding-inline: 5px 22px;
+  }
+  .frame:not(.comfortable) .content .setupHome > .stats > button:not(:last-child:nth-child(3n + 1)) .machineBadge {
+    width: 18px;
+    height: 18px;
   }
 }

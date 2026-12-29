@@ -103,7 +103,8 @@ function EditLine({ line, t, bbs, close, done }) {
             <p>
               {t("Cut length")} · {num(preview.cutMm)} {t("mm")}
               <br />
-              {t("Total length")} · {num(preview.totalMm / 1000)} {t("m")}<br />
+              {t("Total length")} · {num(preview.totalMm / 1000)} {t("m")}
+              <br />
               {t("Weight")} · {num(preview.grams / 1000)} {t("kg")}
             </p>
           </>
@@ -344,8 +345,13 @@ export function Sheets({ data, actor, route, t, go, scope, reload }) {
               <table data-no-cards="">
                 <thead>
                   <tr>
-                    {labels.map((k) => (
-                      <th key={k}>{t(k)}</th>
+                    {labels.map((k, i) => (
+                      <th
+                        key={k}
+                        className={i === 1 || i > 2 ? "num" : undefined}
+                      >
+                        {t(k)}
+                      </th>
                     ))}
                     {canEdit && <th>{t("Edit")}</th>}
                   </tr>
@@ -354,7 +360,12 @@ export function Sheets({ data, actor, route, t, go, scope, reload }) {
                   {lines.map((l, i) => (
                     <tr key={i}>
                       {values(l).map((v, j) => (
-                        <td key={j}>{v}</td>
+                        <td
+                          key={j}
+                          className={j === 1 || j > 2 ? "num" : undefined}
+                        >
+                          {v}
+                        </td>
                       ))}
                       {canEdit && <td>{action(i)}</td>}
                     </tr>
@@ -376,7 +387,8 @@ export function Sheets({ data, actor, route, t, go, scope, reload }) {
                       {num(l.cutMm)} {t("mm")}
                     </span>
                     <b>
-                      {num(l.totalMm / 1000)} {t("m")} · {num(l.grams / 1000)} {t("kg")}
+                      {num(l.totalMm / 1000)} {t("m")} · {num(l.grams / 1000)}{" "}
+                      {t("kg")}
                     </b>
                   </>
                 ) : (

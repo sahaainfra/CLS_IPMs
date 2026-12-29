@@ -167,14 +167,6 @@
     grid-template-columns: 1fr 2fr 1fr 1fr 1fr;
   }
 }
-.workPackages .pageHeader .status {
-  flex-shrink: 0;
-  white-space: nowrap;
-}
-.workPackages .pageHeader {
-  flex-wrap: wrap;
-  height: auto;
-}
 .workPackages .wfSteps li {
   flex-wrap: wrap;
 }

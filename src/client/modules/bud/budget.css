@@ -56,33 +56,13 @@
   font-size: var(--detail-size);
   white-space: nowrap;
 }
-.budDesk .pageHeader:not(:has(.singleProject, .pageTitle select)) .pageTitle {
-  flex: none;
-}
-/* On a phone the status of a record sits under its number. */
 @media (max-width: 767px) {
-  .frame .budDesk .pageHeader:has(> .status) {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto auto;
-    row-gap: 0;
+  .frame .budPage .steps {
+    row-gap: 1px;
   }
-  .budDesk .pageHeader:has(> .status) > * {
-    grid-row: 1/3;
+  .frame .budPage .steps li {
+    padding-block: 1px;
   }
-  .budDesk .pageHeader:has(> .status) > .pageTitle {
-    grid-area: 1/2;
-  }
-  .budDesk .pageHeader:has(> .status) > .status {
-    grid-area: 2/2;
-    justify-self: start;
-  }
-  .frame.frame .budDesk .pageHeader > select.singleProject {
-    width: 5.2rem;
-    max-width: none;
-  }
-}
-.budDesk .pageHeader .status {
-  flex: 0 1 auto;
 }
 .frame .budPage .kitToolbar > :is(label, select):first-child {
   flex: 1 1 10rem;
@@ -428,11 +408,23 @@
 /* Leave room for two lines of WBS text without wrapping the money columns. */
 @media (min-width: 1024px) and (not (pointer: coarse)) {
   /* Keep ten complete rows visible, including the intervening WBS groups. */
+  .frame.comfortable .content:has(.budDesk > .treeTable) {
+    padding-block-start: 0;
+  }
   .frame.comfortable .budDesk:has(> .treeTable) {
-    row-gap: calc(var(--section-gap) / 4);
+    row-gap: 1px;
+  }
+  .frame.comfortable .content .budDesk:has(> .treeTable) > .deskHeader.pageHeader.heading {
+    margin-block: 0 2px;
+  }
+  .frame.comfortable .content .budDesk:has(> .treeTable) > .stats {
+    margin-block: 1px;
+  }
+  .frame.comfortable .budDesk .treeTable thead th {
+    padding-block: 0;
   }
   .frame.comfortable .budDesk > .treeTable {
-    max-height: calc(100dvh - var(--top-height) - var(--header-height) - var(--figure-height) - var(--control) - 2 * var(--section-gap));
+    max-height: calc(100dvh - var(--top-height) - var(--desk-height) - var(--figure-height) - var(--control));
   }
   .frame.comfortable .budDesk .treeTable tbody :is(th, td) {
     border-bottom: 0;

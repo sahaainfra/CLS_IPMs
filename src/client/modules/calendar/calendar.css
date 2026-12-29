@@ -477,6 +477,13 @@
   .calendarPage .calFacts {
     margin-block: 0;
   }
+  .frame:not(.comfortable) .calendarPage .calBlock > h2 {
+    padding-block: 3px 2px;
+  }
+  .frame .calendarPage .calNotice {
+    padding-block-end: 1px;
+    line-height: 1.2;
+  }
   .calendarPage .calFestival .calWho {
     line-height: 1.25;
   }

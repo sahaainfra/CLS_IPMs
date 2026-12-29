@@ -1,4 +1,5 @@
-import { DeskSection } from "../../platform/workdesk/DeskParts";
+import { figureColumns, num } from "../../platform/workdesk/figures.js";
+import { DeskSection, DeskTabs } from "../../platform/workdesk/DeskParts";
 import { Calculator as SectionCalculator } from "lucide-react";
 import { Review } from "./Review";
 import { useState } from "react";
@@ -82,7 +83,7 @@ function Register({ d, t, go, books, dates }) {
         ))
       ) : (
         <>
-          <div className="jmsActions">
+          <DeskTabs label={t("Show")}>
             {Object.entries({ "": "All", ...states }).map(([k, label]) => (
               <button
                 key={k}
@@ -92,7 +93,7 @@ function Register({ d, t, go, books, dates }) {
                 {t(label)}
               </button>
             ))}
-          </div>
+          </DeskTabs>
           {d.rows
             .filter((m) => !filter || m.state === filter)
             .map((m) => (
@@ -138,7 +139,9 @@ function Working({ l, t, phone }) {
       site_milli: l.site_milli == null ? null : -l.site_milli,
     };
   const rows = l.working.rows || [],
-    cols = fields(l.working.kind, l.unit);
+    cols = fields(l.working.kind, l.unit),
+    shown = figureColumns(rows.map((r) => cols.map(([k]) => r[k]))),
+    figures = (key) => shown[cols.findIndex(([k]) => k === key)];
   return (
     <section className="panel padBox jmsCard">
       <div className="jmsSplit">
@@ -209,7 +212,11 @@ function Working({ l, t, phone }) {
           {qty(l.quantity_milli - l.plan, l.unit)}
         </div>
       )}
-      <DeskSection title={t("Show working")} icon={SectionCalculator} initial={!phone}>
+      <DeskSection
+        title={t("Show working")}
+        icon={SectionCalculator}
+        initial={!phone}
+      >
         {l.working.kind === "steel" && rows.length > 0 && (
           <a
             className="jmsDownload"
@@ -228,7 +235,9 @@ function Working({ l, t, phone }) {
           <thead>
             <tr>
               {cols.map(([k, label]) => (
-                <th key={k}>{t(label)}</th>
+                <th key={k} className={num(figures(k))}>
+                  {t(label)}
+                </th>
               ))}
             </tr>
           </thead>
@@ -236,7 +245,7 @@ function Working({ l, t, phone }) {
             {rows.map((r, n) => (
               <tr key={n}>
                 {cols.map(([k, label], i) => (
-                  <td key={k} data-label={t(label)}>
+                  <td key={k} data-label={t(label)} className={num(figures(k))}>
                     {i === 0 && r.deduct ? "− " : ""}
                     {Array.isArray(r[k])
                       ? r[k].join(", ")

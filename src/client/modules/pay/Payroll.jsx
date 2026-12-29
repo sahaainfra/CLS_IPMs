@@ -1,3 +1,4 @@
+import { figureColumns, num } from "../../platform/workdesk/figures.js";
 import { say } from "../../../shared/words/say.js";
 import { PageHeader, usePhone } from "../../platform/workdesk/PageHeader";
 import { parts } from "./index.js";
@@ -51,7 +52,7 @@ function Summary({ data, t, language }) {
             onClick={() => showSplit(split === key ? "" : key)}
           >
             <span title={t(label)}>
-              {phone ? say(language, label, {}, {short:true}) : t(label)}
+              {phone ? say(language, label, {}, { short: true }) : t(label)}
             </span>
             <strong title={format(data.summary[key])}>
               {lakh(data.summary[key])}
@@ -138,6 +139,9 @@ export function Grid({ data, t, buttons, heading, standalone = false }) {
       : c.type === "money"
         ? format(r[c.key])
         : t(String(r[c.key]));
+  const figures = figureColumns(
+    data.rows.map((r) => rest.map((c) => value(r, c))),
+  );
   const label = (r) =>
     r.name === "Without designation" ? (
       <a href={"#/hr/employees?designation=none&project=" + data.project}>
@@ -164,8 +168,10 @@ export function Grid({ data, t, buttons, heading, standalone = false }) {
             <table>
               <thead>
                 <tr>
-                  {data.columns.map((c) => (
-                    <th key={c.key}>{t(c.label)}</th>
+                  {data.columns.map((c, n) => (
+                    <th key={c.key} className={num(figures[n - 1])}>
+                      {t(c.label)}
+                    </th>
                   ))}
                 </tr>
               </thead>
@@ -173,8 +179,10 @@ export function Grid({ data, t, buttons, heading, standalone = false }) {
                 {[...data.rows, data.totals].map((r, i) => (
                   <tr key={i}>
                     <th>{label(r)}</th>
-                    {rest.map((c) => (
-                      <td key={c.key}>{value(r, c)}</td>
+                    {rest.map((c, n) => (
+                      <td key={c.key} className={num(figures[n])}>
+                        {value(r, c)}
+                      </td>
                     ))}
                   </tr>
                 ))}
@@ -529,7 +537,9 @@ function Workspace({ meta, t, actor, project, reports, reload }) {
         </div>
       ) : (
         <>
-          {!registerOnly && <Summary data={data.home} language={actor.language} t={t} />}
+          {!registerOnly && (
+            <Summary data={data.home} language={actor.language} t={t} />
+          )}
           {!reports && (
             <nav className="panel payLinks">
               {parts

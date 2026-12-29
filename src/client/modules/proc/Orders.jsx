@@ -1,5 +1,5 @@
 import { DeskTabs } from "../../platform/workdesk/DeskParts";
-import {ProcurementOrders} from "../ctr/OrderList";
+import { ProcurementOrders } from "../ctr/OrderList";
 import { useState } from "react";
 import {
   comparisonsPath,
@@ -92,7 +92,7 @@ function List({ route, go, scope, t }) {
         ))}
       </DeskTabs>
       {tab === "WORK" ? (
-        <ProcurementOrders {...{go,scope,t}}/>
+        <ProcurementOrders {...{ go, scope, t }} />
       ) : rows.length ? (
         <TreeTable
           columns={[
@@ -750,13 +750,13 @@ function Lines({ data, phone, paper, t }) {
       <table>
         <thead>
           <tr>
-            {["Item", "WBS code", "Quantity", "Rate"].map((h) => (
-              <th key={h} scope="col">
+            {["Item", "WBS code", "Quantity", "Rate"].map((h, i) => (
+              <th key={h} scope="col" className={i > 1 ? "num" : undefined}>
                 {t(h)}
               </th>
             ))}
             {["Taxable value", "GST", "Total"].map((h) => (
-              <th key={h} scope="col" className="procFigures">
+              <th key={h} scope="col" className="num procFigures">
                 {t(h)}
               </th>
             ))}
@@ -773,18 +773,18 @@ function Lines({ data, phone, paper, t }) {
                 </small>
               </th>
               <td>{l.wbsCode}</td>
-              <td>
+              <td className="num">
                 {l.work?.basis === "LUMP"
                   ? t("Lump sum")
                   : quantity(l.quantityMilli, t(l.unit))}
               </td>
-              <td>{rate(l)}</td>
-              <td className="procFigures">{cash(l.taxablePaise)}</td>
-              <td className="procFigures">
+              <td className="num">{rate(l)}</td>
+              <td className="num procFigures">{cash(l.taxablePaise)}</td>
+              <td className="num procFigures">
                 {cash(l.gstPaise)}
                 <small>{gst(l)}</small>
               </td>
-              <td className="procFigures">{cash(l.totalPaise)}</td>
+              <td className="num procFigures">{cash(l.totalPaise)}</td>
             </tr>
           ))}
         </tbody>

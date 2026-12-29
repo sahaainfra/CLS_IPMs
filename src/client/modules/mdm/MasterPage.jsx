@@ -76,6 +76,7 @@ const names = {
   conversions: "Other units",
   attributes: "Attributes",
   acknowledgeDuplicates: "Duplicate reviewed",
+  month: "Month",
 };
 const labels = {
   DRAFT: "Draft",
@@ -420,6 +421,8 @@ function Record({
         {Object.entries({ ...row.specification, ...row.fields })
           .filter(
             ([k, v]) =>
+              // Codes of the source, kept only for the ERP, have no words here.
+              names[k] &&
               !["name", "code", "categoryId", "allowedTypes", "gl"].includes(
                 k,
               ) &&
@@ -514,6 +517,7 @@ export default function MasterPage({
   actor,
   scope,
   rateTools = null,
+  rateBar = null,
 }) {
   const t = componentText(actor.language),
     alias = aliases.find(([, path]) => path === route.path),
@@ -633,6 +637,7 @@ export default function MasterPage({
         title={t(alias ? alias[2] : page.label)}
         back={() => go("/mdm/home")}
         parent={t("Item Master home")}
+        detail={rateBar}
         icon={
           data.canCreate &&
           !creating &&
