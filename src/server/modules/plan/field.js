@@ -569,6 +569,8 @@ export function fieldWrite(g, path, b, svc, labels, graph) {
     );
     // A saved analysis belongs to the dates and impact it was made for.
     const old = JSON.parse(doc.payload);
+    // The hindrance of the site that the draft was made from stays behind it.
+    if (old.hindrance) payload.hindrance = old.hindrance;
     if (
       old.analysis &&
       ["schedule", "from", "to", "impactDays"].every(

@@ -8,6 +8,7 @@ import { instant, today, store } from "../updates/store.js";
 import { check } from "../eng/validators.js";
 import { note } from "../proc/workRfqs.js";
 import { chainContext } from "./service.js";
+import { hindrancesOf } from "./hindranceDays.js";
 import { ctrOption } from "./values.js";
 import { orders, orderScope } from "./workOrders.js";
 import { ready, applyChange, closing, amendStop } from "./applyChange.js";
@@ -284,14 +285,19 @@ export function revisionList(deps, a, id) {
     amountPaise: baseline?.amountPaise ?? o.amount_paise,
   });
   const hindrance = ctrOption(s, p, "ctr.opt.hindrance_days");
-  const evidence = hindrance
-    ? s.one(
-        "SELECT hindrance_days days,day FROM ctr_site_records WHERE company_id=? AND project_id=? AND subcontractor_id=? AND hindrance_days IS NOT NULL AND deleted_at IS NULL ORDER BY day DESC LIMIT 1",
-        s.c,
-        p,
-        o.subcontractor_id,
-      )
+  const register = hindrance
+    ? hindrancesOf(s, p, o.subcontractor_id, today(deps), o.id)
     : null;
+  const evidence = register?.rows.some((h) => !h.caused)
+    ? { days: register.otherMilli / 1000, day: today(deps) }
+    : hindrance
+      ? s.one(
+          "SELECT hindrance_days days,day FROM ctr_site_records WHERE company_id=? AND project_id=? AND subcontractor_id=? AND hindrance_days IS NOT NULL AND deleted_at IS NULL ORDER BY day DESC LIMIT 1",
+          s.c,
+          p,
+          o.subcontractor_id,
+        )
+      : null;
   return {
     inForce: o.revision,
     canAmend: free && may(g, amendRight) && !amendStopped,
@@ -300,6 +306,7 @@ export function revisionList(deps, a, id) {
     rows: revisionsList,
     hindrance,
     evidence,
+    hindrances: register,
     prior: ctrOption(s, p, "ctr.opt.extra_item_prior_approval"),
     pvEnabled: ctrOption(s, p, "ctr.opt.price_variation"),
     ...(may(g, amendRight) && { options: options(g) }),

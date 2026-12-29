@@ -15,6 +15,7 @@ import site from "./text/site.json" with { type: "json" };
 import siteMeasure from "./text/siteMeasure.json" with { type: "json" };
 import siteDpr from "./text/siteDpr.json" with { type: "json" };
 import siteRequests from "./text/siteRequests.json" with { type: "json" };
+import siteHindrance from "./text/siteHindrance.json" with { type: "json" };
 import qa from "./text/qa.json" with { type: "json" };
 import qaTests from "./text/qaTests.json" with { type: "json" };
 import qaChecklists from "./text/qaChecklists.json" with { type: "json" };
@@ -42,6 +43,7 @@ const matches = [
     ...Object.keys(siteMeasure),
     ...Object.keys(siteDpr),
     ...Object.keys(siteRequests),
+    ...Object.keys(siteHindrance),
     ...Object.keys(qa),
     ...Object.keys(qaTests),
     ...Object.keys(qaChecklists),

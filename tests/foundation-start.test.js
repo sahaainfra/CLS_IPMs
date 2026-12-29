@@ -270,6 +270,7 @@ test("seed refusal, audit and repeatability", (t) => {
     22 + // Planning revision snapshots, decisions and submission calculations
     1584 + // Planning activities, reviews, files and demo actors
     74 + // The work desk (ERP-092): two older items with ten steps and two photos, seven photos that belong to their items, six columns, a sheet of nine quantities with its approval, and three numbers
+    6 + // The hindrance register (ERP-096): the work of three hindrances, the step of the Project Manager on the one of the client, and the closing of two in two saves
     151 + // Twelve site work items with 26 steps, five photos and three drawings, three hindrances with their approvals, their numbers, counters and series
     487 + // Revision register, reason codes, reinforcement nodes and lines, billing plans, reason codes, pack snapshots, Budget documents, controls, phasing, approvals and project EOT
     41 + // Eight typed equipment classes, 33 additional machine links

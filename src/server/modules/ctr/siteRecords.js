@@ -1,6 +1,7 @@
 import { offset } from "../updates/store.js";
 import { ctrOption } from "./values.js";
 import { check } from "../eng/validators.js";
+import { hindrancesOf } from "./hindranceDays.js";
 
 // Older records only contain references. Keep the absence of a severity explicit.
 const text = (v) => typeof v === "string" && v.trim().length > 0;
@@ -95,6 +96,9 @@ export function siteRecords(s, projectId, id, day) {
       x.day.slice(0, 7) === day.slice(0, 7) && x.safety_observations !== null,
   );
   const ncrs = last ? JSON.parse(last.open_ncrs) : null;
+  // The register of the site goes before the older day totals.
+  const show = ctrOption(s, projectId, "ctr.opt.hindrance_days"),
+    register = show ? hindrancesOf(s, projectId, id, day) : null;
   return {
     asOf: last?.day,
     stale: !last || last.day < offset(day, -1),
@@ -103,10 +107,13 @@ export function siteRecords(s, projectId, id, day) {
     safety: observations.length
       ? observations.reduce((n, x) => n + x.safety_observations, 0)
       : null,
-    showHindrance: ctrOption(s, projectId, "ctr.opt.hindrance_days"),
-    hindranceDays: ctrOption(s, projectId, "ctr.opt.hindrance_days")
-      ? last?.hindrance_days
-      : null,
+    showHindrance: show,
+    hindranceDays: register?.rows.some((h) => !h.caused)
+      ? register.otherMilli / 1000
+      : show
+        ? last?.hindrance_days
+        : null,
+    hindrances: register,
     labour: labourDays(s, projectId, id, day) ?? records
       .filter(
         (x) =>

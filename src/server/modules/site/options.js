@@ -7,6 +7,7 @@ import {
 } from "../../../shared/site.js";
 import { sitePageBuilt } from "../../../shared/sitePages.js";
 import { optionBook } from "../core/optionBook.js";
+import { store } from "../updates/store.js";
 import { siteProjects, siteScope } from "./service.js";
 const book = optionBook({
   table: "site_options",
@@ -20,6 +21,11 @@ const book = optionBook({
   projects: (...a) => siteProjects(...a),
 });
 export const { optionOf, getSettings, putSettings } = book;
+// The hindrance register has a page only where a project keeps one.
+export const registerKept = (deps, actor, projects) => {
+  const s = store(deps, actor);
+  return projects.some((p) => optionOf(s, p.code, "site.opt.hindrance"));
+};
 export const routes = [
   ["get", "/site/settings", settingsEdit, getSettings],
   ["put", "/site/settings", settingsEdit, putSettings],

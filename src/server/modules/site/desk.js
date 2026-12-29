@@ -7,6 +7,8 @@ import {
   deskFlag as flag,
   deskView,
   doneStates,
+  hindranceCreate,
+  hindranceFlag,
   hindranceView,
 } from "../../../shared/site.js";
 import {
@@ -32,6 +34,7 @@ import { defaultDrawingRefs, shownRefs } from "../engg/drawingRefs.js";
 import { listOf, textOf } from "../engg/service.js";
 import { atomic, instant, store, today } from "../updates/store.js";
 import { writeActual } from "./deskMeasure.js";
+import { optionOf } from "./options.js";
 import { openRequests, requestFacts } from "./requisitions.js";
 import { may, siteProjects, siteScope } from "./service.js";
 import {
@@ -412,6 +415,10 @@ export function keepPhotos(g, item, ids, key) {
     ),
   );
 }
+const registerOpen = (g) =>
+  may(g, hindranceView) &&
+  isEnabled(g.deps.db, hindranceFlag, g.deps.config.mode, g.actor.companyId) &&
+  optionOf(g.s, g.projectId, "site.opt.hindrance");
 const blockerLink = (by, projectId) =>
   !by?.id
     ? null
@@ -454,6 +461,13 @@ function detail(g, item) {
         }
       : null,
     blockerLink: blockerLink(row.blockedBy, g.projectId),
+    hindrance: registerOpen(g)
+      ? (g.s.one(
+          "SELECT id,reference FROM site_hindrances WHERE company_id=? AND work_item_id=? AND state<>'CLOSED' AND deleted_at IS NULL ORDER BY reference DESC LIMIT 1",
+          g.s.c,
+          item.id,
+        ) ?? null)
+      : null,
     today: g.day,
     canCreate: may(g, deskCreate),
     ...requestFacts(g, item),
@@ -462,6 +476,8 @@ function detail(g, item) {
       requisition: sitePageBuilt("/site/requisitions"),
       labour: sitePageBuilt("/site/labour"),
       measure: sitePageBuilt("/site/measure"),
+      // Blocked work can go into the hindrance register.
+      hindrance: registerOpen(g) && may(g, hindranceCreate),
       // The form of a request for inspection, filled from this work.
       raiseRfi:
         qaPageBuilt("/qa/inspection-requests/new") &&
@@ -514,7 +530,7 @@ export function getDeskForm(deps, { actor, query: q = {} }) {
             )
             .map((x) => ({ id: x.id, number: x.reference, name: x.question }))
         : [],
-      HINDRANCE: may(g, hindranceView)
+      HINDRANCE: registerOpen(g)
         ? s
             .all(
               "SELECT id,reference,title FROM site_hindrances WHERE company_id=? AND project_id=? AND state='OPEN' AND deleted_at IS NULL ORDER BY reference DESC LIMIT 100",

@@ -1,7 +1,7 @@
 // Method, path, right, answer and the status of a new record. Every part keeps
 // its own list at the end of its file.
 import { routes as dprs } from "./dprPages.js";
-import { routes as hindrances } from "./hindrances.js";
+import { routes as hindrances } from "./hindrancePages.js";
 import { routes as labour } from "./labourBook.js";
 import { routes as measures } from "./measurePages.js";
 import { routes as settings } from "./options.js";

@@ -150,6 +150,7 @@ export default function DebitNotes({ actor, scope, route, go, hasPath }) {
         note={entry ? null : d}
         scope={scope}
         wanted={entry ? route.id : ""}
+        hindrance={entry && route.q?.startsWith("hindrance:") ? route.q.slice(10) : ""}
         close={() => (entry ? go(debitPath, "All", "", scope) : edit(false))}
         done={(note, where) => {
           edit(false);

@@ -5,6 +5,8 @@ import {
   deskFlag,
   deskView,
   dprFlag,
+  hindranceFlag,
+  hindranceView,
   labourFlag,
   labourView,
   measureFlag,
@@ -22,6 +24,7 @@ import {
 } from "../../../shared/siteDesk.js";
 import { dprCreate, dprPath, dprView } from "../../../shared/siteDpr.js";
 import { requestsPath } from "../../../shared/siteRequisitions.js";
+import { hindrancePath } from "../../../shared/siteHindrance.js";
 import { labourPath } from "../../../shared/siteLabour.js";
 import { measurePath } from "../../../shared/siteMeasure.js";
 /** @type {{path:string,label:string,permission:string,flag:string,icon:string,Page:any}[]} */
@@ -91,6 +94,14 @@ export const siteModulePages = [
     Page: lazy(() => import("./DailyMeasure")),
   },
   // ERP-096
+  {
+    path: hindrancePath,
+    label: "Hindrances",
+    permission: hindranceView,
+    flag: hindranceFlag,
+    icon: "site",
+    Page: lazy(() => import("./Hindrances")),
+  },
   // ERP-097
   {
     path: dprPath,

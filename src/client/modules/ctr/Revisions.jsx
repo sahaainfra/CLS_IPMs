@@ -10,6 +10,7 @@ import { fullDate } from "../fin/words";
 import { quantity } from "../proc/words";
 import { money, pct, stateText } from "./OrderList";
 import { AmendSheet } from "./AmendSheet";
+import { HindranceRows } from "./HindranceRows";
 import { PriceVariation } from "./PriceVariation";
 const root = (d) => "ctr/work-orders/" + d.id;
 const show = (go, d, n) =>
@@ -111,13 +112,14 @@ export function RevisionList(ctx) {
             </div>
           </div>
         ))}
-        {list.hindrance && (
+        {list.hindrance && (list.evidence || !list.hindrances?.rows.length) && (
           <p>
             {list.evidence
               ? t("Hindrance days") + " · " + list.evidence.days
               : t("No hindrance records yet")}
           </p>
         )}
+        <HindranceRows register={list.hindrances} t={t} />
       </div>
       {list.pvEnabled && d.pv && <PriceVariation {...ctx} />}
     </section>

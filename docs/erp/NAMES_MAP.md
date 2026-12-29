@@ -900,3 +900,11 @@ The prompts say `gl.js`, `posting.js`, `EVENTS`, `fin_posting_rules` with versio
 | /site/requisitions, the work desk at its Requests | ff.site.p1904 and the option `site.opt.desk_requisition` | site.desk.view; to ask `inv.req.create` |
 
 Requisitions from the desk: the paper is in `inv_requisitions` with `source_work_item_id`, and nowhere in Site work. Only `askMaterial` of `src/server/modules/site/requisitions.js` sets it; it calls `createRequisition` of Stores. The elements of a line are in `inv_requisition_elements`, written by the same call. `coverage.js` answers the planning (`coverageOf`), holds the norm of an activity (`normsOf`), used against allowed (`materialUse`), and the place for the module that takes concrete (`registerConcreteDesk`, for ERP-105). The prompt says `inv.requisition.create`; the right here is `inv.req.create`. Listen to `inv.requisition.moved` (only for requisitions of the desk) and `inv.issue.acknowledged`.
+
+### Hindrance register (ERP-096)
+
+| Page | Gate | Permission |
+| --- | --- | --- |
+| /site/hindrances; a new one with `q=new`, from a blocked work item with `q=new:<work item id>`, one with `id` | ff.site.p1907 and the option `site.opt.hindrance` of the project (off: no menu entry, routes 404) | site.hindrance.view |
+
+Hindrances: only `src/server/modules/site/hindrances.js` writes them (`raiseHindrance`, `editHindrance`, `sendAgain`, `closeHindrance`, `addPhotos`), the reads and papers are in `hindrancePages.js`, idle labour and machines with their approved rates in `hindranceIdle.js`, the draft delay, the debit note and the letter in `hindranceLinks.js`. The days come from `stopDays` of `src/shared/siteHindrance.js` through `daysOf`; add days of several with `onceDays`, because two stops on one day are one day lost. Subcontracts reads `hindrancesOf` of `src/server/modules/ctr/hindranceDays.js`: `causedMilli` counts against the subcontractor, `otherMilli` is left out of its progress. A delay that came from the register has `payload.hindrance`.

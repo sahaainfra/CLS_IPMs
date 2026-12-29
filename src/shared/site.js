@@ -184,6 +184,17 @@ export const siteOptions = [
     page: "/site/hindrances",
   },
   {
+    key: "site.hindrance_full_day_hours",
+    group: "HINDRANCE",
+    label: "Hours of a full day lost",
+    help: "A day on which the work stood for this many hours counts as one day lost. A shorter stop counts as half a day.",
+    unit: "COUNT",
+    most: 24,
+    standard: 8,
+    limit: true,
+    page: "/site/hindrances",
+  },
+  {
     key: "site.opt.dpr_from_entries",
     group: "REPORT",
     label: "Report fills itself",
