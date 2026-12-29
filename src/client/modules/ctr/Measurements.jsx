@@ -13,6 +13,7 @@ import { PageHeader, usePhone } from "../../platform/workdesk/PageHeader";
 import { PrintSheet } from "../../platform/print/PrintSheet";
 import { measurementType } from "../../../shared/subcontracts";
 import { SubProtocol } from "./SubProtocol";
+import { LineDrawings } from "./LineDrawings";
 import { money, pct } from "./OrderList";
 import {
   MeasurementEntry,
@@ -133,7 +134,7 @@ function Register({ d, t, go, books, dates }) {
     </div>
   );
 }
-function Working({ l, t, phone }) {
+function Working({ l, t, phone, open, actor }) {
   if (l.correction_of)
     l = {
       ...l,
@@ -199,6 +200,7 @@ function Working({ l, t, phone }) {
           {qty(l.claimDifferenceMilli, l.unit)}
         </div>
       )}
+      <LineDrawings {...{ l, open, actor }} />
       <div>
         {t("Daily")} · {t(l.daily.status)}
         {l.daily.rows.length > 0 &&
@@ -366,7 +368,11 @@ function Sheet({ initial: m, t, actor, edit, dates, refresh, go }) {
           </b>
         </div>
         {m.lines.map((l) => (
-          <Working key={l.id} {...{ l, t, phone }} />
+          <Working
+            key={l.id}
+            {...{ l, t, phone, actor }}
+            open={m.drawingsOpen}
+          />
         ))}
         <div className="jmsActions">
           {open && (
@@ -419,7 +425,7 @@ function Sheet({ initial: m, t, actor, edit, dates, refresh, go }) {
             {dates(m.measured_from)} – {dates(m.measured_to)}
           </span>
           <span>
-            {t("Drawing")} · {m.drawing} · {m.drawing_revision}
+            {t("Drawing")} · {m.drawingText || "—"}
           </span>
           {m.diary_day && (
             <span>

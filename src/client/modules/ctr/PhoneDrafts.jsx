@@ -51,6 +51,18 @@ const facts = {
   to: ["To"],
   reason: ["Reason"],
 };
+// The drawings of a sheet on this phone. One that was written without signal
+// may have none yet: the server attaches those of the work.
+const drawingsOf = ({ drawing, drawingRevision, lines }) =>
+  lines.some((l) => l.drawingRefs)
+    ? [
+        ...new Set(
+          lines.flatMap((l) =>
+            (l.drawingRefs ?? []).map((x) => x.drawingNo + " Rev " + x.revision),
+          ),
+        ),
+      ].join(", ")
+    : drawing && [drawing, drawingRevision].filter(Boolean).join(" · ");
 // The two versions as rows of [label, on this phone, on the server].
 async function versions({ jms }, now, t, dates) {
   const mine = jms.body;
@@ -97,7 +109,7 @@ async function versions({ jms }, now, t, dates) {
       dates(mine.from) + " – " + dates(mine.to),
       dates(now.measured_from) + " – " + dates(now.measured_to),
     ],
-    [t("Drawing number"), mine.drawing, now.drawing],
+    [t("Drawing number"), drawingsOf(mine) ?? now.drawingText, now.drawingText],
     ...lines,
   ];
 }

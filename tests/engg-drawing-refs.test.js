@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { actor, db, deps as base, login } from "./helpers/catchup.js";
-import { advance, clock, messages } from "./helpers/auth.js";
+import { advance, clock } from "./helpers/auth.js";
+import { approveRevision } from "./helpers/issueDrawing.js";
 import { seedBills } from "../seeds/demo/subBills.js";
 import { withEngg } from "../src/server/modules/engg/index.js";
 import {
@@ -12,10 +13,6 @@ import {
   registerDrawingUseSource,
   removedRefs,
 } from "../src/server/modules/engg/drawingRefs.js";
-import { addRevision } from "../src/server/modules/engg/register.js";
-import { releaseRevision, submitForIssue } from "../src/server/modules/engg/issue.js";
-import { files } from "../src/server/modules/core/files/service.js";
-import { workflow } from "../src/server/platform/workflow/service.js";
 import { store } from "../src/server/modules/updates/store.js";
 import { on } from "../src/server/platform/events/index.js";
 const today = "2026-12-18T06:30:00Z",
@@ -44,34 +41,8 @@ const deps = withEngg({ ...base, clock }),
   option = (project, name, value) => {
     const old = one("SELECT * FROM engg_options WHERE key=? AND project_id=? AND deleted_at IS NULL", name, project);
     s.save("engg_options", { key: name, project_id: project, value: JSON.stringify(value), reason: "Test" }, old);
-  },
-  approve = (who, id) => {
-    const flow = workflow(deps),
-      { taskId } = flow.protocol(actor(who), { docType: "ENGG_DRAWING_IFC", docId: id });
-    flow.transition(actor(who), taskId, "act", { action: "approve" }, key());
   };
-// A new revision goes the whole way: check, approvals and, unless `wait`, the release.
-function issue(number, revision, { wait = false, body = { scope: "PROJECT" } } = {}) {
-  const maker = actor("swathi.k"),
-    drawing = one("SELECT * FROM engg_drawings WHERE drawing_no=?", number),
-    pm = drawing.project_id === lake ? "ramesh.p" : "venkat.s",
-    id =
-      rev(number, revision)?.id ??
-      addRevision(deps, maker, { drawingId: drawing.id, revision, statusCode: "IFR", receivedOn: "2026-12-18" });
-  if (!rev(number, revision).file_id) {
-    const pdf = Buffer.from("%PDF-1.4\n1 0 obj\n<<>>\nendobj\n%%EOF\n"),
-      f = files(deps).generatedPdf(maker, { projectId: drawing.project_id, name: revision + ".pdf" }, pdf, key());
-    files(deps).attach(maker, { entityType: "engg_drawing_revisions", entityId: id, fileId: f.id, kind: "DRAWING" }, key());
-    s.save("engg_drawing_revisions", { file_id: f.id }, rev(number, revision));
-  }
-  if (rev(number, revision).state === "DRAFT")
-    submitForIssue(deps, { actor: maker, params: { id } }, key());
-  approve("arvind.s", id);
-  approve(pm, id);
-  const release = () => releaseRevision(deps, { actor: actor(pm), params: { id }, body });
-  if (!wait) release();
-  return release;
-}
+const issue = (number, revision) => approveRevision(deps, number, revision)();
 const people = new Map();
 async function as(name) {
   if (!people.has(name)) {
@@ -155,7 +126,7 @@ test("who may not see the drawings, or not this project, gets 403", async () => 
 });
 test("a revision is offered only after the release of the Project Manager, and only for its work", async () => {
   const offered = async () => names((await pick("ramesh.p", { q: "TB-305" })).rows);
-  const release = issue("LVR-STR-TB-305", "C", { wait: true });
+  const release = approveRevision(deps, "LVR-STR-TB-305", "C");
   assert.deepEqual(await offered(), ["LVR-STR-TB-305 B"]);
   release();
   assert.deepEqual(await offered(), ["LVR-STR-TB-305 C"]);
@@ -247,7 +218,7 @@ test("every reason to refuse is in the words and in the log", () => {
   assert.deepEqual(ask("kiran.j", ref("LVR-ARC-TB-401", "A")), [422, "LVR-ARC-TB-401 Rev A is not issued for construction"]);
   assert.deepEqual(ask("kiran.j", ref("LVR-STR-CH-101", "0")), [422, "LVR-STR-CH-101 Rev 0 was withdrawn on 10 Dec 2026"]);
   assert.deepEqual(ask("arvind.s", ref("LVR-STR-TB-112", "C"), bridge), [422, "LVR-STR-TB-112 Rev C is a drawing of another project"]);
-  issue("LVR-MEP-TB-610", "C", { wait: true });
+  approveRevision(deps, "LVR-MEP-TB-610", "C");
   assert.deepEqual(ask("kiran.j", ref("LVR-MEP-TB-610", "C")), [422, "LVR-MEP-TB-610 Rev C is not released to the site"]);
   assert.deepEqual(
     all("SELECT reason,result FROM engg_drawing_uses WHERE source_id='refused-1' ORDER BY rowid"),

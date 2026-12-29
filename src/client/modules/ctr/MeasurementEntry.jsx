@@ -8,6 +8,7 @@ import { money, pct } from "./OrderList";
 import { todayIST } from "../../../shared/today";
 import { enqueue, ownerKey, syncItem } from "../../platform/device/syncQueue";
 import { sendFile } from "../../platform/files/upload";
+import { DrawingRefPicker } from "../../platform/workdesk/DrawingRefPicker";
 
 const path = "ctr/measurements";
 const steel = [
@@ -49,6 +50,11 @@ export async function queueMeasurement(actor, jms) {
   await enqueue(item);
   return syncItem(item, sendFile);
 }
+// A line that this sheet measures.
+const used = (l) => !!(l.rows.length || l.balanceOf || l.useDaily);
+// The site, the area and the place, as they stand on the sheet.
+const placeOf = (f) =>
+  [f.site, f.area, String(f.place ?? "").trim()].filter(Boolean).join(" · ");
 function Line({
   item: i,
   t,
@@ -59,6 +65,8 @@ function Line({
   corrections,
   projectId,
   id,
+  actor,
+  place,
 }) {
   const [preview, set] = useState(null),
     [error, fail] = useState("");
@@ -338,6 +346,20 @@ function Line({
           {t("Close to the order")} · {pct(preview.warning)}
         </b>
       )}
+      {place !== null && used(line) && (
+        <DrawingRefPicker
+          actor={actor}
+          projectId={projectId}
+          wbsCode={i.wbs_code}
+          activityId={line.activityId}
+          locationId={place}
+          refs={line.drawingRefs ?? null}
+          removed={line.drawingsRemoved}
+          change={({ refs, removed }) =>
+            update({ drawingRefs: refs, drawingsRemoved: removed })
+          }
+        />
+      )}
     </section>
   );
 }
@@ -348,6 +370,7 @@ export function MeasurementEntry({ data: d, t, actor, m, done }) {
     [final, end] = useState(!!m?.final),
     [words, write] = useState(""),
     [busy, lock] = useState(false),
+    [place, stand] = useState(m?.location ?? d.sites[0] ?? ""),
     [message, fail] = useState("");
   const [lines, edit] = useState(() =>
     Object.fromEntries(
@@ -363,6 +386,8 @@ export function MeasurementEntry({ data: d, t, actor, m, done }) {
           reason: l.working.reason,
           balanceOf: l.balance_of,
           correctionOf: l.correction_of,
+          drawingRefs: l.drawingRefs,
+          drawingsRemoved: l.drawingsRemoved ?? [],
         },
       ]),
     ),
@@ -385,12 +410,8 @@ export function MeasurementEntry({ data: d, t, actor, m, done }) {
       book,
       final,
       finalWords: final ? words.trim() : undefined,
-      location: [f.site, f.area, String(f.place).trim()]
-        .filter(Boolean)
-        .join(" · "),
-      lines: Object.values(lines).filter(
-        (l) => l.rows.length || l.balanceOf || l.useDaily,
-      ),
+      location: placeOf(f),
+      lines: Object.values(lines).filter(used),
     };
     lock(true);
     fail("");
@@ -413,7 +434,13 @@ export function MeasurementEntry({ data: d, t, actor, m, done }) {
     }
   }
   return (
-    <form className="jmsStack" onSubmit={save}>
+    <form
+      className="jmsStack"
+      onSubmit={save}
+      onChange={(e) =>
+        stand(placeOf(Object.fromEntries(new FormData(e.currentTarget))))
+      }
+    >
       <section className="panel padBox jmsFields">
         <label>
           {t("Work order")}
@@ -487,8 +514,9 @@ export function MeasurementEntry({ data: d, t, actor, m, done }) {
             defaultValue={saved.slice(area ? 2 : 1).join(" · ")}
           />
         </label>
-        {["from", "to", "drawing", "drawingRevision", "diaryDay"].map(
-          (k, n) => (
+        {["from", "to", "drawing", "drawingRevision", "diaryDay"].map((k, n) =>
+          // The drawings are picked at each line, never typed.
+          d.pickDrawings && k.startsWith("drawing") ? null : (
             <label key={k}>
               {t(
                 [
@@ -531,6 +559,8 @@ export function MeasurementEntry({ data: d, t, actor, m, done }) {
               t,
               line,
               detail: d.detail,
+              actor,
+              place: d.pickDrawings ? place : null,
               projectId: d.project,
               balances: o.balances,
               corrections: o.corrections,

@@ -3,6 +3,7 @@ import { api } from "../../platform/api/client";
 import { PhotoField } from "../../platform/forms/capture";
 import { ownerKey } from "../../platform/device/syncQueue";
 import { sendFile } from "../../platform/files/upload";
+import { LineDrawings } from "./LineDrawings";
 import { qty } from "./MeasurementEntry";
 import { pct } from "./OrderList";
 
@@ -110,8 +111,12 @@ export function Review({ m, t, actor, refresh }) {
                 <legend>{i + 1}</legend>
                 <strong>{l.description}</strong>
                 <small>
-                  {l.location} · {m.drawing} · {m.drawing_revision}
+                  {l.location}
+                  {!l.drawingRefs?.length &&
+                    m.drawingText &&
+                    " · " + m.drawingText}
                 </small>
+                <LineDrawings {...{ l, actor }} open={m.drawingsOpen} />
                 {qs && (
                   <>
                     <span>
