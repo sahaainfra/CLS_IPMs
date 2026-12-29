@@ -778,12 +778,16 @@ test("a person sees the tenders they are on; the Director and the Tender Manager
 test("the older books of a company get their authority, and the down script gives the words back", () => {
   const old = openDatabase(":memory:");
   migrateUp(old);
-  while (
-    old
-      .prepare("SELECT 1 FROM core_migrations WHERE id LIKE '%_bd_foundation'")
-      .get()
-  )
-    migrateDown(old);
+  // Later migrations go first, then the one under test.
+  const before355 = () => {
+    while (
+      old
+        .prepare("SELECT 1 FROM core_migrations WHERE id LIKE '%_bd_foundation'")
+        .get()
+    )
+      migrateDown(old);
+  };
+  before355();
   const stamp = "'2026','t','2026','t'";
   createCompany(old, {
     code: "X",
@@ -822,7 +826,7 @@ test("the older books of a company get their authority, and the down script give
     ),
     ["KERALA-PWD", "Kerala PWD", "STATE"],
   );
-  migrateDown(old);
+  before355();
   assert.deepEqual(read(), before);
   old.close();
 });
