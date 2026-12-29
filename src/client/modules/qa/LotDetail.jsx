@@ -131,7 +131,20 @@ export function LotDetail({ actor, d, phone, refresh, openTest, hasPath, t }) {
                   </button>
                 </li>
               ))}
-              {!d.tests.length && (
+              {d.coveredBy.map((x) => (
+                <li key={x.id}>
+                  <button type="button" className="workRow sitePick deskRow" data-cover={x.reference} onClick={() => openTest(x.id)}>
+                    <span>
+                      <b>{planWord(x.title, t)}</b>
+                      <small>{t("Test that covers this lot") + " · " + x.reference}</small>
+                    </span>
+                    <span className="siteState" data-tone={x.approved ? "good" : undefined}>
+                      {t(x.approved ? "Approved" : "Not approved yet")}
+                    </span>
+                  </button>
+                </li>
+              ))}
+              {!d.tests.length && !d.coveredBy.length && (
                 <li>
                   <p className="siteNote">{t("The plan asks only for the certificate.")}</p>
                 </li>

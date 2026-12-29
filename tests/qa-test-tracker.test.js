@@ -69,14 +69,15 @@ const call = (fn, who, body, params, k = key()) => d.call(fn, who, body, params,
     call(putSettings, project === lake ? "ramesh.p" : "venkat.s", { key: name, projectId: project, value, reason: "For this test" }),
   // A test of a lot to the end: sample, laboratory, result, check, approval.
   finish = (t, more = {}) => {
-    sample("prakash.t", t, "2026-12-18");
-    if (t.place === "LAB") send("prakash.t", "material", t.id, "2026-12-18");
-    result("prakash.t", t, "2026-12-18", {
+    const [tester, engineer] = t.project_id === lake ? ["prakash.t", "sunitha.k"] : ["yusuf.m", "rajesh.v"];
+    sample(tester, t, "2026-12-18");
+    if (t.place === "LAB") send(tester, "material", t.id, "2026-12-18");
+    result(tester, t, "2026-12-18", {
       values: Object.fromEntries(JSON.parse(t.limits_json).map((l) => [l.key, 1000])),
-      ...(t.place === "LAB" && { reportFileId: photo("prakash.t", lake) }),
+      ...(t.place === "LAB" && { reportFileId: photo(tester, t.project_id) }),
       ...more,
     });
-    decide("sunitha.k", "material", t.id);
+    decide(engineer, "material", t.id);
     decide("murali.d", "material", t.id);
   };
 test.before(() => {
@@ -453,10 +454,24 @@ test("tests by quantity and by days", () => {
   const sandLoad = (milli) => receipt(d, { projectId: bridge, storeCode: "NH44-MS", itemCode: "AGG-00903", milli, vendor: "SKA", challanNo: "S/" + ++shot }),
     silt = (l) => testsOf(l).filter((t) => t.line_key === "SILT").length;
   inside(() => {
-    // LOT-0030 answered for its 120 m³: the next test comes after 50 m³ more.
+    // The sand of LOT-0030 failed: the next load is tested whatever its quantity.
+    // Then the next test comes after 50 m³ more.
+    const first = sandLoad(10000);
+    assert.equal(silt(first), 1);
+    const covered = sandLoad(30000);
+    assert.equal(silt(covered), 0);
+    // That load waits for the test before it and is accepted once this has passed.
+    fails(() => accept("murali.d", covered), 409, "The last test of this material is not approved yet");
+    for (const t of testsOf(first)) finish(t);
+    accept("murali.d", covered);
+    assert.equal(word(covered), "PASSED");
+    // A test that fails afterwards stops only its own lot; the next load is tested.
+    const second = sandLoad(30000);
+    assert.equal(silt(second), 1);
+    result("yusuf.m", (sample("yusuf.m", testsOf(second)[0], "2026-12-18"), testsOf(second)[0]), "2026-12-18", { values: { SILT: 9500 } });
+    assert.equal(silt(sandLoad(1000)), 1);
     assert.equal(silt(sandLoad(30000)), 0);
-    assert.equal(silt(sandLoad(30000)), 1);
-    assert.equal(silt(sandLoad(20000)), 0);
+    assert.equal(silt(sandLoad(20000)), 1);
     assert.equal(silt(sandLoad(60000)), 1);
     // And after seven days, while some of it is in the store.
     const due = () => all("SELECT reference,due_on FROM qa_tests WHERE kind='PERIODIC' AND line_key='SILT' ORDER BY 1");

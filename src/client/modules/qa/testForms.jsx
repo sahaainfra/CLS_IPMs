@@ -417,7 +417,9 @@ export function AcceptForm({ lot, ...props }) {
         {t(
           lot.acceptReason
             ? "Not every test of this lot is approved. The plan allows it with a reason."
-            : "Every test of this lot is approved. Stores may issue it from now on.",
+            : lot.acceptCovered
+              ? "This lot needs no test of its own. The last test of this material is approved."
+              : "Every test of this lot is approved. Stores may issue it from now on.",
         )}
       </p>
       <Reason t={t} label={lot.acceptReason ? "Reason" : "Remark, if any"} needed={lot.acceptReason} />
