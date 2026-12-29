@@ -295,8 +295,6 @@ const resolver = (deps, type) => ({
       (can(a, apView, { projectId }) || can(a, apAnswer, { projectId }))
     );
   },
-  // The store answers a question about a quantity without the money.
-  hidesAmount: (a, d) => !can(a, apView, { projectId: d.project_id }),
   submitContext(a, projectId, id) {
     const s = store(deps, a),
       b = s.find(table, id),

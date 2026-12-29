@@ -493,19 +493,29 @@ test("who only answers a question sees the quantity and no money", () =>
     const asked = row(
         "SELECT u.login FROM wf_queries q JOIN iam_users u ON u.id=q.recipient ORDER BY q.rowid DESC LIMIT 1",
       ).login,
-      page = JSON.stringify(see(b.id, asked)),
-      items = workflow(deps).homeItems(actor(asked), "waiting", lake),
-      own = items.find((r) => r.docId === b.id);
+      page = JSON.stringify(see(b.id, asked));
     assert.doesNotMatch(page, /paise/i);
     assert.doesNotMatch(page, /"by":5000\b/);
-    if (own) assert.equal(own.amount, undefined);
     // An open question does not open the bill either.
     refuses(() => act(lakshmi, b), 409, /Held: /);
-    assert.ok(
-      workflow(deps)
-        .homeItems(actor(lakshmi), "waiting", lake)
-        .find((r) => r.docId === b.id).amount,
-    );
+    // Nor do the approval itself and the lists of work show the store the money.
+    const paper = () =>
+      JSON.stringify([
+        workflow(deps).protocol(actor(asked), { docType: b.docType, docId: b.id }),
+        ["waiting", "sent-back", "done"].map((status) =>
+          workflow(deps)
+            .homeItems(actor(asked), status, lake)
+            .filter((r) => r.docId === b.id),
+        ),
+      ]);
+    for (const step of [
+      () => {},
+      () => answer(b.id, asked, "Ten are missing"),
+      () => act(lakshmi, b, "reject"),
+    ]) {
+      step();
+      assert.doesNotMatch(paper(), /amount"|paise|5550\b|425685000/i);
+    }
   }));
 
 test("a rate difference holds the bill until Procurement answers and a debit note takes it back", () =>

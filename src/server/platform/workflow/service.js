@@ -316,10 +316,7 @@ export function workflow(deps) {
         docId: d.doc_id,
         docNo: d.doc_no,
         project: d.project_id,
-        ...(privateHR(actor, d) ||
-        workflowResolvers[d.doc_type]?.hidesAmount?.(actor, d)
-          ? {}
-          : { amount: d.amount }),
+        ...(privateHR(actor, d) ? {} : { amount: d.amount }),
         // What the module says of a document that waits for this person.
         ...(d.taskId && { card: workflowResolvers[d.doc_type]?.card?.(d) }),
         status: d.status,
