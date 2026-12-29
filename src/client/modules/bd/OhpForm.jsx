@@ -205,7 +205,7 @@ export function OhpForm({ d, task, t, close, done }) {
         parent={t("Overheads and profit")}
         back={close}
       />
-      <div className="noteColumns ohpColumns">
+      <div className="noteColumns ohpColumns ohpWide">
         <section className="noteCard">
           <DeskSection title={t("About this version")} icon={FileText}>
             <div className="ohpFields">

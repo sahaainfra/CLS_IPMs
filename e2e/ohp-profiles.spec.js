@@ -57,9 +57,15 @@ everySize(
           .evaluate((e, b) => e.classList.toggle("comfortable", b), large);
         await noOverflow(page);
         await bigEnough(page);
+        // The bar of a phone stays over the rows that scroll below it.
+        const still = await page.addStyleTag({
+          content: ".phoneAction{position:static!important}",
+        });
         await noCutText(page);
+        await still.evaluate((e) => e.remove());
         await designD(page);
       }
+      if (full) await page.evaluate(() => scrollTo(0, 0));
       await page.screenshot({
         path: "audit-reports/fresh-ui/ERP-365/" + name + "-" + w + ".png",
         ...(full && {

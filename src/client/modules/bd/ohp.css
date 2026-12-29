@@ -15,6 +15,10 @@
 .frame.frame .content .ohpPage button.closingItem[aria-current="true"] {
   background-color: var(--brand-desk-record);
 }
+/* The name of a row stands over its details, also where both fit on one line. */
+.frame.frame .content .ohpPage .workRow.closingItem > span:first-child {
+  display: grid;
+}
 /* The bar above keeps its whole touch area. */
 .frame.frame .content .ohpPage h2 + div > button.closingItem:first-child {
   margin-top: 4px;
@@ -113,6 +117,10 @@
 .ohpPage .ohpCode {
   margin: 0;
 }
+.ohpFields > .ohpCode,
+.ohpFields > label:has(> [name="name"], > [name="usedFor"], > [name="reason"]) {
+  grid-column: 1/-1;
+}
 .ohpPage fieldset.ohpLine {
   display: grid;
   gap: 8px;
@@ -161,6 +169,17 @@
   height: 20px;
   min-height: 20px;
   margin: 0;
+}
+/* A choice shows its whole words on a phone. */
+@media (max-width: 559px) {
+  .ohpPair > label:has(> select) {
+    grid-column: 1/-1;
+  }
+}
+@media (max-width: 1079px) {
+  .ohpPage .ohpWide {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 @media (min-width: 1080px) {
   .ohpPage .ohpColumns {
