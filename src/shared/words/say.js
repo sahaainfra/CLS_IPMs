@@ -7,6 +7,7 @@ import inv from "./text/inv.json" with { type: "json" };
 import fin from "./text/fin.json" with { type: "json" };
 import subcontracts from "./text/subcontracts.json" with { type: "json" };
 import bd from "./text/bd.json" with { type: "json" };
+import tenders from "./text/tenders.json" with { type: "json" };
 import proc from "./text/proc.json" with { type: "json" };
 import procTerms from "./text/procTerms.json" with { type: "json" };
 import plant from "./text/plant.json" with { type: "json" };
@@ -54,6 +55,7 @@ export const texts = new Map(
     ...fin,
     ...subcontracts,
     ...bd,
+    ...tenders,
     ...proc,
     ...procTerms,
     ...plant,

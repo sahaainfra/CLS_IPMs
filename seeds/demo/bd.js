@@ -16,6 +16,9 @@ import {
 import { store } from "../../src/server/modules/updates/store.js";
 import { books, costIndexes } from "./rate-schedules/books.js";
 import { profiles } from "./rate-schedules/profiles.js";
+import { withBd } from "../../src/server/modules/bd/index.js";
+import { withEst } from "../../src/server/modules/est/index.js";
+import { seedTenders } from "./tenders/story.js";
 // The people who join with tenders. Naveen R prepares tenders besides estimates.
 const people = [
   ["Prasad V", "ESTMGR"],
@@ -52,11 +55,15 @@ export function seedBdRows(db, config) {
             .get(login),
         ),
       at = (day, time = "10:00") =>
-        withMdm({
-          db,
-          config,
-          clock: () => Date.parse(day + "T" + time + ":00+05:30"),
-        });
+        withBd(
+          withEst(
+            withMdm({
+              db,
+              config,
+              clock: () => Date.parse(day + "T" + time + ":00+05:30"),
+            }),
+          ),
+        );
     const approve = (day, type, id, logins) => {
       for (const [i, login] of logins.entries()) {
         const deps = at(day, 12 + i + ":00"),
@@ -109,6 +116,7 @@ export function seedBdRows(db, config) {
         submitProfile(at(p.day), commercial, id, "demo-" + id);
         approve(p.day, "OH_PROFIT_PROFILE", id, ["suresh.b", "ravi.s"]);
       }
+    seedTenders({ db, as, at });
     return count() - before;
   }
   return db.isTransaction ? populate() : transaction(db, populate);

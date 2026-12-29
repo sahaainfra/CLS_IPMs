@@ -1,5 +1,12 @@
 import { lazy } from "react";
-import { setupFlag, setupPath, setupRight } from "../../../shared/bd.js";
+import {
+  setupFlag,
+  setupPath,
+  setupRight,
+  tenderFlag,
+  tenderView,
+} from "../../../shared/bd.js";
+import { tenderDataPath } from "../../../shared/tenders.js";
 // The pages of Tenders. Each area of the module adds its own block.
 const setup = [
   {
@@ -11,4 +18,14 @@ const setup = [
     Page: lazy(() => import("./RateSetup")),
   },
 ];
-export const bdPages = [...setup];
+const tenders = [
+  {
+    path: tenderDataPath,
+    label: "Tender data",
+    permission: tenderView,
+    flag: tenderFlag,
+    icon: "folder",
+    Page: lazy(() => import("./TenderData")),
+  },
+];
+export const bdPages = [...setup, ...tenders];

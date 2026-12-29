@@ -141,6 +141,7 @@ export const scope = {
      bd_leads bd_opportunities bd_contacts bd_interactions bd_stage_log bd_amendments
      tdr_tenders tdr_team tdr_team_tasks tdr_eligibility tdr_bid_decisions tdr_addenda tdr_queries tdr_date_log tdr_amendments
      tdr_emd tdr_submissions tdr_bid_results tdr_competitors tdr_negotiations tdr_awards tdr_credentials tdr_tender_credentials
+     tdr_documents tdr_schedules tdr_boq_items
      core_word_changes core_word_editors core_word_reviews core_word_options
      core_audit core_audit_chain core_audit_checks core_company_holidays core_company_profile core_feature_flags
      core_file_uploads core_holiday_sources core_pincodes core_print_settings qa_formats core_signoff_chains

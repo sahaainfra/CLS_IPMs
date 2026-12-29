@@ -1212,5 +1212,9 @@
   "bd.credential.manage": ["TDREX", "TDRMGR"],
   "bd.forecast.view": ["TDRMGR", "COMMGR", "CFO", "DIR", "MD"],
   "bd.settings.manage": ["ESTMGR", "TDRMGR", "COMMGR", "DIR"],
-  "bd.option.create": ["ESTMGR", "TDRMGR", "COMMGR", "DIR"]
+  "bd.option.create": ["ESTMGR", "TDRMGR", "COMMGR", "DIR"],
+  "bd.credential.create": ["TDREX", "TDRMGR"],
+  "bd.emd.create": ["TDREX", "TDRMGR"],
+  "bd.submission.create": ["TDREX", "TDRMGR"],
+  "bd.award.create": ["TDRMGR", "COMMGR"]
 }

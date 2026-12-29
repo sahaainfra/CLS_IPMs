@@ -692,12 +692,17 @@ Schedules of rates stay in Item Master: `ra_sor_books` (one row is one edition) 
 Tenders are in `src/server/modules/bd/`, one service file for each area: `leads.js`, `tenders.js`, `submissions.js`, `awards.js`, `credentials.js`, `options.js`. Each file exports `tables`, `routes` and `resolvers`, and `index.js` and `routes.js` collect them. `bdOption(s, key)` reads an option of `src/shared/bdOptions.js`. `tenderFilter`, `seesTender` and `openTender` in `access.js` decide who sees a tender. `companyPaper` in `src/server/platform/workflow/companyPapers.js` is the approval of a paper of the whole company, which is filed under the first project. The steps are in `seeds/base/approval-matrix-10.js`, the alerts of the last yes in `seeds/base/approval-alert-catalogue-10.js`. Money goes to Accounts with the events `bd.post.*`. New roles: ESTMGR, TDRMGR, TDREX, MD.
 
 Design submittals: `submittals.js` in `src/server/modules/engg/` records the steps, `submittalPages.js` reads them. A step names its transmittal, and an answer of the proof consultant or the client is the answer on that transmittal, so call `recordStage`, never save a stage. `pipeline` gives the counts, the pending list and the average days for a dashboard. `constraintStages(g)` tells the look-ahead where the submittal of a drawing stands. The days of each stage are the option `engg.dsp_sla_days`.
+
 ### Client billing (ERP-130)
+
 | Page | Gate | Permission |
 | --- | --- | --- |
 | /bill/settings | ff.bill.p2210 | bill.settings.edit |
+
 The other pages of the group Client billing have their menu row already. `src/shared/billPages.js` keeps each one out of the menu until its prompt sets its line to true.
+
 The prompts of Step 22 (ERP-131 to ERP-156) were written with table names that Step 11 had used for something else. Read them so:
+
 | Name in the prompts | Table here |
 | --- | --- |
 | bill_client_bills (a bill with its states) | `bill_bills`. `bill_client_bills` is the ledger of certified bills of Step 11 (one row for each certified bill, `amount_paise` above zero); `bill_bills.ledger_bill_id` names the row that the accepted certification wrote |
@@ -707,4 +712,13 @@ The prompts of Step 22 (ERP-131 to ERP-156) were written with table names that S
 | fin_receipts | `fin_receipts` of Step 11 is written by `bill_receipts` when Accounts approves it; `bill_receipt_allocations` shares it between the bills |
 | ctr_bank_guarantees, client guarantees | `proj_guarantees`, with kind, issued_on and claim_until |
 | contract terms | `bill_contract_terms` (one row for each contract) and `bill_term_clauses`; retention, security and advance rates stay on `proj_contracts` |
+
 Every sum of certified, deducted and received money is read from the ledgers of Step 11, never from two places. `src/server/modules/bill/figures.js` has the one function for the figures of a project.
+
+### Tender data (ERP-356)
+
+| Page | Gate | Permission |
+| --- | --- | --- |
+| /bd/tender-data | ff.bd.p0802 | bd.tender.view |
+
+`src/shared/tenders.js` holds the stages of a tender and where each may go, the words and the checklists. Only `moveTender` in `bd/stages.js` changes a stage, and the opportunity behind the tender follows. `bd/tenderParts.js` has the team, tasks, eligibility, corrigenda, queries, documents, schedules and the BOQ, `bd/decisions.js` the go or no-go, `bd/papers.js` the sending of a paper, `bd/fields.js` the readers of the fields. Reading is in `bd/tenderRead.js`: `tenderList`, `tenderRecord`, `tenderWork` (what is to do now) and `boqWorkbook`. The EMD and the tender fee are two kinds of one paper in `tdr_emd`. The files of a tender belong to the record type `tdr_tenders`. Number series: TDR, BD, LEAD, OPP, CR, EMD, FEE, AW; a bid has the number of its tender with SUB. The words are in `src/shared/words/text/tenders.json`, the demo in `seeds/demo/tenders/`.
