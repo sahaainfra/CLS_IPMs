@@ -6,6 +6,25 @@ import { allowed } from "./workFilters";
 
 import { PhotoField as PhotoPicker } from "../forms/capture";
 export { PhotoPicker };
+// The text of the QR or barcode on a picture. It throws where none is seen.
+export async function readCode(file) {
+  if (window["BarcodeDetector"]) {
+    const bitmap = await createImageBitmap(file);
+    try {
+      const [found] = await new window["BarcodeDetector"]().detect(bitmap);
+      if (found?.rawValue) return found.rawValue;
+    } finally {
+      bitmap.close();
+    }
+  }
+  const { BrowserMultiFormatReader } = await import("@zxing/library"),
+    url = URL.createObjectURL(file);
+  try {
+    return (await new BrowserMultiFormatReader().decodeFromImageUrl(url)).getText();
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
 export function CodeScanner({ receive, t = (label) => label }) {
   const [code, setCode] = useState("");
   const [error, setError] = useState("");
@@ -20,27 +39,7 @@ export function CodeScanner({ receive, t = (label) => label }) {
     const file = e.target.files[0];
     if (!file) return;
     try {
-      let value;
-      if (window["BarcodeDetector"]) {
-        const bitmap = await createImageBitmap(file);
-        try {
-          value = (await new window["BarcodeDetector"]().detect(bitmap))[0]
-            ?.rawValue;
-        } finally {
-          bitmap.close();
-        }
-      }
-      if (!value) {
-        const { BrowserMultiFormatReader } = await import("@zxing/library");
-        const url = URL.createObjectURL(file);
-        try {
-          value = (
-            await new BrowserMultiFormatReader().decodeFromImageUrl(url)
-          ).getText();
-        } finally {
-          URL.revokeObjectURL(url);
-        }
-      }
+      const value = await readCode(file);
       await submit(value);
     } catch {
       setError(

@@ -477,5 +477,9 @@
   "qa.template.view": ["QCE", "QCMGR", "LABTECH", "SE", "CM", "PM", "PD"],
   "qa.template.edit": ["QCE", "QCMGR", "SE", "PM"],
   "qa.template.approve": ["QCMGR"],
-  "qa.inspection.create": ["QCE", "PM"]
+  "qa.inspection.create": ["QCE", "PM"],
+  "hse.gate.scan": ["SUPERVISOR", "SE", "HSEE", "HSEMGR"],
+  "hse.talk.create": ["SUPERVISOR", "SE", "HSEE", "HSEMGR"],
+  "hse.labour_document.view": ["HSEE", "HSEMGR", "CM", "PM", "PD"],
+  "hse.labour_document.edit": ["HSEMGR", "PM"]
 }

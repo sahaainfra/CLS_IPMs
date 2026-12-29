@@ -10,6 +10,7 @@ export const formats = [
   "image/heic",
   "application/pdf",
   "audio/wav",
+  "video/mp4",
 ];
 export function validateSize(mime, size) {
   check(formats.includes(mime), 422, "Use JPEG, PNG, WebP, HEIC or PDF");
@@ -120,6 +121,17 @@ export async function prepare(buffer, mime, facts, scan) {
  check(["wf_instance","hr_cover"].includes(facts.entity_type)&&buffer.length>44&&buffer.toString("ascii",0,4)==="RIFF"&&buffer.toString("ascii",8,16)==="WAVEfmt "&&buffer.readUInt16LE(20)===1&&buffer.toString("ascii",36,40)==="data"&&buffer.readUInt32LE(40)===buffer.length-44,422,"Invalid voice note");
  return {facts:reconcile({...facts,stamped:0},null)};
  }
+  // The short film of a safety induction, as every phone makes it. No other record
+  // takes a film.
+  if (mime === "video/mp4") {
+    check(
+      facts.entity_type === "hse_induction_contents" &&
+        buffer.toString("ascii", 4, 8) === "ftyp",
+      422,
+      "Invalid video",
+    );
+    return { facts: reconcile({ ...facts, stamped: 0 }, null) };
+  }
   if (mime === "application/pdf") {
     check(
       buffer.subarray(0, 5).toString() === "%PDF-" &&

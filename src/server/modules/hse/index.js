@@ -20,20 +20,25 @@ import {
   permitType,
   permitView,
   workerEdit,
+  workerFlag,
   workerView,
 } from "../../../shared/hse.js";
+import { labourEdit, labourView, talkCreate } from "../../../shared/hseWorkers.js";
 import { can } from "../../platform/authz/index.js";
 import { mountRoutes } from "../core/mountRoutes.js";
 import { mountEnergy } from "../rmc/powerRoutes.js";
 import { checklistResolver } from "./checks.js";
 import { clientPenaltyResolver } from "./client.js";
 import { incidentResolver, incidents } from "./incidents.js";
+import { bookings, contents } from "./induction.js";
+import { labourDocuments } from "./labourDocuments.js";
 import { extensionResolver, permitResolver, permits } from "./permits.js";
 import { riskResolvers } from "./risk.js";
 import { hseRoutes } from "./routes.js";
-import { photoRule } from "./service.js";
+import { paperRule, photoRule } from "./service.js";
 import { penaltyResolver } from "./violations.js";
-import { talks } from "./workers.js";
+import { talks } from "./talks.js";
+import { certificates } from "./workers.js";
 import "./events.js";
 import "./today.js";
 // The papers of Safety in the approval engine, and the photos of its records.
@@ -56,7 +61,12 @@ export function withHse(deps) {
     ...deps.fileResolvers,
     [permits]: photoRule(out, permits, permitView, [permitCreate, permitIssue]),
     [incidents]: photoRule(out, incidents, incidentView, [incidentCreate, incidentInvestigate]),
-    [talks]: photoRule(out, talks, workerView, [workerEdit]),
+    [talks]: photoRule(out, talks, workerView, [talkCreate]),
+    [certificates]: paperRule(out, certificates, { view: workerView, edit: workerEdit, flag: workerFlag, kinds: ["CERTIFICATE"] }),
+    [contents]: paperRule(out, contents, { view: workerView, edit: workerEdit, flag: workerFlag, kinds: ["VIDEO"] }),
+    // The signature of a worker is for the people who hold the induction.
+    [bookings]: paperRule(out, bookings, { view: workerEdit, edit: workerEdit, flag: workerFlag, kinds: ["SIGNATURE"] }),
+    [labourDocuments]: paperRule(out, labourDocuments, { view: labourView, edit: labourEdit, flag: workerFlag, kinds: ["CERTIFICATE", "RECEIPT"] }),
     hse_inspections: photoRule(out, "hse_inspections", checkView, [checkCreate]),
     hse_drills: photoRule(out, "hse_drills", checkView, [checkCreate]),
     hse_client_findings: photoRule(out, "hse_client_findings", contractView, [clientInspectionRecord, clientInspectionReply]),
@@ -84,6 +94,12 @@ export const hse = {
     "medical_records",
     "worker_certs",
     "toolbox_talks",
+    "toolbox_topics",
+    "induction_contents",
+    "induction_sessions",
+    "induction_bookings",
+    "gate_scans",
+    "labour_documents",
     "incidents",
     "incident_actions",
     "permits",

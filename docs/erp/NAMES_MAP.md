@@ -369,6 +369,10 @@ Check `can(actor, key, { projectId })` in `src/server/platform/authz/index.js`. 
 | hse.cost.view | HSEMGR, PM, PD, DIR | Current |
 | hse.report.view | HSEE, HSEMGR, CM, PM, PD, DIR | Reserved |
 | hse.settings.edit | PM, PD | Current |
+| hse.gate.scan | SUPERVISOR, SE, HSEE, HSEMGR | Current |
+| hse.talk.create | SUPERVISOR, SE, HSEE, HSEMGR | Current |
+| hse.labour_document.view | HSEE, HSEMGR, CM, PM, PD | Current |
+| hse.labour_document.edit | HSEMGR, PM | Current |
 | site.quantity.view | SUPERVISOR, SE, CM, PM, PD, DIR, PLAN, QS | Current |
 | site.quantity.create | SE, QS | Current |
 | qa.lot.approve | QCMGR | Current |
@@ -497,6 +501,11 @@ Add each dashboard at `/<module>/home`. Migrate its existing row in `ui_navigati
 | /qa/checklists | qa | ERP-110 | qa.template.view | ff.qa.p2010 |
 | /qa/inspection-requests/inspect (the prompt: /qa/inspection-requests/:id/inspect), the request with `id` | qa | ERP-104 | qa.inspection.create | ff.qa.p2004 |
 | /hse/settings | hse | ERP-115 | hse.settings.edit | ff.hse.p2101 |
+| /hse/workers | hse | ERP-119 | hse.worker.view | ff.hse.p2105 |
+| /hse/gate | hse | ERP-119 | hse.worker.view | ff.hse.p2105 |
+| /hse/induction | hse | ERP-119 | hse.worker.view | ff.hse.p2105 |
+| /hse/toolbox | hse | ERP-119 | hse.worker.view | ff.hse.p2105 |
+| /hse/labour-documents | hse | ERP-119 | hse.labour_document.view | ff.hse.p2105 |
 | /bill/settings | bill | ERP-130 | bill.settings.edit | ff.bill.p2210 |
 | /bill/terms | bill | ERP-132 | bill.home.view to read, bill.terms.edit to change | ff.bill.p2212 |
 | /site | site | 223 | site.dpr.create | ff.ui.p0307 |
@@ -882,6 +891,8 @@ Daily measurement: the rows are in `site_daily_measures` and nowhere else. Only 
 Daily progress report: `src/server/modules/site/dprSources.js` reads the records of a day, `dprs.js` keeps the report and its approval (`SITE_DPR`), `dprPages.js` answers the pages, `dprPrint.js` the paper `CLS/SIT/F-01`. Every row of `site_dpr_work`, `site_dpr_labour`, `site_dpr_materials`, `site_dpr_equipment` and `site_dpr_photos` names its record; nobody types a figure there. The events `site.dpr.submitted`, `site.dpr.approved` and `site.dpr.returned` carry `rowIds` (the ids of `site_dpr_work`, the same all the way) and `items` with `{ rowId, measureId, activityId, quantityMilli, unit }`. Done against planned is summed for each work only (`workSums` in `src/shared/siteDpr.js`).
 
 Safety: use `src/server/modules/hse/`. The menu says Safety, the module is `hse`. `hseScope`, `hseRecord`, the numbers, `refuse` and `logGate` are in `service.js`, `option` in `options.js`, permits in `permits.js`, the hard gate in `permitGate.js` (`permitGate`, `stopWithoutPermit`, `heldWork`), plans, HIRA and JSA in `risk.js` (`permitNeeds`), workers and what a worker may do in `workers.js` (`workerFaults`), scaffolds, equipment, crane papers and check lines in `checks.js`, observations and penalties in `violations.js`, incidents in `incidents.js`, the client's side and drills in `client.js`, the safety budget in `budget.js`. The built pages stand in `src/shared/hsePages.js`. `observations.js` is the older door of Subcontracts. The interface for ERP-116 to ERP-129 is in `prompt-log/ERP-115.md`.
+
+Safety: use `src/server/modules/hse/`. The menu says Safety, the module is `hse`. `hseScope`, `hseRecord`, the numbers, `refuse` and `logGate` are in `service.js`, `option` in `options.js`, permits in `permits.js`, the hard gate in `permitGate.js` (`permitGate`, `stopWithoutPermit`, `heldWork`), plans, HIRA and JSA in `risk.js` (`permitNeeds`), workers and what a worker may do in `workers.js` (`workerFaults`), scaffolds, equipment, crane papers and check lines in `checks.js`, observations and penalties in `violations.js`, incidents in `incidents.js`, the client's side and drills in `client.js`, the safety budget in `budget.js`. The built pages stand in `src/shared/hsePages.js`. `observations.js` is the older door of Subcontracts. The interface for ERP-116 to ERP-129 is in `prompt-log/ERP-115.md`. The gate is `gate.js` (`scanGate`, `inductionCover`, `dayCounts`), the induction `induction.js`, talks `talks.js`, the register of the workers with the papers that end soon `workerRegister.js` (`certificateAlerts`), our labour papers `labourDocuments.js` (`labourAlerts`, and the gate LABOUR_DOCUMENTS of the client bill); their constants are in `src/shared/hseWorkers.js`.
 
 Accounts: use `src/server/modules/fin/`. Read an option with `optionValue(s, "fin.opt.<name>", { projectId, gstin })` of `options.js`; the list and the first values stand in `src/shared/finOptions.js`, and `waits: false` is set on an option when the first service reads it. Only an approved change request of the kind `ACCOUNTS_OPTION` writes `fin_options`. A party ledger joins the daily check with `registerSubledger`, a dated tax master with `registerTaxFigure`, both in `health.js`. Parts 23.03 to 23.15, which the prompts name as built, are not in this repository. The rules of the books are in `ACCOUNTS_RULES.md`.
 
