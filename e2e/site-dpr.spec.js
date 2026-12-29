@@ -23,7 +23,10 @@ usePersonalServer(
 );
 const pictures = "audit-reports/fresh-ui/ERP-097/";
 async function review(page, w, name, full = true) {
-  await page.evaluate(() => scrollTo(0, 0));
+  await page.evaluate(() => {
+    if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+    scrollTo(0, 0);
+  });
   for (const large of [true, false]) {
     await page
       .locator(".frame")

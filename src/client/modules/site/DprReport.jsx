@@ -362,7 +362,6 @@ export function DprReport({ id, actor, t, go, back, hasPath }) {
                         <small>
                           {r.firm ?? t("Our gang")} · {r.source.ref}
                         </small>
-                        <DrawingRefChips refs={r.drawingRefs} actor={actor} />
                       </span>
                       <span className="labourEnd">
                         <b>{quantity(r.doneMilli, r.unit)}</b>
@@ -381,6 +380,11 @@ export function DprReport({ id, actor, t, go, back, hasPath }) {
                           </span>
                         )}
                       </span>
+                      {r.drawingRefs.length > 0 && (
+                        <div className="dprDrawings">
+                          <DrawingRefChips refs={r.drawingRefs} actor={actor} />
+                        </div>
+                      )}
                     </li>
                   ))}
                 </ul>
