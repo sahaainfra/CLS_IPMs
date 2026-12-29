@@ -82,7 +82,8 @@ export function elementsOf(g, item, list) {
         })),
     );
 }
-registerElementSource((g, { item, drawings }) => {
+// It answers a function that takes the list away again.
+export const dropElements = registerElementSource((g, { item, drawings }) => {
   const list = elementsOf(g, item, drawings);
   return list.length ? list : null;
 });

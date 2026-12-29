@@ -14,6 +14,7 @@ import { costParts, labourPaper, linesOf, saveLabour, sendLabour } from "../src/
 import { saveSheet, sendSheet, sheetPaper } from "../src/server/modules/site/measures.js";
 import { closeHindrance, daysLost, hindrancePaper, raiseHindrance } from "../src/server/modules/site/hindrances.js";
 import { registerElementSource } from "../src/server/modules/site/selections.js";
+import { dropElements } from "../src/server/modules/site/needs.js";
 import { dueEntries } from "../src/server/modules/site/myDay.js";
 import { phoneSlots } from "../src/server/modules/ui/phone.js";
 import { workflow } from "../src/server/platform/workflow/service.js";
@@ -358,6 +359,8 @@ test("the selection of a work item: drawing first, one record, never stale", asy
   assert.equal(one("SELECT count(*) n FROM site_selections").n, 1);
   assert.deepEqual([saved.version, saved.elements.map((e) => e.id)], [1, ["C01", "C02"]]);
   // Without a list of the elements it may be shown and not be sent on.
+  // Here the test gives its own list in place of the one of ERP-092.
+  dropElements();
   assert.deepEqual([saved.ready, saved.missing, saved.stale], [false, ["The elements of this drawing are not listed yet"], []]);
   const end = registerElementSource((g, { elements }) => elements.map((id) => ({ id, mapped: true, wbsCode: "LVR-A.04.002" })));
   assert.equal((await raju(q)).ready, true);
