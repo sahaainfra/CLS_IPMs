@@ -1178,5 +1178,9 @@
   "bd.credential.manage": ["TDREX", "TDRMGR"],
   "bd.forecast.view": ["TDRMGR", "COMMGR", "CFO", "DIR", "MD"],
   "bd.settings.manage": ["ESTMGR", "TDRMGR", "COMMGR", "DIR"],
-  "bd.option.create": ["ESTMGR", "TDRMGR", "COMMGR", "DIR"]
+  "bd.option.create": ["ESTMGR", "TDRMGR", "COMMGR", "DIR"],
+  "bd.ohp.view": ["EST", "ESTMGR", "TDRMGR", "COMMGR", "ACCMGR", "CFO", "DIR", "MD"],
+  "bd.ohp.edit": ["COMMGR"],
+  "bd.ohp.norms": ["ESTMGR"],
+  "bd.ohp.books": ["ACCMGR", "CFO"]
 }

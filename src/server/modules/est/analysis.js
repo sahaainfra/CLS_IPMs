@@ -4,6 +4,8 @@ import { check, valid } from "../eng/validators.js";
 import { integer } from "./sheets.js";
 import { catalogue, sources, levels, lookup } from "./sources.js";
 import { addons, setting } from "./settings.js";
+import { waterfall } from "../mdm/ohpMath.js";
+import { profileChoices, profileFor } from "./ohp.js";
 import { can } from "../../platform/authz/index.js";
 import { estimates } from "./service.js";
 import { workflow } from "../../platform/workflow/service.js";
@@ -59,13 +61,24 @@ export function breakdown(lines, settings) {
   });
   let total = direct,
     pct = 0;
-  const extras = addons.map((key) => {
-    pct += settings[key] || 0;
-    const next = direct + scale(direct, pct),
-      amount = next - total;
-    total = next;
-    return { key, amount };
-  });
+  // The lines of a profile stand on each other as the profile says. Older analyses
+  // keep one sum of percentages on the direct cost.
+  const kept = settings.ohp && waterfall(direct, settings.ohp.lines);
+  if (kept) total = kept.totalPaise;
+  const extras = kept
+    ? kept.steps.map(({ amountPaise, ...l }) => ({
+        ...l,
+        key: l.kind,
+        label: l.name,
+        amount: amountPaise,
+      }))
+    : addons.map((key) => {
+        pct += settings[key] || 0;
+        const next = direct + scale(direct, pct),
+          amount = next - total;
+        total = next;
+        return { key, amount };
+      });
   return {
     parts,
     extras,
@@ -246,10 +259,18 @@ export function builder(g, id, b, action, key) {
           : (JSON.parse(x.settings).workItem || x.title) === b.bill,
       );
       check(x, 422, "No released bill of resources");
-      const copy = builder(g, x.id, {}, "read");
+      const copy = builder(g, x.id, {}, "read"),
+        ohp = profileFor(g, p, copy.day, { fresh: true });
       return {
         ...copy,
         ...info,
+        // A copy starts with the percentages in force on its day.
+        ...(ohp && {
+          ohp,
+          profileVersion: ohp.revision,
+          ...breakdown(copy.lines, { ...copy, ohp }),
+        }),
+        ohpChoices: profileChoices(g, copy.day),
         id: null,
         state: "DRAFT",
         code: "New",
@@ -262,26 +283,36 @@ export function builder(g, id, b, action, key) {
   const saved = action === "read" || action === "submit" || action === "amend";
   const day = saved ? r.basis_day : b.day || today(g.deps),
     region = saved ? r.region : b.region || p;
+  const ohp = saved
+    ? null
+    : profileFor(g, p, day, {
+        id: b.ohpId,
+        prior: prior.ohp,
+        fresh: !r,
+        changes: b.ohpChanges,
+      });
   const settings = saved
     ? prior
     : start
       ? {
-          ...profile?.value,
+          ...(ohp ? { ohp } : profile?.value),
           template: b.template,
           scope: "Project",
           unit: "m³",
           basisMilli: 1000,
           workItem: b.template,
-          profileVersion: profile?.version || 0,
+          profileVersion: ohp?.revision ?? profile?.version ?? 0,
         }
       : {
+          ...(ohp && { ohp }),
           scope: b.scope,
           workItem: b.workItem,
           unit: b.unit,
           basisMilli: b.basisMilli,
           level: b.level || "PROJECT",
           template: prior.template || b.template || "",
-          profileVersion: prior.profileVersion ?? profile?.version ?? 0,
+          profileVersion:
+            ohp?.revision ?? prior.profileVersion ?? profile?.version ?? 0,
           sorId: b.sorId || "",
           gstCode: b.gstCode || "",
           cityCode: b.cityCode || "",
@@ -316,7 +347,7 @@ export function builder(g, id, b, action, key) {
       "Choose a city",
     );
     settings.basis = settings.basisMilli / 1000 + " " + settings.unit;
-    for (const k of addons) {
+    for (const k of ohp ? [] : addons) {
       settings[k] = b[k] ?? profile?.value[k] ?? 0;
       check(integer(settings[k], 0, 100000));
     }
@@ -384,6 +415,7 @@ export function builder(g, id, b, action, key) {
     ...info,
     ...settings,
     ...calc,
+    ohpChoices: info.canEdit ? profileChoices(g, day, settings.ohp) : [],
     day,
     region,
     library,

@@ -3,6 +3,7 @@ import { useServerData } from "../../platform/shell/useNavigation";
 import { sourceOf } from "../../platform/rates/rateSources";
 import { estText } from "./labels";
 import { Actions, Pending, rupees, useWrite, num } from "./common";
+import { OhpLines, OhpPick, ohpBody } from "./OhpLines";
 import "./pricing.css";
 const labels = {
   utilities: "Water and electricity",
@@ -208,6 +209,7 @@ export default function Builder({ actor, record, go }) {
   );
   body.projectId = p;
   body.unit = d.unitName;
+  Object.assign(body, ohpBody(d));
   const receive = (x) => {
     set(x);
     mark(false);
@@ -294,7 +296,13 @@ export default function Builder({ actor, record, go }) {
             <input
               type="date"
               value={d.day}
-              onChange={(e) => change({ day: e.target.value })}
+              onChange={(e) =>
+                change({
+                  day: e.target.value,
+                  // A new analysis takes the profile in force on its day.
+                  ...(!d.id && { ohpDefault: true }),
+                })
+              }
             />
           </label>
           {field("GST", "gstTreatment", 0, ["CREDIT", "LOAD"])}
@@ -401,7 +409,9 @@ export default function Builder({ actor, record, go }) {
             <b>
               {t("Direct cost")} · {rupees(d.direct)}
             </b>
-            {d.extras.map(({ key, amount }) => (
+            {d.ohp && <OhpLines {...{ d, t, change }} />}
+            {!d.ohp && <OhpPick {...{ d, t, change }} />}
+            {!d.ohp && d.extras.map(({ key, amount }) => (
               <div className="estLine" key={key}>
                 {d.canEdit ? (
                   field(labels[key] + " %", key, 1000)
@@ -427,7 +437,8 @@ export default function Builder({ actor, record, go }) {
               </span>
             )}
             <small>
-              {t("Profile")} {t("v")}{d.profileVersion || "—"} · {t(d.gstTreatment)}
+              {d.ohp?.code ?? t("Profile")} {t("v")}
+              {d.profileVersion || "—"} · {t(d.gstTreatment)}
             </small>
             {dirty && (
               <p role="status">{t("Recalculate to refresh amounts")}</p>

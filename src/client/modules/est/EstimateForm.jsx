@@ -110,6 +110,12 @@ export function EstimateForm({ projects, t, go, record = null }) {
             />
           </label>
         ))}
+        {!record && tax.data?.profile && (
+          <small>
+            {t("Percentages come from the released profile of overheads and profit.")}{" "}
+            {tax.data.profile}
+          </small>
+        )}
         <label>
           {t("Reason for changing the cost profile")}
           <input name="reason" maxLength={200} />

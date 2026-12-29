@@ -12,6 +12,7 @@ export const mdm = {
     "ra_own_rates",
     "ra_ohp_profiles",
     "ra_ohp_lines",
+    "ra_ohp_options",
     "mdm_items",
     "mdm_work",
     "mdm_item_profiles",

@@ -1,5 +1,7 @@
 import { wbsRefFor } from "../../../client/modules/est/wbsRef.js";
 import { setting } from "./settings.js";
+import { keptOf } from "../mdm/ohpProfiles.js";
+import { costDefaults, profileOf } from "./ohp.js";
 import { reviewData } from "./review.js";
 import { check, valid } from "../eng/validators.js";
 import { date } from "../hr/validators.js";
@@ -37,12 +39,17 @@ export function terms(g, b, existing) {
     422,
     "Check title, region and dates",
   );
-  const profile = setting(g.s, "est.addons.default");
+  const ohp = existing ? null : profileOf(g, p, basisDay),
+    old = setting(g.s, "est.addons.default"),
+    profile = ohp
+      ? { version: ohp.revision, value: costDefaults(ohp) }
+      : old;
   const settings = {
     tender,
     gstCode,
     ...(!existing
       ? {
+          ...(ohp && { ohp: keptOf(ohp) }),
           profileVersion: profile?.version || 0,
           gstTreatment: setting(g.s, "est.gst.treatment")?.value || "CREDIT",
           profit: profile?.value.profit || 0,

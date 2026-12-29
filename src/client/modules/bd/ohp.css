@@ -1,0 +1,162 @@
+/* Overheads and profit. The cards and rows are those of the desk. */
+.ohpPage .noteWho > span:first-child {
+  display: grid;
+  gap: 1px;
+}
+.ohpPage .noteState {
+  flex: none;
+}
+.ohpPage .noteRow > span > small {
+  display: block;
+}
+.ohpPage .closingItem > .noteState {
+  align-self: center;
+}
+.frame.frame .content .ohpPage button.closingItem[aria-current="true"] {
+  background-color: var(--brand-desk-record);
+}
+.ohpPage .ohpNorm {
+  color: var(--muted);
+}
+.ohpPage small.ohpGood {
+  color: var(--good);
+}
+.frame.frame .content .ohpTable {
+  width: 100%;
+  border-collapse: collapse;
+}
+.frame.frame .content .ohpTable :is(th, td) {
+  padding: 7px 10px;
+  text-align: start;
+  vertical-align: middle;
+  border-bottom: 1px solid var(--edge);
+  overflow-wrap: normal;
+  word-break: normal;
+}
+.frame.frame .content .ohpTable .num {
+  text-align: end;
+  white-space: nowrap;
+}
+.frame.frame .content .ohpTable tbody tr:last-child td {
+  border-bottom: 0;
+}
+.ohpList {
+  overflow: hidden;
+}
+.ohpList:has(> .ohpTable) {
+  padding-block: 0;
+}
+.ohpList .ohpTable tbody tr {
+  cursor: pointer;
+}
+.frame.frame .content .ohpTable .noteOpen {
+  --target-margin: 0;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  box-shadow: none;
+  text-align: start;
+  background-color: transparent;
+  color: var(--brand-desk-action);
+  font-weight: 650;
+  white-space: nowrap;
+}
+.ohpLines td:first-child b {
+  color: var(--ink);
+}
+.ohpTurn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding-top: 8px;
+}
+.ohpFoot {
+  padding: 8px 13px 2px;
+}
+.frame.frame .content .ohpFoot button,
+.frame.frame .content .ohpEdit button {
+  --target-margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--brand-desk-action);
+}
+.frame .content .closingState.ohpEdit {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ohpSteps .noteTotal {
+  margin: 6px 7px 2px;
+}
+.ohpFields,
+.ohpPair {
+  display: grid;
+  gap: 10px;
+  align-items: end;
+  grid-template-columns: minmax(0, 1fr);
+}
+.ohpFields {
+  padding: 10px 13px;
+}
+.ohpPair {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.ohpPage .ohpCode {
+  margin: 0;
+}
+.ohpPage fieldset.ohpLine {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  margin: 8px 7px;
+  padding: 6px 10px 10px;
+  border-color: var(--edge);
+}
+.ohpLine legend {
+  padding-inline: 4px;
+  font-weight: 650;
+  color: var(--brand-desk-heading);
+}
+.ohpPage .ohpGives {
+  margin: 0;
+  font-weight: 650;
+}
+.ohpSave {
+  display: grid;
+  gap: 8px;
+  padding: 10px 13px 6px;
+}
+.ohpSheet {
+  display: grid;
+  gap: 12px;
+}
+.ohpSheet label {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.ohpSheet :is(input:not([type="checkbox"]), select) {
+  width: 100%;
+  box-sizing: border-box;
+}
+.ohpSheet label.ohpTick {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: var(--touch);
+}
+.frame.frame .ohpSheet .ohpTick input {
+  flex: none;
+  width: 20px;
+  min-width: 20px;
+  height: 20px;
+  min-height: 20px;
+  margin: 0;
+}
+@media (min-width: 560px) {
+  .ohpFields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
