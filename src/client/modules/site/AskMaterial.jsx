@@ -25,7 +25,7 @@ compareWith("*/requisition", (mine, now, t) => [
   ],
 ]);
 // What the budget, the plan and the store say of a line.
-function Gate({ gate, unit, t }) {
+function Gate({ gate, unit, free = true, t }) {
   if (!gate) return null;
   return (
     <div className="askGate">
@@ -38,7 +38,8 @@ function Gate({ gate, unit, t }) {
       </span>
       <small>
         {t(gate.planWords)}
-        {gate.freeMilli !== null &&
+        {free &&
+          gate.freeMilli !== null &&
           " · " + t("Free in the store") + " " + quantity(gate.freeMilli, unit)}
       </small>
       {gate.blocked && gate.ask && (
@@ -59,11 +60,11 @@ const Line = ({ l, children }) => (
   </li>
 );
 // A line whose quantity the person writes. The words come again with each quantity.
-function OwnLine({ l, base, storeId, needBy, change, drop, t }) {
+function OwnLine({ l, base, storeId, needBy, moved, change, drop, t }) {
   const value = milli(l.text),
     good = Number.isSafeInteger(value) && value > 0,
     { data } = useServerData(
-      good && value !== l.quantityMilli,
+      good && (moved || value !== l.quantityMilli),
       base + "/line",
       "",
       {
@@ -76,7 +77,11 @@ function OwnLine({ l, base, storeId, needBy, change, drop, t }) {
       "",
       true,
     ),
-    gate = !good ? null : value === l.quantityMilli ? l.gate : data?.gate;
+    gate = !good
+      ? null
+      : !moved && value === l.quantityMilli
+        ? l.gate
+        : data?.gate;
   return (
     <Line l={l}>
       <label className="askQuantity">
@@ -290,6 +295,8 @@ function Form({ actor, f, base, close, done, t }) {
     [own, set] = useState(() =>
       f.norms.filter((n) => n.quantityMilli > 0).map(ownOf),
     ),
+    // Another store or day than the one that the words were made for.
+    moved = storeId !== f.storeId || needBy !== f.needBy,
     blocked = f.notReady.length > 0,
     keyOf = (l) => l.wbsCode + "|" + l.itemId,
     lines = blocked ? [] : f.lines.filter((l) => !off.includes(keyOf(l))),
@@ -381,7 +388,13 @@ function Form({ actor, f, base, close, done, t }) {
                           )
                           .join(" · ")}
                       </small>
-                      <Gate gate={l.gate} unit={l.unit} t={t} />
+                      {l.openMilli > 0 && (
+                        <small className="askNorm siteGap">
+                          {t("Asked for without elements, still to come")}{" "}
+                          {quantity(l.openMilli, l.unit)}
+                        </small>
+                      )}
+                      <Gate gate={l.gate} unit={l.unit} free={!moved} t={t} />
                     </>
                   )}
                   <button
@@ -413,7 +426,7 @@ function Form({ actor, f, base, close, done, t }) {
             {own.map((l) => (
               <OwnLine
                 key={l.key}
-                {...{ l, base, storeId, needBy, t }}
+                {...{ l, base, storeId, needBy, moved, t }}
                 change={(next) =>
                   set(own.map((x) => (x.key === l.key ? next : x)))
                 }

@@ -214,7 +214,7 @@ test("a line that the budget stops blocks the work until the paper moves", async
   assert.equal(actions(slab.id).at(-1), "unblock");
   cancelRequisition(deps, actor("raju.b"), second.id, key());
   // Other work goes back to the state that it had.
-  const plain = (await (await as("ramya.d"))("site/desk", "POST", { action: "assign", projectId: lake, kind: "TASK", title: "Cutting yard", ownerId: "CLS:raju.b", wbsCode: "LVR-A.03.004", dueOn: "2026-12-19" })).id;
+  const plain = (await (await as("ramya.d"))("site/desk", "POST", { action: "assign", projectId: lake, kind: "TASK", title: "Cutting yard", ownerId: "CLS:raju.b", dueOn: "2026-12-19" })).id;
   await (await as("raju.b"))("site/desk", "POST", { id: plain, version: 1, action: "start" });
   const { requisition: third } = await send("raju.b", plain, { lines: [{ ...steel, wbsCode: "LVR-A.01" }] });
   assert.equal(s.find("site_work_items", plain).state, "BLOCKED");
@@ -345,6 +345,10 @@ test("requested, partly issued and returned: the rest is worked out once", async
     [p] = steelOf(await token())[0].parts;
   s.save("inv_requisition_elements", { project_id: lake, requisition_line_id: made.lines[0].id, position: 0, source_key: p.key, element_id: ids.C01, element_code: "C01", wbs_code: "LVR-A.04.001", quantity_line_id: source.id, revision_id: ids.revision, grade: kg, unit: "kg", source_milli: 100000, quantity_milli: 100 });
   assert.equal(stock(await token()), 20);
+  // What was asked for without naming an element is said on the line.
+  const loose = createRequisition(deps, actor("raju.b"), { projectId: lake, storeId: storeId("LVR-YD"), needBy: "2026-12-20", purpose: "Loose", lines: [{ wbsCode: "LVR-A.04.001", itemId: itemId(tmt), quantityMilli: 7 }] }, key(), { workItemId: work });
+  assert.deepEqual(steelOf(await token()).map((l) => [l.quantityMilli, l.openMilli]), [[20, 7]]);
+  cancelRequisition(deps, actor("raju.b"), loose.id, key());
   agree(made.id, "naresh.p", "ramesh.p");
   keep(made.id);
   assert.equal(stock(await token()), 20);
@@ -384,7 +388,7 @@ test("one confirmed request, traced to its elements, and never twice", async () 
   assert.ok(traced.every((e) => e.quantity_milli === e.n && e.revision_id === ids.revision && s.find("site_quantity_lines", e.quantity_line_id).sheet_id === ids.sheet));
   // The second person who saw the same form is told what the server has now.
   await (await as("raju.b"))("site/desk/" + work + "/requisition", "POST", { storeId: storeId("LVR-YD"), needBy: "2026-12-20", ...body }, 409);
-  assert.equal(all("SELECT 1 FROM inv_requisitions WHERE source_work_item_id=?", work).length, 2);
+  assert.equal(all("SELECT 1 FROM inv_requisitions WHERE source_work_item_id=?", work).length, 3);
   // Nothing is left: the same picks give no line, also over the newer version.
   const rest = await token();
   assert.deepEqual([steelOf(rest), rest.left.filter((l) => l.unit === "kg" && l.grade === kg).map((l) => l.openMilli)], [[], [30000 + 30000, 135000, 145000]]);

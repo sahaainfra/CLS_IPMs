@@ -56,5 +56,6 @@
   "Allowed": {"en": "Allowed", "te": "వాడగలిగేది", "hi": "इतना ले सकते हैं", "state": "new"},
   "From Stores": {"en": "From Stores", "te": "స్టోర్స్ నుంచి", "hi": "स्टोर्स से", "state": "new"},
   "No requisition here": {"en": "No requisition here", "te": "ఇక్కడ రిక్వెస్ట్ ఏదీ లేదు", "hi": "यहाँ कोई मांग नहीं है", "state": "new"},
-  "Raised|request": {"en": "Raised", "te": "అడిగారు", "hi": "मांगा", "state": "new"}
+  "Raised|request": {"en": "Raised", "te": "అడిగారు", "hi": "मांगा", "state": "new"},
+  "Asked for without elements, still to come": {"en": "Asked for without elements, still to come", "te": "ఎలిమెంట్ చెప్పకుండా అడిగింది, ఇంకా రావాలి", "hi": "बिना एलिमेंट बताए मांगा, अभी आना बाकी", "state": "new"}
 }

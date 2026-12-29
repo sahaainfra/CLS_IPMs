@@ -1,6 +1,7 @@
 /* The request for material and its steps. Cards, rows and forms come from
    siteOptions.css and workDesk.css; sizes from src/client/platform/layout.css. */
 .askCard {
+  container-type: inline-size;
   display: grid;
   gap: 6px;
   padding: 4px 0 10px;
@@ -49,7 +50,7 @@
 .askForm small.siteGap {
   color: var(--error);
 }
-/* ---------- the five steps: under each other on a phone, side by side above ---------- */
+/* ---------- the five steps: under each other, side by side where the card is wide ---------- */
 .askSteps {
   list-style: none;
   display: grid;
@@ -97,7 +98,7 @@
   border-color: var(--brand-desk-action);
   background: var(--brand-desk-section);
 }
-@media (min-width: 1100px) {
+@container (min-width: 760px) {
   .askSteps {
     grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 8px;

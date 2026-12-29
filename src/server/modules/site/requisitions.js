@@ -279,11 +279,21 @@ export function getProposal(deps, { actor, params, query: q = {} }) {
       .map((x) => ({ id: x.id, code: x.code, name: x.name })),
     asked = dayOf(q.needBy, "Check the need-by date"),
     due = item.due_on < g.day ? g.day : item.due_on,
+    ready = gather(g, needs.filter(free)),
+    norms = normLines(g, item, ready),
+    // The store that has the most of the lines free comes first.
+    wanted = [...ready, ...norms].filter((l) => l.itemId).map((l) => l.itemId),
+    inStock = (x) =>
+      wanted.filter((id) => freeStock(g.s, x.id, id, g.day).freeMilli > 0).length,
+    best = stores.reduce(
+      (a, x) => (!a || inStock(x) > a.n ? { id: x.id, n: inStock(x) } : a),
+      null,
+    ),
     where = {
-      storeId: (stores.find((x) => x.id === q.storeId) ?? stores[0])?.id ?? null,
+      storeId: stores.find((x) => x.id === q.storeId)?.id ?? best?.id ?? null,
       needBy: asked && asked >= g.day ? asked : due,
     },
-    ready = gather(g, needs.filter(free)),
+    byHand = askedByHand(g, item),
     has = selection.elements.length > 0;
   return {
     item: {
@@ -304,10 +314,18 @@ export function getProposal(deps, { actor, params, query: q = {} }) {
     version: has ? versionOf(needs) : null,
     // Why the elements cannot be sent on yet: another drawing, another plan.
     notReady: has ? [...selection.missing, ...selection.stale] : [],
-    elements: selection.elements.map((e) => e.code ?? e.id),
-    lines: weigh(g, ready, where).map((l) => ({ ...l, parts: l.parts.map(partOf) })),
+    elements: selection.elements
+      .map((e) => e.code ?? e.id)
+      .sort((a, b) => a.localeCompare(b, "en", { numeric: true })),
+    lines: weigh(g, ready, where).map((l) => ({
+      ...l,
+      // Asked for by this work without naming an element: the person decides whether
+      // that was for these ones.
+      openMilli: byHand.get(l.wbsCode + "|" + l.itemId) ?? 0,
+      parts: l.parts.map(partOf),
+    })),
     left: needs.filter((l) => !free(l)).map(left),
-    norms: weigh(g, normLines(g, item, ready), where),
+    norms: weigh(g, norms, where),
     // The other materials that the budget has for this work, to add with a tap.
     materials: budgeted(g, item),
     concrete: {
@@ -912,7 +930,8 @@ on("inv.requisition.moved", (p, actor, deps) => {
 });
 const slipStep = (action) => (p, actor, deps) => {
   const s = store(deps, actor),
-    slip = s.find("inv_issue_slips", p.docId),
+    // Another module may post an issue that has no slip of Stores.
+    slip = p.docId && s.find("inv_issue_slips", p.docId),
     req = slip?.requisition_id && s.find("inv_requisitions", slip.requisition_id),
     at =
       req?.source_work_item_id &&

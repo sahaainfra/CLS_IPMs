@@ -30,7 +30,8 @@ usePersonalServer(
   },
 );
 const pictures = "audit-reports/fresh-ui/ERP-093/";
-async function review(page, w, name, full = true) {
+// `part` is what the picture is about: on a phone the item scrolls inside its page.
+async function review(page, w, name, full = true, part = null) {
   await page.evaluate(() => scrollTo(0, 0));
   for (const large of [true, false]) {
     await page
@@ -41,9 +42,11 @@ async function review(page, w, name, full = true) {
     await noCutText(page);
     await designD(page, ".sitePage");
   }
+  if (part && w < 700)
+    await part.evaluate((e) => e.scrollIntoView({ block: "start" }));
   await page.screenshot({
     path: pictures + name + "-" + w + ".png",
-    ...(full && {
+    ...(full && !(part && w < 700) && {
       fullPage: true,
       style: "nav[aria-label=Main]{position:static!important}",
     }),
@@ -87,7 +90,8 @@ const handOut = () => {
   ).reference;
 };
 // An action stands on the page, or behind More on a phone.
-async function press(page, w, name) {
+async function press(page, w, reference, name) {
+  await expect(page.locator("[data-item]")).toContainText(reference);
   const bar =
       w < 700 ? page.locator(".phoneAction") : page.locator("[data-item]"),
     there = bar.locator(":scope > button, .siteButtons button", {
@@ -129,9 +133,9 @@ everySize(
     await expect(use).toContainText("Used 7.700 MT");
     await expect(use).toContainText("Allowed 7.725 MT");
     await expect(use.locator(".siteState")).toHaveText("Within");
-    await review(page, w, "item-material");
+    await review(page, w, "item-material", true, use);
     // The line comes from the norm, the person changes it.
-    await press(page, w, "Ask for material");
+    await press(page, w, "WI-0101", "Ask for material");
     const steel = dialog.locator('[data-ask="TMT Fe550D · Reinforcement"]');
     await expect(steel.getByRole("spinbutton")).toHaveValue("0.04");
     await expect(steel).toContainText("Within budget");
@@ -155,12 +159,12 @@ everySize(
     expect(made.source_work_item_id).toBe(item("WI-0101").id);
     await expect(card(made.reference)).toContainText("Waiting with");
     await expect(card(made.reference)).toContainText("Naresh P");
-    await review(page, w, "item-asked");
+    await review(page, w, "item-asked", true, card(made.reference));
     // Material that stands at the work front: photo, then one press.
     const slip = handOut();
     await page.goto("/#/site/desk?project=LVR-A");
     await page.goto("/#/site/desk?project=LVR-A&id=" + item("WI-0103").id);
-    await press(page, w, "Receive " + slip);
+    await press(page, w, "WI-0103", "Receive " + slip);
     await expect(dialog).toContainText("500.000 no.");
     await expect(button(dialog, "Acknowledge")).toBeDisabled();
     await dialog.locator("input[capture]").setInputFiles(picture);
@@ -172,13 +176,13 @@ everySize(
     await expect(taken).toContainText("Raju B");
     await expect(taken.locator(".askPhoto")).toHaveCount(1);
     await expect(detail.locator('[data-step="material_received"]').first()).toContainText(slip);
-    await review(page, w, "received");
+    await review(page, w, "received", true, taken);
     // The bridge waits for its Project Manager.
     await projectSession(page, "mahender.g", () => code);
     await page.goto("/#/site/desk?project=NH44-B&id=" + item("WI-0203").id);
     await expect(card("SRQ-0022")).toContainText("Waiting with Venkat S");
     await expect(card("SRQ-0022")).toContainText("₹27,400.00");
-    await review(page, w, "waiting");
+    await review(page, w, "waiting", true, card("SRQ-0022"));
   },
   400000,
 );
@@ -223,7 +227,7 @@ everySize(
       await speak(page, language);
       await page.goto("/#/site/desk?project=LVR-A&id=" + item("WI-0101").id);
       await expect(root.locator("[data-material]")).toBeVisible();
-      await review(page, w, "item-" + language);
+      await review(page, w, "item-" + language, true, root.locator("[data-material]"));
       if (w < 700) await page.locator(".phoneAction button").last().click();
       await page.getByRole("button", { name: words }).last().click();
       await expect(dialog.locator(".askForm")).toBeVisible();
@@ -255,7 +259,7 @@ test("Ask for material without signal", async ({ page }) => {
   await expect(root.locator("[data-item]")).toContainText("shuttering");
   const before = count();
   await page.context().setOffline(true);
-  await press(page, 390, "Ask for material");
+  await press(page, 390, "WI-0102", "Ask for material");
   await dialog.getByRole("button", { name: "Add material" }).click();
   await dialog
     .locator(".siteFound button", { hasText: "Shuttering plywood" })
