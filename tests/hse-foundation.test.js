@@ -702,8 +702,10 @@ test("the sign-off chain, the menu and the migration", () => {
     db.prepare("VACUUM INTO ?").run(path);
     const copy = openDatabase(path),
       tables = () => copy.prepare("SELECT count(*) n FROM sqlite_master WHERE type='table' AND name LIKE 'hse\\_%' ESCAPE '\\'").get().n,
-      kept = () => copy.prepare("SELECT count(*) n FROM hse_observations").get().n,
-      [before, rows] = [tables(), kept()];
+      kept = () => copy.prepare("SELECT count(*) n FROM hse_observations").get().n;
+    // Later prompts add tables of their own: back to the day of this one first.
+    while (copy.prepare("SELECT 1 FROM core_migrations WHERE id>'20270101111500_hse_foundation'").get()) migrateDown(copy);
+    const [before, rows] = [tables(), kept()];
     while (copy.prepare("SELECT 1 FROM core_migrations WHERE id LIKE '%_hse_foundation'").get()) migrateDown(copy);
     assert.deepEqual([tables(), kept()], [before - 26, rows]);
     assert.equal(copy.prepare("SELECT label FROM ui_navigation_entries WHERE id='/safety'").get().label, "Safety (HSE)");
