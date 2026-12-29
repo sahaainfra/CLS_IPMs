@@ -3,12 +3,8 @@ import { readPunches, profile } from "../hr/punches.js";
 import { can } from "../../platform/authz/index.js";
 import { isEnabled } from "../core/flags.js";
 import { check } from "../eng/validators.js";
-const sections = new Map();
-export function registerMyDaySection(code, fn) {
-  check(!sections.has(code) && typeof fn === "function");
-  sections.set(code, fn);
-  return () => sections.delete(code);
-}
+import { sections } from "./myDaySections.js";
+export { registerMyDaySection } from "./myDaySections.js";
 export const ist = (value) =>
   new Date(value).toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
 export function myDay(deps, actor, projectId = "all") {

@@ -1,0 +1,145 @@
+# Temporary: removed again before the joined prompts go to main.
+name: Joined full browsers
+on:
+  push:
+    branches: ['erp/integration-*']
+permissions:
+  contents: write
+concurrency:
+  group: joined-${{ github.ref }}-${{ contains(github.event.head_commit.message, '[full]') && 'all' || github.sha }}
+  cancel-in-progress: true
+jobs:
+  # [full] runs every group, [groups walk-admin,audit1] only these, [specs a b] only these spec files.
+  plan:
+    if: contains(github.event.head_commit.message, '[full]') || contains(github.event.head_commit.message, '[specs') || contains(github.event.head_commit.message, '[groups')
+    runs-on: ubuntu-24.04
+    outputs:
+      groups: ${{ steps.pick.outputs.groups }}
+    steps:
+      - id: pick
+        env:
+          MESSAGE: ${{ github.event.head_commit.message }}
+          ALL: |
+            density2
+            c
+            a
+            b
+            routes1
+            routes2
+            routes3
+            walk rmc hr att leave my-day my-hr my-team
+            walk ctr finance bill billing quality safety
+            walk labour exit grievances disciplinary drawings reports tenders engg
+            walk bd bill site shut bim
+            walk bud training expenses proc performance
+            walk admin iam core mdm account settings
+            walk plan payroll pay
+            walk plant field budgets home me mis-close
+            walk inv est agentic ui work
+            walk proj collab calendar welcome
+            density1
+            audit1
+            audit2
+            words
+            density3
+        run: |
+          node -e '
+            const m = process.env.MESSAGE, all = process.env.ALL.trim().split("\n");
+            const wanted = (m.match(/\[groups ([^\]]*)\]/)?.[1] || "").split(",").map((x) => x.trim()).filter(Boolean);
+            const found = (w) => all.filter((g) => g.replaceAll(" ", "-") === w || g.replaceAll(" ", "-").startsWith(w + "-"));
+            for (const w of wanted) if (found(w).length !== 1) throw new Error("no such group: " + w);
+            const groups = m.includes("[full]") ? all : [...new Set(wanted.flatMap(found))];
+            if (!m.includes("[full]") && /\[specs [^\]]+\]/.test(m)) groups.push("specs");
+            require("fs").appendFileSync(process.env.GITHUB_OUTPUT, "groups=" + JSON.stringify(groups) + "\n");
+          '
+  browser:
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        group: ${{ fromJSON(needs.plan.outputs.groups) }}
+        project: [mobile, tablet, desktop]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y poppler-utils
+          npm ci
+          npx playwright install --with-deps chromium
+      - name: Run the cases of this part
+        env:
+          PROJECT: ${{ matrix.project }}
+          GROUP: ${{ matrix.group }}
+          MESSAGE: ${{ github.event.head_commit.message }}
+        run: |
+          extra=$(echo "$MESSAGE" | sed -n 's/.*\[repeat \([0-9]*\)\].*/--repeat-each=\1/p')
+          only=$(echo "$MESSAGE" | sed -n 's/.*\[specs \([^]]*\)\].*/\1/p')
+          case "$GROUP" in
+            specs) files=""; for s in $only; do files="$files e2e/$s.spec.js"; done ;;
+            walk*)
+              export WORDS_MODULE=$(echo ${GROUP#walk } | tr ' ' ,) WORDS_MEASURE=$PWD/out/words/all
+              files="e2e/words-fit.spec.js -g walk" ;;
+            audit*) files="e2e/design-audit.spec.js --shard=${GROUP#audit}/2" ;;
+            density1) files="e2e/density.spec.js -g LAY-[AB]" ;;
+            density2) files="e2e/density.spec.js -g LAY-[CD]" ;;
+            density3) files="e2e/density.spec.js --grep-invert LAY-" ;;
+            words) files="e2e/words-fit.spec.js e2e/words.spec.js e2e/words-correct.spec.js --grep-invert walk" ;;
+            routes*) files="-g routes --shard=${GROUP#routes}/3" ;;
+            *) files=$(ls e2e/*.spec.js | grep -vE '/(density|words|words-fit|words-correct|design-audit)\.spec' | awk -v n=$(( $(printf %d "'$GROUP") - 97 )) 'NR % 3 == n') ;;
+          esac
+          npx playwright test $files $extra --project="$PROJECT" --workers=3 --reporter=list,json
+        # The JSON report goes to a file of its own.
+      - if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PROJECT: ${{ matrix.project }}
+          GROUP: ${{ matrix.group }}
+        run: |
+          rm -f out/words/*/widths.jsonl
+          mkdir -p out && cp "$PLAYWRIGHT_JSON_OUTPUT_NAME" out/ 2>/dev/null || true
+          [ -n "$(ls out)" ] || exit 0
+          find test-results -name '*.png' -size -400k -exec cp --parents {} out/ \; 2>/dev/null || true
+          tar czf /tmp/out.tgz -C out .
+          node -e 'const fs=require("fs");fs.writeFileSync("/tmp/b.json",JSON.stringify({encoding:"base64",content:fs.readFileSync("/tmp/out.tgz","base64")}))'
+          sha=$(gh api "repos/$GITHUB_REPOSITORY/git/blobs" --input /tmp/b.json --jq .sha)
+          echo "::notice title=results::$sha $PROJECT-$(echo $GROUP | cut -d' ' -f1,2 | tr ' ' -)"
+    env:
+      PLAYWRIGHT_JSON_OUTPUT_NAME: ${{ github.workspace }}/report.json
+  units:
+    if: contains(github.event.head_commit.message, '[units]') || contains(github.event.head_commit.message, '[full]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4, 5, 6]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends poppler-utils
+          npm ci
+      - run: node --test --test-shard=${{ matrix.part }}/6 --test-reporter=spec --test-reporter-destination=stdout --test-reporter=spec --test-reporter-destination=units.txt tests/*.test.js src/client/platform/print/__tests__/*.js
+      - if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tar czf /tmp/out.tgz units.txt
+          node -e 'const fs=require("fs");fs.writeFileSync("/tmp/b.json",JSON.stringify({encoding:"base64",content:fs.readFileSync("/tmp/out.tgz","base64")}))'
+          sha=$(gh api "repos/$GITHUB_REPOSITORY/git/blobs" --input /tmp/b.json --jq .sha)
+          echo "::notice title=results::$sha units-${{ matrix.part }}"
