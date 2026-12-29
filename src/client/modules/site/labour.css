@@ -1,7 +1,10 @@
 /* The daily labour: steppers for a thumb, the work of each gang and the totals.
    Cards, rows and forms come from siteOptions.css and workDesk.css. */
+.siteSplit.siteLabourSplit {
+  grid-template-columns: minmax(0, 1fr);
+}
 @media (min-width: 1024px) {
-  .siteLabourSplit {
+  .siteSplit.siteLabourSplit {
     grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
   }
 }
@@ -66,10 +69,16 @@
   padding: 10px 6px 2px;
 }
 /* ---------- the stepper ---------- */
+/* A button is as wide as the finger on a touch screen, also where it is drawn
+   lower. */
+.labourStep,
+.labourOff {
+  --thumb: max(var(--control), var(--touch));
+}
 .labourStep {
   flex: none;
   display: inline-grid;
-  grid-template-columns: var(--control) 64px var(--control);
+  grid-template-columns: var(--thumb) 60px var(--thumb);
   align-items: center;
   gap: 4px;
 }
@@ -78,8 +87,8 @@
   --target-margin: 0;
   display: inline-grid;
   place-items: center;
-  width: var(--control);
-  min-width: var(--control);
+  width: var(--thumb);
+  min-width: var(--thumb);
   margin: 0;
   padding: 0;
   border-radius: 9px;

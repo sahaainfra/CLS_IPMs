@@ -89,6 +89,7 @@
   "The labour of this day is entered already": {"en": "The labour of this day is entered already", "te": "ఈ రోజు లేబర్ ఇప్పటికే రాశారు", "hi": "इस दिन की लेबर पहले ही भरी है", "state": "new"},
   "Enter the labour first": {"en": "Enter the labour first", "te": "ముందు లేబర్ రాయండి", "hi": "पहले लेबर भरें", "state": "new"},
   "Waiting check": {"en": "Waiting check", "te": "చెక్ కోసం ఆగింది", "hi": "जांच बाकी", "state": "new"},
+  "No signal. The list comes back with the signal.": {"en": "No signal. The list comes back with the signal.", "te": "సిగ్నల్ లేదు. సిగ్నల్ వచ్చాక లిస్ట్ కనిపిస్తుంది.", "hi": "सिग्नल नहीं है। सिग्नल आने पर लिस्ट दिखेगी।", "state": "new"},
   "Man-days": {"en": "Man-days", "te": "పని దినాలు", "hi": "मानव-दिन", "state": "new"},
   "Add gang": {"en": "Add gang", "te": "గ్యాంగ్ చేర్చండి", "hi": "गैंग जोड़ें", "state": "new"},
   "Add hired labour": {"en": "Add hired labour", "te": "బయటి లేబర్ చేర్చండి", "hi": "किराये की लेबर जोड़ें", "state": "new"},
