@@ -50,7 +50,8 @@ everySize("Drawing register", async (page, w) => {
         path: "audit-reports/fresh-ui/ERP-083/" + name + "-" + w + ".png",
         ...(full && {
           fullPage: true,
-          style: "nav[aria-label=Main]{position:static!important}",
+          style:
+            "nav[aria-label=Main],.enggPage>.phoneAction{position:static!important}",
         }),
       });
   }

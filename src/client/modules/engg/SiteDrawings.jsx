@@ -113,25 +113,25 @@ export default function SiteDrawings({ actor, go, scope, hasPath }) {
                       ) : (
                         <small>{t("No file yet")}</small>
                       )}
-                      {d.copy?.canAcknowledge && (
-                        <button
-                          type="button"
-                          className="primary"
-                          disabled={busy}
-                          onClick={() =>
-                            send(
-                              "copies/" + d.copy.id + "/acknowledge",
-                              "POST",
-                              { device: phone ? "PHONE" : "WEB" },
-                              () => refresh((n) => n + 1),
-                            )
-                          }
-                        >
-                          <Check size={16} aria-hidden="true" />
-                          {t("Acknowledge")}
-                        </button>
-                      )}
                     </span>
+                    {d.copy?.canAcknowledge && (
+                      <button
+                        type="button"
+                        className="primary siteAck"
+                        disabled={busy}
+                        onClick={() =>
+                          send(
+                            "copies/" + d.copy.id + "/acknowledge",
+                            "POST",
+                            { device: phone ? "PHONE" : "WEB" },
+                            () => refresh((n) => n + 1),
+                          )
+                        }
+                      >
+                        <Check size={16} aria-hidden="true" />
+                        {t("Acknowledge")}
+                      </button>
+                    )}
                   </li>
                 ))}
               </ul>

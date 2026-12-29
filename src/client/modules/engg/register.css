@@ -333,7 +333,16 @@
   color: var(--brand-desk-action);
 }
 .siteRows > li {
+  flex-wrap: wrap;
+  row-gap: 2px;
   padding-block: 4px;
+}
+/* On a phone the button to acknowledge has a line of its own. */
+.frame.frame .content .siteAck {
+  flex: 1 0 100%;
+  gap: 6px;
+  border-radius: 9px;
+  font-weight: 650;
 }
 /* ---------- pop-ups ---------- */
 .enggCompare table {
@@ -410,6 +419,9 @@
   }
   .regState small {
     margin-top: 3px;
+  }
+  .frame.frame .content .siteAck {
+    flex: none;
   }
   .siteRows .enggSide {
     grid-auto-flow: column;
