@@ -124,19 +124,6 @@ export function DeskItem({ actor, d, phone, go, refresh, t }) {
         {t("Raise RFI")}
       </button>,
     );
-  if (d.pages.hindrance && d.state === "BLOCKED" && !d.hindrance)
-    buttons.splice(
-      phone ? 1 : buttons.length,
-      0,
-      <button
-        key="hindrance"
-        type="button"
-        onClick={() => go(hindrancePath, "All", "", d.projectId, { q: "new:" + d.id })}
-      >
-        <TriangleAlert size={15} aria-hidden="true" />
-        {t("Raise hindrance")}
-      </button>,
-    );
   if (d.canCreate)
     buttons.push(
       <button key="follow" type="button" onClick={() => act("follow")}>
@@ -173,6 +160,15 @@ export function DeskItem({ actor, d, phone, go, refresh, t }) {
                     }}
                   >
                     {t("Open")}
+                  </button>
+                )}
+                {d.pages.hindrance && !d.hindrance && (
+                  <button
+                    type="button"
+                    onClick={() => go(hindrancePath, "All", "", d.projectId, { q: "new:" + d.id })}
+                  >
+                    <TriangleAlert size={15} aria-hidden="true" />
+                    {t("Raise hindrance")}
                   </button>
                 )}
               </p>

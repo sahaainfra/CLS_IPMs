@@ -5,6 +5,7 @@ DROP TABLE IF EXISTS site_hindrance_idle;
 DROP TABLE IF EXISTS site_hindrance_works;
 DROP INDEX IF EXISTS site_hindrances_from_idx;
 DROP INDEX IF EXISTS site_hindrances_work_item_id_idx;
+ALTER TABLE site_hindrances DROP COLUMN full_day_hours;
 ALTER TABLE site_hindrances DROP COLUMN working_milli;
 ALTER TABLE site_hindrances DROP COLUMN days_milli;
 ALTER TABLE site_hindrances DROP COLUMN idle_note;

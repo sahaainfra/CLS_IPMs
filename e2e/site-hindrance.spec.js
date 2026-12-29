@@ -122,7 +122,7 @@ everySize(
     await expect(page.locator('[data-hindrances="caused"]').first()).toContainText("HND-0007");
     await expect(page.locator('[data-hindrances="caused"]').first()).toContainText("2");
   },
-  { timeout: 300000 },
+  300000,
 );
 everySize(
   "Hindrances, writing, approving and closing",
@@ -198,7 +198,7 @@ everySize(
     }
     await language(page, "en");
   },
-  { timeout: 300000 },
+  300000,
 );
 test("A blocked work item becomes a hindrance on a phone without signal", async ({ page }) => {
   test.setTimeout(300000);

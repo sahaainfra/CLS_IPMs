@@ -686,6 +686,8 @@ export const hindranceFiles = (deps) => (actor, id) => {
     approved: true,
     attachmentKinds: ["PROGRESS"],
     approvedKinds: ["PROGRESS"],
+    // Money in the full history is for the readers of the budget.
+    hides: !may(g, "bud.ledger.view"),
   };
 };
 const root = "/site/hindrances";

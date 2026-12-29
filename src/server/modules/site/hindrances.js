@@ -63,9 +63,11 @@ function timeOf(g, value, message) {
  */
 export function daysOf(g, row) {
   g.calendar ??= calendarFor(g.deps, g.s.c);
+  g.fullDay ??= optionOf(g.s, g.projectId, fullDayOption);
   const days = stopDays(
     { from: row.from_at, to: row.to_at, today: today(g.deps) },
-    optionOf(g.s, g.projectId, fullDayOption),
+    // The days of a closed one are final, also when the setting changes later.
+    row.full_day_hours ?? g.fullDay,
   );
   return {
     days,
@@ -361,7 +363,10 @@ const facts = (g, row) => ({
 // The work goes on. The days are final now, and so are the rates and the cost of
 // what stood still.
 function closed(g, row) {
-  const idle = idleCost(g, row, indiaDay(row.from_at), row.working_milli);
+  // Counted once more: the calendar or the hours of a full day may have changed
+  // since a hindrance that ended before its approval was written.
+  const days = daysLost(g, row.from_at, row.to_at),
+    idle = idleCost(g, row, indiaDay(row.from_at), days.working_milli);
   for (const x of idle.lines)
     g.s.save(
       idleTable,
@@ -378,7 +383,9 @@ function closed(g, row) {
     table,
     {
       state: "CLOSED",
+      ...days,
       closed_at: instant(g.deps),
+      full_day_hours: optionOf(g.s, g.projectId, fullDayOption),
       idle_cost_paise: idle.amount,
     },
     row,
@@ -387,7 +394,7 @@ function closed(g, row) {
   emit(g.deps, g.actor, "site.hindrance.closed", {
     ...facts(g, row),
     to: row.to_at,
-    days: row.days_milli / 1000,
+    days: days.days_milli / 1000,
   });
   // Idle labour and plant that the client caused: a memo for the claim, once.
   if (row.cause === "CLIENT" && idle.amount)

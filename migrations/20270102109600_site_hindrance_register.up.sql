@@ -1,12 +1,14 @@
 -- The hindrance register (ERP-096): the work that stopped, the idle people and
 -- machines, half days, and the Project Manager in the approval of a cause of the
 -- client. days_milli and working_milli count in thousandths of a day, so that half
--- a day has its place; days_lost and working_days stay the days that a stop touches.
+-- a day has its place; full_day_hours is the setting that a closed one was counted
+-- with; days_lost and working_days stay the days that a stop touches.
 ALTER TABLE site_hindrances ADD COLUMN work_item_id TEXT REFERENCES site_work_items(id);
 ALTER TABLE site_hindrances ADD COLUMN evidence_json TEXT NOT NULL DEFAULT '[]';
 ALTER TABLE site_hindrances ADD COLUMN idle_note TEXT;
 ALTER TABLE site_hindrances ADD COLUMN days_milli INTEGER;
 ALTER TABLE site_hindrances ADD COLUMN working_milli INTEGER;
+ALTER TABLE site_hindrances ADD COLUMN full_day_hours INTEGER;
 CREATE INDEX IF NOT EXISTS site_hindrances_work_item_id_idx ON site_hindrances(work_item_id);
 CREATE INDEX IF NOT EXISTS site_hindrances_from_idx ON site_hindrances(company_id,project_id,from_at);
 UPDATE site_hindrances SET days_milli=days_lost*1000,working_milli=working_days*1000 WHERE days_lost IS NOT NULL;

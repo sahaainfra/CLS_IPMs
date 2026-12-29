@@ -13,6 +13,7 @@ import {
   addPhotos,
   closeHindrance,
   daysLost,
+  daysOf,
   editHindrance,
   raiseHindrance,
   sendAgain,
@@ -25,7 +26,7 @@ import { evidence } from "../src/server/modules/ctr/ratingEvidence.js";
 import { workOut } from "../src/server/modules/ctr/debitWorking.js";
 import { store } from "../src/server/modules/updates/store.js";
 import { workflow } from "../src/server/platform/workflow/service.js";
-import { onceDays, stopDays } from "../src/shared/siteHindrance.js";
+import { onceDays, stopDays, sumDays } from "../src/shared/siteHindrance.js";
 const deps = withSite(withPlan(withEngg({ ...base, clock }))),
   one = (sql, ...args) => db.prepare(sql).get(...args),
   key = () => crypto.randomUUID(),
@@ -154,6 +155,11 @@ test("the steps: a client's cause needs the Project Manager, another one does no
   assert.deepEqual(claims(id), [997500]);
   fails(() => close("kiran.j", id, { to: at("2026-12-18 10:00") }), 409);
   assert.deepEqual(claims(id), [997500]);
+  // The days are final: the setting that changes later leaves them alone.
+  const shorter = option(lake, "site.hindrance_full_day_hours", 6);
+  assert.equal(sumDays(daysOf(scope(lake, "ramesh.p"), row(id)).days), 1500);
+  assert.equal(read("ramesh.p", id).daysMilli, 1500);
+  db.prepare("DELETE FROM site_options WHERE id=?").run(shorter);
   // A rate that comes later does not touch a closed hindrance.
   db.prepare("UPDATE plant_hire_rates SET rate_paise=1 WHERE agreement_id IN (SELECT id FROM plant_actions WHERE machine_id='CLS:LVR-A:machine:EQ-20')").run();
   assert.equal(read("ramesh.p", id).idlePaise, 997500);
@@ -162,6 +168,15 @@ test("the steps: a client's cause needs the Project Manager, another one does no
   approve("ramya.d", ours);
   assert.deepEqual([row(ours).state, row(ours).days_milli, row(ours).idle_cost_paise], ["CLOSED", 500, 142500]);
   assert.deepEqual(claims(ours), []);
+  // It ended before its approval and the setting changed in between: the days, the
+  // idle cost and the hours that are kept all follow the setting of the closing.
+  const late = raise({ cause: "OURS", partyName: "Stores", to: at("2026-12-17 15:00"), idle: [{ kind: "LABOUR", trade: "Mason", count: 3 }] });
+  assert.equal(row(late).days_milli, 500);
+  const six = option(lake, "site.hindrance_full_day_hours", 6);
+  approve("ramya.d", late);
+  assert.deepEqual([row(late).days_milli, row(late).full_day_hours, row(late).idle_cost_paise], [1000, 6, 285000]);
+  db.prepare("DELETE FROM site_options WHERE id=?").run(six);
+  assert.equal(read("ramesh.p", late).daysMilli, 1000);
 });
 
 test("a draft: kept, changed by its maker, sent, sent back and sent again", () => {
@@ -321,6 +336,10 @@ test("the routes: list, chips, papers, letter, replay, rights and the option", a
   await kiran("site/hindrances/" + old.id, "PUT", { ...body, version: old.version, title: "Power cut in block C" }, 409);
   const history = await ramesh("site/hindrances/" + lobby + "/history");
   assert.deepEqual([history[0].by, history[0].state, history.at(-1).state], ["Kiran J", "SUBMITTED", "OPEN"]);
+  // The full history holds no money for a person who does not read the budget.
+  const audit = async (who) => JSON.stringify(await who("core/audit/record?entityType=site_hindrances&entityId=" + lobby));
+  assert.match(await audit(ramesh), /idle_cost_paise/);
+  assert.doesNotMatch(await audit(kiran), /idle_cost_paise/);
   const letter = await ramesh("site/hindrances/" + lobby + "/letter");
   assert.equal(letter.to, "Lakeview Developers LLP");
   assert.match(letter.paragraphs.join(" "), /Days lost up to 18 Dec 2026: 9, of these 8 working days/);

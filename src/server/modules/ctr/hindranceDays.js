@@ -22,7 +22,7 @@ export function hindrancesOf(s, projectId, subcontractorId, until, orderId = nul
     hours = optionOf(s, projectId, fullDayOption),
     rows = s
       .all(
-        `SELECT h.id,h.reference,h.title,h.cause,h.state,h.from_at,h.to_at,coalesce(h.subcontractor_id,'')=?3 AS caused FROM site_hindrances h
+        `SELECT h.id,h.reference,h.title,h.cause,h.state,h.from_at,h.to_at,h.full_day_hours,coalesce(h.subcontractor_id,'')=?3 AS caused FROM site_hindrances h
          WHERE h.company_id=?1 AND h.project_id=?2 AND h.state IN ('OPEN','CLOSED') AND h.deleted_at IS NULL
           AND ((h.subcontractor_id=?3 AND (?4 IS NULL OR h.work_order_id=?4)) OR (coalesce(h.subcontractor_id,'')<>?3 AND ${itsWork}))
          ORDER BY h.from_at DESC,h.reference DESC`,
@@ -35,7 +35,7 @@ export function hindrancesOf(s, projectId, subcontractorId, until, orderId = nul
       .filter((h) => indiaDay(h.from_at) <= through)
       .map((h) => ({
         ...h,
-        days: stopDays({ from: h.from_at, to: h.to_at, today: through }, hours).filter(
+        days: stopDays({ from: h.from_at, to: h.to_at, today: through }, h.full_day_hours ?? hours).filter(
           ([day]) => day <= through,
         ),
       })),
