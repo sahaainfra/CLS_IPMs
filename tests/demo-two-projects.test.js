@@ -125,7 +125,7 @@ test("two-project fixture refuses unsafe environments and replays without writes
     ["inv_issues", 114, 214],
     ["rmc_batches", 60, 180],
     ["rmc_tickets", 7, 14],
-    ["core_number_issues", 431], // Includes five transmittal, two technical query and eight design submittal numbers, two work packages, three subcontractors and their work orders placed before the ERP, a material reconciliation, a stock count and its adjustment, a site transfer, a gate pass, sixty-six issue slips, five site requisitions, three goods receipts, three purchase orders, a hire and a service order, two orders and two stocks from before the ERP, both project delays, budgets and changes, five service visits, three service bills and six finance changes
+    ["core_number_issues", 443], // Includes seventeen transmittal, two technical query and eight design submittal numbers, two work packages, three subcontractors and their work orders placed before the ERP, a material reconciliation, a stock count and its adjustment, a site transfer, a gate pass, sixty-six issue slips, five site requisitions, three goods receipts, three purchase orders, a hire and a service order, two orders and two stocks from before the ERP, both project delays, budgets and changes, five service visits, three service bills and six finance changes
     ["fin_accounts", 116],
     ["fin_cost_heads", 32],
     ["fin_cost_codes", 20],
@@ -175,7 +175,7 @@ test("two-project fixture refuses unsafe environments and replays without writes
     [["LVR-ARC-TB-401", null], ["LVR-MEP-TB-610", "B"], ["LVR-STR-CH-101", "0"], ["LVR-STR-TB-112", "C"], ["LVR-STR-TB-208", "B"], ["LVR-STR-TB-305", "B"], ["NH44-STR-AB-01", null], ["NH44-STR-GR-11", null], ["NH44-STR-PC-07", "1"], ["NH44-STR-PC-08", "1"], ["NH44-STR-PL-03", "1"], ["NH44-STR-PS-04", "2"]],
   );
   assert.equal(db.prepare("SELECT count(*) n FROM engg_drawing_revisions WHERE superseded_at IS NOT NULL").get().n, 5);
-  assert.deepEqual(db.prepare("SELECT reference FROM engg_transmittals ORDER BY 1").all().map((r) => r.reference), ["TRN-0029", "TRN-0031", "TRN-0032", "TRN-0033"]);
+  assert.deepEqual(db.prepare("SELECT reference FROM engg_transmittals ORDER BY 1").all().map((r) => r.reference), Array.from({ length: 17 }, (_, i) => "TRN-00" + (21 + i)).filter((r) => r !== "TRN-0030"));
   assert.deepEqual(db.prepare("SELECT reference,state FROM engg_rfis ORDER BY 1").all().map(Object.values), [["TQ-0014", "CLOSED"], ["TQ-0015", "WITH_DESIGNER"]]);
   assert.deepEqual(db.prepare("SELECT drawing_no,revision,reason FROM engg_drawing_uses WHERE result='REFUSED'").all().map(Object.values), [["LVR-STR-TB-112", "B", "SUPERSEDED"]]);
   // Subcontracts: three subcontractors and what is open of their work orders.

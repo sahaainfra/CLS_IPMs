@@ -177,6 +177,7 @@ test("seed refusal, audit and repeatability", (t) => {
     510 + // Eight subcontractor profiles, proof uploads and links, master checks, numbers, approvals and hold notices
     284 + // Twelve drawings of two projects with their revisions, links, releases, transmittals, copies, queries, submittals, use log and two options
     192 + // Their approvals, alerts, numbers and files, four people and three consultants
+    122 + // The twelve letters of the design submittals, their approvals and answers, and three stamped sheets
     3 + // The tax numbers of the three consultants
     166 + // Two quantity surveyors, seven partners, two WBS codes, five budget lines, three subcontractors and the three work orders placed before the ERP with their approvals and commitments
     8 + // The material reconciliation of the cement and the steel
