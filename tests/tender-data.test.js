@@ -703,6 +703,122 @@ test("a tender is priced from released editions, and its items from them", () =>
     assert.deepEqual([boq.items, boq.amountPaise], [1, 35683]);
   }));
 
+test("two books in one discipline keep their own index, and a heading or an item without a rate has no price", () =>
+  aside(() => {
+    const id = approved(),
+      item = (book, year) =>
+        one(
+          "SELECT i.code,i.rate_paise AS rate FROM ra_sor_items i JOIN ra_sor_books b ON b.id=i.book_id WHERE b.company_wide=1 AND b.code=? AND b.year_label=? AND i.rate_paise>0 ORDER BY i.rowid",
+          book,
+          year,
+        ),
+      civil = item("CPWD-DSR-CIV", "2023"),
+      state = item("MPPWD-SOR-BLD", "2025"),
+      line = (book, year, code) => ({
+        part: "Block",
+        book,
+        year,
+        code,
+        quantityMilli: 1000,
+      }),
+      put = (items) => saveBoq(deps, naveen, id, { items }),
+      boq = () => tenderRecord(deps, kavitha, id).boq;
+    saveSchedules(deps, naveen, id, {
+      schedules: [
+        { code: "CPWD-DSR-CIV", year: "2023", indexMilli: 112000 },
+        { code: "MPPWD-SOR-BLD", year: "2025" },
+      ],
+    });
+    const two = [
+      line("CPWD-DSR-CIV", "2023", civil.code),
+      line("MPPWD-SOR-BLD", "2025", state.code),
+    ];
+    put(two);
+    const [group] = boq().groups;
+    assert.deepEqual(
+      [group.items, group.unpriced, group.book, group.indexMilli],
+      [2, 0, "CPWD-DSR-CIV 2023, MPPWD-SOR-BLD 2025", null],
+    );
+    assert.equal(
+      boq().amountPaise,
+      Math.round(civil.rate * 1.12) + state.rate,
+    );
+    const heading = one(
+      "SELECT i.code FROM ra_sor_items i JOIN ra_sor_books b ON b.id=i.book_id WHERE b.code='CPWD-DSR-CIV' AND b.year_label='2023' AND i.rate_kind='NOT_PRICED'",
+    );
+    fails(
+      422,
+      () => put([line("CPWD-DSR-CIV", "2023", heading.code)]),
+      "row 1",
+    );
+    // An item priced by its analysis stands in the bill without a rate.
+    db.prepare(
+      "UPDATE ra_sor_items SET rate_kind='AS_PER_ANALYSIS',rate_paise=0 WHERE code=? AND book_id IN (SELECT id FROM ra_sor_books WHERE code='MPPWD-SOR-BLD')",
+    ).run(state.code);
+    assert.deepEqual(
+      [boq().groups[0].unpriced, boq().amountPaise],
+      [1, null],
+    );
+  }));
+test("a tender that was refused is closed, and its NIT number is free again", () =>
+  aside(() => {
+    const { id, reference } = createTender(
+      deps,
+      naveen,
+      { ...tender, prebidAt: "2026-12-10T04:00" },
+      key(),
+    );
+    submitTender(deps, naveen, id, key());
+    workflow(deps).transition(
+      kavitha,
+      workflow(deps).protocol(kavitha, { docType: "TDR_TENDER", docId: id })
+        .taskId,
+      "act",
+      { action: "reject", comment: "Not our kind of work" },
+      key(),
+    );
+    const refs = (group) =>
+      tenderList(deps, kavitha, { group }).rows.map((r) => r.reference);
+    assert.ok(!refs("live").includes(reference));
+    assert.ok(refs("closed").includes(reference));
+    fails(
+      409,
+      () => addQuery(deps, naveen, id, { question: "Which soil?" }),
+      "closed",
+    );
+    assert.ok(createTender(deps, naveen, tender, key()).id);
+  }));
+test("Accounts finds every deposit in the work of tenders, and nothing else of them", () => {
+  const rows = tenderWork(deps, actor("suresh.b")).rows;
+  assert.deepEqual(
+    rows.map((r) => [r.kind, r.reference]),
+    [["DEPOSIT", "EMD-0031"]],
+  );
+});
+test("the last day for bids is a day in India", () =>
+  aside(() => {
+    const id = costing({
+        submissionAt: "2026-12-23T02:00",
+        openingAt: "2026-12-23T11:00",
+      }),
+      d = createDeposit(
+        deps,
+        naveen,
+        id,
+        { kind: "EMD", form: "BANK_GUARANTEE" },
+        key(),
+      ),
+      paper = { instrumentNo: "BG-2", bank: "Bank", issuedOn: "2026-12-20" };
+    submitDeposit(deps, naveen, d.id, key());
+    approve("TDR_EMD", d.id, ["anil.m", "lakshmi.v", "ravi.s"]);
+    fails(
+      422,
+      () =>
+        issueDeposit(deps, accounts, d.id, { ...paper, validTo: "2026-12-23" }),
+      "ends before",
+    );
+    issueDeposit(deps, accounts, d.id, { ...paper, validTo: "2026-12-24" });
+  }));
 test("the items of TDR-0027 come out in one Excel file", async () => {
   const get = await as("lakshmi.k"),
     id = idOf("TDR-0027"),
@@ -919,6 +1035,7 @@ test("a bid goes out complete, approved, on an approved estimate and in time", (
       "twice",
     );
     fails(422, () => bids([ours, { name: "A" }]));
+    fails(422, () => bids([ours, null]));
     const q = 147850000000;
     bids([
       ours,

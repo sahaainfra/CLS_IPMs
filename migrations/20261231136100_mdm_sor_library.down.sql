@@ -24,7 +24,7 @@ CREATE INDEX ra_cost_indexes_authority ON ra_cost_indexes(authority_id);
 CREATE INDEX ra_cost_indexes_file ON ra_cost_indexes(file_id);
 DROP TABLE IF EXISTS ra_sor_correction_lines;
 -- The older pages know neither headings nor the items of a slip.
-DELETE FROM ra_sor_items WHERE (correction_id IS NOT NULL OR rate_kind='NOT_PRICED' OR is_deleted_in_edition=1) AND NOT EXISTS (SELECT 1 FROM ra_own_rates o WHERE o.sor_item_id=ra_sor_items.id);
+DELETE FROM ra_sor_items WHERE (correction_id IS NOT NULL OR rate_kind='NOT_PRICED' OR is_deleted_in_edition=1) AND NOT EXISTS (SELECT 1 FROM ra_own_rates o WHERE o.sor_item_id=ra_sor_items.id) AND NOT EXISTS (SELECT 1 FROM tdr_boq_items q WHERE q.sor_item_id=ra_sor_items.id);
 DROP INDEX IF EXISTS ra_sor_items_order;
 DROP INDEX IF EXISTS ra_sor_items_correction;
 ALTER TABLE ra_sor_items DROP COLUMN correction_id;

@@ -11,6 +11,7 @@ import {
   choice,
   clientName,
   day,
+  dayOf,
   moment,
   note,
   orNull,
@@ -125,7 +126,8 @@ export function issueDeposit(deps, a, id, b) {
   check(fields.issued_on <= today(deps), 422, "Check the date");
   check(
     !fields.valid_to ||
-      fields.valid_to > (t.submission_at ?? fields.issued_on).slice(0, 10),
+      fields.valid_to >
+        (t.submission_at ? dayOf(t.submission_at) : fields.issued_on),
     422,
     "The guarantee ends before the bid is opened",
   );
@@ -348,6 +350,7 @@ export function saveResults(deps, a, id, b) {
     "Enter our bid once",
   );
   const rows = list.map((x) => {
+    check(x && typeof x === "object", 422, "Enter the bids");
     const technical = x.technical ?? "PASSED";
     check(
       ["PASSED", "FAILED", "WAITING"].includes(technical),
