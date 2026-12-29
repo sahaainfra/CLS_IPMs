@@ -258,6 +258,8 @@ export function useSend(done) {
       fail("");
       try {
         const answer = await run(key.current);
+        // The next press on the same page is another request.
+        key.current = "";
         lock(false);
         done(answer);
       } catch (e) {

@@ -195,6 +195,10 @@
   align-items: center;
   gap: 10px;
 }
+.partnerPage .noteCard:has(> .partnerTable) {
+  padding-block: 0;
+  overflow: hidden;
+}
 .frame.frame .content .partnerTable {
   width: 100%;
   border-collapse: collapse;
