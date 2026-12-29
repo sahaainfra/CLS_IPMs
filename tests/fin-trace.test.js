@@ -447,8 +447,16 @@ test("every paper that an event can post, and every one of the demo, has its pag
       assert.ok(documentOf(f) && documentOf(t), f + " " + t);
   }));
 
-test("links that are missing are written once", () =>
+test("links that are missing are written once, and a fault in a link never stops a save", () =>
   inside(() => {
+    const { save, find } = books(),
+      grn = idOf("inv_grns", "GRN-0003");
+    db.exec(
+      "SAVEPOINT broken; CREATE TRIGGER broken BEFORE INSERT ON fin_doc_links BEGIN SELECT RAISE(ABORT,'broken'); END; DELETE FROM fin_doc_links",
+    );
+    save("inv_grns", { vehicle_no: "TS 09 0001" }, find("inv_grns", grn));
+    assert.equal(find("inv_grns", grn).vehicle_no, "TS 09 0001");
+    db.exec("ROLLBACK TO broken; RELEASE broken");
     assert.equal(completeLinks(now), 0);
     const { n } = row("SELECT count(*) n FROM fin_doc_links");
     db.exec("DELETE FROM fin_doc_links");

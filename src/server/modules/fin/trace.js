@@ -506,7 +506,7 @@ export function trace(deps, a, type, id) {
 }
 /** One line for the page of a paper: is it in the books, and where is its money. */
 export function docBar(deps, a, type, id) {
-  const { s, root, steps, all } = chainOf(deps, a, type, id),
+  const { s, root, steps } = chainOf(deps, a, type, id),
     { posted } = booksOf(s, a, [root]),
     at = steps.findIndex((x) => x.step === root.step),
     names = (list) =>
@@ -527,11 +527,6 @@ export function docBar(deps, a, type, id) {
     posted: posted(root),
     previous: names(steps.slice(0, Math.max(0, at))),
     next: names(at < 0 ? [] : steps.slice(at + 1)),
-    waiting: steps
-      .slice(at + 1)
-      .filter((x) => x.state === "NOT_YET")
-      .map((x) => x.step),
     open: openOf(steps),
-    papers: all.length,
   };
 }

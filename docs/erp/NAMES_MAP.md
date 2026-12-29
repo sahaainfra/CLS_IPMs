@@ -881,3 +881,11 @@ Accounts: use `src/server/modules/fin/`. Read an option with `optionValue(s, "fi
 | /finance/postings | ff.fin.p2318 | fin.posting.view; to post again and to replay fin.posting.create |
 
 The prompts say `gl.js`, `posting.js`, `EVENTS`, `fin_posting_rules` with versions. Here: `journals.js` is the only writer of `fin_journals` and `fin_journal_lines` (`writeJournal`, `reverseJournal`, `journalOf`, `balanceOf`, `closedPeriod`, `registerPeriodLock`), `engine.js` posts the queue (`postWaiting`, `repost`), `posting/registry.js` holds the events (`definePostingEvent`, `awaitPostingEvent`, `definePostingCheck`), and each module registers its own in `src/server/modules/<module>/posting-events.js`, listed in `fin/posting/all.js`. A rule is a finance master (`POSTING_RULE`), its versions are the revisions of that master. The first rules are in `fin/posting/defaults.js`. A journal tells the other modules with the event `fin.journal.posted`. `inv.transfer.posted` of the prompt is `inv.transfer.dispatched` here, `pay.wage_run.approved` is `pay.wages.approved`, `pay.wage_run.paid` is `pay.payment.approved`, `pay.fnf.approved` is `pay.settlement.approved`, `plant.hire_bill.approved` is `plant.hire.approved`, `plant.repair.approved` is `plant.service_bill.approved`, `proj.advance.received` and `proj.milestone.withheld` stand for the opening advances and withheld money of a project.
+
+### Chain of the papers (ERP-160)
+
+| Page | Gate | Permission |
+| --- | --- | --- |
+| /finance/trace/KIND/ID | ff.fin.p2319 | fin.trace.view, and the view right of each paper |
+
+A module names its papers and its links in `src/server/modules/<module>/doc-links.js` (`defineDocument`, `defineLinks` of `fin/docLinks.js`) and adds its file to `fin/documents.js`. No other code writes `fin_doc_links`. The money line under the heading comes from the shell for the paths of `paperPages` in `src/shared/finTrace.js`; a page never draws it itself. Any figure of Accounts opens its lines with `DrillPanel` of `src/client/modules/fin/DrillPanel.jsx`, which reads `fin/drill`. The edit log is `core_audit`; the objects of the books are the lists in `fin/auditTrail.js`.

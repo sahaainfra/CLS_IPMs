@@ -47,7 +47,7 @@ export const documentOf = (name) =>
   documents.get(types.get(name) ?? "") ?? null;
 /** Every name of a kind of paper: its own, and those of its journals. */
 export const namesOf = (d) => [d.type, ...(d.names ?? [])];
-/** @type {Map<string,string[]>} */
+/** @type {Map<string,{one:string,all:string}[]>} */
 const sources = new Map();
 const table = "fin_doc_links",
   same = (x) => [x.kind, x.from_type, x.from_id, x.to_type, x.to_id].join("|");
@@ -60,14 +60,30 @@ const table = "fin_doc_links",
 export function defineLinks(source, sql) {
   if (!sources.has(source)) {
     sources.set(source, []);
-    onSaved(source, (db, actor, id) => linkRow(db, actor, source, id));
+    onSaved(source, (db, actor, id) => {
+      // A link is read from saved rows and can be written again. It never stops
+      // the save of a module: the next start of the server writes what is missing.
+      db.exec("SAVEPOINT paper_link");
+      try {
+        linkRow(db, actor, source, id);
+        db.exec("RELEASE paper_link");
+      } catch (error) {
+        db.exec("ROLLBACK TO paper_link; RELEASE paper_link");
+        console.error("Link of a paper failed", source, id, error.message);
+      }
+    });
   }
-  sources.get(source).push(sql);
+  // One row is found by its key, never by a walk through the table.
+  const row = /\(\?2 IS NULL OR (\w+)\.id=\?2\)/;
+  if (!row.test(sql)) throw Error("A link is read by its row: " + source);
+  sources
+    .get(source)
+    .push({ one: sql.replace(row, "$1.id=?2"), all: sql.replace(row, "1") });
 }
 const wanted = (s, source, id) =>
   sources
     .get(source)
-    .flatMap((sql) => s.all(sql, s.c, id))
+    .flatMap((sql) => (id ? s.all(sql.one, s.c, id) : s.all(sql.all, s.c)))
     // A row that waits for its other paper gives no link yet.
     .filter((r) => r.from_id && r.to_id)
     .map((r) => ({
