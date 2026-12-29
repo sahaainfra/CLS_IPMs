@@ -98,7 +98,7 @@ export default function Clauses({ d, t, phone, turn, canChange, done }) {
           <table>
             <thead>
               <tr>
-                {["Clause", "Rule", "Control in the ERP", "Built by", "State"].map((h) => (
+                {["Clause", "Rule", "Control in the ERP", "Built by", "Status"].map((h) => (
                   <th key={h} scope="col">
                     {t(h)}
                   </th>
