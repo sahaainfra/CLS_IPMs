@@ -60,7 +60,7 @@ everySize(
         "/#/site/settings" + (project ? "?project=" + project : ""),
       );
       await expect(page.locator("h1")).toHaveText("Site options");
-      await expect(root.locator("[data-option]")).toHaveCount(11);
+      await expect(root.locator("[data-option]")).toHaveCount(siteOptions.length);
     };
     const pick = async (key) => {
       await row(key).click();

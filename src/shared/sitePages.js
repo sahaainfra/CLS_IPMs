@@ -15,7 +15,7 @@ export const sitePages = {
   // ERP-094
   "/site/labour": true,
   // ERP-095
-  "/site/measure": false,
+  "/site/measure": true,
   // ERP-096
   "/site/hindrances": false,
   // ERP-097

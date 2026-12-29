@@ -23,6 +23,11 @@ const enabled = (d, a) =>
   isEnabled(d.db, reviewFlag, d.config.mode, a.companyId);
 const doc = (m) => ({ docType: type, docId: m.id });
 const read = (m) => JSON.parse(m.review_json || "{}");
+// Progress is recorded once. Work that the daily measurement has is there already,
+// so a joint measurement that is made from it asks Planning for nothing.
+export const bringsProgress = (g) =>
+  setting(g, "ctr.jms.progress_source") === "JMS" &&
+  linesOf(g).some((l) => !daily(g, l).rows.length);
 export function startReview(g, key) {
   const { deps: d, actor: a, m, s, projectId } = g;
   if (!enabled(d, a)) return;
@@ -423,7 +428,7 @@ export function reviewResolver(d) {
             : (l.correction_of ? -1 : 1) * row.qty,
         };
       });
-      r.recordProgress = setting(g, "ctr.jms.progress_source") === "JMS";
+      r.recordProgress = bringsProgress(g);
       r.approvedBy = a.name;
       r.approvedOn = today(d);
       s.save(
@@ -440,7 +445,7 @@ export function reviewResolver(d) {
         projectId: m.project_id,
         docNo: m.reference,
         items,
-        recordProgress: setting(g, "ctr.jms.progress_source") === "JMS",
+        recordProgress: r.recordProgress,
       });
     },
   };

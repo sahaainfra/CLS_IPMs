@@ -6,6 +6,8 @@ import {
   deskView,
   labourFlag,
   labourView,
+  measureFlag,
+  measureView,
   settingsEdit,
   settingsPath,
   siteFlag,
@@ -17,6 +19,7 @@ import {
   quantityView,
 } from "../../../shared/siteDesk.js";
 import { labourPath } from "../../../shared/siteLabour.js";
+import { measurePath } from "../../../shared/siteMeasure.js";
 /** @type {{path:string,label:string,permission:string,flag:string,icon:string,Page:any}[]} */
 export const siteModulePages = [
   // ERP-090
@@ -65,6 +68,14 @@ export const siteModulePages = [
     Page: lazy(() => import("./Labour")),
   },
   // ERP-095
+  {
+    path: measurePath,
+    label: "Daily measurement",
+    permission: measureView,
+    flag: measureFlag,
+    icon: "site",
+    Page: lazy(() => import("./DailyMeasure")),
+  },
   // ERP-096
   // ERP-097
   // ERP-098

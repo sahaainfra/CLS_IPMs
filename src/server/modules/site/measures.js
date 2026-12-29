@@ -2,6 +2,7 @@
 // head of the sheet is here; its rows are in site_daily_measures, which the joint
 // measurement of Subcontracts compares with its own figures.
 import {
+  deskView,
   measureCreate,
   measureFlag as flag,
   measureType,
@@ -9,16 +10,25 @@ import {
 } from "../../../shared/site.js";
 import { emit, on } from "../../platform/events/index.js";
 import { check } from "../eng/validators.js";
-import { checkDrawingRefs } from "../engg/drawingRefs.js";
+import { attachDrawingRefs, checkDrawingRefs } from "../engg/drawingRefs.js";
 import { listOf, textOf } from "../engg/service.js";
 import { atomic, instant, store, today } from "../updates/store.js";
 import { randomUUID } from "node:crypto";
+import { dimensionsOf } from "../../../shared/siteMeasure.js";
+import { elementList } from "../../../shared/siteKeys.js";
+import { files } from "../core/files/service.js";
+import { measure } from "../ctr/quantity.js";
+import { settingOf } from "../ctr/values.js";
+import { checkedRows, reasonsGiven } from "./measureChecks.js";
+import { elementsOf } from "./needs.js";
+import { getSelection } from "./selections.js";
 import { optionOf } from "./options.js";
 import { sendPaper, sitePaper } from "./papers.js";
 import {
   activityOf,
   entryDay,
   hasRole,
+  may,
   nextNumber,
   offlineFacts,
   orderItemOf,
@@ -52,7 +62,46 @@ const boqOf = (g, wbsCode, wanted) =>
     wanted ?? null,
     wanted ?? null,
   )?.id;
-export function rowOf(g, b, day, source, kept) {
+// The quantity worked out from the dimensions, with the bar weights of Subcontracts,
+// so that both measure alike.
+function workedOut(g, unit, rows) {
+  check(dimensionsOf(unit), 422, "This unit is entered as a number");
+  return measure(
+    { unit, description: "" },
+    rows,
+    settingOf(g.s, g.projectId, "ctr.jms.bar_weights"),
+  );
+}
+// The elements of the drawing that were measured. Only elements of the work of
+// this row are taken, from the revision in use. A new row of a work item begins
+// with what the person picked for the day in the planning: nobody picks twice.
+function measuredElements(g, item, given, day, old) {
+  if (given === undefined && (old || !item)) return old?.elements_json ?? "[]";
+  const asked = given && elementList(listOf(given, "Check the elements", 500));
+  if (asked && !asked.length) return "[]";
+  check(item, 422, "Check the elements");
+  if (!asked && !may(g, deskView)) return "[]";
+  const { drawings, elements } = getSelection(g.deps, {
+      actor: g.actor,
+      query: { workItemId: item.id, day },
+    }),
+    known = new Map(elementsOf(g, item, drawings).map((e) => [e.id, e])),
+    ids = asked ?? elements.map((e) => e.id).filter((id) => known.has(id));
+  check(
+    ids.every((id) => known.has(id)),
+    422,
+    "Check the elements",
+  );
+  return JSON.stringify(
+    ids.map((id) => {
+      const { code, wbsCode, drawingNo, revision, revisionId } = known.get(id);
+      return { id, code, wbsCode, drawingNo, revision, revisionId };
+    }),
+  );
+}
+// One row as it is saved. `old` is the row that it replaces, `id` the name that
+// its drawings are kept under.
+export function rowOf(g, b, day, source, { old = null, id = old?.id } = {}) {
   check(b && typeof b === "object", 422, "Check the measurement");
   const work = orderItemOf(g, b.workOrderItemId),
     item = b.workItemId ? g.s.find(workItems, String(b.workItemId)) : null;
@@ -67,38 +116,43 @@ export function rowOf(g, b, day, source, kept) {
   check(wbs, 422, "Choose the WBS code of the work");
   const boq = boqOf(g, wbs, b.boqLineId ?? work?.item.boq_line_id);
   check(boq, 422, "This work has no line in the approved BOQ");
-  const quantity = wholeOf(b.quantityMilli, "Write the quantity", {
-      needed: true,
-    }),
-    planned = wholeOf(b.plannedMilli, "Check the planned quantity"),
-    reason = textOf(b.reason, "The text is too long", { most: 300 }),
-    over = optionOf(g.s, g.projectId, "site.opt.daily_measure_over_plan_pct");
   check(
     !work || !b.unit || b.unit === work.item.unit,
     422,
     "Use the unit of the work order",
   );
-  check(
-    !planned || quantity * 100 <= planned * (100 + over) || reason,
-    422,
-    `Give a reason: more than ${over} % above the plan`,
-  );
-  const crew = (v) => wholeOf(v, "Check the crew", { most: 10000 });
+  const unit =
+      work?.item.unit ??
+      textOf(b.unit ?? item?.unit ?? undefined, "Choose the unit", {
+        needed: true,
+        most: 20,
+      }),
+    working = listOf(b.working ?? undefined, "Check measurement rows", 2000),
+    quantity = working.length
+      ? workedOut(g, unit, working)
+      : wholeOf(b.quantityMilli, "Write the quantity", { needed: true }),
+    // The plan of the day is the plan of its work item. Nobody types over it.
+    planned =
+      item?.planned_milli != null && item.unit === unit
+        ? item.planned_milli
+        : wholeOf(b.plannedMilli, "Check the planned quantity");
+  const crew = (v) => wholeOf(v, "Check the crew", { most: 10000 }),
+    location = textOf(b.location ?? item?.location ?? undefined, "Write the place", {
+      needed: true,
+    });
   return {
     day,
     activity_id: activity.id,
-    location: textOf(b.location, "Write the place", { needed: true }),
+    location,
     boq_line_id: boq,
     wbs_code: wbs,
-    unit:
-      work?.item.unit ??
-      textOf(b.unit, "Choose the unit", { needed: true, most: 20 }),
+    unit,
     quantity_milli: quantity,
     planned_qty: planned ?? 0,
     done_by: work ? "SUBCONTRACTOR" : "OWN",
     subcontractor_id: work?.order.subcontractor_id ?? null,
     work_order_item_id: work?.item.id ?? null,
-    owner_id: item?.owner_id ?? g.actor.userId,
+    owner_id: item?.owner_id ?? old?.owner_id ?? g.actor.userId,
     reviewer_id: item?.reviewer_id ?? null,
     supervisor_id: item?.supervisor_id ?? null,
     foreman_name: textOf(
@@ -107,17 +161,25 @@ export function rowOf(g, b, day, source, kept) {
     ),
     crew: crew(b.crew ?? item?.crew),
     crew_needed: crew(b.crewNeeded ?? item?.crew_needed),
-    proof_files: JSON.stringify(photosOf(g, b.photoIds, kept)),
+    proof_files: JSON.stringify(
+      photosOf(g, b.photoIds, old ? JSON.parse(old.proof_files) : []),
+    ),
     proof_note: textOf(b.proof, "Check the number of the proof"),
-    reason,
+    reason: textOf(b.reason, "The text is too long", { most: 300 }),
     work_item_id: item?.id ?? null,
+    working_json: working.length ? JSON.stringify(working) : null,
+    elements_json: measuredElements(g, item, b.elements, day, old),
+    entered_by: g.actor.userId,
     drawing_refs_json: JSON.stringify(
-      checkDrawingRefs({
+      attachDrawingRefs({
         deps: g.deps,
         actor: g.actor,
         projectId: g.projectId,
-        refs: b.drawingRefs ?? [],
-        source,
+        work: { wbsCode: wbs, activityId: activity.id, locationId: location },
+        refs:
+          b.drawingRefs ?? (old ? JSON.parse(old.drawing_refs_json) : undefined),
+        removed: b.drawingsRemoved,
+        source: { ...source, part: id, fresh: !old },
       }),
     ),
     state: "DRAFT",
@@ -128,52 +190,134 @@ export const sameWork = (r) =>
   [r.activity_id, r.location, r.wbs_code, r.unit, r.work_order_item_id].join(
     "|",
   );
-// Makes the sheet of a day, or changes it while it is a draft. The rows of the
-// request replace the rows that are there.
-export function saveSheet(deps, { actor, params, body: b }, key) {
-  const old = params?.id
-      ? siteRecord(deps, actor, sheets, params.id, measureCreate, flag)
-      : null,
-    g = old ?? siteScope(deps, actor, b?.projectId, measureCreate, flag),
-    { s } = g;
-  if (old) {
-    check(old.row.state === "DRAFT", 409, "Only a draft can be changed");
-    sameVersion(old.row, b, () => sheetPaper(g, s.find(sheets, old.row.id)));
+const figures = (r) =>
+  JSON.stringify(
+    [
+      "activity_id",
+      "location",
+      "wbs_code",
+      "unit",
+      "quantity_milli",
+      "planned_qty",
+      "work_order_item_id",
+      "work_item_id",
+      "foreman_name",
+      "crew",
+      "crew_needed",
+      "proof_files",
+      "proof_note",
+      "reason",
+      "working_json",
+      "elements_json",
+      "drawing_refs_json",
+    ].map((k) => r[k] ?? null),
+  );
+// Photos that a person took for this sheet belong to it from then on, so that the
+// people who check it see them.
+export function keepMeasurePhotos(g, sheet, ids, key) {
+  for (const fileId of new Set(ids)) {
+    const free = g.s.one(
+      "SELECT 1 FROM core_files f JOIN core_file_meta m ON m.file_id=f.id WHERE f.company_id=? AND f.id=? AND f.created_by=? AND m.entity_type IS NULL",
+      g.s.c,
+      fileId,
+      g.actor.userId,
+    );
+    if (free)
+      files(g.deps).attach(
+        g.actor,
+        {
+          entityType: sheets,
+          entityId: sheet.id,
+          fileId,
+          kind: "PROGRESS",
+          caption: sheet.reference,
+        },
+        [key ?? sheet.id + "-" + sheet.version, "photo", fileId].join("-"),
+      );
   }
+}
+// Makes the sheet of a day, or changes it while it is a draft. The rows of the
+// request take the place of the rows that are there: a row with an id, or of the
+// same work, keeps its name and its history. With `send` it goes to the check in
+// the same step, which a phone without signal needs.
+export function saveSheet(deps, { actor, params, body: b }, key) {
+  let old = params?.id
+    ? siteRecord(deps, actor, sheets, params.id, measureCreate, flag)
+    : null;
+  const g = old ?? siteScope(deps, actor, b?.projectId, measureCreate, flag),
+    { s } = g;
   return atomic(deps.db, () => {
     const day = old?.row.day ?? entryDay(g, b.day),
       siteId = old ? old.row.site_id : siteOf(g, b.siteId),
-      id = old?.row.id ?? randomUUID(),
       facts = offlineFacts(g, b.offline);
-    check(
-      old ||
-        !s.one(
-          "SELECT 1 FROM site_daily_measure_sheets WHERE company_id=? AND project_id=? AND coalesce(site_id,'')=? AND day=? AND deleted_at IS NULL",
-          s.c,
-          g.projectId,
-          siteId ?? "",
-          day,
-        ),
-      409,
-      "The measurement of this day is entered already",
-    );
-    const reference = old?.row.reference ?? nextNumber(g, "DMS", key),
+    if (!old) {
+      // Somebody began the day meanwhile: the person sees both versions.
+      const row = s.one(
+        "SELECT * FROM site_daily_measure_sheets WHERE company_id=? AND project_id=? AND coalesce(site_id,'')=? AND day=? AND deleted_at IS NULL",
+        s.c,
+        g.projectId,
+        siteId ?? "",
+        day,
+      );
+      check(
+        !row || row.state === "DRAFT",
+        409,
+        "The measurement of this day is entered already",
+      );
+      old = row && { ...g, row };
+    }
+    if (old) {
+      check(old.row.state === "DRAFT", 409, "Only a draft can be changed");
+      sameVersion(old.row, b, () => sheetPaper(g, s.find(sheets, old.row.id)));
+    }
+    const id = old?.row.id ?? randomUUID(),
+      reference = old?.row.reference ?? nextNumber(g, "DMS", key),
       before = rowsOf(g, id),
-      kept = before.flatMap((r) => JSON.parse(r.proof_files)),
       source = {
         module: "site",
         docType: measureType,
         docId: id,
         docNo: reference,
       },
-      made = listOf(b.rows, "Check the measurement", 200).map((x) =>
-        rowOf(g, x, day, source, kept),
-      );
+      taken = new Set(),
+      made = listOf(b.rows, "Check the measurement", 200).map((x) => {
+        // A row that somebody took off meanwhile comes back as a new one when the
+        // person picks the version of the phone.
+        const mine = x?.id ? before.find((r) => r.id === x.id) : null;
+        check(!mine || !taken.has(mine.id), 422, "Check the measurement");
+        if (mine) taken.add(mine.id);
+        return [x, mine];
+      }),
+      rows = made.map(([x, mine]) => {
+        const twin =
+            mine ??
+            before.find(
+              (r) =>
+                !taken.has(r.id) &&
+                x &&
+                (x.workItemId
+                  ? r.work_item_id === x.workItemId &&
+                    r.work_order_item_id === (x.workOrderItemId ?? null)
+                  : !r.work_item_id &&
+                    r.activity_id === x.activityId &&
+                    r.location === x.location &&
+                    r.work_order_item_id === (x.workOrderItemId ?? null)),
+            ) ??
+            null,
+          rowId = twin?.id ?? randomUUID();
+        if (twin) taken.add(twin.id);
+        return { old: twin, id: rowId, row: rowOf(g, x, day, source, { old: twin, id: rowId }) };
+      });
     check(
-      new Set(made.map(sameWork)).size === made.length,
+      new Set(rows.map((r) => sameWork(r.row))).size === rows.length,
       422,
       "The same work stands on two rows",
     );
+    const checks = checkedRows(g, id, rows.map((r) => r.row));
+    // An entry that waited on a phone is kept as a draft when a reason is missing:
+    // the figures of the site are not lost. It cannot be sent without the reason.
+    if (!facts.entered_offline)
+      reasonsGiven(rows.map((r) => r.row), checks);
     s.save(
       sheets,
       {
@@ -188,11 +332,59 @@ export function saveSheet(deps, { actor, params, body: b }, key) {
       old?.row,
       id,
     );
-    for (const r of before) s.save(rowsTable, { deleted_at: instant(deps) }, r);
-    for (const r of made)
-      s.save(rowsTable, { project_id: g.projectId, sheet_id: id, ...r });
+    for (const r of before.filter((x) => !taken.has(x.id)))
+      s.save(rowsTable, { deleted_at: instant(deps) }, r);
+    rows.forEach(({ old: was, id: rowId, row }, n) => {
+      row.checks_json = JSON.stringify(checks[n]);
+      if (!was)
+        s.save(rowsTable, { project_id: g.projectId, sheet_id: id, ...row }, null, rowId);
+      // A row that nobody touched keeps the person who wrote it.
+      else if (figures(was) !== figures(row) || was.checks_json !== row.checks_json)
+        s.save(
+          rowsTable,
+          figures(was) === figures(row) ? { checks_json: row.checks_json } : row,
+          was,
+        );
+    });
+    const sheet = s.find(sheets, id);
+    keepMeasurePhotos(
+      g,
+      sheet,
+      rows.flatMap((r) => JSON.parse(r.row.proof_files)),
+      key,
+    );
+    // Only its maker sends a sheet. The entry of another person stays in the draft.
+    if (
+      b.send === true &&
+      sheet.created_by === actor.userId &&
+      (!facts.entered_offline || !whyNotReady(g, id))
+    )
+      sendSheet(deps, { actor, params: { id } }, key && key + "-send");
     return sheetPaper(g, s.find(sheets, id));
   });
+}
+// What still has to be done before a sheet may go to the check.
+function ready(g, id) {
+  const rows = rowsOf(g, id),
+    checks = checkedRows(g, id, rows),
+    photos = optionOf(g.s, g.projectId, "site.measure_min_photos");
+  check(rows.length, 422, "Enter the measurement first");
+  reasonsGiven(rows, checks);
+  check(
+    rows.every((r) => JSON.parse(r.proof_files).length >= photos),
+    422,
+    `Photos are missing. Every row needs at least ${photos}`,
+  );
+  return { rows, checks };
+}
+export function whyNotReady(g, id) {
+  try {
+    ready(g, id);
+    return null;
+  } catch (e) {
+    if (e.status !== 422) throw e;
+    return e.message;
+  }
 }
 export function sendSheet(deps, { actor, params }, key) {
   const { row, ...g } = siteRecord(
@@ -205,15 +397,37 @@ export function sendSheet(deps, { actor, params }, key) {
   );
   check(row.state === "DRAFT", 409, "Only a draft can be sent");
   check(row.created_by === actor.userId, 403, "Only the maker can do this");
-  const rows = rowsOf(g, row.id);
-  check(rows.length, 422, "Enter the measurement first");
   return atomic(deps.db, () => {
+    const { rows, checks } = ready(g, row.id);
+    // The drawings are looked at again: a later revision may have come to the site
+    // since the row was written.
+    for (const r of rows)
+      checkDrawingRefs({
+        deps,
+        actor,
+        projectId: g.projectId,
+        wbsCode: r.wbs_code,
+        refs: JSON.parse(r.drawing_refs_json),
+        source: {
+          module: "site",
+          docType: measureType,
+          docId: row.id,
+          docNo: row.reference,
+          part: r.id,
+        },
+      });
     g.s.save(
       sheets,
       { state: "SUBMITTED", sent_at: instant(deps), sent_back: null },
       row,
     );
-    for (const r of rows) g.s.save(rowsTable, { state: "SUBMITTED" }, r);
+    rows.forEach((r, n) =>
+      g.s.save(
+        rowsTable,
+        { state: "SUBMITTED", checks_json: JSON.stringify(checks[n]) },
+        r,
+      ),
+    );
     return sendPaper(
       g,
       { type: measureType, id: row.id, number: row.reference },
@@ -270,6 +484,13 @@ function approved(g, sheet) {
     docNo: sheet.reference,
     day: sheet.day,
     rowIds: rows.map((r) => r.id),
+    // What Planning takes into the progress of the activities.
+    items: rows.map((r) => ({
+      rowId: r.id,
+      activityId: r.activity_id,
+      quantityMilli: r.quantity_milli,
+      unit: r.unit,
+    })),
   });
 }
 // The daily rows that the measurements of a bill cover: the same item, activity,
@@ -326,7 +547,7 @@ export const measureResolver = (deps) =>
         // A Site Engineer who corrected the draft of the supervisor wrote the
         // figures, so the check goes to the Construction Manager.
         ...(rowsOf({ s }, id).some((r) =>
-          isEngineer(s, r.created_by, projectId),
+          isEngineer(s, r.entered_by ?? r.created_by, projectId),
         ) && { makerRole: "SE" }),
       };
     },
@@ -344,10 +565,11 @@ export function sheetPaper(g, sheet) {
     ...sheet,
     rows: rowsOf(g, sheet.id).map(({ accrued_paise, ...r }) => ({
       ...r,
+      working: JSON.parse(r.working_json ?? "[]"),
+      elements: JSON.parse(r.elements_json),
+      checks: JSON.parse(r.checks_json),
       photoIds: JSON.parse(r.proof_files),
       drawingRefs: JSON.parse(r.drawing_refs_json),
     })),
   };
 }
-// ERP-095 adds the page of the daily measurement and its routes here.
-export const routes = [];

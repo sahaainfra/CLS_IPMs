@@ -1,0 +1,219 @@
+/* The daily measurement. Cards, rows, forms and state words come from
+   siteOptions.css and workDesk.css; sizes from src/client/platform/layout.css. */
+.measureEnd {
+  flex: none;
+  display: grid;
+  justify-items: end;
+  gap: 1px;
+  max-width: 48%;
+  text-align: end;
+}
+.measureSums > li > span:first-child {
+  flex: 1;
+}
+.frame .measureDay {
+  flex-wrap: nowrap;
+}
+.frame.frame .content .measureDay > .deskTabs {
+  flex: none;
+  width: auto;
+}
+.frame.frame .content .measureBook .siteState {
+  max-width: 55%;
+  white-space: nowrap;
+}
+.frame.frame .measureDay > input {
+  flex: none;
+  width: auto;
+  min-width: 160px;
+}
+.frame .content .measureTotals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 8px 6px 4px;
+  font-weight: 650;
+}
+.frame.frame .measureTable .measureOpen {
+  --target-margin: 0;
+  margin: 0;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--brand-desk-action);
+  font-weight: 650;
+  white-space: nowrap;
+}
+.measureTable :is(.num, td:first-child) {
+  white-space: nowrap;
+}
+.measureTable th small {
+  font-weight: 400;
+}
+/* ---------- the rows of a sheet ---------- */
+.frame .measureGroup h3 {
+  margin: 10px 6px 2px;
+  color: var(--ink);
+  font-size: var(--body-size);
+  font-weight: 700;
+}
+.measureGroup ul:not(.drawChips) {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.measureRow {
+  display: grid;
+  gap: 8px 14px;
+  padding: 9px 6px;
+  border-top: 1px solid var(--edge);
+}
+.measureWhat {
+  display: grid;
+  align-content: start;
+  gap: 2px;
+}
+.measureWhat .drawChips {
+  padding: 2px 0 0;
+}
+.measureElements svg {
+  vertical-align: -2px;
+  color: var(--brand-desk-action);
+}
+.frame .content .measureWords {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 3px 0 0;
+}
+.siteState[data-tone="bad"][data-word] {
+  white-space: normal;
+}
+.measureFigures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
+  align-items: start;
+  gap: 8px;
+  margin: 0;
+}
+.measureFigures dt,
+.measureField > span {
+  color: var(--muted);
+  font-size: var(--detail-size);
+}
+.measureFigures dd {
+  margin: 0;
+  font-weight: 650;
+}
+.measureFigures [data-done] dd {
+  color: var(--brand-desk-action);
+}
+.measureField {
+  display: grid;
+  gap: 3px;
+}
+.measureField input {
+  width: 100%;
+  box-sizing: border-box;
+}
+.measureActs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.measureCount {
+  color: var(--muted);
+  font-size: var(--detail-size);
+}
+.measureCount svg {
+  vertical-align: -2px;
+}
+.frame.frame .measureActs button,
+.frame.frame .measureDim > button {
+  --target-margin: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 0;
+  padding-inline: 12px;
+  border-radius: 9px;
+  font-weight: 650;
+  color: var(--brand-desk-action);
+  border-color: var(--brand-desk-icon-edge);
+  background-color: var(--surface);
+}
+.frame.frame .measureDim > button {
+  justify-self: start;
+}
+.measureSite {
+  padding: 8px 6px 4px;
+}
+/* ---------- the form of a row ---------- */
+.measureDims {
+  margin: 0;
+  padding: 6px 8px 8px;
+  border: 1px solid var(--edge);
+  border-radius: 9px;
+}
+.measureDims legend {
+  padding: 0 4px;
+  font-weight: 650;
+}
+.measureDim {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: end;
+  gap: 8px;
+  padding: 8px 0;
+}
+.measureDim + .measureDim {
+  border-top: 1px solid var(--edge);
+}
+.frame .siteForm .measureDeduct {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--control);
+}
+.siteForm .measureDeduct input {
+  width: auto;
+}
+.frame .siteForm .measurePlan {
+  display: grid;
+  gap: 5px;
+  align-self: start;
+}
+.measureDims output {
+  align-self: center;
+  font-weight: 700;
+}
+.measureWork {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.measureWork > li {
+  padding: 8px 0;
+  border-top: 1px solid var(--edge);
+}
+.measureWork small {
+  display: block;
+  color: var(--muted);
+  font-size: var(--detail-size);
+}
+.measureFind svg {
+  vertical-align: -2px;
+}
+@media (min-width: 700px) {
+  .measureRow {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  }
+  .measureRow > :not(.measureWhat, .measureFigures) {
+    grid-column: 1/-1;
+  }
+  .measureDim {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}

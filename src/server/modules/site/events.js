@@ -15,7 +15,7 @@ const events = {
   ],
   // gangs: who came of each subcontractor that day, from every approved paper.
   "labour.approved": [...doc, "day", "amountPaise", "firms", "gangs"],
-  "dailymeasure.approved": [...doc, "day", "rowIds"],
+  "dailymeasure.approved": [...doc, "day", "rowIds", "items"],
   "hindrance.approved": [...doc, "cause", "from", "activityId"],
   "quantities.approved": [...doc, "revisionId"],
   "hindrance.closed": [...doc, "cause", "from", "to", "days", "activityId"],

@@ -1,4 +1,5 @@
 import "./calendarFeed.js";
+import "./quantityProgress.js";
 import {
   fieldRoutes,
   revisionRoutes,
@@ -59,6 +60,7 @@ export const plan = {
     "constraints",
     "commitments",
     "progress",
+    "quantity_progress",
   ].map((t) => "plan_" + t),
   mount(api, deps) {
     for (const [method, path, right] of planRoutes)

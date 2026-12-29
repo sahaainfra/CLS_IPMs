@@ -42,6 +42,7 @@ export const scope = {
   site_daily_labour: project(),
   site_daily_labour_lines: project(),
   site_daily_measure_sheets: project(),
+  plan_quantity_progress: project(),
   site_hindrances: project(),
   site_selections: project(),
   site_quantity_sheets: project(),
