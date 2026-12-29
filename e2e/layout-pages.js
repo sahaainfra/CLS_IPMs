@@ -106,7 +106,7 @@ const metrics = {
   "hr-onboarding": ".induction",
   "hr-requisitions": ".worklist .workRow",
   "admin-items-reports": ".reportTiles > *",
-  "admin-schedule-of-rates": ".raBooks > button",
+  "admin-schedule-of-rates": ".sorBook",
   "admin-master-data-common-pay-components": ".masterList article",
   "payroll-reports": ".payCharts",
   "payroll-costs": ".payCharts",

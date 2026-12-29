@@ -119,7 +119,7 @@ const selectors = {
   "est-bbs-summary": ".estSummary tbody tr",
   "admin-rate-analyses-analysis": ".raPages > details",
   "admin-rate-analyses-impact": ".raImpact",
-  "admin-schedule-of-rates": ".raBooks button",
+  "admin-schedule-of-rates": ".sorBook",
   "admin-super": ".opsMetrics button",
   "admin-backups": ".ops .entry",
   "admin-it-requisitions": ".ops .panel",
