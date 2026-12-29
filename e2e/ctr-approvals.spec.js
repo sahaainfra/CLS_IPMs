@@ -201,6 +201,8 @@ everySize(
     );
     await expect(card("SDN-0003")).toBeVisible();
     await review("approvals-te");
+    // The next width starts in English again.
+    await page.unroute("**/api/v1/auth/me");
   },
   420000,
 );
