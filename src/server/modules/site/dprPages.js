@@ -117,6 +117,11 @@ const notePath = {
   NEXT: "/site/desk",
   REPORT: dprPath,
 };
+const photoPath = {
+  MEASURE: "/site/measure",
+  WORK_ITEM: notePath.NEXT,
+  HINDRANCE: notePath.HINDRANCE,
+};
 const noteView = (n) => ({
   source: from(notePath[n.kind], n.source_id, n.source_ref),
   section: n.section,
@@ -217,7 +222,7 @@ export function reportView(g, row) {
     photos: found.photos.map((p) => ({
       id: p.file_id,
       source: from(
-        p.source_kind === "MEASURE" ? "/site/measure" : null,
+        photoPath[p.source_kind],
         p.source_id,
         p.source_ref,
       ),

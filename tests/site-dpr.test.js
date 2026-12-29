@@ -14,6 +14,7 @@ import { saveLabour, sendLabour } from "../src/server/modules/site/labour.js";
 import { saveSheet, sendSheet } from "../src/server/modules/site/measures.js";
 import { store } from "../src/server/modules/updates/store.js";
 import { workflow } from "../src/server/platform/workflow/service.js";
+import { sitePageBuilt } from "../src/shared/sitePages.js";
 import { labourSums, workSums } from "../src/shared/siteDpr.js";
 const deps = withSite(withEngg({ ...base, clock })),
   s = store(deps, { companyId: "CLS", userId: "seed" }),
@@ -156,6 +157,22 @@ test("a day fills itself: complete parts, what is missing and with whom it is", 
   d = await kiran("site/dprs/" + id);
   assert.deepEqual(d.work.map((r) => [r.doneMilli, r.unit]), [[20000, "m²"]]);
   assert.deepEqual(d.photos.map((p) => p.id), [shot]);
+  // A photo of the hindrance counts on the day on which it was taken.
+  const stop = one("SELECT id FROM site_hindrances WHERE reference='HND-0008'").id;
+  for (const [name, time] of [["today", "2026-12-18 11:25"], ["before", "2026-12-17 15:00"]]) {
+    const file_id = desk.photo("kiran.j", "LVR-A", "dpr-hindrance-" + name, time);
+    s.save("core_record_files", { entity_type: "site_hindrances", entity_id: stop, file_id, kind: "PROGRESS", caption: "", request_key: name, fingerprint: name });
+  }
+  // So does one that stands on a work item only.
+  const extra = desk.photo("raju.b", "LVR-A", "dpr-item", "2026-12-18 11:28");
+  s.save("site_work_item_events", { project_id: "LVR-A", item_id: item, sequence: 90, action: "comment", to_state: "ASSIGNED", actor_id: raju.userId, holder_id: raju.userId, photo_ids_json: JSON.stringify([extra]), at: "2026-12-18T05:58:00.000Z" });
+  d = await kiran("site/dprs/" + id);
+  assert.deepEqual(d.photos.map((p) => [p.source.ref, p.source.path, p.takenAt.slice(0, 16)]), [
+    ["DMS-0063", "/site/measure", "2026-12-18T05:50"],
+    ["WI-0102", "/site/desk", "2026-12-18T05:58"],
+    // Its page comes with ERP-096.
+    ["HND-0008", sitePageBuilt("/site/hindrances") ? "/site/hindrances" : null, "2026-12-18T05:55"],
+  ]);
   // Material of the work front: taken over or not, and what came in.
   const store1 = one("SELECT id FROM inv_stores WHERE project_id='LVR-A' LIMIT 1").id,
     cement = one("SELECT id,name FROM mdm_items WHERE company_id='CLS' ORDER BY id LIMIT 1"),
@@ -255,6 +272,12 @@ test("sent, returned and approved: the rows keep their ids and the progress modu
   assert.deepEqual(again.work.map((r) => r.id), sent.work.map((r) => r.id));
   // A record that comes later is told and stops nobody.
   s.save("plant_entries", { project_id: "LVR-A", kind: "logs", number: "LOG-T2", day: "2026-12-18", note: "Late log", machine_id: one("SELECT id FROM plant_machines WHERE project_id='LVR-A' LIMIT 1").id, shift: "Night", opening_milli: 0, closing_milli: 2000, available_milli: 8000 });
+  // Work and labour that still wait are named, and the report waits for them.
+  const sheet = again.work[0].source;
+  assert.throws(() => act("ramya.d", "SITE_DPR", id), (e) => e.status === 409 && e.message === `Not approved yet: ${sheet.ref}, ${again.labour[0].source.ref}. The report is approved after them.`);
+  act("ramya.d", "SITE_DAILY_LABOUR", paper);
+  act("kiran.j", "SITE_DAILY_MEASURES", sheet.id);
+  act("ramesh.p", "SITE_DAILY_MEASURES", sheet.id);
   act("ramya.d", "SITE_DPR", id);
   const done = await cm("site/dprs/" + id);
   assert.deepEqual([done.state, done.moved.changed, done.moved.later.map((x) => x.ref)], ["APPROVED", [], ["LOG-T2"]]);

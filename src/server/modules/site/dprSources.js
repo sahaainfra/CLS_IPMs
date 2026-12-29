@@ -232,8 +232,9 @@ const machinesOf = (g, { day }) =>
     g.projectId,
     day,
   );
-// The photos behind the measured rows and those that came with the work items of
-// the day. A photo that stands on both is there once.
+// The photos behind the measured rows, those that came with the work items of the
+// day and those of a hindrance that were taken on it. A photo that stands on more
+// than one is there once.
 function photosOf(g, of, work) {
   const out = new Map(),
     [from, to] = span(of.day);
@@ -264,6 +265,23 @@ function photosOf(g, of, work) {
           source_ref: e.reference,
           caption: e.title,
         });
+  for (const p of g.s.all(
+    `SELECT r.file_id,h.id,h.reference,h.title FROM core_record_files r JOIN site_hindrances h ON h.id=r.entity_id AND h.company_id=r.company_id LEFT JOIN core_file_meta m ON m.file_id=r.file_id
+     WHERE r.company_id=? AND r.entity_type='site_hindrances' AND r.deleted_at IS NULL AND h.project_id=? AND h.state<>'DRAFT' AND h.deleted_at IS NULL
+      AND coalesce(m.taken_at,r.created_at)>=? AND coalesce(m.taken_at,r.created_at)<? ${narrow("h", of)} ORDER BY h.reference,r.created_at,r.rowid`,
+    g.s.c,
+    g.projectId,
+    from,
+    to,
+    ...narrowed(of),
+  ))
+    if (!out.has(p.file_id))
+      out.set(p.file_id, {
+        source_kind: "HINDRANCE",
+        source_id: p.id,
+        source_ref: p.reference,
+        caption: p.title,
+      });
   const meta = new Map(
     g.s
       .all(

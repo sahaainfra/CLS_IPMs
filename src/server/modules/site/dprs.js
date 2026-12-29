@@ -419,11 +419,28 @@ export function dprResolver(deps) {
       if (action !== "approve") return;
       // Nobody approves a figure that its record does not have any more.
       const { row, ...g } = siteRecord(deps, actor, dprs, x.doc_id, dprView, flag),
-        { changed } = moved(g, row, gathered(g, row));
+        found = gathered(g, row),
+        { changed } = moved(g, row, found);
       check(
         !changed.length,
         409,
         `Changed after the report was sent: ${changed.map((c) => c.ref).join(", ")}. Send it back, so that it fills itself again.`,
+      );
+      // The progress of the drawing counts an approved report, so its work and its
+      // labour are approved before it.
+      const there = new Set(
+          ["work", "labour"].flatMap((p) =>
+            rowsOf(g, p, row.id).map((r) => r.source_ref),
+          ),
+        ),
+        waits = found.pending.filter(
+          (p) =>
+            row.scope === "SITE" && p.state === "SUBMITTED" && there.has(p.ref),
+        );
+      check(
+        !waits.length,
+        409,
+        `Not approved yet: ${waits.map((p) => p.ref).join(", ")}. The report is approved after them.`,
       );
     },
   };
