@@ -17,7 +17,7 @@ jobs:
       fail-fast: false
       matrix:
         project: [mobile, tablet, desktop]
-        group: [density1, density2, density3, words, a, b, c, routes1, routes2, routes3]
+        group: [words, density2, density1, density3, a, b, c, routes1, routes2, routes3]
     steps:
       - uses: actions/checkout@v4
         with:
