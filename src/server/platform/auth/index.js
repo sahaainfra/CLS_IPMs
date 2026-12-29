@@ -5,6 +5,9 @@ export const minute = 60000,
   day = 1440 * minute;
 // A test server and its demo data are one process, and share one key.
 let testKey;
+// Test processes that start from one kept copy of the demo open its sealed numbers
+// with the key that sealed them. Only mode "test" ever reads it.
+export const shareTestKey = (key) => (testKey = key);
 export function authKey(config) {
   if (config.key) {
     if (!/^[a-f\d]{64}$/i.test(config.key))

@@ -28,6 +28,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { migrateUp, openDatabase } from "../../src/server/platform/db/index.js";
 import { hash } from "../../src/server/platform/auth/crypto.js";
+import { shareTestKey } from "../../src/server/platform/auth/index.js";
 import { todayIST } from "../../src/shared/today.js";
 import { seedDemo } from "../../seeds/demo/index.js";
 import { seedTwoProjects } from "../../seeds/demo/two-projects.js";
@@ -79,6 +80,11 @@ function codeOf() {
           .update(readFileSync(join(root, folder, name)));
   return (code = sum.digest("hex").slice(0, 24));
 }
+// Account numbers are sealed in the rows, so every reader of a copy has this key.
+const keyOf = () =>
+  createHash("sha256")
+    .update("key " + codeOf())
+    .digest("hex");
 const fresh = (path) => {
   try {
     return Date.now() - statSync(path).mtimeMs < halfHour;
@@ -108,6 +114,7 @@ function make(target, kind, mode) {
   mkdirSync(join(own, "files"), { recursive: true, mode: 0o700 });
   const db = openDatabase(":memory:");
   try {
+    shareTestKey(keyOf());
     migrateUp(db);
     kinds[kind](db, mode, join(own, "files"));
     writeFileSync(join(own, "rows.sqlite"), db.serialize(), { mode: 0o600 });
@@ -175,6 +182,7 @@ function giveCopy(kind, { mode, fileRoot }) {
     try {
       const folder = kept(kind, mode);
       filesTo(folder, fileRoot);
+      shareTestKey(keyOf());
       return readFileSync(join(folder, "rows.sqlite"));
     } catch (e) {
       // A copy that was replaced while it was read is read once more.
