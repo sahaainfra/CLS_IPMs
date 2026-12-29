@@ -496,12 +496,13 @@ function Period({ actor, project, go, t }) {
         <>
           <section className="siteCard" data-report={data.basis}>
             <DeskSection
-              title={fullDate(data.from) + " – " + fullDate(data.to)}
+              title={t("Period report")}
               icon={ClipboardCheck}
-              summary={t(dateBases[data.basis]) + " · IST"}
             >
               <Facts
                 rows={[
+                  [t("Period"), fullDate(data.from) + " – " + fullDate(data.to)],
+                  [t("Date that counts"), t(dateBases[data.basis]) + " · IST"],
                   [t("Requests"), data.totals.requests],
                   [t("Elements"), data.totals.elements || null],
                   [t("Approved"), data.totals.approved],
