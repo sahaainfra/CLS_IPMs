@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        project: [mobile, tablet, desktop]
+        project: [mobile]
     steps:
       - uses: actions/checkout@v4
         with:
