@@ -33,17 +33,17 @@
   min-width: 56px;
   padding: 4px 12px;
   border-radius: 9px;
-  background: var(--surface);
+  background-color: var(--surface);
   color: var(--ink);
   font-weight: 650;
 }
 .frame.frame .content .lineSwitch[aria-checked="true"] {
-  background: var(--brand-primary);
+  background-color: var(--brand-primary);
   color: var(--text-on-primary);
 }
 .frame.frame .content .lineSwitch:disabled {
   opacity: 1;
-  background: var(--brand-desk-record);
+  background-color: var(--brand-desk-record);
   color: var(--ink);
 }
 .lineLock {
@@ -57,7 +57,7 @@
   padding: 0;
   border-color: transparent;
   box-shadow: none;
-  background: none;
+  background-color: transparent;
   color: var(--muted);
 }
 .frame.frame .content button.lineLock[data-locked="true"] {
