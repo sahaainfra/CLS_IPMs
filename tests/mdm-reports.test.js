@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { login, db } from "./helpers/catchup.js";
 import { advance } from "./helpers/auth.js";
+import { demoPartners } from "./helpers/demoCounts.js";
 import { PDFDocument } from "pdf-lib";
 import { splitGst } from "../src/client/platform/tax/gst.js";
 import { mdmReports } from "../src/shared/mdmReports.js";
@@ -179,7 +180,7 @@ test("all item report groups, filters, role masking, totals, signed downloads an
   const summary = await get("mdm/reports");
   assert.equal(summary.tiles[0], 6420);
   assert.equal(summary.tiles[2], 14);
-  assert.equal(summary.tiles[3], 23);
+  assert.equal(summary.tiles[3], demoPartners);
   assert.equal(
     summary.chart.reduce((n, r) => n + r.count, 0),
     6420,
@@ -187,8 +188,8 @@ test("all item report groups, filters, role masking, totals, signed downloads an
   const requests =
     8 +
     db.prepare("SELECT count(*) n FROM mdm_changes WHERE page='items'").get().n;
-  // Every partner of the two projects with the three drawing consultants and the client at Bhopal, the test laboratory of Quality, and the nine changes of the demo.
-  const totals = [6420, 8, requests, 23, 0, 8, 14, requests, 16, 12, 28, 9];
+  // The last figure is the nine changes of the demo.
+  const totals = [6420, 8, requests, demoPartners, 0, 8, 14, requests, 16, 12, 28, 9];
   for (const [i, r] of mdmReports.entries()) {
     const url = "mdm/" + r.path + "?report=" + r.key;
     await denied(url, "GET", undefined, 403);

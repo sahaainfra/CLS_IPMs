@@ -2,12 +2,12 @@ import { before, after, test } from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { once } from "node:events";
-import { openDatabase, migrateUp } from "../src/server/platform/db/index.js";
+import { openDatabase } from "../src/server/platform/db/index.js";
 import { createApp } from "../src/server/app.js";
 import { identity } from "../src/server/platform/authz/index.js";
 import { workflow } from "../src/server/platform/workflow/service.js";
 import { chains } from "../src/server/platform/workflow/chains.js";
-import { seedDemo } from "../seeds/demo/index.js";
+import { loadDemo } from "./helpers/seeded.js";
 const db = openDatabase(":memory:"),
   config = { mode: "test", demo: true, password: randomUUID() };
 const events = [];
@@ -20,8 +20,7 @@ const actor = (login) =>
   identity(db, db.prepare("SELECT * FROM iam_users WHERE login=?").get(login));
 let maker, pm, finance, pd, dir, server;
 before(async () => {
-  migrateUp(db);
-  seedDemo(db, config);
+  loadDemo(db, config);
   [maker, pm, finance, pd, dir] = [
     "kavitha.n",
     "ramesh.p",

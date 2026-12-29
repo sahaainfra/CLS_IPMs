@@ -18,6 +18,7 @@ import {
 import { createApp } from "../src/server/app.js";
 import { homeFeature } from "../src/client/modules/ui/home/homeConfig.js";
 import { flags, isEnabled } from "../src/server/modules/core/flags.js";
+import { loadDemo } from "./helpers/seeded.js";
 import { seedDemo } from "../seeds/demo/index.js";
 import { core } from "../src/client/modules/core/index.js";
 import { iam } from "../src/client/modules/iam/index.js";
@@ -60,6 +61,8 @@ test("every home module keeps its own path and icon", () => {
     ["/payroll", "/work", "/console"],
   );
 });
+// The database with the first migration alone, after every other one was undone.
+let firstAlone;
 test("fresh migration, no-op second pass, down and up", (t) => {
   const { db } = setup(t);
   assert.equal(migrateUp(db).length, migrationFiles);
@@ -71,14 +74,19 @@ test("fresh migration, no-op second pass, down and up", (t) => {
     db.prepare("SELECT count(*) n FROM core_feature_flags").get().n,
     0,
   );
+  firstAlone = db.serialize();
   migrateDown(db);
   assert.equal(migrationCount(db), 0);
   assert.equal(migrateUp(db).length, migrationFiles);
 });
 test("flag migration preserves existing overrides and rolls back its own rows only", (t) => {
   const { db } = setup(t);
-  migrateUp(db);
-  while (migrationCount(db) > 1) migrateDown(db);
+  if (firstAlone) db.deserialize(firstAlone);
+  else {
+    migrateUp(db);
+    while (migrationCount(db) > 1) migrateDown(db);
+  }
+  assert.equal(migrationCount(db), 1);
   db.prepare(
     "INSERT INTO core_feature_flags(id,flag,scope,target,enabled,created_at,created_by,updated_at,updated_by) VALUES('existing',?,'environment','development',0,'2026-01-01','operator','2026-01-01','operator')",
   ).run(flags[0]);
@@ -360,8 +368,7 @@ test("health, structured errors, headers and request size", async (t) => {
 });
 test("seeded development credential check and disabled production route", async (t) => {
   const deps = setup(t);
-  migrateUp(deps.db);
-  seedDemo(deps.db, deps.config);
+  loadDemo(deps.db, deps.config);
   const request = await api(t, { ...deps, deliver: () => {} });
   const check = (fn, body) =>
     fn("iam/auth/login", {

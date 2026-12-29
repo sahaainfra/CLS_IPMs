@@ -49,7 +49,7 @@ everySize("Drawings settings", async (page, w) => {
   async function open(project) {
     await page.goto("/#/engg/settings" + (project ? "?project=" + project : ""));
     await expect(page.locator("h1")).toHaveText("Drawings settings");
-    await expect(root.locator("[data-option]")).toHaveCount(9);
+    await expect(root.locator("[data-option]")).toHaveCount(enggOptions.length);
   }
   // On a phone each option is one row that opens.
   async function unfold() {
@@ -161,7 +161,7 @@ everySize("Drawings settings", async (page, w) => {
     await expect(page.locator("h1")).toHaveText(
       say(language, "Drawings settings"),
     );
-    await expect(root.locator("[data-option]")).toHaveCount(9);
+    await expect(root.locator("[data-option]")).toHaveCount(enggOptions.length);
     if (phone) await unfold();
     await expect(root.locator(".enggValues button")).toHaveCount(0);
     // The priority, not the word for the critical path.

@@ -7,8 +7,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { todayIST } from "../src/shared/today.js";
 import { sourceOf } from "../src/client/platform/rates/rateSources.js";
-import { openDatabase, migrateUp } from "../src/server/platform/db/index.js";
-import { seedDemo } from "../seeds/demo/index.js";
+import { openDatabase } from "../src/server/platform/db/index.js";
+import { openDemo } from "./helpers/seeded.js";
 import { verifyAudit } from "../src/server/platform/audit/index.js";
 import { withOps } from "../src/server/modules/ops/index.js";
 import { home } from "../src/server/modules/ops/home.js";
@@ -31,16 +31,14 @@ test("the India date at 00:30 on the last day of a month", (t) => {
 
 test("the audit chain is checked once a day and a break is reported, not repaired", async () => {
   const root = fs.mkdtempSync(join(tmpdir(), "cls-audit-"));
-  const db = openDatabase(join(root, "cls.sqlite"));
-  try {
-    migrateUp(db);
-    const config = {
+  const config = {
       mode: "test",
       demo: true,
       password: "a".repeat(24) + "A1",
       fileRoot: join(root, "files"),
-    };
-    seedDemo(db, config);
+    },
+    db = openDemo(join(root, "cls.sqlite"), config);
+  try {
     let clock = lastDay;
     const deps = withOps({ db, config, clock: () => clock }),
       a = { companyId: "CLS", userId: "scheduler" };

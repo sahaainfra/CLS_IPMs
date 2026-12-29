@@ -5,11 +5,11 @@ import { randomUUID } from "node:crypto";
 import { mkdtempDisposableSync, mkdirSync } from "node:fs";
 import sharp from "sharp";
 import { createApp } from "../src/server/app.js";
-import { openDatabase, migrateUp } from "../src/server/platform/db/index.js";
+import { openDatabase } from "../src/server/platform/db/index.js";
 import { audit, verifyAudit } from "../src/server/platform/audit/index.js";
 import { files } from "../src/server/modules/core/files/service.js";
 import { identity } from "../src/server/platform/authz/index.js";
-import { seedDemo } from "../seeds/demo/index.js";
+import { loadDemo } from "./helpers/seeded.js";
 const db = openDatabase(":memory:");
 mkdirSync("data", { recursive: true });
 const temp = mkdtempDisposableSync("data/test-files-");
@@ -105,8 +105,7 @@ function multipart(data = input) {
   return form;
 }
 before(async () => {
-  migrateUp(db);
-  seedDemo(db, config);
+  loadDemo(db, config);
   actor = identity(
     db,
     db.prepare("SELECT * FROM iam_users WHERE login='ramesh.p'").get(),

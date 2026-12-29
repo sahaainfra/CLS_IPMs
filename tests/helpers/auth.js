@@ -2,24 +2,22 @@ import { before, after } from "node:test";
 import assert from "node:assert/strict";
 import { once } from "node:events";
 import { createApp } from "../../src/server/app.js";
-import { openDatabase, migrateUp } from "../../src/server/platform/db/index.js";
+import { openDatabase } from "../../src/server/platform/db/index.js";
 import { token } from "../../src/server/platform/auth/crypto.js";
-
-import { seedDemo } from "../../seeds/demo/index.js";
+import { loadDemo } from "./seeded.js";
 const db = openDatabase(":memory:"),
   password = token(),
-  messages = [];
-let now = Date.now(),
-  server;
-before(async () => {
-  migrateUp(db);
-  const config = {
+  messages = [],
+  config = {
     mode: "test",
     password,
     demo: true,
     origin: "https://cls.example",
   };
-  seedDemo(db, config);
+let now = Date.now(),
+  server;
+before(async () => {
+  loadDemo(db, config);
   server = createApp({
     db,
     config,
@@ -57,7 +55,9 @@ function client(jar = new Map()) {
     return json.error ?? json.data;
   };
 }
-export { db, client, password, messages, server };
+// A test file that takes stored files of the demo away gives `config` its own
+// fileRoot and fills it with demoFiles().
+export { db, client, config, password, messages, server };
 export function advance(ms) {
   now += ms;
 }

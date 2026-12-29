@@ -116,12 +116,16 @@ test("a second seeding adds nothing, and the seed needs its switch", () => {
   assert.equal(one("SELECT total_changes() n").n, before);
   assert.throws(() => seedSiteRows(db, { ...base.config, demo: false }), /disabled/);
 });
+// The next number after `last`, in four digits.
+const after = (last) => last.slice(0, -4) + String(Number(last.slice(-4)) + 1).padStart(4, "0");
+let givenItem;
 test("the number series have four digits, and a repeated request keeps its number", () => {
   const g = siteScope(deps, actor("kiran.j"), "LVR-A", "site.desk.create", "ff.site.p1903");
   transaction(db, () => {
     const k = key();
-    assert.equal(nextNumber(g, "WI", k), "WI-0208");
-    assert.equal(nextNumber(g, "WI", k), "WI-0208");
+    givenItem = after(one("SELECT max(reference) last FROM site_work_items").last);
+    assert.equal(nextNumber(g, "WI", k), givenItem);
+    assert.equal(nextNumber(g, "WI", k), givenItem);
     assert.equal(nextNumber(g, "HND"), "HND-0009");
     assert.equal(nextNumber(g, "DLR"), "DLR-0001");
     assert.equal(nextNumber(g, "DMS"), "DMS-0063");
@@ -237,7 +241,7 @@ test("an offline create sent twice makes one record", () => {
   assert.equal(count(), before + 1);
   fails(() => send({ ...body, title: "Another text" }), 409, "Key already used");
   const row = item1(first.body.data);
-  assert.deepEqual([row.reference, row.entered_offline, row.made_at], ["WI-0209", 1, "2026-12-17T10:00:00.000Z"]);
+  assert.deepEqual([row.reference, row.entered_offline, row.made_at], [after(givenItem), 1, "2026-12-17T10:00:00.000Z"]);
   assert.equal(one("SELECT entered_offline n FROM site_work_item_events WHERE item_id=?", row.id).n, 1);
 });
 test("an entry of the phone has a limit of days", () => {
