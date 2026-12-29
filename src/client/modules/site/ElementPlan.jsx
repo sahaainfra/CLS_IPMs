@@ -73,6 +73,8 @@ function Plan({ actor, data, go, back, hasPath, refresh, t }) {
     [shown, open] = useState(0),
     saved = useRef(s.version),
     timer = useRef(null),
+    waiting = useRef(null),
+    chain = useRef(Promise.resolve()),
     ids = new Set(elements.map((e) => e.id)),
     known = picks.filter((x) => ids.has(x)),
     totals = sumUp(lines, known),
@@ -81,42 +83,58 @@ function Plan({ actor, data, go, back, hasPath, refresh, t }) {
   useEffect(() => {
     saved.current = s.version;
   }, [s.version]);
-  useEffect(() => () => clearTimeout(timer.current), []);
+  // One save after the other, each with the version that the last one gave, and
+  // always with the newest picks.
+  const savePicks = async () => {
+    const next = waiting.current;
+    if (!next) return;
+    waiting.current = null;
+    try {
+      const answer = await saveEntry(actor, {
+        path: "site/selection",
+        method: "PUT",
+        record: ["selection", s.workItemId, s.day, s.shift].join("/"),
+        name: s.reference + " · " + t("Elements"),
+        projectId: s.projectId,
+        body: {
+          workItemId: s.workItemId,
+          day: s.day,
+          shift: s.shift,
+          version: saved.current,
+          revisionId: next.length
+            ? s.drawings.find((d) => d.revisionId)?.revisionId
+            : undefined,
+          elements: next,
+          // For the person, when the server holds other picks.
+          codes: next.map((x) => elements.find((e) => e.id === x)?.code ?? x),
+        },
+      });
+      if (answer.queued)
+        tell("Saved on this phone. It goes when there is signal.");
+      else saved.current = answer.result.version;
+    } catch (e) {
+      tell(
+        e.conflict
+          ? "The server holds another version. Pick the one to keep."
+          : e.message,
+      );
+      if (!e.conflict) refresh();
+    }
+  };
+  const flush = () => {
+    clearTimeout(timer.current);
+    chain.current = chain.current.then(savePicks);
+  };
+  const last = useRef(flush);
+  last.current = flush;
+  // Who leaves the page at once keeps the picks too.
+  useEffect(() => () => last.current(), []);
   function change(next) {
     pick(next);
     tell("");
+    waiting.current = next;
     clearTimeout(timer.current);
-    timer.current = setTimeout(async () => {
-      try {
-        const answer = await saveEntry(actor, {
-          path: "site/selection",
-          method: "PUT",
-          record: ["selection", s.workItemId, s.day, s.shift].join("/"),
-          name: s.reference + " · " + t("Elements"),
-          projectId: s.projectId,
-          body: {
-            workItemId: s.workItemId,
-            day: s.day,
-            shift: s.shift,
-            version: saved.current,
-            revisionId: next.length ? s.drawings.find((d) => d.revisionId)?.revisionId : undefined,
-            elements: next,
-            // For the person, when the server holds other picks.
-            codes: next.map((x) => elements.find((e) => e.id === x)?.code ?? x),
-          },
-        });
-        if (answer.queued)
-          tell("Saved on this phone. It goes when there is signal.");
-        else saved.current = answer.result.version;
-      } catch (e) {
-        tell(
-          e.conflict
-            ? "The server holds another version. Pick the one to keep."
-            : e.message,
-        );
-        if (!e.conflict) refresh();
-      }
-    }, 500);
+    timer.current = setTimeout(() => last.current(), 500);
   }
   const toggle = (e) =>
       change(
