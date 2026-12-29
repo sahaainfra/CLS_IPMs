@@ -64,6 +64,8 @@ export function OptionsPage({ actor, go, route, scope, hasPath, t, own }) {
         glyph={<SlidersHorizontal />}
         back={() => go(hasPath(own.home) ? own.home : "/home", "All", "", scope)}
         primary={
+          // On a phone the title needs the place, and the tab below does the same.
+          !phone &&
           data &&
           view !== "scope" && (
             <button

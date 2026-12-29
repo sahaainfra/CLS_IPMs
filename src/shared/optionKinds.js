@@ -75,6 +75,7 @@ export function inWords(option, value, t) {
     return value.length ? value.join(", ") + (option.end ? " " + t(option.end) : "") : t("None");
   if (option.unit === "ROWS") return value.length ? String(value.length) : t("None");
   const { end = "" } = optionUnits[option.unit];
+  if (end === "days" && value === 1) return "1 " + t("day");
   return value + (/^[a-z]/.test(end) ? " " + t(end) : end);
 }
 // Is the option on? Only a switch says so.

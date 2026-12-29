@@ -290,6 +290,23 @@
 .frame .siteForm p {
   margin: 0;
 }
+/* A long value takes the next line and never squeezes the name beside it. */
+.siteLevels > li,
+.siteChanges > li {
+  flex-wrap: wrap;
+}
+.siteLevels > li > :first-child,
+.siteChanges > li > :first-child {
+  flex: 1 1 150px;
+}
+.frame.frame .siteLevels > li > button {
+  margin-inline-start: auto;
+}
+.siteLevels .siteState,
+.sitePick .siteState {
+  white-space: normal;
+  text-align: start;
+}
 /* An option with several values, a choice of days, and rows of an own table. */
 .optParts {
   display: grid;
@@ -324,12 +341,17 @@
   display: grid;
 }
 .optRow {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 1fr);
-  grid-template-columns: none;
-  align-items: end;
+  display: flex;
+  align-items: flex-end;
   gap: 8px;
+}
+.optRow > label {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.frame.frame .optRow > button {
+  flex: 0 0 44px;
+  padding: 0;
 }
 .frame.frame .optRows button {
   --target-margin: 0;

@@ -4,6 +4,7 @@
   display: grid;
   align-items: start;
   gap: var(--card-gap);
+  margin-top: calc(var(--card-gap) / 2);
   grid-template-columns: minmax(0, 1fr);
 }
 .qaAlways {
