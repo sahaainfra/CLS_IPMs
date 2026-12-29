@@ -377,7 +377,7 @@ const tally = (rows) => ({
 // finished has no such date and is counted apart, by the day it was issued.
 export function registerData(deps, actor, q = {}) {
   check(q.from && q.to, 422, "Choose the first and the last day");
-  const x = asked(deps, actor, { ...q, q: q.q || q.search }),
+  const x = asked(deps, actor, q),
     { s, args, where, basis } = x,
     projects = x.projects.filter((p) => can(actor, reportView, { projectId: p.code })),
     allowed = json(projects.map((p) => p.code));

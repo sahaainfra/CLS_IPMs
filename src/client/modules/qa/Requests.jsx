@@ -24,6 +24,7 @@ import {
   Facts,
   formPath,
   moment,
+  purposeNames,
   purposeWords,
   registerPath,
   RequestState,
@@ -244,7 +245,7 @@ function List({ project, go, phone, version, t }) {
                   >
                     <span>
                       <small>
-                        {[r.reference ?? t("Planned"), t(pointTypes[r.pointType]), r.raisedBy, shortDay(r.issuedOn ?? r.plannedOn)]
+                        {[r.reference ?? t("Planned"), r.purpose && t(purposeNames[r.purpose]), shortDay(r.issuedOn ?? r.plannedOn)]
                           .filter((v) => v && v !== "—")
                           .join(" · ")}
                       </small>
@@ -253,7 +254,7 @@ function List({ project, go, phone, version, t }) {
                         {[r.location, r.waitingWith?.join(", "), timeLeft(r.minutesPast, t)].filter(Boolean).join(" · ")}
                       </small>
                     </span>
-                    <RequestState row={r} t={t} />
+                    <RequestState row={r} t={t} brief />
                   </button>
                 </li>
               ))}
@@ -276,6 +277,7 @@ function List({ project, go, phone, version, t }) {
     </>
   );
 }
+// Two lines a row, so that a desk holds the day at a glance.
 const Table = ({ data, open, t }) => (
   <div className="rfiTable">
     <table>
@@ -293,7 +295,7 @@ const Table = ({ data, open, t }) => (
               <button type="button" className="rfiOpen" onClick={() => open(r)}>
                 {r.reference ?? t(r.itemKind === "PLANNED" ? "Planned" : "Draft")}
               </button>
-              {r.reinspectionOf && <small>{r.reinspectionOf}</small>}
+              {r.reinspectionOf && <small>← {r.reinspectionOf}</small>}
             </th>
             <td>
               {r.title}
@@ -301,22 +303,25 @@ const Table = ({ data, open, t }) => (
                 {[r.location, r.elements?.map((e) => e.element).join(", "), r.subcontractor].filter(Boolean).join(" · ")}
               </small>
             </td>
-            <td>{(r.drawings ?? []).join(", ") || "—"}</td>
-            <td>
-              {t(pointTypes[r.pointType])}
-              {r.purpose && <small>{t(purposes[r.purpose])}</small>}
+            <td className="rfiLine">
+              {r.drawings?.[0] ?? "—"}
+              {r.drawings?.length > 1 && <small>+ {r.drawings.length - 1}</small>}
             </td>
-            <td>
+            <td className="rfiLine">
+              {t(pointTypes[r.pointType])}
+              {r.purpose && <small>{t(purposeNames[r.purpose])}</small>}
+            </td>
+            <td className="rfiLine">
               {r.raisedBy ?? "—"}
               {r.issuedAt && <small>{moment(r.issuedAt)}</small>}
             </td>
-            <td>
+            <td className="rfiLine">
               {moment(r.requestedFor) ?? shortDay(r.plannedOn)}
               {r.minutesPast !== null && r.minutesPast !== undefined && <small>{timeLeft(r.minutesPast, t)}</small>}
             </td>
-            <td>{r.waitingWith?.join(", ") || "—"}</td>
-            <td>
-              <RequestState row={r} t={t} />
+            <td className="rfiLine">{r.waitingWith?.join(", ") || "—"}</td>
+            <td className="rfiLine">
+              <RequestState row={r} t={t} brief />
             </td>
           </tr>
         ))}
@@ -599,7 +604,7 @@ function Group({ a, rows, go, t }) {
                       .join(" · ")}
                   </small>
                 </span>
-                <RequestState row={r} t={t} />
+                <RequestState row={r} t={t} brief />
               </button>
             </li>
           ))}

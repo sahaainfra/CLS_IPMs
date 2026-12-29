@@ -62,6 +62,28 @@ export function RequestPage({ actor, d, phone, go, hasPath, refresh, t }) {
           {t("Open the form")}
         </button>
       ),
+      d.can.send && (
+        <button
+          key="drop"
+          type="button"
+          disabled={busy}
+          onClick={() =>
+            save(
+              {
+                path: registerPath.slice(1) + "/" + d.id + "/discard",
+                method: "POST",
+                record: "rfi/" + d.id + "/discard",
+                name: t("Draft") + " · " + d.title,
+                projectId: d.projectId,
+                body: {},
+              },
+              () => go(registerPath, "All", "", d.projectId),
+            )
+          }
+        >
+          {t("Delete draft")}
+        </button>
+      ),
       d.can.reinspect && hasPath(formPath) && (
         <button key="again" type="button" className="primary" onClick={() => form("again." + d.id)}>
           <RotateCcw size={15} aria-hidden="true" />

@@ -69,7 +69,9 @@ export default function RequestForm({ actor, route, go, scope, hasPath }) {
         : asked.workItemId && hasPath(deskPath)
           ? go(deskPath, "All", asked.workItemId, project)
           : go(registerPath, "All", asked.reinspectionOfId ?? "", project || "all");
-  useEffect(() => scrollTo(0, 0), []);
+  useEffect(() => {
+    scrollTo(0, 0);
+  }, []);
   if (!project && !start.id)
     return (
       <div className="sitePage">
@@ -123,6 +125,7 @@ function Form({ actor, x, t, go, back, hasPath, start, ask, busyRead, readError,
     { busy, save, error } = useEntry(actor, t),
     [entered, enter] = useState({}),
     [told, tell] = useState(""),
+    [waiting, wait] = useState(false),
     [online, set] = useState(navigator.onLine),
     p = x.point,
     key = p?.id ?? "",
@@ -154,6 +157,13 @@ function Form({ actor, x, t, go, back, hasPath, start, ask, busyRead, readError,
       window.removeEventListener("offline", read);
     };
   }, []);
+  // What waited on the phone is on its way: the register shows it with its number.
+  useEffect(() => {
+    if (!waiting) return;
+    const sent = () => go(registerPath, "All", "", x.projectId);
+    window.addEventListener("cls-files-synced", sent);
+    return () => window.removeEventListener("cls-files-synced", sent);
+  }, [waiting]);
   const place = {
       ...(x.workItem && { workItemId: x.workItem.id, ...(x.day && { day: x.day }) }),
       ...(!x.workItem && {
@@ -201,6 +211,7 @@ function Form({ actor, x, t, go, back, hasPath, start, ask, busyRead, readError,
         "send",
         (answer) => {
           if (answer.result) return go(registerPath, "All", answer.result.id, x.projectId);
+          wait(answer.queued === true);
           tell(
             answer.conflict
               ? "The server holds another version. Pick the one to keep."
@@ -216,7 +227,7 @@ function Form({ actor, x, t, go, back, hasPath, start, ask, busyRead, readError,
         refresh();
       }),
     form = "rfi-form",
-    buttons = can
+    buttons = can && !waiting
       ? [
           <button key="send" className="primary" form={form} disabled={busy}>
             {t("Send for inspection")}
@@ -345,6 +356,11 @@ function Form({ actor, x, t, go, back, hasPath, start, ask, busyRead, readError,
                       {l.request.reference}
                     </button>
                   )}
+                  {l.place && (
+                    <button type="button" onClick={() => ask(l.place)}>
+                      {t("Its own request")}
+                    </button>
+                  )}
                 </p>
               ))}
             </section>
@@ -441,7 +457,8 @@ function Form({ actor, x, t, go, back, hasPath, start, ask, busyRead, readError,
                     change={(photos) => put({ photos })}
                   />
                   <p className="siteNote" data-photos={count}>
-                    {t("Photos")} {count} / {x.photos}
+                    {t("Photos needed")}: {x.photos}
+                    {kept.length > 0 && " · " + t("In the draft") + ": " + kept.length}
                   </p>
                   {!online && (
                     <p className="siteNote" role="status">

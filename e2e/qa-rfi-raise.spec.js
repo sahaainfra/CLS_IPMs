@@ -167,6 +167,7 @@ test("An RFI without signal", async ({ page }) => {
   await page.context().setOffline(false);
   await expect(root.locator(".siteQueue")).toHaveCount(0, { timeout: 30000 });
   expect(requests()).toBe(count + 1);
+  await expect(page.locator("h1")).toHaveText("Requests for inspection");
   await page.goto("/#/qa/inspection-requests?project=LVR-A&id=" + made().id);
   await expect(page.locator("h1")).toHaveText(made().reference);
   await expect(root.locator('[data-drawing="LVR-STR-TB-112"]')).toContainText("Rev C");

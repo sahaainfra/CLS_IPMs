@@ -140,6 +140,13 @@
 .rfiTable small {
   display: block;
 }
+.rfiTable .rfiLine {
+  white-space: nowrap;
+}
+/* Space for the finger between a section bar and the first drawing under it. */
+.frame .rfiGrid .drawChips {
+  padding-top: 12px;
+}
 .frame.frame .rfiTable .rfiOpen {
   --target-margin: 0;
   margin: 0;

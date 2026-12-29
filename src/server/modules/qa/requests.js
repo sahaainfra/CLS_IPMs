@@ -49,7 +49,7 @@ import {
   standing,
 } from "./coverage.js";
 import { answersOf, inspections, unanswered } from "./inspections.js";
-import { earlierHolds, inspectionPurposes, points } from "./itps.js";
+import { earlierHolds, inspectionPurposes, points, pointsAt } from "./itps.js";
 import { raiseNcr } from "./ncrWork.js";
 import { optionOf } from "./options.js";
 import { act, qaPaper, sendForApproval, waitingWith } from "./papers.js";
@@ -64,6 +64,7 @@ import {
   oneOf,
   onlineOnly,
   placeKey,
+  qaProjects,
   qaRecord,
   qaScope,
 } from "./service.js";
@@ -142,7 +143,7 @@ export function workOf(g, b) {
     const id = purposesThere.choices.find(
       (c) => c.purpose === (b.purpose ?? purposesThere.chosen),
     )?.next?.id;
-    point = id ? g.s.find(points, id) : null;
+    point = id ? g.s.find(points, id) : nextWithout(g, place, asked, b, purposesThere);
   }
   const orderItem = orderItemOf(
     g,
@@ -151,6 +152,19 @@ export function workOf(g, b) {
       (b.workOrderItemId === null ? null : item?.work_order_item_id),
   );
   return { before, item, place, point, orderItem, asked, purposesThere };
+}
+// Boring and the cleaning of a bore have none of the three purposes. The first of such
+// steps that is free, and that no earlier hold point stops, is the next one there.
+function nextWithout(g, place, asked, b, { choices }) {
+  if (b.purpose || choices.some((c) => c.canChoose)) return null;
+  const steps = pointsAt(g, place).filter((p) => !p.purpose && !cardKinds.includes(p.kind)),
+    lines = linesAt(g, steps.map((p) => p.id));
+  return (
+    steps.find((p) => {
+      const free = freeElements(p, lines.get(p.id), asked);
+      return free.length && !earlierHolds(g, p, free).length;
+    }) ?? null
+  );
 }
 // A re-inspection of work that this person has not on the own desk is still possible.
 function seesItem(g, id) {
@@ -345,6 +359,7 @@ export const reinspect = (deps, { actor, params, body: b = {} }, key) => {
 };
 // The button of the work desk: everything comes from the work item.
 export const raiseFromItem = (deps, { actor, params, body: b = {} }, key) => {
+  qaProjects(deps, actor, null, raiseFromDesk, requestFlag);
   const { item } = openItem(deps, actor, params?.id);
   return raiseRequest(
     deps,

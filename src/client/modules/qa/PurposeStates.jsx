@@ -5,9 +5,8 @@ import { ClipboardCheck, ListChecks } from "lucide-react";
 import { useServerData } from "../../platform/shell/useNavigation";
 import { ApiState } from "../../platform/workdesk/ApiState";
 import { DeskSection } from "../../platform/workdesk/DeskParts";
-import { formPath, registerPath, StateWord } from "./rfiParts";
+import { formPath, purposeNames, registerPath, StateWord } from "./rfiParts";
 import { qaText } from "./words";
-const names = { STEEL: "Steel", SHUTTERING: "Shuttering", CONCRETE: "Concrete" };
 // s: the picks of the person. picks: their ids as the page shows them now. before():
 // saves the picks that still wait, because the server reads the saved ones.
 export function PurposeStates({ actor, s, picks, canOpen, before, go }) {
@@ -62,7 +61,7 @@ export function PurposeStates({ actor, s, picks, canOpen, before, go }) {
               <tbody>
                 {data.purposes.map((p) => (
                   <tr key={p.purpose} data-purpose={p.purpose}>
-                    <th scope="row">{t(names[p.purpose])}</th>
+                    <th scope="row">{t(purposeNames[p.purpose])}</th>
                     {p.states.slice(from, from + 4).map((x) => (
                       <td key={x.code} data-at={x.code} data-state={x.state}>
                         {t(short[x.state])}
@@ -100,7 +99,7 @@ export function PurposeStates({ actor, s, picks, canOpen, before, go }) {
                   >
                     <span>
                       <b>{x.request.reference + " · " + x.title}</b>
-                      <small>{[t(names[x.purpose]), x.with.join(", ")].filter(Boolean).join(" · ")}</small>
+                      <small>{[t(purposeNames[x.purpose]), x.with.join(", ")].filter(Boolean).join(" · ")}</small>
                     </span>
                     <StateWord state={x.state} word={x.request.stateWord} t={t} />
                   </button>

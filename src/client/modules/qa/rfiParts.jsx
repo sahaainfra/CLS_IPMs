@@ -31,14 +31,22 @@ export const StateWord = ({ state, word, t, late = false }) => (
     {t(word)}
   </span>
 );
-export const RequestState = ({ row, t }) => (
+// brief: in a list a request that waits says so in one word, and a rejected one that
+// was asked again stays "Rejected".
+const briefly = { SUBMITTED: "Waiting", CLOSED: "Rejected", APPROVED_WITH_COMMENTS: "Approved" };
+export const RequestState = ({ row, t, brief = false }) => (
   <StateWord
     t={t}
-    state={row.state}
+    state={brief && row.state === "CLOSED" ? "REJECTED" : row.state}
     late={row.late}
-    word={row.partial ? "Partly cleared" : (row.stateWord ?? requestStates[row.state])}
+    word={
+      row.partial
+        ? "Partly cleared"
+        : ((brief && briefly[row.state]) || (row.stateWord ?? requestStates[row.state]))
+    }
   />
 );
+export const purposeNames = { STEEL: "Steel", SHUTTERING: "Shuttering", CONCRETE: "Concrete" };
 // "1 h 20 min to the time" and "35 min past the time".
 export function timeLeft(minutes, t) {
   if (minutes === null || minutes === undefined) return "";

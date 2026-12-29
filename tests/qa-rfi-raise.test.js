@@ -296,6 +296,14 @@ test("a measured row waits for its RFI while the option is on", () => {
   }
 });
 
+test("a step without one of the three purposes is found from the place", async () => {
+  const gopal = await as("gopal.k"),
+    x = await gopal(rfis + "/draft?projectId=" + bridge + "&location=" + encodeURIComponent("Pier P8, pile P8-2")),
+    bore = await gopal(rfis + "/draft?projectId=" + bridge + "&location=" + encodeURIComponent("Pier P8, pile P8-1"));
+  // The cage of P8-2 is steel and comes next there. At P8-1 only the boring depth is left.
+  assert.deepEqual([x.point.title, bore.point.title, bore.point.purpose], ["Pile P8-2 cage and cover", "Pile P8-1 boring depth and founding strata", null]);
+});
+
 test("an entry without signal is judged by its own time and made once", async () => {
   const mahender = await as("mahender.g"),
     point = one("SELECT id FROM qa_planned_points WHERE title='Pile P8-2 cage and cover'").id,
@@ -394,6 +402,13 @@ test("without the right to raise the server refuses", async () => {
   await sunitha(rfis + "/" + id + "/reinspect", "POST", {}, 403);
   await sunitha(rfis + "/" + id + "/submit", "POST", {}, 403);
   await (await as("ramya.d"))("site/desk/" + work.id + "/rfi", "POST", {}, 403);
+  // Another person's draft cannot be dropped; the own one can, and is gone.
+  const raju = await as("raju.b"), kiran = await as("kiran.j"),
+    core = one("SELECT id FROM qa_planned_points WHERE title='Lift core walls, level 12 shuttering'").id,
+    draft = await raju(rfis + "/drafts", "POST", { projectId: lake, pointId: core });
+  await kiran(rfis + "/" + draft.id + "/discard", "POST", {}, 404);
+  await raju(rfis + "/" + draft.id + "/discard", "POST", {});
+  await raju(rfis + "/" + draft.id, "GET", undefined, 404);
   // The bridge is no project of Raju.
   await (await as("raju.b"))(rfis, "POST", { projectId: bridge, pointId: one("SELECT id FROM qa_planned_points WHERE title='Pile cap P8 shuttering'").id }, 403);
 });

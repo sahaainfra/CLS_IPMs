@@ -35,7 +35,7 @@ import {
   requests,
   workOf,
 } from "./requests.js";
-import { qaRecord, qaScope } from "./service.js";
+import { qaProjects, qaRecord, qaScope } from "./service.js";
 const list = (value) =>
   Array.isArray(value)
     ? value
@@ -53,10 +53,13 @@ function picksOf(deps, actor, q) {
     ...x,
     elements: x.elements.map((e) => {
       const row = !e.mapped && s.find("engg_elements", e.id);
-      return row ? { ...e, code: row.code, wbsCode: row.wbs_code } : e;
+      return row
+        ? { ...e, code: row.code, wbsCode: row.wbs_code, location: row.location }
+        : e;
     }),
   };
 }
+const byName = (a, b) => a.localeCompare(b, "en", { numeric: true });
 // An element of another WBS code has its own points and its own request.
 const outside = (wbs, e) =>
   !!e.wbsCode && !!wbs && e.wbsCode !== wbs && !e.wbsCode.startsWith(wbs + ".");
@@ -122,7 +125,7 @@ export function requestDraft(deps, { actor, query: q = {} }) {
         }
       : q,
     picks = saved ? null : picksOf(deps, actor, q),
-    chosen = list(b.elements ?? picks?.elements.map((e) => e.code ?? e.id)),
+    chosen = list(b.elements ?? picks?.elements.map((e) => e.code ?? e.id)).sort(byName),
     // The code of the work decides which of the picked elements belong together.
     codes = picks?.wbsCode ?? null,
     out = (picks?.elements ?? []).filter((e) => outside(codes, e)),
@@ -133,7 +136,16 @@ export function requestDraft(deps, { actor, query: q = {} }) {
     // An element with a request of its own, or that the point does not know, stays
     // out of this form and says why.
     leftOut = [
-      ...out.map((e) => ({ code: e.code, reason: "This element has another WBS code", request: null })),
+      ...out.map((e) => ({
+        code: e.code,
+        reason: "This element has another WBS code",
+        request: null,
+        // Its own form, where the ITP has a step for it.
+        place:
+          e.location && pointsAt(g, { location: e.location, wbsCode: e.wbsCode }).length
+            ? { location: e.location, wbsCode: e.wbsCode, elements: e.code }
+            : null,
+      })),
       ...(before || !point
         ? []
         : asked.flatMap((code) => {
@@ -284,6 +296,7 @@ function purposeState(g, all, lines, purpose, code) {
   };
 }
 export function elementStates(deps, { actor, query: q = {} }) {
+  qaProjects(deps, actor, null, requestView, requestFlag);
   const { item, ...work } = openItem(deps, actor, q.workItemId),
     g = qaScope(deps, actor, work.projectId, requestView, requestFlag),
     picks = getSelection(deps, { actor, query: q }),
@@ -293,7 +306,7 @@ export function elementStates(deps, { actor, query: q = {} }) {
       activityId: item.activity_id,
     }).filter((p) => !cardKinds.includes(p.kind)),
     lines = linesAt(g, all.map((p) => p.id)),
-    codes = picks.elements.map((e) => e.code ?? e.id);
+    codes = picks.elements.map((e) => e.code ?? e.id).sort(byName);
   return {
     projectId: g.projectId,
     workItemId: item.id,
