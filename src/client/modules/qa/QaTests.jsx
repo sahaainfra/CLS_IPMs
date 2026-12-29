@@ -50,7 +50,7 @@ export function TestLine({ x, open, current, t }) {
       >
         <span>
           <small>
-            {[x.projectId, x.doc, x.dueOn && t("Due") + " " + shortDay(x.dueOn), setWords(x, t)]
+            {[x.projectId, x.doc, x.dueOn && t("Test due") + " " + shortDay(x.dueOn), setWords(x, t)]
               .filter(Boolean)
               .join(" · ")}
           </small>

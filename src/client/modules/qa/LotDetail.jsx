@@ -117,7 +117,7 @@ export function LotDetail({ actor, d, phone, refresh, openTest, hasPath, t }) {
                         {[
                           x.lab ? t("Outside laboratory") : t("Site laboratory"),
                           x.labReference,
-                          x.dueOn && x.stage !== "CANCELLED" && t("Due") + " " + fullDate(x.dueOn),
+                          x.dueOn && x.stage !== "CANCELLED" && t("Test due") + " " + fullDate(x.dueOn),
                         ]
                           .filter(Boolean)
                           .join(" · ")}

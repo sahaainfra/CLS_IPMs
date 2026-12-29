@@ -179,7 +179,7 @@ export function Laboratory({ project, version, refresh, t }) {
                   <span>
                     {o.reference} · {o.title}
                     <small>
-                      {[o.laboratory, t("Due") + " " + fullDate(o.dueOn), t({ ORDERED: "Ordered", DONE: "Done", CANCELLED: "Cancelled" }[o.state])]
+                      {[o.laboratory, t("Due by") + " " + fullDate(o.dueOn), t({ ORDERED: "Ordered", DONE: "Done", CANCELLED: "Cancelled" }[o.state])]
                         .filter(Boolean)
                         .join(" · ")}
                     </small>

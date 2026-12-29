@@ -34,7 +34,7 @@ function TestFacts({ x, d, t }) {
       <Facts
         rows={[
           [
-            t("Due"),
+            t("Test due"),
             x.dueOn &&
               fullDate(x.dueOn) +
                 (x.lateDays ? ` · ${t("Late by")} ${x.lateDays} ${t("days")}` : ""),
