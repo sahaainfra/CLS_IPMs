@@ -153,6 +153,7 @@ export const chains = {
   QA_NCR_CLOSURE: [{"code": "QCMGR", "role": "QCMGR", "label": "Quality Manager"}, {"code": "PM", "role": "PM", "label": "Project Manager", "when": {"field": "pmClosure", "equals": true}, "reason": "Not Major or Critical, or the option is switched off"}],
   QA_CUBE_TEST: [{"code": "QCE", "role": "QCE", "label": "Quality Engineer check", "when": {"field": "missed", "equals": false}, "reason": "A missed test is closed by the Quality Manager"}, {"code": "QCMGR", "role": "QCMGR", "label": "Quality Manager"}],
   QA_MATERIAL_TEST: [{"code": "QCE", "role": "QCE", "label": "Quality Engineer check", "when": {"field": "missed", "equals": false}, "reason": "A missed test is closed by the Quality Manager"}, {"code": "QCMGR", "role": "QCMGR", "label": "Quality Manager"}],
+  QA_CHECKLIST_CHANGE: [{"code": "QCMGR", "role": "QCMGR", "label": "Quality Manager", "when": {"field": "byManager", "equals": false}, "reason": "The Quality Manager asked for it"}, {"code": "PD", "role": "PD", "label": "Project Director", "when": {"field": "companyWide", "equals": true}, "reason": "Only for this project"}],
   // Safety, provisional until ERP-127. The rows of wf_definitions decide.
   HSE_PLAN: [{"code": "HSEMGR", "role": "HSEMGR", "label": "Safety Manager"}, {"code": "PM", "role": "PM", "label": "Project Manager"}],
   HSE_HIRA: [{"code": "HSEMGR", "role": "HSEMGR", "label": "Safety Manager"}, {"code": "PM", "role": "PM", "label": "Project Manager", "when": {"field": "extreme", "equals": true}, "reason": "The risk that stays is not extreme"}],

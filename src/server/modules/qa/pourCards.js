@@ -22,6 +22,7 @@ import {
   activityOf,
   nameOf,
   offlineFacts,
+  photosOf,
   sameVersion,
   wbsOf,
   wholeOf,
@@ -30,11 +31,13 @@ import { atomic, instant } from "../updates/store.js";
 import { randomUUID } from "node:crypto";
 import { tell } from "./events.js";
 import { pointsAt } from "./itps.js";
+import { pourLines, standardChecks } from "./lineSettings.js";
 import { optionOf } from "./options.js";
 import { notCast } from "./notCast.js";
 import { act, qaPaper, sendForApproval, waitingWith } from "./papers.js";
 import {
   budgetLineOf,
+  linkPhotos,
   momentOf,
   nextNumber,
   onlineOnly,
@@ -156,6 +159,8 @@ export function raiseCard(deps, { actor, body: b }, key) {
           volume,
           optionOf(g.s, g.projectId, "qa.opt.cube_sampling"),
         ),
+        // The checks of this card stay as they are today.
+        check_lines_json: JSON.stringify(pourLines(g, wbs)),
         state: "DRAFT",
         ...offlineFacts(g, b.offline),
       },
@@ -172,7 +177,7 @@ export function raiseCard(deps, { actor, body: b }, key) {
   });
 }
 // Lighting is asked for only when the pour is planned between 6 PM and 6 AM.
-export const checksFor = (card) => {
+export const checkLinesOf = (card) => {
   const hour = Number(
     new Date(card.planned_at).toLocaleString("en-GB", {
       timeZone: "Asia/Kolkata",
@@ -180,10 +185,38 @@ export const checksFor = (card) => {
       hourCycle: "h23",
     }),
   );
-  return Object.keys(pourChecks).filter(
-    (x) => x !== "LIGHTING" || hour >= 18 || hour < 6,
+  return (card.check_lines_json ? JSON.parse(card.check_lines_json) : standardChecks).filter(
+    (l) => l.key !== "LIGHTING" || hour >= 18 || hour < 6,
   );
 };
+export const checksFor = (card) => checkLinesOf(card).map((l) => l.key);
+// What was ticked: a key, or a key with its value and its photos. A line with a
+// limit is ticked only when the value is inside.
+function ticksOf(g, row, list) {
+  const lines = checkLinesOf(row),
+    ticks = listOf(list, "Tick the checks", 60).map((x) => (typeof x === "string" ? { key: x } : x)),
+    kept = Object.values(JSON.parse(row.check_answers_json)).flatMap((x) => x.photoIds ?? []),
+    answers = {};
+  for (const x of ticks) {
+    const line = lines.find((l) => l.key === x?.key);
+    check(line || Object.hasOwn(pourChecks, String(x?.key)), 422, "Tick the checks");
+    if (!line) continue;
+    const photoIds = photosOf(g, x.photoIds, kept),
+      value = x.valueMilli ?? null;
+    if (line.kind === "VALUE")
+      check(
+        Number.isSafeInteger(value) &&
+          (line.least === null || value >= line.least) &&
+          (line.most === null || value <= line.most),
+        422,
+        "Outside the limit: " + line.text,
+      );
+    check(!line.photo || photoIds.length, 422, "Add a photo to: " + line.text);
+    if (photoIds.length || line.kind === "VALUE")
+      answers[line.key] = { ...(line.kind === "VALUE" && { valueMilli: value }), photoIds };
+  }
+  return { keys: [...new Set(ticks.map((x) => x.key))], answers, kept };
+}
 // The steps of the ITP that the card itself answers: its permission and the pour.
 function settle(g, row, kind) {
   const at = instant(g.deps);
@@ -212,13 +245,19 @@ export function checkCard(deps, r, key) {
   onlineOnly(b);
   sameVersion(row, b, () => page(g, row.id));
   check(row.state === "SUBMITTED", 409, "This pour card is not being checked");
-  const ticks = listOf(b.checks, "Tick the checks", 20);
-  check(ticks.every((x) => Object.hasOwn(pourChecks, x)), 422, "Tick the checks");
   return atomic(deps.db, () => {
+    const { keys, answers, kept } = ticksOf(g, row, b.checks);
+    linkPhotos(
+      g,
+      cards,
+      row.id,
+      Object.values(answers).flatMap((x) => x.photoIds).filter((x) => !kept.includes(x)),
+    );
     g.s.save(
       cards,
       {
-        checks_json: JSON.stringify([...new Set(ticks)]),
+        checks_json: JSON.stringify(keys),
+        check_answers_json: JSON.stringify(answers),
         checked_by: r.actor.userId,
         checked_at: instant(deps),
       },
@@ -329,6 +368,8 @@ export function cardPage(g, row) {
       requestId: p.request_id,
     })),
     checksNeeded: checksFor(row),
+    checkLines: checkLinesOf(row),
+    checkAnswers: JSON.parse(row.check_answers_json),
     checks: JSON.parse(row.checks_json),
     cubeSetsPlanned: row.cube_sets_planned,
     cubeSetsTaken: setsTaken(g, row.id),
@@ -397,7 +438,7 @@ export const cardResolver = (deps) =>
     returned: (g, row, words) =>
       g.s.save(
         cards,
-        { state: "DRAFT", sent_back: words, checks_json: "[]", checked_by: null, checked_at: null },
+        { state: "DRAFT", sent_back: words, checks_json: "[]", check_answers_json: "{}", checked_by: null, checked_at: null },
         row,
       ),
     send: sendCard,

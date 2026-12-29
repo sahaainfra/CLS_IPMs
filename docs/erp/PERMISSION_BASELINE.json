@@ -473,5 +473,8 @@
   "hse.report.view": ["HSEE", "HSEMGR", "CM", "PM", "PD", "DIR"],
   "hse.settings.edit": ["PM", "PD"],
   "fin.posting.view": ["CFO", "ACCMGR", "ACC", "DIR"],
-  "fin.posting.create": ["ACCMGR", "ACC"]
+  "fin.posting.create": ["ACCMGR", "ACC"],
+  "qa.template.view": ["QCE", "QCMGR", "LABTECH", "SE", "CM", "PM", "PD"],
+  "qa.template.edit": ["QCE", "QCMGR", "SE", "PM"],
+  "qa.template.approve": ["QCMGR"]
 }
