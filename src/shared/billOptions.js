@@ -27,6 +27,7 @@ export const optionGroups = {
   CLIENT: "Certification and payment",
   WATCH: "Alerts, guarantees and forecast",
   LINKS: "Subcontractors, client portal and formats",
+  QS: "QS dashboard",
 };
 export const billOptions = [
   option("basis_from_project", "BILL", "Bill lines from the project", "The lines of a bill come from the billing basis of each part of the contract: BOQ items, payment stages, milestones or area rate."),
@@ -64,4 +65,12 @@ export const billOptions = [
   option("billing_forecast", "WATCH", "Billing forecast", "Each week the next bill and the money to come in are forecast, against the billing plan of the budget."),
   option("receivable_digest", "WATCH", "Daily list of dues", "What is due and overdue goes to the Billing Manager, the Project Manager and Accounts at 09:00."),
   option("client_formats", "LINKS", "The client's own formats", "The bill formats of the client can be used beside the company format, for each contract."),
+  // ERP-131: the blocks of the QS dashboard
+  option("qs_chain", "QS", "Money chain of each project", "Executed, measured, billed, certified and received, with the gap at each step in rupees and days."),
+  option("qs_next_bill", "QS", "Next bill to the client", "What the next bill still needs before it can leave, line by line."),
+  option("qs_subcontract", "QS", "Subcontract side", "Measurements and bills of subcontractors that wait, advances and retention to recover, and open debit notes."),
+  option("qs_margin", "QS", "Margin of each item, client against subcontractor", "The client's rate and certified quantity beside what we measured and paid for the same item."),
+  option("qs_variations", "QS", "Variations and extra items", "Deviations, extra items and client instructions with their value, where they stand and for how long."),
+  option("qs_escalation", "QS", "Price variation and material", "The price variation of the quarter, and the steel and cement used against the theory."),
+  option("qs_budget", "QS", "Sale value, cost and margin", "The sale value of each project against the cost of its budget."),
 ];

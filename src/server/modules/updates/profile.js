@@ -33,7 +33,8 @@ const defaults = {
   PM: "agentic",
   CM: "agentic",
   SE: "week",
-  QS: "budget",
+  // Its own dashboard, from Client billing (bill/home.js).
+  QS: "qs",
   SK: "modules",
   ACC: "approvals",
   HRMGR: "hr",

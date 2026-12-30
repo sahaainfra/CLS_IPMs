@@ -43,6 +43,7 @@ Check `isEnabled(db, flag, config.mode, companyId)` in `src/server/modules/core/
 | ff.qa.p2001 to p2014 | qa, quality: one flag for each prompt ERP-101 to ERP-114 |
 | ff.hse.p2101 to p2115 | hse, safety: one flag for each prompt ERP-115 to ERP-129 |
 | ff.bill.p2210 to p2235 | bill, client billing: one flag for each prompt ERP-130 to ERP-155 |
+| ff.bill.p2236 | bill, the QS dashboard of ERP-131 |
 | ff.bim.p3101 | bim, BIM models: list, record, versions, requirements, settings |
 | ff.mdm.p0603 | mdm |
 | ff.mdm.register | mdm |
@@ -243,6 +244,7 @@ Check `can(actor, key, { projectId })` in `src/server/platform/authz/index.js`. 
 | bill.portal.view | QS, BILLMGR, PM, PD, ACC, ACCMGR | Reserved |
 | bill.report.view | QS, BILLMGR, PM, PD, DIR, ACCMGR, CFO, COMMGR, PCMGR | Reserved |
 | bill.settings.edit | PM, PD | Current |
+| bill.qs.view | QS, COMMGR, PM, PD, DIR | Current |
 | bim.model.view | PLAN, BIMCO, DOCCTRL, DESIGN, PM, PD, DIR, PCMGR, CM, SE, SUPERVISOR, QCE, QCMGR, QS | Current |
 | bim.model.manage | PLAN, BIMCO | Current |
 | bim.model.release | PM | Current |
@@ -523,6 +525,8 @@ Add each dashboard at `/<module>/home`. Migrate its existing row in `ui_navigati
 | /bill/terms | bill | ERP-132 | bill.home.view to read, bill.terms.edit to change | ff.bill.p2212 |
 | /bill/mb-entries (tabs MB entries and From site; one entry with `id`; the month or `site.` and the month with `q`) | bill | ERP-133 | bill.mb.view | ff.bill.p2213 |
 | /bill/client-check | bill | ERP-133 | bill.mb.view to read, bill.client_check.record to record | ff.bill.p2213 |
+| /bill/home | bill | ERP-131 | bill.home.view | ff.bill.p2211 |
+| /bill/qs (the prompt: the older /bill/qs-dashboard) | bill | ERP-131 | bill.qs.view | ff.bill.p2236 |
 | /site | site | 223 | site.dpr.create | ff.ui.p0307 |
 | /quality | qa | 234 | ui.quality.view | ff.ui.p0307 |
 | /safety | hse | 248 | ui.safety.view | ff.ui.p0307 |
@@ -851,6 +855,10 @@ Design submittals: `submittals.js` in `src/server/modules/engg/` records the ste
 | --- | --- | --- |
 | /bill/settings | ff.bill.p2210 | bill.settings.edit |
 | /bill/terms | ff.bill.p2212 | bill.home.view |
+| /bill/home | ff.bill.p2211 | bill.home.view |
+| /bill/qs | ff.bill.p2236 | bill.qs.view |
+
+The figures of a contract are worked out in one place, `src/server/modules/bill/billingComparison.js`: `projectComparison(g)` for one project up to today, `totalOf(rows)` for several, `GET /bill/billing-comparison` with `from` and `to` for a period, `unbilledWork(g)` and `heldLines(g)`. The portal, the back-to-back page and the reports call it and add nothing up themselves. `BillingComparisonTable` in `src/client/modules/bill/home/` draws the rows. The older names `qsdash.js` and `/bill/qs-dashboard` are `qsDashboard.js` and `/bill/qs` here.
 
 The other pages of the group Client billing have their menu row already. `src/shared/billPages.js` keeps each one out of the menu until its prompt sets its line to true.
 

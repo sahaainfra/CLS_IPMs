@@ -11,6 +11,7 @@ import {
   settingsPath,
 } from "../../../shared/bill.js";
 import { checkPath } from "../../../shared/billBook.js";
+import { homeFlag, homePath, qsFlag, qsPath, qsView } from "../../../shared/billHome.js";
 import { termsFlag, termsPath } from "../../../shared/billTermPaths.js";
 /** @type {{path:string,label:string,permission:string,flag:string,icon:string,Page:any}[]} */
 export const billPages = [
@@ -24,6 +25,22 @@ export const billPages = [
     Page: lazy(() => import("./Settings")),
   },
   // ERP-131
+  {
+    path: homePath,
+    label: "Client billing dashboard",
+    permission: homeView,
+    flag: homeFlag,
+    icon: "home",
+    Page: lazy(() => import("./home/ClientBillingHomePage")),
+  },
+  {
+    path: qsPath,
+    label: "QS dashboard",
+    permission: qsView,
+    flag: qsFlag,
+    icon: "home",
+    Page: lazy(() => import("./home/QsDashboardPage")),
+  },
   // ERP-132
   {
     path: termsPath,

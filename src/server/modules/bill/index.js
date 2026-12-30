@@ -18,6 +18,8 @@ import { billRoutes } from "./routes.js";
 import { online, paperFiles } from "./service.js";
 import "./events.js";
 import "./home.js";
+import "./close.js";
+import "../../../shared/words/billHome.js";
 const resolvers = {
   [measureType]: measureResolver,
   [billType]: billResolver,

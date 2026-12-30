@@ -190,14 +190,16 @@ export function standard(deps, a, home, view = "") {
     scope = codes.join(",") + ":" + view,
     mod = home.module,
     // Finance master changes are numbered and typed FMC.
-    prefix = (mod === "fin" ? "FMC" : mod.toUpperCase()) + "_";
+    prefix = (mod === "fin" ? "FMC" : mod.toUpperCase()) + "_",
+    // The bill to the client has a type of its own beside BILL_*.
+    ownType = (type) => type.startsWith(prefix) || (mod === "bill" && type === "CLIENT_BILL");
   const on = (k) => option("ui.opt.dash_" + k),
     out = { language: a.language };
   const now = Date.parse(home.asOf),
     cut = new Date(now - 86400000).toISOString();
   if (on("stale")) out.refreshMinutes = deps.refreshMinutes?.[mod] ?? 15;
   if (on("snapshot") && (mod !== "pay" || codes.every(projectId => can(a,"pay.run.export",{projectId})))) out.snapshot = true;
-  if (!["plan","fin","proc","inv","ctr"].includes(mod) && on("budget")) out.budget = mod==="bud"?home.stats.map(r=>r.project+" · "+(r.cost==null?"—":"₹"+(r.cost/1e9).toFixed(2)+" Cr")).join(" / "): "Budget comes with Step 12";
+  if (!["plan","fin","proc","inv","ctr","bill"].includes(mod) && on("budget")) out.budget = mod==="bud"?home.stats.map(r=>r.project+" · "+(r.cost==null?"—":"₹"+(r.cost/1e9).toFixed(2)+" Cr")).join(" / "): "Budget comes with Step 12";
   const age = { one: 0, three: 0, older: 0, late: 0, mine: 0 },
     changes = { new: 0, approved: 0, returned: 0, overdue: 0 };
   const flow = workflow(deps),
@@ -205,11 +207,11 @@ export function standard(deps, a, home, view = "") {
   for (const d of all(
     "SELECT * FROM wf_instances WHERE company_id=? AND doc_type LIKE ? AND deleted_at IS NULL",
     c,
-    mod==="admin"?"%":prefix + "%",
+    ["admin", "bill"].includes(mod) ? "%" : prefix + "%",
   ).filter(
     (r) =>
       codes.includes(r.project_id) &&
-      (mod==="admin"?r.doc_type==="IT_REQUISITION"||r.doc_type.startsWith("OPS_"):r.doc_type.startsWith(prefix)),
+      (mod==="admin"?r.doc_type==="IT_REQUISITION"||r.doc_type.startsWith("OPS_"):ownType(r.doc_type)),
   )) {
     let detail;
     try {
@@ -353,8 +355,8 @@ export function closeSummary(deps, a, codes, mod) {
   const day = today(deps);
   const out = {};
   // Module readers can see the status of their own projects, without board access.
-  const dedicated = ["plant", "rmc", "proj","bud","proc","ctr","inv"].includes(mod);
-  const permission = mod==="inv"?"inv.home.view":mod==="proc"?"proc.home.view":mod==="ctr"?"ctr.subhome.view":mod==="bud"?"bud.budget.view":mod === "proj" ? "proj.project.view" : dedicated ? mod + ".register.view" : "core.misclose.view";
+  const dedicated = ["plant", "rmc", "proj","bud","proc","ctr","inv","bill"].includes(mod);
+  const permission = mod==="bill"?"bill.home.view":mod==="inv"?"inv.home.view":mod==="proc"?"proc.home.view":mod==="ctr"?"ctr.subhome.view":mod==="bud"?"bud.budget.view":mod === "proj" ? "proj.project.view" : dedicated ? mod + ".register.view" : "core.misclose.view";
   if (
     option("ui.opt.dash_close") &&
     isEnabled(deps.db, "ff.core.p0104", deps.config.mode, c) &&
