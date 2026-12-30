@@ -178,6 +178,9 @@ test("the term of the work order and the option decide what is recovered", () =>
     db.prepare("UPDATE ctr_work_orders SET order_detail=json_remove(order_detail,'$.terms.ppeIssue') WHERE reference='WOP-0002'").run();
     const slip = give(["KRP-W-001"], ["Helmet"]);
     assert.deepEqual([slip.term, bill("WOP-0002").some((x) => x[3] === slip.reference)], [null, false]);
+    // From the limit of a free issue the Project Manager has a say: through the term.
+    db.prepare("UPDATE inv_stock SET value_paise=quantity_milli*20000 WHERE item_id=(SELECT item_id FROM hse_ppe_items WHERE id=?)").run(kind("Apron"));
+    fails(() => give(["KRP-W-001"], ["Apron"]), 422, "The work order says nothing about PPE. For this value the order needs the term first");
   });
   // Material on charge, and of the free-issue list, comes back that way: not twice.
   for (const [table, more] of [["ctr_wo_chargeable", { handling_bp: 0 }], ["ctr_wo_free_issue", { allowance_bp: 0 }]]) undone(() => {

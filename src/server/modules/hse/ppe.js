@@ -4,11 +4,13 @@
 // subcontractor (ppeRecovery.js).
 import { costView, ppeFlag, safetyCode, safetyHeads, workerView } from "../../../shared/hse.js";
 import { ackWays, ppeIssueRight, ppeLists, ppeWord } from "../../../shared/hsePpe.js";
+import { issueType } from "../../../shared/stores.js";
 import { budgetInForce } from "../proc/service.js";
 import { listOf, textOf } from "../engg/service.js";
 import { check, valid } from "../eng/validators.js";
 import { issueForSafety, openStores, slipConfirmed } from "../inv/safetyIssue.js";
 import { share } from "../inv/posting.js";
+import { limitsOf } from "../inv/protocol.js";
 import { pageOf } from "../inv/requisitions.js";
 import { may, offlineFacts, photosOf, sameVersion, wbsOf } from "../site/service.js";
 import { atomic, instant, offset } from "../updates/store.js";
@@ -171,6 +173,12 @@ export function issuePpe(deps, { actor, body: b }, key) {
         key,
       ),
       term = order && termOf(g.s.find("ctr_work_orders", order.id));
+    // The term of the order is the agreement of the managers to give material free.
+    check(
+      !order || term || slip.amount_paise < limitsOf(g.s, g.projectId, issueType).PM,
+      422,
+      "The work order says nothing about PPE. For this value the order needs the term first",
+    );
     for (const { item, list } of lines) {
       const line = g.s.one("SELECT * FROM inv_issues WHERE slip_id=? AND item_id=? AND deleted_at IS NULL", slip.id, item.id);
       list.forEach((x, i) => {
