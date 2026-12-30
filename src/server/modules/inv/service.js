@@ -54,7 +54,8 @@ const series = {
   VRD: "inv.count.create",
   MRC: "inv.recon.create",
 };
-export function nextNumber(g, prefix, requestKey) {
+// `authorised`: another module has checked its own right for this paper.
+export function nextNumber(g, prefix, requestKey, authorised = false) {
   ensureSeries(g.deps.db, {
     companyId: g.s.c,
     series: prefix,
@@ -65,7 +66,7 @@ export function nextNumber(g, prefix, requestKey) {
   return issueNumber(g.deps.db, {
     companyId: g.s.c,
     projectId: g.projectId,
-    actor: g.actor,
+    actor: authorised ? undefined : g.actor,
     series: prefix,
     requestKey,
     at: new Date(instant(g.deps)),

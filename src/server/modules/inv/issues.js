@@ -235,7 +235,7 @@ function weigh(g, kind, lines) {
 }
 // The quantity a line may take now: what was kept aside for its requisition, or
 // the stock that nobody else has reserved.
-function fits(g, l, earlier = 0) {
+export function fits(g, l, earlier = 0) {
   const { s } = g;
   if (l.req) {
     const kept =
@@ -402,7 +402,7 @@ const projectOfStore = (deps, actor, b) => {
   check(place, 422, "Choose a store");
   return place.project_id;
 };
-const siteStore = (s, place) =>
+export const siteStore = (s, place) =>
   place.site_store_id ??
   s.one(
     "SELECT id FROM proj_stores WHERE company_id=? AND project_id=? AND deleted_at IS NULL ORDER BY id",
@@ -478,13 +478,15 @@ export function createIssue(deps, actor, b, key) {
   });
 }
 // The stock leaves. Everything is asked again: a free issue may have waited.
-function handOut(g, id, at, mobile) {
+// `resource`: the budget head of a slip of another module (safetyIssue.js).
+export function handOut(g, id, at, mobile, resource = null) {
   const { s, deps, actor } = g,
     slip = s.find("inv_issue_slips", id),
     subcon = slip.kind === "SUBCON",
-    photos = photosOf(g, id);
+    photos = slip.purpose ? [] : photosOf(g, id);
   check(
-    !subcon || photos.some((p) => p.purpose === "HANDOVER"),
+    // Of PPE each worker confirms the own pieces.
+    !subcon || slip.purpose || photos.some((p) => p.purpose === "HANDOVER"),
     422,
     "Add a photo of the handover",
   );
@@ -535,10 +537,11 @@ function handOut(g, id, at, mobile) {
       },
       l,
     );
-    moves.push(
+    // Without a cost code the cost stays where the receipt brought it.
+    if (l.cost_code) moves.push(
       ...costMoves(
         s,
-        { ...l, resource: item.name },
+        { ...l, resource: resource ?? item.name },
         done.uses,
         l.quantity_milli,
         done.valuePaise,
@@ -574,6 +577,7 @@ function handOut(g, id, at, mobile) {
     docNo: slip.reference,
     docId: id,
     kind: slip.kind,
+    purpose: slip.purpose,
     plantId: slip.plant_id,
     machineId: slip.machine_id,
     amountPaise: total,

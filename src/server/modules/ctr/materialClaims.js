@@ -52,8 +52,32 @@ export function claimsForStores(p, actor, d) {
   }
 }
 on("inv.reconciliation.approved", claimsForStores);
+// Another module that gives material on a work order and says what comes back.
+const others = [];
+export const registerRecovery = (read) => others.push(read);
 export function storesAdjustments(g, reserved, add) {
   const { s, o } = g;
+  // { id, name, source, slipId, lineId, cost, wbsCode, costCode, resource }
+  for (const x of others.flatMap((read) => read(g))) {
+    if (reserved.has(x.id) || !(x.cost > 0)) continue;
+    add("MATERIAL", x.name, x.cost, x.source, {
+      sourceId: x.id,
+      claim: true,
+      slipId: x.slipId,
+      lineId: x.lineId,
+      cost: x.cost,
+      proof: [
+        {
+          // The credit goes where the issue put its cost: its cost code at its WBS.
+          costCode: x.costCode,
+          place: x.wbsCode,
+          resource: x.resource,
+          cost: x.cost,
+          name: x.source,
+        },
+      ],
+    });
+  }
   for (const l of s.all(
     `SELECT c.*,i.item_id,i.wbs_code,i.unit,i.rate_paise,h.id slipId,h.acknowledged_at,k.acknowledged_at assigned FROM ctr_material_claims c JOIN inv_issues i ON i.id=c.issue_line_id JOIN inv_issue_slips h ON h.id=i.slip_id LEFT JOIN ctr_material_links k ON k.slip_id=h.id AND k.deleted_at IS NULL WHERE c.company_id=? AND c.work_order_id=? AND c.deleted_at IS NULL AND c.kind='MRC' AND c.amount_paise>0 ORDER BY c.source_ref,c.id`,
     s.c,

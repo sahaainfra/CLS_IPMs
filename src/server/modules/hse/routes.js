@@ -15,6 +15,8 @@ import { routes as talks } from "./talks.js";
 import { routes as violations } from "./violations.js";
 import { routes as register } from "./workerRegister.js";
 import { routes as workers } from "./workers.js";
+import { routes as ppe } from "./ppe.js";
+import { routes as kits } from "./ppeKits.js";
 export const hseRoutes = [
   ...settings,
   ...risk,
@@ -31,4 +33,6 @@ export const hseRoutes = [
   ...violations,
   ...incidents,
   ...client,
+  ...kits,
+  ...ppe,
 ];

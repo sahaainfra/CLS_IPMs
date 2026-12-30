@@ -58,6 +58,7 @@ import {
   placeKey,
   refuse,
 } from "./service.js";
+import { ppeMissing } from "./ppeKits.js";
 import { workerFaults, workersOf } from "./workers.js";
 export const permits = "hse_permits",
   extensions = "hse_permit_extensions";
@@ -345,7 +346,9 @@ const isolationsOf = (list) =>
 // any worker is refused.
 function crewNow(g, row, type) {
   const named = crewOf(g, row.id),
-    faults = workerFaults(g, named, type, indiaDay(row.valid_to)),
+    papers = workerFaults(g, named, type, indiaDay(row.valid_to)),
+    ppe = ppeMissing(g, type, named),
+    faults = new Map(named.map((w) => [w.id, [...papers.get(w.id), ...ppe.get(w.id)]])),
     out = named.filter((w) => faults.get(w.id).length);
   if (out.length === named.length)
     refuse(

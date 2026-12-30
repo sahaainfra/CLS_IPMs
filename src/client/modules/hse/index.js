@@ -1,7 +1,8 @@
 // The pages of Safety. Each prompt adds its pages under its own line, and sets
 // their paths to true in src/shared/hsePages.js.
 import { lazy } from "react";
-import { hseFlag, settingsEdit, settingsPath, workerFlag, workerView } from "../../../shared/hse.js";
+import { ppeIssuePath, ppeIssueRight, ppeRegisterPath } from "../../../shared/hsePpe.js";
+import { hseFlag, ppeFlag, settingsEdit, settingsPath, workerFlag, workerView } from "../../../shared/hse.js";
 import { gatePath, inductionPath, labourPath, labourView, talksPath, workersPath } from "../../../shared/hseWorkers.js";
 /** @type {{path:string,label:string,permission:string,flag:string,icon:string,Page:any}[]} */
 export const hseModulePages = [
@@ -59,6 +60,22 @@ export const hseModulePages = [
     Page: lazy(() => import("./LabourDocuments")),
   },
   // ERP-120
+  {
+    path: ppeIssuePath,
+    label: "Issue PPE",
+    permission: ppeIssueRight,
+    flag: ppeFlag,
+    icon: "site",
+    Page: lazy(() => import("./PpeIssue")),
+  },
+  {
+    path: ppeRegisterPath,
+    label: "PPE register",
+    permission: workerView,
+    flag: ppeFlag,
+    icon: "site",
+    Page: lazy(() => import("./PpeRegister")),
+  },
   // ERP-121
   // ERP-122
   // ERP-123

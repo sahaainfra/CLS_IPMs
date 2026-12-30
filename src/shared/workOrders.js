@@ -1,3 +1,4 @@
+import { ppeTerms } from "./hsePpe.js";
 export const orderFlag = "ff.ctr.p1706",
   orderPath = "/ctr/work-orders",
   createOrderRight = "ctr.workorder.create";
@@ -21,8 +22,11 @@ export const termLabels = {
   defectsMonths: "Defects period (months)",
   clauses: "Standard clauses",
   penalties: "Safety penalties",
+  ppeIssue: "PPE of the workers",
 };
 export const termText = (k, v) =>
-  k.endsWith("Bp")
+  k === "ppeIssue"
+    ? (ppeTerms[v] ?? "—")
+    : k.endsWith("Bp")
     ? (v % 100 ? (v / 100).toFixed(2) : v / 100) + " %"
     : String(v || "—");
