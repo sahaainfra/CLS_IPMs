@@ -214,3 +214,19 @@
 .askForm .siteWarn {
   padding-inline: 10px;
 }
+/* The tick that also sends the cleared concrete to the plant. */
+.frame .askForm .askPlant {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-height: 44px;
+  margin: 0;
+  padding: 6px;
+}
+.frame.frame .askPlant > input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  min-height: 0;
+  margin: 2px 0 0;
+}

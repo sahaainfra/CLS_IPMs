@@ -26,7 +26,7 @@ import { requestLink } from "./requests.js";
 import { placeKey } from "./service.js";
 const on = (g) =>
   isEnabled(g.deps.db, requestFlag, g.deps.config.mode, g.actor.companyId);
-export const dropClearance = registerClearanceSource((g, { item, lines }) => {
+export function elementClearance(g, { item, lines }) {
   if (!lines.length || !on(g)) return new Map();
   const steps = pointsAt(g, {
       location: item.location,
@@ -69,8 +69,11 @@ export const dropClearance = registerClearanceSource((g, { item, lines }) => {
       ];
     }),
   );
-});
-const word = "Waiting for RFI";
+}
+export const dropClearance = registerClearanceSource(elementClearance);
+const word = "Waiting for RFI",
+  poured = "Waiting for the pour";
+const cubic = (unit) => /^(m3|m³|cum|cu\.?m)$/i.test(unit ?? "");
 // A row waits for every hold point of its WBS code and place that is not cleared: the
 // row does not say which step it is about, so nothing is guessed in its favour.
 registerWorkHold((g, rows) => {
@@ -84,17 +87,28 @@ registerWorkHold((g, rows) => {
       JSON.stringify(cardKinds),
       JSON.stringify([...new Set(rows.map((r) => r.wbsCode))]),
     ),
+    // The concrete of a place counts once its pour card says that it is poured.
+    pours = g.s
+      .all(
+        "SELECT id,reference,location,wbs_code,activity_id FROM qa_pour_cards WHERE company_id=? AND project_id=? AND state<>'POURED' AND wbs_code IN (SELECT value FROM json_each(?)) AND deleted_at IS NULL ORDER BY planned_at",
+        g.s.c,
+        g.projectId,
+        JSON.stringify([...new Set(rows.map((r) => r.wbsCode))]),
+      )
+      .map((c) => ({ ...c, location_key: placeKey(c.location) })),
     out = new Map();
-  if (!points.length) return out;
+  if (!points.length && !pours.length) return out;
   for (const r of rows) {
     // "Lakeview · Tower B, slab 14": a sheet may put the site before the place.
     const key = placeKey(r.location ?? ""),
-      p = points.find(
-        (x) =>
-          x.wbs_code === r.wbsCode &&
-          (key === x.location_key || key.endsWith(" " + x.location_key)) &&
-          (!x.activity_id || !r.activityId || x.activity_id === r.activityId),
-      );
+      here = (x) =>
+        x.wbs_code === r.wbsCode &&
+        (key === x.location_key || key.endsWith(" " + x.location_key)) &&
+        (!x.activity_id || !r.activityId || x.activity_id === r.activityId),
+      p = points.find(here),
+      card = !p && cubic(r.unit) && pours.find(here);
+    if (card)
+      out.set(r.id, { word: poured, reason: card.reference, reference: null, requestId: null });
     if (p)
       out.set(r.id, {
         word,

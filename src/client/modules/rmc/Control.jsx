@@ -1,13 +1,41 @@
+import { Lock as LockIcon } from "lucide-react";
+import { cardsPath } from "../../../shared/qa";
 import { DeskTabs } from "../../platform/workdesk/DeskParts";
 import { Toolbar } from "../../platform/workdesk/PageHeader";
 import { useState } from "react";
 import { materials } from "../../../shared/rmcPages";
 import { useServerData } from "../../platform/shell/useNavigation";
 import { MachineBadge } from "../../platform/design/MachineBadge";
+import { displayError } from "../../../shared/words/serverWording";
 import { WorkRow } from "../../platform/workdesk/WorkList";
 import { Board } from "./Delivery";
 import { Facts, State, Output, fmt, url, write } from "./Tools";
 
+// No concrete before the OK: why the request is locked, and its pour card.
+function Lock({ ctx, row }) {
+  const { t, go, actor, hasPath } = ctx,
+    { stop, cardId, reference, word } = row.lock;
+  if (!stop && !cardId) return null;
+  return (
+    <div className="rmcLock" data-lock={stop ? "" : undefined}>
+      {stop ? (
+        <>
+          <LockIcon size={14} aria-hidden="true" />{" "}
+          {displayError({ message: stop }, actor.language)}
+        </>
+      ) : (
+        <small>
+          {t("Pour card")} {reference} · {t(word)}
+        </small>
+      )}
+      {cardId && hasPath(cardsPath) && (
+        <button onClick={() => go(cardsPath, "All", cardId, row.projectId)}>
+          {t("Pour card")} {reference}
+        </button>
+      )}
+    </div>
+  );
+}
 function Plan({ ctx, row, plan }) {
   const { t, go, refresh } = ctx;
   const [ids, pick] = useState(
@@ -84,6 +112,7 @@ function Plan({ ctx, row, plan }) {
           {fmt(plan.output / 1000)} {t("m³/h")} · {row.day} {row.time}
         </small>
       </div>
+      <Lock {...{ ctx, row }} />
       <div className="chips">
         <button
           onClick={() => go("/rmc/requisitions", "All", row.id, row.projectId)}
@@ -102,7 +131,7 @@ function Plan({ ctx, row, plan }) {
             </label>
             <button
               className="primary"
-              disabled={busy}
+              disabled={busy || !!row.lock.stop}
               onClick={() => act("schedule")}
             >
               {t("Release to batching")}
@@ -110,6 +139,7 @@ function Plan({ ctx, row, plan }) {
           </>
         )}
         {row.make &&
+          !row.lock.stop &&
           ["SCHEDULED", "IN_PROGRESS"].includes(row.productionState) &&
           ["batches", "delivery-tickets"].map((k) => (
             <button
@@ -269,7 +299,7 @@ export default function Control({ ctx }) {
                   title: r.title,
                   meta: r.meta,
                   date: r.projectId,
-                  label: t(r.state),
+                  label: t(r.lock.stop ? "Locked" : r.state),
                   status: r.state === "Approved" ? "Done" : "Progress",
                 }}
                 onClick={() => {

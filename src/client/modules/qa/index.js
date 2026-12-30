@@ -2,9 +2,13 @@
 // their paths to true in src/shared/qaPages.js.
 import { lazy } from "react";
 import {
-  checklistFlag,
+  cardsPath,
+  cardView,
+  holdsPath,
+  pourFlag,
   inspectCreate,
   inspectFlag,
+  checklistFlag,
   qaFlag,
   requestCreate,
   requestFlag,
@@ -55,6 +59,22 @@ export const qaModulePages = [
     Page: lazy(() => import("./Inspect")),
   },
   // ERP-105
+  {
+    path: cardsPath,
+    label: "Hold points and pour cards",
+    permission: cardView,
+    flag: pourFlag,
+    icon: "work",
+    Page: lazy(() => import("./PourCards")),
+  },
+  {
+    path: holdsPath,
+    label: "Hold points",
+    permission: cardView,
+    flag: pourFlag,
+    icon: "work",
+    Page: lazy(() => import("./HoldPoints")),
+  },
   // ERP-106
   // ERP-107
   // ERP-108

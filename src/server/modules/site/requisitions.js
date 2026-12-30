@@ -329,7 +329,7 @@ export function getProposal(deps, { actor, params, query: q = {} }) {
     // The other materials that the budget has for this work, to add with a tap.
     materials: budgeted(g, item),
     concrete: {
-      canAsk: !!concreteDesk(),
+      canAsk: !!concreteDesk() && (concreteDesk().may?.(g) ?? true),
       rows: concrete.map((l) => ({
         key: l.key,
         elementCode: l.elementCode,

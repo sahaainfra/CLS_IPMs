@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { files } from "../core/files/service.js";
+import { pourGate } from "../core/pourGate.js";
 import { check, valid } from "../eng/validators.js";
 import { instant } from "../updates/store.js";
 import { field } from "../plant/entries.js";
@@ -151,6 +152,30 @@ export function makeTicket(g, b) {
   s.save("rmc_pours", { production_state: "IN_PROGRESS" }, r);
   return submit(g, id);
 }
+// A load outside the slump that was asked for, or too late from the plant, is not
+// received: it goes back with a reason and a photo.
+function fit(g, r, b, at) {
+  const pour = r.pour_id && g.s.find("rmc_pours", r.pour_id);
+  if (!pour) return;
+  const { least, most, minutes: longest } = pourGate.limits(g, pour),
+    slump = amount(b, "slump", true),
+    made = g.s.one(
+      "SELECT min(event_at) at FROM rmc_ticket_events WHERE company_id=? AND ticket_id=? AND kind='DISPATCHED' AND deleted_at IS NULL",
+      g.s.c,
+      r.id,
+    ).at ?? r.departed_at,
+    taken = minutes(made, r.unload_start ?? at);
+  check(
+    least === null || (slump >= least && slump <= most),
+    422,
+    `The slump is outside ${least / 1000} to ${most / 1000} mm. Reject this load`,
+  );
+  check(
+    !longest || taken <= longest,
+    422,
+    `${taken} minutes from the plant, ${longest} are allowed. Reject this load`,
+  );
+}
 function receipt(g, r, b, reject) {
   const { actor: a, deps } = g;
   if (reject) field(valid(b.reason), "reason", "Give a reason for rejection");
@@ -283,6 +308,7 @@ export function event(g, id, b, kind) {
     );
   } else if (kind !== "BACK") {
     check(r.departed_at, 409, "Record departure first");
+    if (kind === "RECEIVED") fit(g, r, b, at);
     if (!r.arrived_at) step("ARRIVED");
     if (kind === "RECEIVED" && !r.unload_start) step("UNLOAD_START");
     if (!r.unload_end && (kind === "RECEIVED" || r.unload_start))
@@ -295,6 +321,7 @@ export function event(g, id, b, kind) {
   }
   step(kind);
   s.save("rmc_tickets", changes, r);
+  if (kind === "REJECTED") pourGate.refused(g, s.find("rmc_tickets", id));
   if (kind === "RECEIVED" && r.pour_id) {
     const pour = recordFor(g, "rmc_pours", r.pour_id);
     const total = s.one(

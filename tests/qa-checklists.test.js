@@ -21,7 +21,8 @@ import {
 } from "../src/server/modules/qa/checklists.js";
 import { saveAnswers, startInspection } from "../src/server/modules/qa/inspections.js";
 import { createItp, planPoints, saveChecklist } from "../src/server/modules/qa/itps.js";
-import { checkCard, checksFor, getCard, raiseCard } from "../src/server/modules/qa/pourCards.js";
+import { checkCard, checksFor, raiseCard } from "../src/server/modules/qa/pourCards.js";
+import { getCard } from "../src/server/modules/qa/pourPages.js";
 import { putSettings } from "../src/server/modules/qa/options.js";
 import { raiseRequest } from "../src/server/modules/qa/requests.js";
 import { putPlan } from "../src/server/modules/qa/testPlans.js";

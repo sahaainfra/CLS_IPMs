@@ -3,6 +3,7 @@
 // and a laboratory test. All of it is invented, and all of it goes through the
 // services. The quality budget is the scenario in qaBudget.js, because its lines
 // and costs would change the budget pages.
+import { seedPourLoads } from "./pourLoads.js";
 import { withCtr } from "../../src/server/modules/ctr/index.js";
 import { withQa } from "../../src/server/modules/qa/index.js";
 import {
@@ -391,10 +392,10 @@ export function seedQaRows(db, config) {
         at(released);
         call(releaseCard, manager, { version: version("qa_pour_cards", id) }, { id }, "demo-card-release-" + id);
       },
-      cubes = (pourCardId, projectId, login, times) =>
-        times.forEach((time) => {
+      cubes = (pourCardId, projectId, login, times, tickets = []) =>
+        times.forEach((time, n) => {
           at(time);
-          call(castCubes, login, { projectId, pourCardId, castAt: india(time) }, undefined, "demo-cube-" + time);
+          call(castCubes, login, { projectId, pourCardId, ticketId: tickets[n], castAt: india(time) }, undefined, "demo-cube-" + time);
         });
     // Lakeview
     judge(rfi("134", "raju.b", "2026-12-09 08:30", "2026-12-09 13:00", slab13[1], {
@@ -630,7 +631,9 @@ export function seedQaRows(db, config) {
     release(cap7card, "gopal.k", "2026-12-17 15:20", "rajesh.v", "2026-12-17 17:55", "venkat.s", "2026-12-17 18:30");
     at("2026-12-18 05:35");
     call(startPour, "gopal.k", { at: india("2026-12-18 05:30") }, { id: cap7card });
-    cubes(cap7card, bridge, "yusuf.m", ["06:20", "08:00", "09:40"].map((x) => "2026-12-18 " + x));
+    // The loads that came since then, and the cubes of three of them.
+    const loads = seedPourLoads(s, requisition(bridge, "PC-P7"), (name) => d.photo("gopal.k", bridge, "load-" + name, "2026-12-18 05:55"));
+    cubes(cap7card, bridge, "yusuf.m", ["06:20", "08:00", "09:40"].map((x) => "2026-12-18 " + x), [loads[1], loads[8], loads[15]]);
     lineChanges.shutterOil();
     // The one that waits this morning.
     rfi("144", "raju.b", "2026-12-18 08:40", "2026-12-18 12:00", level12[1], {

@@ -12,7 +12,7 @@ const events = {
   // cleared. final: nothing of this attempt is open any more.
   "rfi.decided": [...doc, "result", "pointType", "holdLifted", "ncrId", "elements", "cleared", "final"],
   "pourcard.released": [...doc, "requisitionId"],
-  "pourcard.poured": [...doc, "volumeMilli", "cubeSets"],
+  "pourcard.poured": [...doc, "volumeMilli", "ticketsReceived", "ticketsRejected", "cubeSets"],
 };
 for (const [name, fields] of Object.entries(events))
   defineEvent("qa." + name, { module: "qa", fields });
@@ -25,7 +25,7 @@ for (const name of ["raised", "rectified", "concession_approved", "closed"])
 //   ncr_backcharge            a memo that names the debit note. The recovery
 //                             itself posts once, through Subcontracts.
 //   plant_concrete_rejection  a load refused at the pour: from the project to the
-//                             loss of the plant (ERP-105 posts it)
+//                             loss of the plant, at the cost of its batch
 //   testing_accrual           a laboratory test that is done and not billed; the
 //                             bill takes it back with a negative one (Step 23)
 //   supplier_rejection        a memo for a debit note to the supplier

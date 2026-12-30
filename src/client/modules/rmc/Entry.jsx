@@ -37,7 +37,10 @@ export function Entry({ ctx, row, cancel }) {
     plants = options(c.plants),
     sites = options(c.sites),
     mixes = options(c.mixes),
-    pours = options(c.pours);
+    pours = options(c.pours),
+    // The cards of the same grade that wait for their request.
+    grade = mixes.find((m) => m.id === body.mixId)?.grade,
+    cards = options(c.cards).filter((m) => m.grade === grade);
   const pour = pours.find((r) => r.id === body.pourId),
     machine = pour?.machines.find((m) => m.id === body.equipmentId);
   const preview = useSiteData(
@@ -57,6 +60,7 @@ export function Entry({ ctx, row, cancel }) {
       ...(k === "projectId"
         ? { mixId: "", siteId: "", plantId: "", pourId: "" }
         : {}),
+      ...(["mixId", "projectId"].includes(k) ? { pourCardId: "" } : {}),
       ...(["pourId", "projectId"].includes(k)
         ? { equipmentId: "", batchId: "" }
         : {}),
@@ -220,6 +224,10 @@ export function Entry({ ctx, row, cancel }) {
         {!["plants", "mix-designs"].includes(key) &&
           input("day", site ? "Pour date" : "Date", "date")}
         {site && input("time", "Pour time", "time")}
+        {site &&
+          !row?.lock?.cardId &&
+          cards.length > 0 &&
+          select("pourCardId", "Pour card", cards)}
         {["batches", "delivery-tickets", "requisitions"].includes(key) &&
           input("quantity", "Quantity (m³)")}
         {site && (

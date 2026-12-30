@@ -99,7 +99,7 @@ export function pool(d, a, q, holds = false, editing = null) {
       : workHolds(
           g,
           s.all(
-            `SELECT l.id,l.wbs_code wbsCode,l.activity_id activityId,l.location FROM ctr_measurement_lines l JOIN ctr_measurements m ON m.id=l.measurement_id
+            `SELECT l.id,l.wbs_code wbsCode,l.activity_id activityId,l.location,l.unit FROM ctr_measurement_lines l JOIN ctr_measurements m ON m.id=l.measurement_id
              WHERE m.company_id=? AND m.project_id=? AND m.state IN ('APPROVED','BILLED') AND l.wbs_code IS NOT NULL AND m.deleted_at IS NULL AND l.deleted_at IS NULL`,
             s.c,
             projectId,

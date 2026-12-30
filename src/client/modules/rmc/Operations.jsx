@@ -12,6 +12,7 @@ import { useSiteData } from "./site";
 import { ApprovalProtocol } from "../../platform/workdesk/ApprovalProtocol";
 import { WorkRow } from "../../platform/workdesk/WorkList";
 import { rmcText } from "./labels";
+import { displayError } from "../../../shared/words/serverWording";
 import Register from "./Register";
 import Control from "./Control";
 import { Entry, addTitle } from "./Entry";
@@ -33,6 +34,7 @@ function Detail({ ctx, row }) {
         projectId: row.projectId,
         version: row.version,
       });
+      if (action === "discard") open("");
       refresh();
     } catch (e) {
       fail(e.message);
@@ -58,7 +60,13 @@ function Detail({ ctx, row }) {
           <button className="primary" onClick={() => act("submit")}>
             {t("Submit for approval")}
           </button>
+          {key === "requisitions" && !row.approval && (
+            <button onClick={() => act("discard")}>{t("Give up the draft")}</button>
+          )}
         </div>
+      )}
+      {key === "requisitions" && row.lock.stop && ["DRAFT", "SUBMITTED", "APPROVED"].includes(row.approval ?? "DRAFT") && (
+        <small>{displayError({ message: row.lock.stop }, actor.language)}</small>
       )}
       {["production", "requisitions"].includes(key) &&
         row.approval === "APPROVED" &&

@@ -434,7 +434,7 @@ function detail(g, item) {
     order =
       item.work_order_id && g.s.find("ctr_work_orders", item.work_order_id),
     sheet = g.s.one(
-      `SELECT h.reference,h.state,r.day,r.quantity_milli,r.id,r.wbs_code wbsCode,r.activity_id activityId,r.location FROM site_daily_measures r JOIN site_daily_measure_sheets h ON h.id=r.sheet_id AND h.deleted_at IS NULL
+      `SELECT h.reference,h.state,r.day,r.quantity_milli,r.id,r.wbs_code wbsCode,r.activity_id activityId,r.location,r.unit FROM site_daily_measures r JOIN site_daily_measure_sheets h ON h.id=r.sheet_id AND h.deleted_at IS NULL
        WHERE r.company_id=? AND r.work_item_id=? AND r.deleted_at IS NULL ORDER BY r.day DESC LIMIT 1`,
       g.s.c,
       item.id,

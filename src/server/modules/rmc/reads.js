@@ -22,6 +22,7 @@ import {
   recipe,
   recordFor,
 } from "./operations.js";
+import { pourGate } from "../core/pourGate.js";
 import { fleet } from "./plan.js";
 import { lane, lanes, trips } from "./delivery.js";
 const fmt = (n) => n.toLocaleString("en-IN", { maximumFractionDigits: 3 });
@@ -65,6 +66,9 @@ function choices(g, plants) {
       g.projects.map((p) => [p.code, tolerance(s, p.code)]),
     );
   if (key === "requisitions") {
+    result.cards = permission(g, "rmc.requisition.create").flatMap((code) =>
+      pourGate.cards(g, code).map((c) => ({ ...c, projectId: code })),
+    );
     result.sites = rows(g, "proj_sites").map((r) => option(r, r.name));
     result.mixes = approvedRows(g, "mix-designs").map((r) => ({
       ...option(r, r.grade + " · " + r.number),
@@ -204,8 +208,13 @@ function pour(g, r) {
           .protocol(g.actor, { docType: card.docType, docId: r.id })
           .steps.filter((st) => st.state !== "SKIPPED")
       : [];
+  const waits = ["PENDING", "SCHEDULED", "IN_PROGRESS"].includes(r.production_state),
+    lock = waits
+      ? pourGate.gate(g, r, { started: r.production_state !== "PENDING" })
+      : { stop: null };
   return {
     ...card,
+    lock,
     title: r.title,
     meta: [r.source_code, volume(r), r.placement, r.day, time]
       .filter(Boolean)

@@ -97,6 +97,8 @@ export function DeskItem({ actor, d, phone, go, refresh, t }) {
         ? "The server holds another version. Pick the one to keep."
         : answer.queued
           ? "Saved on this phone. It goes when there is signal."
+          : answer.result?.concrete?.length
+            ? "The concrete request is a draft at the batching plant. Add the time and send it there."
           : answer.result?.measuredNow?.written
             ? "Written in the daily measurement too"
             : (answer.result?.measuredNow?.reason ?? ""),

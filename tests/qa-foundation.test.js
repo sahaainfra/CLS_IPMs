@@ -16,7 +16,8 @@ import { qualityBudget } from "../src/server/modules/qa/budget.js";
 import { inspectionPurposes, planPoints } from "../src/server/modules/qa/itps.js";
 import { decideClosure, ncrPage, openNcr, planRepair, rectify, sendClosure } from "../src/server/modules/qa/ncrWork.js";
 import { optionOf, putSettings } from "../src/server/modules/qa/options.js";
-import { cardPage, checkCard, checksFor, holdsOf, holdWords, pourStop, raiseCard, releaseCard, sendCard } from "../src/server/modules/qa/pourCards.js";
+import { cardPage, checkCard, checksFor, holdsOf, holdWords, raiseCard, releaseCard, sendCard } from "../src/server/modules/qa/pourCards.js";
+import { pourStop } from "../src/server/modules/qa/pourPlant.js";
 import { decide, witness } from "../src/server/modules/qa/inspect.js";
 import { raiseRequest } from "../src/server/modules/qa/requests.js";
 import { requestDraft } from "../src/server/modules/qa/requestForm.js";
@@ -185,14 +186,14 @@ test("numbers have four digits, count for the company and never change", () => {
 });
 
 test("the options: first values, a value of a project, and who may change them", async () => {
-  assert.equal(qaOptions.length, 24);
+  assert.equal(qaOptions.length, 25);
   for (const o of qaOptions) assert.ok(fits(o, o.standard), o.key);
   const at = (project, name) => optionOf(scope(project).s, project, name);
   assert.deepEqual([at(lake, "qa.opt.consultant_witness"), at(bridge, "qa.opt.consultant_witness")], [false, true]);
   assert.deepEqual([at(lake, "qa.opt.rfi_min_photos"), at(lake, "qa.cube_ages"), at(lake, "qa.opt.ncr_on_reject")], [{ raise: 2, decide: 3 }, [7, 28], "ASK"]);
   const pm = await as("ramesh.p"), se = await as("kiran.j"),
     settings = await pm("qa/settings?projectId=" + lake);
-  assert.equal(settings.options.length, 24);
+  assert.equal(settings.options.length, 25);
   assert.deepEqual(settings.always.map((x) => x.key), ["pour", "plant", "bill", "drawing", "protocol"]);
   assert.deepEqual(settings.hold.projects, [{ projectId: lake, on: true, canChange: true }]);
   assert.equal(settings.canChangeCompany, false);
@@ -437,7 +438,7 @@ test("the client's witness holds the point until the signature, or the word of t
 test("a pour card waits for its points at every step, and the plant asks it", () => {
   const pour = card("PC-0053"), order = one("SELECT * FROM rmc_pours WHERE id=?", pour.rmc_requisition_id), g = scope(lake),
     held = "Pour card PC-0053 is held: Shuttering RFI-0144, Sunitha K";
-  assert.equal(pourStop(g, order), held);
+  assert.equal(pourStop(g, order), "Pour card PC-0053 is not released: Shuttering RFI-0144 waiting with Sunitha K");
   fails(() => call(sendCard, "kiran.j", {}, { id: pour.id }), 409, held);
   inside(() => {
     const id = request("RFI-0144").id;
@@ -468,7 +469,7 @@ test("a pour card waits for its points at every step, and the plant asks it", ()
     assert.equal(pourStop(g, order), null);
     // Also after the permission: a point that is open again locks the plant.
     db.prepare("UPDATE qa_planned_points SET state='REQUESTED' WHERE id=?").run(steps);
-    assert.equal(pourStop(g, order), "Pour card PC-0053 is held: Shuttering RFI-0144");
+    assert.equal(pourStop(g, order), "Pour card PC-0053 is not released: Shuttering RFI-0144");
   });
   assert.equal(pourStop(g, { ...order, id: "none" }), "Make the pour card first");
   assert.equal(pourStop(g, { ...order, id: "none", grade: "pcc m10" }), null);
@@ -609,7 +610,7 @@ test("my day and my work say what waits today", () => {
   const day = (who, project) => Object.fromEntries(myDay(deps, actor(who), project).sections.filter((x) => x.code.startsWith("qa")).map((x) => [x.title, x.rows.map((r) => [r.title, r.detail, r.link])]));
   const lakeDay = day("sunitha.k", lake)["Inspections today"];
   assert.deepEqual(lakeDay[0], ["RFI-0144 · Columns C1 to C24, level 12 shuttering and cover", "Asked for · 12:00 · Urgent · Sunitha K", "/qa/inspection-requests?id=" + request("RFI-0144").id + "&project=" + lake]);
-  assert.deepEqual(day("rajesh.v", bridge)["Pours today"], [["PC-0047 · Pile cap P7", "Pouring · 05:30 · M35", null]]);
+  assert.deepEqual(day("rajesh.v", bridge)["Pours today"], [["PC-0047 · Pile cap P7", "Pouring · 05:30 · M35", "/qa/pour-cards?id=" + card("PC-0047").id + "&project=" + bridge]]);
   const before = clock();
   now("2026-12-21T05:00:00Z");
   try {

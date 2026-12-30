@@ -5,7 +5,7 @@ export const linesAt = (g, pointIds) =>
   Map.groupBy(
     pointIds.length
       ? g.s.all(
-          `SELECT l.point_id,l.element,l.state,l.decided_at,r.id,r.reference,r.state request_state,r.requested_for,coalesce(d.drawing_refs_json,r.drawing_refs_json) drawing_refs_json FROM qa_request_lines l
+          `SELECT l.id line_id,l.point_id,l.element,l.state,l.decided_at,r.id,r.reference,r.state request_state,r.requested_for,coalesce(d.drawing_refs_json,r.drawing_refs_json) drawing_refs_json FROM qa_request_lines l
            JOIN qa_inspection_requests r ON r.id=l.request_id LEFT JOIN qa_request_decisions d ON d.id=l.decision_id
            WHERE l.company_id=? AND l.point_id IN (SELECT value FROM json_each(?)) AND l.state<>'RETAKEN' AND l.deleted_at IS NULL ORDER BY r.issued_at DESC,r.reference DESC`,
           g.s.c,

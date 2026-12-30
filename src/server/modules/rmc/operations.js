@@ -5,11 +5,12 @@ import { can } from "../../platform/authz/index.js";
 import { workflow } from "../../platform/workflow/service.js";
 import { defineEvent, emit } from "../../platform/events/index.js";
 import { pageFor, materials } from "../../../shared/rmcPages.js";
-import { store } from "../updates/store.js";
+import { instant, store } from "../updates/store.js";
 import { date } from "../hr/validators.js";
 import { check, valid } from "../eng/validators.js";
 import { field } from "../plant/entries.js";
 import { isEnabled } from "../core/flags.js";
+import { pourGate } from "../core/pourGate.js";
 import { ensureSeries, issueNumber } from "../core/numbering/service.js";
 import { context, homeEnabled } from "./scope.js";
 
@@ -193,6 +194,9 @@ export function released(g, id) {
     409,
     "Choose a released request",
   );
+  // An inspection that was opened again locks what was released before.
+  const { stop } = pourGate.gate(g, r, { started: true });
+  check(!stop, 409, stop);
   return r;
 }
 export function numberFor({ actor, s, p, deps }, series, id) {
@@ -219,6 +223,13 @@ export function submit(g, id) {
   const flow = workflow(deps),
     w = instance(s, r, docType);
   if (key === "batches") released(g, r.pour_id);
+  // The draft of the work desk has only its elements at first.
+  check(
+    key !== "requisitions" ||
+      (r.plant_id && r.mix_id && r.site_id && r.placement && r.pour_time),
+    422,
+    "Choose the plant, the mix, the place and the time first",
+  );
   check(!w || w.status === "RETURNED", 409, "Already submitted");
   if (w) flow.transition(actor, w.id, "resubmit", {}, randomUUID());
   else
@@ -233,6 +244,18 @@ export function submit(g, id) {
       },
       randomUUID(),
     );
+  return { id };
+}
+// The elements of a draft that is given up may be asked for again.
+export function discard(g, id) {
+  const { s, key } = g,
+    [table, type] = documents[key],
+    r = recordFor(g, table, id),
+    w = instance(s, r, type);
+  check(r.created_by === s.me, 403, "Only the maker can edit");
+  check(!w, 409, "Already submitted");
+  pourGate.unlink(g, r);
+  s.save(table, { deleted_at: instant(g.deps) }, r);
   return { id };
 }
 export function amount(b, k, zero = false, scale = 1000) {
@@ -355,6 +378,13 @@ function parse(g, b, id) {
     approval: "DRAFT",
   };
 }
+// A request of the work desk is for its elements: their grade and their quantity stay.
+const sameNeed = (old, now) =>
+  check(
+    old.grade === now.grade && old.quantity_milli === now.quantity_milli,
+    422,
+    "The grade and the quantity come from the elements",
+  );
 export function save(g, b, id = randomUUID(), editing = false) {
   const { s, p, key } = g,
     [table, type, , series] = documents[key];
@@ -375,6 +405,8 @@ export function save(g, b, id = randomUUID(), editing = false) {
     if (key !== "mix-designs")
       Object.assign(fields, { source_code: fields.number, owner_id: s.me });
   }
+  if (old?.source_work_item_id) sameNeed(old, fields);
   s.save(table, { project_id: p, ...fields }, old, id);
+  if (key === "requisitions" && b.pourCardId) pourGate.link(g, s.find(table, id), b.pourCardId);
   return b.submit === true ? submit(g, id) : { id };
 }

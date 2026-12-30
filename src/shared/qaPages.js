@@ -11,7 +11,8 @@ export const qaPages = {
   "/qa/inspection-requests/new": true,
   "/qa/inspection-requests/inspect": true,
   // ERP-105
-  "/qa/pour-cards": false,
+  "/qa/pour-cards": true,
+  "/qa/hold-points": true,
   // ERP-106
   "/qa/portal": false,
   "/qa/consultant": false,

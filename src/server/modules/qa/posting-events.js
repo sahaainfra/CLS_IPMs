@@ -32,11 +32,14 @@ definePostingEvent("qa.post.supplier_rejection", {
   label: "NCR charged to a supplier",
   memo: "The debit note to the supplier posts it once",
 });
-awaitPostingEvent("qa.post.plant_concrete_rejection", {
+definePostingEvent("qa.post.plant_concrete_rejection", {
   module,
   step,
   label: "Load of concrete refused at the pour",
-  act: "The concrete plant enters the refused load",
+  read: ({ row }) => ({
+    common: { reference: row.doc_no },
+    parts: [{ figure: "amount", amountPaise: row.amount_paise }],
+  }),
 });
 awaitPostingEvent("qa.post.testing_accrual", {
   module,

@@ -292,6 +292,8 @@ function Form({ actor, f, base, close, done, t }) {
     [needBy, due] = useState(f.needBy),
     [purpose, say] = useState(f.purpose),
     [off, leave] = useState([]),
+    // Concrete goes to the batching plant only when the person says so.
+    [plant, askPlant] = useState(false),
     [own, set] = useState(() =>
       f.norms.filter((n) => n.quantityMilli > 0).map(ownOf),
     ),
@@ -313,6 +315,8 @@ function Form({ actor, f, base, close, done, t }) {
         ? known.reduce((n, l) => n + l.gate.amountPaise, 0)
         : null,
     mix = f.concrete.rows,
+    clearMix = mix.filter((l) => l.cleared && l.restMilli > 0),
+    pour = f.concrete.canAsk && plant && !blocked ? clearMix : [],
     sumOf = (rows) => rows.reduce((n, l) => n + l.restMilli, 0);
   function submit(e) {
     e.preventDefault();
@@ -342,6 +346,10 @@ function Form({ actor, f, base, close, done, t }) {
             elements: lines.flatMap((l) => l.parts.map((p) => p.key)),
             // For the person, where the server has other quantities by then.
             seen: parts,
+          }),
+          ...(pour.length && {
+            concrete: pour.map((l) => l.key),
+            seenConcrete: pour.map((l) => l.elementCode),
           }),
           lines: typed.map((l) => ({
             wbsCode: l.wbsCode,
@@ -470,11 +478,33 @@ function Form({ actor, f, base, close, done, t }) {
               ],
             ]}
           />
-          <p className="siteNote">
-            {t(
-              "Concrete is not part of this request. It waits for the inspection of each element.",
-            )}
-          </p>
+          <ul className="siteChanges">
+            {mix.map((l) => (
+              <li key={l.key} data-mix={l.elementCode}>
+                <span>
+                  <b>{l.elementCode}</b> {l.grade} · {quantity(l.restMilli, l.unit)}
+                </span>
+                <small className={l.cleared ? undefined : "siteGap"}>
+                  {[t(l.cleared && !l.restMilli ? "Asked for already" : l.word), !l.cleared && t(l.reason), l.responsible].filter(Boolean).join(" · ")}
+                </small>
+              </li>
+            ))}
+          </ul>
+          {f.concrete.canAsk && clearMix.length > 0 ? (
+            <label className="askPlant">
+              <input type="checkbox" checked={plant} onChange={(e) => askPlant(e.target.checked)} />
+              <span>
+                {t("Make a concrete request for the cleared elements")}
+                <small>{t("It stays a draft at the batching plant until you add the time and send it.")}</small>
+              </span>
+            </label>
+          ) : (
+            <p className="siteNote">
+              {t(
+                "Concrete is not part of this request. It waits for the inspection of each element.",
+              )}
+            </p>
+          )}
         </section>
       )}
       <div className="sitePair">
@@ -535,7 +565,7 @@ function Form({ actor, f, base, close, done, t }) {
         </button>
         <button
           className="primary"
-          disabled={busy || !storeId || !(lines.length + typed.length)}
+          disabled={busy || !(lines.length + typed.length + pour.length) || (!storeId && lines.length + typed.length > 0)}
         >
           <Send size={15} aria-hidden="true" /> {t("Send request")}
         </button>

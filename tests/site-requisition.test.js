@@ -1,3 +1,4 @@
+import { dropConcrete } from "../src/server/modules/rmc/siteRequests.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { actor, db, deps as base, login } from "./helpers/catchup.js";
@@ -446,6 +447,8 @@ test("concrete only with a real clearance of each element, whole or not at all",
   // Without an inspection, and with a mark that the page made up.
   await send("raju.b", work, body(["C01"], { cleared: true, clearance: { cleared: true } }), 422);
   dropClearance();
+  // The batching plant (ERP-105) steps back for a source of this test.
+  dropConcrete();
   const cleared = new Set(["C01", "C03"]),
     endClearance = registerClearanceSource((g, { lines }) => new Map(lines.map((l) => [l.key, { cleared: cleared.has(l.elementCode), word: "Not cleared", reason: "Pending" }])));
   // Steel is not held by it, concrete is: the whole entry is refused.
