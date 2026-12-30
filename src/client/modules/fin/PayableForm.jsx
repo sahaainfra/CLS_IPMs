@@ -15,7 +15,7 @@ import { uploadFile } from "../../platform/files/upload";
 import { PhotoField } from "../../platform/forms/capture";
 import { useServerData } from "../../platform/shell/useNavigation";
 import { ApiState } from "../../platform/workdesk/ApiState";
-import { PageHeader } from "../../platform/workdesk/PageHeader";
+import { PageHeader, usePhone } from "../../platform/workdesk/PageHeader";
 import { PhoneActionBar } from "../../platform/workdesk/PhoneActionBar";
 import { finText } from "./words";
 // The form of a supplier bill. It offers what was ordered and received; the
@@ -133,7 +133,8 @@ export function PayableForm({ actor, scope, lang, id, close }) {
   );
 }
 function Entry({ actor, lang, t, close, places, project, at, bill }) {
-  const [f, put] = useState(() => (bill ? typed(bill) : blank(at))),
+  const phone = usePhone(),
+    [f, put] = useState(() => (bill ? typed(bill) : blank(at))),
     [photos, attach] = useState([]),
     [busy, lock] = useState(false),
     [message, tell] = useState(""),
@@ -310,6 +311,20 @@ function Entry({ actor, lang, t, close, places, project, at, bill }) {
       }),
     });
   };
+  const buttons = [
+    <button key="draft" type="submit" disabled={busy}>
+      {t("Save draft")}
+    </button>,
+    <button
+      key="send"
+      type="submit"
+      value="send"
+      className="primary"
+      disabled={busy}
+    >
+      {t("Send for approval")}
+    </button>,
+  ];
   return (
     <form className="accPage accForm payPage payForm" onSubmit={save}>
       <PageHeader
@@ -559,16 +574,12 @@ function Entry({ actor, lang, t, close, places, project, at, bill }) {
         </div>
       )}
       {message && <p role="alert">{t(message)}</p>}
-      {own && (
-        <PhoneActionBar t={t}>
-          <button type="submit" disabled={busy}>
-            {t("Save draft")}
-          </button>
-          <button type="submit" value="send" className="primary" disabled={busy}>
-            {t("Send for approval")}
-          </button>
-        </PhoneActionBar>
-      )}
+      {own &&
+        (phone ? (
+          <PhoneActionBar t={t}>{buttons}</PhoneActionBar>
+        ) : (
+          <div className="payActions payEndActions">{buttons}</div>
+        ))}
     </form>
   );
 }

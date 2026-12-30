@@ -47,7 +47,13 @@ everySize(
           .evaluate((e, b) => e.classList.toggle("comfortable", b), large);
         await noOverflow(page);
         await bigEnough(page);
+        // The bar of a phone stands over the page. Its own words are checked, and
+        // those behind it, each at their place.
+        const still = await page.addStyleTag({
+          content: ".payPage .phoneAction{position:static!important}",
+        });
         await noCutText(page);
+        await still.evaluate((e) => e.remove());
         await designD(page);
       }
       if (full) await page.evaluate(() => scrollTo(0, 0));
@@ -56,7 +62,8 @@ everySize(
           path: "audit-reports/fresh-ui/ERP-164/" + name + "-" + w + ".png",
           ...(full && {
             fullPage: true,
-            style: "nav[aria-label=Main]{position:static!important}",
+            style:
+              "nav[aria-label=Main],.phoneAction{position:static!important}",
           }),
         });
     }
