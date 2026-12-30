@@ -198,6 +198,9 @@ everySize(
         nav.groups.find((g) => g.title === title)?.pages.map((p) => p.path);
     expect(paths("Accounts")).toEqual([
       "/finance/postings",
+      "/finance/cost-centres",
+      "/finance/profit-centres",
+      "/finance/overheads",
       "/finance/settings/accounts",
     ]);
     expect(paths("Finance")).toContain("/finance/setup");

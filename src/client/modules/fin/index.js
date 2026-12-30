@@ -16,6 +16,13 @@ import {
   postingsPath,
   postingsView,
 } from "../../../shared/finPostings.js";
+import {
+  centresFlag,
+  centresView,
+  costCentresPath,
+  overheadsPath,
+  profitCentresPath,
+} from "../../../shared/finCentres.js";
 const Master = lazy(() => import("./MasterPage"));
 const WbsMapping = lazy(() => import("./WbsMapping"));
 const [accounts] = financePages;
@@ -48,6 +55,18 @@ export const finPages = [
     Page: lazy(() => import("./SetupReports")),
   },
   // The Accounts step (ERP-157 onwards)
+  ...[
+    [costCentresPath, "Cost centres", lazy(() => import("./centres/CostCentres"))],
+    [profitCentresPath, "Profit centres", lazy(() => import("./centres/ProfitCentres"))],
+    [overheadsPath, "Head office cost", lazy(() => import("./centres/Overheads"))],
+  ].map(([path, label, Page]) => ({
+    path,
+    label,
+    permission: centresView,
+    flag: centresFlag,
+    icon: "folder",
+    Page,
+  })),
   {
     path: postingsPath,
     label: "Postings",

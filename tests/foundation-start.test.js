@@ -319,6 +319,7 @@ test("seed refusal, audit and repeatability", (t) => {
       9 +
       10 +
       6 + // workflow, demo versions, reasons, register and line snapshots
+      1 + // ERP-163: the CFO approves how the head office cost is shared
       66 + // ERP-159: every posted issue slip waits in the posting queue
       numberSeries.length +
       flags.length + 1 + 2 + // IT and Super Admin users

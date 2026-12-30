@@ -36,7 +36,7 @@ CREATE TABLE IF NOT EXISTS fin_centre_transfers (
 CREATE UNIQUE INDEX IF NOT EXISTS fin_centre_transfers_number_key ON fin_centre_transfers(company_id,number);
 CREATE INDEX IF NOT EXISTS fin_centre_transfers_project ON fin_centre_transfers(company_id,project_id,month);
 CREATE INDEX IF NOT EXISTS fin_centre_transfers_project_id_idx ON fin_centre_transfers(project_id);
-CREATE INDEX IF NOT EXISTS fin_centre_transfers_to_project_id_idx ON fin_centre_transfers(company_id,to_project_id);
+CREATE INDEX IF NOT EXISTS fin_centre_transfers_to_project_id_idx ON fin_centre_transfers(to_project_id);
 CREATE INDEX IF NOT EXISTS fin_centre_transfers_machine_id_idx ON fin_centre_transfers(machine_id);
 CREATE INDEX IF NOT EXISTS fin_journal_lines_centre ON fin_journal_lines(company_id,profit_centre) WHERE profit_centre IS NOT NULL;
 -- The rule and each run that share the head office cost end with the CFO. Papers that are on their way keep their steps.

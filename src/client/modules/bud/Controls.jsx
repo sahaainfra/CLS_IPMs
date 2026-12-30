@@ -13,6 +13,11 @@ import { currency as money } from "./home/homeConfig";
 import { distribute } from "./saleByWbs";
 import { Chain } from "./common";
 import { todayIST } from "../../../shared/today.js";
+// A run shares the cost of a month that has ended.
+const lastMonth = () => {
+  const [y, m] = todayIST().split("-").map(Number);
+  return new Date(Date.UTC(y, m - 2, 1)).toISOString().slice(0, 7);
+};
 export function Controls({ page, rows, ctx }) {
   const word = useWords();
   const [runs, tab] = useState(false);
