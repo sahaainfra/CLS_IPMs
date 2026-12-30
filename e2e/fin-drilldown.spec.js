@@ -14,7 +14,7 @@ import { projectSession } from "./two-projects-fixture";
 // From a figure of an account to its lines, from a line to its paper, and back
 // from the journal of the paper to the same account. Three taps in all.
 const clock = Date.parse("2026-12-18T05:10:00Z");
-let code, stock;
+let code, stock, session;
 usePersonalServer(
   ({ db, config }) => {
     seedPostings(db, config);
@@ -65,7 +65,12 @@ everySize(
       await page.goto("/#/finance/accounts/account?id=" + stock);
       await expect(tile("Balance")).toBeVisible();
     };
-    await projectSession(page, "lakshmi.v", () => code);
+    // One code a minute for a person: the second width keeps the session.
+    if (session) await page.context().addCookies(session);
+    else {
+      await projectSession(page, "lakshmi.v", () => code);
+      session = await page.context().cookies();
+    }
     await open();
     const d = await read("account=" + stock),
       sum = d.lines.reduce((n, l) => n + l.debitPaise - l.creditPaise, 0);

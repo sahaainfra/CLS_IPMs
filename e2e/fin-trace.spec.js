@@ -1,4 +1,4 @@
-import { expect } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import { cash } from "../src/shared/rupees.js";
 import { say } from "../src/shared/words/say.js";
 import { seedPostings } from "../seeds/demo/postings.js";
@@ -157,27 +157,34 @@ everySize(
       await expect(step("RECEIPT")).toContainText("GRN-0002");
       await review(language === "te" ? "telugu" : null);
     }
-    // The CFO may not open an order, and nothing of it is shown. A Project
-    // Manager has neither the chain nor the line.
-    await as("suresh.b");
-    await open(
-      "/finance/trace/PROC_ORDER/" + ids.order,
-      "Where this money went",
-    );
-    await expect(root.getByRole("alert")).toHaveText("No permission");
-    await expect(root).not.toContainText("PO-0398");
-    await as("ramesh.p");
-    await open("/inv/grn?id=" + ids.receipt, "GRN-0002");
-    await expect(bar).toHaveCount(0);
-    for (const path of [
-      "trace/PROC_ORDER/" + ids.order,
-      "doc-bar/INV_GRN/" + ids.receipt,
-      "drill?account=5",
-      "audit-trail",
-    ])
-      expect((await page.request.get("/api/v1/fin/" + path)).status()).toBe(
-        403,
-      );
   },
   420000,
 );
+// The refusals stand alone: a refused call is a line in the console, which the
+// test above takes as a fault. The CFO may not open an order, and nothing of it
+// is shown. A Project Manager has neither the chain nor the line.
+test("the chain of a paper asks for the right to the paper", async ({
+  page,
+}) => {
+  test.setTimeout(120000);
+  await page.clock.setFixedTime(clock);
+  await projectSession(page, "suresh.b", () => code);
+  await page.goto("/#/finance/trace/PROC_ORDER/" + ids.order);
+  const root = page.locator(".tracePage");
+  await expect(page.locator("h1")).toContainText("Where this money went");
+  await expect(root.getByRole("alert")).toHaveText("No permission");
+  await expect(root).not.toContainText("PO-0398");
+  await page.goto("about:blank");
+  await page.context().clearCookies();
+  await projectSession(page, "ramesh.p", () => code);
+  await page.goto("/#/inv/grn?id=" + ids.receipt);
+  await expect(page.locator("h1")).toContainText("GRN-0002");
+  await expect(page.locator(".docBar")).toHaveCount(0);
+  for (const path of [
+    "trace/PROC_ORDER/" + ids.order,
+    "doc-bar/INV_GRN/" + ids.receipt,
+    "drill?account=5",
+    "audit-trail",
+  ])
+    expect((await page.request.get("/api/v1/fin/" + path)).status()).toBe(403);
+});
