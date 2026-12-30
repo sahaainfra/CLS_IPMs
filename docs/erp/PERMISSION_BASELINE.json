@@ -490,5 +490,7 @@
   "qa.hold_point.decide": ["QCMGR"],
   "bill.client_check.record": ["QS", "BILLMGR"],
   "hse.ppe.issue": ["HSEE", "HSEMGR"],
-  "bill.qs.view": ["QS", "COMMGR", "PM", "PD", "DIR"]
+  "bill.qs.view": ["QS", "COMMGR", "PM", "PD", "DIR"],
+  "fin.party.view": ["CFO", "ACCMGR", "ACC", "DIR"],
+  "fin.balconf.send": ["ACCMGR", "ACC"]
 }

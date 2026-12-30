@@ -1,0 +1,234 @@
+/* Party ledgers, Party 360 and the balance confirmations. Cards, rows, tables
+   and forms come from accountSettings.css and postings.css. */
+.partyWords {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.partyWords .accState {
+  max-width: 100%;
+}
+.frame .content .partyTop p {
+  margin: 0;
+  padding: 2px 6px;
+}
+.frame .content .partyTop .partyWords:empty {
+  display: none;
+}
+/* ---------- the control accounts ---------- */
+.partyCheck {
+  list-style: none;
+  margin: 0;
+  padding: 4px 0 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+  gap: 0 16px;
+}
+.partyCheck > li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 6px;
+  border-bottom: 1px solid var(--edge);
+}
+.partyCheck > li > span {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px 8px;
+}
+.partyCheck .accState {
+  max-width: 100%;
+}
+.frame.frame .content .partyCheck button {
+  --target-margin: 0;
+  flex: none;
+  margin: 0;
+  color: var(--brand-desk-action);
+}
+/* ---------- the figures ---------- */
+.partyFigures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 1px;
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--edge);
+  border-radius: var(--card-corner);
+  background: var(--edge);
+}
+.partyFigures > div {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 2px;
+  padding: 7px 10px;
+  background: var(--surface);
+}
+.partyFigures dt {
+  color: var(--muted);
+  font-size: var(--detail-size);
+}
+.partyFigures dd {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+}
+.partyFigures dd small {
+  font-weight: 400;
+}
+.partyFigures dd[data-tone="good"] {
+  color: var(--good);
+}
+.partyFigures dd[data-tone="bad"] {
+  color: var(--error);
+}
+/* ---------- the list ---------- */
+.partyFind,
+.partyPeriod {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 8px;
+  padding: 8px 6px;
+}
+.partyFind > label {
+  position: relative;
+  flex: 1 1 200px;
+  max-width: 360px;
+}
+.partyFind > label > svg {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 10px;
+  margin-block: auto;
+  color: var(--muted);
+  pointer-events: none;
+}
+.frame.frame .content .partyFind input {
+  width: 100%;
+  box-sizing: border-box;
+  margin: 0;
+  padding-inline-start: 34px;
+}
+.frame.frame .content :is(.partyFind, .partyPeriod) :is(button, select) {
+  --target-margin: 0;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+}
+.frame.frame .content .partyFind button[aria-pressed="true"] {
+  color: var(--brand-desk-action);
+  background-color: var(--brand-desk-section);
+}
+.partyPeriod > label {
+  display: grid;
+  gap: 3px;
+  color: var(--muted);
+  font-size: var(--detail-size);
+}
+.frame.frame .content .partyPeriod input {
+  margin: 0;
+}
+.partyPeriod > span {
+  display: flex;
+  gap: 8px;
+}
+.partyTable th[scope="row"] {
+  min-width: 150px;
+}
+.accTable .num {
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+/* The number of a paper and the code of a party are links in the text. */
+.frame.frame .content .partyLink {
+  --target-margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin: 0;
+  margin-inline-end: 6px;
+  padding-inline: 0;
+  border-inline: 0;
+  background-color: transparent;
+  box-shadow: none;
+  color: var(--brand-desk-action);
+  font-size: var(--body-size);
+  font-weight: 650;
+  white-space: nowrap;
+}
+.partyTable th[scope="row"] .partyLink:not(:first-child) {
+  margin-inline-start: 6px;
+}
+@media (min-width: 1024px) and (pointer: fine) {
+  .frame.frame .content .partyLink {
+    border-color: transparent;
+  }
+}
+/* ---------- two columns ---------- */
+.partyTwo {
+  display: grid;
+  align-items: start;
+  gap: var(--card-gap);
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 900px) {
+  .partyTwo {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  }
+}
+.frame .content .partySum {
+  display: flex;
+  justify-content: space-between;
+  color: var(--ink);
+  font-size: var(--body-size);
+}
+.partyParts {
+  margin-top: 6px;
+  border-top: 2px solid var(--edge);
+}
+.partyStatement tbody th small {
+  font-weight: 400;
+}
+/* ---------- the answer of a party ---------- */
+.partyPair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+}
+.partyItems {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.partyItems legend {
+  padding: 0 0 6px;
+}
+.partyItems > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 120px auto;
+  gap: 8px;
+}
+.frame.frame .partyItems button {
+  --target-margin: 0;
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+}
+@media (max-width: 480px) {
+  .partyItems > div {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .partyItems > div > input:first-child {
+    grid-column: 1 / -1;
+  }
+}

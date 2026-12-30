@@ -957,3 +957,12 @@ Hindrances: only `src/server/modules/site/hindrances.js` writes them (`raiseHind
 | /finance/trace/KIND/ID | ff.fin.p2319 | fin.trace.view, and the view right of each paper |
 
 A module names its papers and its links in `src/server/modules/<module>/doc-links.js` (`defineDocument`, `defineLinks` of `fin/docLinks.js`) and adds its file to `fin/documents.js`. No other code writes `fin_doc_links`. The money line under the heading comes from the shell for the paths of `paperPages` in `src/shared/finTrace.js`; a page never draws it itself. Any figure of Accounts opens its lines with `DrillPanel` of `src/client/modules/fin/DrillPanel.jsx`, which reads `fin/drill`. The edit log is `core_audit`; the objects of the books are the lists in `fin/auditTrail.js`.
+
+### Party ledgers (ERP-162)
+
+| Page | Gate | Permission |
+| --- | --- | --- |
+| /finance/parties, /finance/parties/:type/:id | ff.fin.p2321 | fin.party.view |
+| /finance/balance-confirmations | ff.fin.p2321 | fin.party.view; to make, send and answer a letter fin.balconf.send |
+
+The prompts say `subledger-balances.js`. Here: `src/server/modules/fin/parties/`. The control accounts of each kind of party stand in `partyLedgers` of `src/shared/finParties.js`; a party ledger is read from `fin_journal_lines` (`sums`, `lines` in `ledgers.js`) and stored nowhere. `checkLedger` in `check.js` compares, `registerPartyFacts(type, read)` in `registers.js` takes the open bills of a kind of party from the module that keeps them, `statement` in `statement.js` gives the account of a party, `letters.js` holds the balance letters (`fin_balance_confirmations`, numbers `BCF`). The letters of Subcontracts (`ctr_balance_confirmations`, `SBC`) stay in Subcontracts and stand in the same list.

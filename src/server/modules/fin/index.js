@@ -39,6 +39,8 @@ export const fin = {
     "fin_ap_bill_lines",
     "fin_ap_debit_notes",
     "fin_ap_tds",
+    "fin_subledger_checks",
+    "fin_balance_confirmations",
   ],
   mount(api, deps) {
     mount(api, deps);
