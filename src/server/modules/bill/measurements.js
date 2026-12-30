@@ -12,6 +12,7 @@ import {
 } from "../../../shared/bill.js";
 import { check } from "../eng/validators.js";
 import { paperResolver, sendForApproval } from "../engg/papers.js";
+import { outsideKind } from "../proj/outsideBoq.js";
 import { own } from "../proj/provision.js";
 import { atomic } from "../updates/store.js";
 import { siteSource } from "../../../shared/billBook.js";
@@ -63,7 +64,11 @@ function subject(g, b) {
   const line = own(g, "proj_boq_lines", b.boqLineId),
     version = g.s.find("proj_records", line.record_id),
     wbs = g.s.find("proj_wbs", line.wbs_id);
-  check(version?.state === "APPROVED", 422, "Choose an item of the approved BOQ");
+  check(
+    version?.state === "APPROVED" && version.kind !== outsideKind,
+    422,
+    "Choose an item of the approved BOQ",
+  );
   return {
     stage_id: null,
     boq_line_id: line.id,

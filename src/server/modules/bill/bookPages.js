@@ -4,6 +4,7 @@ import { clientCheckRecord, entryStates, lineWord, siteSource } from "../../../s
 import { measureCreate, measureFlag as flag, measureType, measureView } from "../../../shared/bill.js";
 import { can } from "../../platform/authz/index.js";
 import { check, valid } from "../eng/validators.js";
+import { outsideKind } from "../proj/outsideBoq.js";
 import { photosOf as shownPhotos } from "../site/desk.js";
 import { sum } from "./calc.js";
 import { checksOf, checkView, valueOf } from "./clientChecks.js";
@@ -146,9 +147,10 @@ export function getForm(deps, { actor, query: q = {} }) {
   const g = billScope(deps, actor, q.projectId, measureCreate, flag),
     boq = g.s.all(
       `SELECT b.id,b.unit,b.quantity_milli,coalesce(b.item_code,w.code) code,coalesce(b.item_title,w.name) title FROM proj_boq_lines b JOIN proj_records r ON r.id=b.record_id AND r.state='APPROVED' AND r.deleted_at IS NULL LEFT JOIN proj_wbs w ON w.id=b.wbs_id
-       WHERE b.company_id=? AND b.project_id=? AND b.deleted_at IS NULL ORDER BY code LIMIT 1000`,
+       WHERE b.company_id=? AND b.project_id=? AND r.kind<>? AND b.deleted_at IS NULL ORDER BY code LIMIT 1000`,
       g.s.c,
       g.projectId,
+      outsideKind,
     );
   check(!q.stageId || valid(q.stageId), 422, "Check the stage");
   return {

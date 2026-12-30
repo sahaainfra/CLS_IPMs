@@ -5,8 +5,9 @@
 import { siteSource } from "../../../shared/billBook.js";
 import { measureCreate, measureFlag as flag, measureType, measureView } from "../../../shared/bill.js";
 import { can } from "../../platform/authz/index.js";
-import { attachDrawingRefs, shownRefs } from "../engg/drawingRefs.js";
+import { attachDrawingRefs, refStates, shownRefs } from "../engg/drawingRefs.js";
 import { check, valid } from "../eng/validators.js";
+import { outsideKind } from "../proj/outsideBoq.js";
 import { photosOf as shownPhotos } from "../site/desk.js";
 import { rowHolds } from "../site/measures.js";
 import { placeKey } from "../qa/service.js";
@@ -58,7 +59,7 @@ const siteRows = (g, where, ...args) =>
 // The item of the contract that a row was measured for.
 const boqOf = (g, id) =>
   g.s.one(
-    `SELECT b.id,b.unit,b.quantity_milli,b.rate_paise,coalesce(b.item_code,w.code) code,coalesce(b.item_title,w.name) title,coalesce(b.wbs_code,w.code) wbs,r.state FROM proj_boq_lines b
+    `SELECT b.id,b.unit,b.quantity_milli,b.rate_paise,coalesce(b.item_code,w.code) code,coalesce(b.item_title,w.name) title,coalesce(b.wbs_code,w.code) wbs,r.state,r.kind FROM proj_boq_lines b
      JOIN proj_records r ON r.id=b.record_id LEFT JOIN proj_wbs w ON w.id=b.wbs_id WHERE b.company_id=? AND b.project_id=? AND b.id=? AND b.deleted_at IS NULL`,
     g.s.c,
     g.projectId,
@@ -87,6 +88,8 @@ function proposal(g, rows, waits) {
     stop:
       boq?.state !== "APPROVED"
         ? "The item is not in the approved BOQ any more"
+        : boq.kind === outsideKind
+          ? "This work is outside the contract"
         : !fits
           ? "The site measured in another unit than the contract"
           : waiting
@@ -223,7 +226,7 @@ export function fromSite(deps, { actor, body: b = {} }, key) {
         wbsCode: first.wbs_code,
         activityId: one("activity_id"),
         locationId: first.location,
-      });
+      }, uniqueRefs(x.rows));
       const row = g.s.find(entries, id),
         rfi = gatesOf(g, contractRules(g), row).find((y) => y.gate === "RFI");
       if (rfi?.word === "ELIGIBLE" && rfi.id) g.s.save(entries, { ir_id: rfi.id }, row);
@@ -232,10 +235,20 @@ export function fromSite(deps, { actor, body: b = {} }, key) {
     return { entries: out };
   });
 }
-// The released revisions in force for the work, as every record names them.
-export function nameDrawings(g, id, work) {
+// The released revisions in force for the work, as every record names them. The drawings
+// that the site measured on (`used`) come along, each in the revision of today: what was
+// used on the day stays on the row of the site, and the gate compares the two.
+export function nameDrawings(g, id, work, used = []) {
   const row = g.s.find(entries, id),
+    states = used.length ? refStates(g.s, g.projectId, used) : new Map(),
+    now = new Map(
+      used.map((d) => [
+        d.drawingId,
+        { drawingId: d.drawingId, revisionId: states.get(d.revisionId)?.inForceId ?? d.revisionId },
+      ]),
+    ),
     refs = attachDrawingRefs({
+      refs: [...now.values()],
       deps: g.deps,
       actor: g.actor,
       projectId: g.projectId,

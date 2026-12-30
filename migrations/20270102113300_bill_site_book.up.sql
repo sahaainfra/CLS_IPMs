@@ -46,5 +46,6 @@ CREATE UNIQUE INDEX IF NOT EXISTS bill_mb_checks_level_key ON bill_mb_checks(ent
 -- The revisions that the entry names, as in every record with drawings.
 ALTER TABLE bill_mb_entries ADD COLUMN drawing_refs_json TEXT NOT NULL DEFAULT '[]' CHECK(json_valid(drawing_refs_json));
 CREATE INDEX IF NOT EXISTS bill_mb_entries_day_idx ON bill_mb_entries(company_id,project_id,measured_on);
+-- A tab of the measurement book, not a line of the menu.
 INSERT INTO ui_navigation_entries(id,group_name,group_order,label,permission,icon,flag,menu,position,created_at,updated_at,created_by,updated_by) VALUES
-('/bill/client-check','Client billing',10,'Client check','bill.mb.view','erp.group.commercial','ff.bill.p2213',1,34,'2027-01-02','2027-01-02','migration','migration') ON CONFLICT DO NOTHING;
+('/bill/client-check','Client billing',10,'Client check','bill.mb.view','erp.group.commercial','ff.bill.p2213',0,34,'2027-01-02','2027-01-02','migration','migration') ON CONFLICT DO NOTHING;
