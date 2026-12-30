@@ -222,13 +222,10 @@ export function listTransfers(deps, a, q = {}) {
     canCreate: maker.length > 1,
     rows: s
       .all(
-        `SELECT * FROM ${table} WHERE company_id=? AND deleted_at IS NULL ORDER BY month DESC,number DESC`,
+        `SELECT * FROM ${table} WHERE company_id=?1 AND deleted_at IS NULL AND (project_id IN (SELECT value FROM json_each(?2)) OR to_project_id IN (SELECT value FROM json_each(?2)))
+         ORDER BY month DESC,number DESC LIMIT 200`,
         s.c,
-      )
-      .filter((t) =>
-        [t.project_id, t.to_project_id].some((p) =>
-          asked ? p === asked : seen.has(p),
-        ),
+        JSON.stringify(asked ? [asked] : [...seen]),
       )
       .map((t) => row(s, t)),
   };

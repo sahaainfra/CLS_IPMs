@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { meterUnits, profitCentresPath } from "../../../../shared/finCentres";
+import { say } from "../../../../shared/words/say";
 import { useServerData } from "../../../platform/shell/useNavigation";
 import { DeskSection } from "../../../platform/workdesk/DeskParts";
 import { PageHeader, usePhone } from "../../../platform/workdesk/PageHeader";
@@ -53,7 +54,7 @@ export default function ProfitCentres({ actor, go, route, scope, hasPath }) {
     rows.length > 0 && (
       <section className="accCard" data-group={title}>
         <DeskSection title={t(title)} icon={icon} count={rows.length}>
-          <Rows {...{ rows, machine, wide, open, t }} />
+          <Rows {...{ rows, machine, wide, open, lang, t }} />
         </DeskSection>
       </section>
     );
@@ -85,7 +86,11 @@ export default function ProfitCentres({ actor, go, route, scope, hasPath }) {
     </div>
   );
 }
-function Rows({ rows, machine, wide, open, t }) {
+const Open = ({ r, lang }) =>
+  r.open > 0 && (
+    <> · {say(lang, "Months not charged yet: {n}", { n: r.open })}</>
+  );
+function Rows({ rows, machine, wide, open, lang, t }) {
   const name = (r) => r.name ?? t("Head office"),
     share = rows.some((r) => r.sharePaise);
   if (!wide)
@@ -108,6 +113,7 @@ function Rows({ rows, machine, wide, open, t }) {
                       " " +
                       t(meterUnits[r.meter])
                     : t("Revenue") + " " + money(r.revenuePaise)}
+                  {machine && <Open {...{ r, lang }} />}
                 </small>
                 <small>
                   {t(machine ? "Hire earned" : "Cost")}{" "}
@@ -152,6 +158,7 @@ function Rows({ rows, machine, wide, open, t }) {
                 {machine && (
                   <small>
                     {r.code} · {r.project}
+                    <Open {...{ r, lang }} />
                   </small>
                 )}
               </th>

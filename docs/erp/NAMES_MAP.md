@@ -966,3 +966,9 @@ A module names its papers and its links in `src/server/modules/<module>/doc-link
 | /finance/balance-confirmations | ff.fin.p2321 | fin.party.view; to make, send and answer a letter fin.balconf.send |
 
 The prompts say `subledger-balances.js`. Here: `src/server/modules/fin/parties/`. The control accounts of each kind of party stand in `partyLedgers` of `src/shared/finParties.js`; a party ledger is read from `fin_journal_lines` (`sums`, `lines` in `ledgers.js`) and stored nowhere. `checkLedger` in `check.js` compares, `registerPartyFacts(type, read)` in `registers.js` takes the open bills of a kind of party from the module that keeps them, `statement` in `statement.js` gives the account of a party, `letters.js` holds the balance letters (`fin_balance_confirmations`, numbers `BCF`). The letters of Subcontracts (`ctr_balance_confirmations`, `SBC`) stay in Subcontracts and stand in the same list.
+
+| Page | Gate | Permission |
+| --- | --- | --- |
+| /finance/cost-centres, /finance/profit-centres, /finance/overheads | ff.fin.p2322 | fin.centre.view; to move a cost fin.centre.create; the head office fin.pl.view_overheads |
+
+Centres are not a table. `centreBook(s)` in `fin/centres/places.js` gives each line of cost or income its centre when `writeJournal` writes it: the code of the project, `EQ.<machine>`, `RMC.<project>`, `HO` and `HO.<department>`. FR-04 of part 23.10 is the event `bud.overhead.allocated` here, sent by the run of the budget (`POST /bud/alloc/runs`, now with its month). `chargeMachines` in `fin/centres/machines.js` sends `plant.internal_hire.month`. The close of a month asks `clearing(s, day)` in `fin/centres/transfers.js`.

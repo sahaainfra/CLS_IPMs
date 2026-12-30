@@ -259,13 +259,16 @@ const months = ({ from, to }) => ({
 function machineResult(s, m, days, list) {
   const charges = chargesOf(s, { machineId: m.id, ...months(days) }),
     sheets = costSheets(s, { machineId: m.id, ...months(days) }),
-    earned = -sum(list, "paise");
+    earned = -sum(list, "paise") || 0,
+    charged = new Set(charges.map((r) => r.sheet_id)),
+    // A month that is not charged yet has no result: its cost waits with it.
+    counted = sheets.filter((r) => charged.has(r.id));
   return {
-    ...result(earned, sum(sheets.map((r) => ({ n: sheetCost(r) ?? 0 })), "n")),
+    ...result(earned, sum(counted.map((r) => ({ n: sheetCost(r) ?? 0 })), "n")),
     quantityMilli: sum(charges, "quantity_milli"),
     meter: charges[0]?.meter ?? sheets[0]?.meter ?? "HOUR",
-    // A month with a sheet and no charge has no rate before it.
-    open: sheets.length - charges.length,
+    // Months without a rate before them, and the month that still runs.
+    open: sheets.length - counted.length,
   };
 }
 export function profitCentres(deps, a, q = {}) {
@@ -318,7 +321,7 @@ export function profitCentres(deps, a, q = {}) {
           ),
         ),
       }))
-      .filter((m) => m.costPaise || m.revenuePaise),
+      .filter((m) => m.costPaise || m.revenuePaise || m.open),
     machineOption: projects.some(
       (p) => optionValue(s, machineOption, { projectId: p.code }).on,
     ),
@@ -350,7 +353,7 @@ const plantResult = (list, A) =>
     -sum(
       list.filter((l) => l.account === A.plantRecovery),
       "paise",
-    ),
+    ) || 0,
     sum(
       list.filter((l) => l.account !== A.plantRecovery),
       "paise",

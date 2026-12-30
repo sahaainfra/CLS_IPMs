@@ -83,32 +83,37 @@ export function chargeMachines(deps, companyId) {
     const rate = rateOf(before),
       amount = valueOf(r.hours_milli, rate);
     if (!amount) continue;
-    atomic(deps.db, () => {
-      const own = store(deps, person),
-        id = own.save("fin_machine_charges", {
-          project_id: r.project_id,
-          number: r.number,
-          machine_id: r.machine_id,
-          month: r.month,
-          sheet_id: r.id,
-          rate_sheet_id: before.id,
-          meter: r.meter,
-          quantity_milli: r.hours_milli,
-          rate_paise: rate,
-          amount_paise: amount,
+    try {
+      atomic(deps.db, () => {
+        const own = store(deps, person),
+          id = own.save("fin_machine_charges", {
+            project_id: r.project_id,
+            number: r.number,
+            machine_id: r.machine_id,
+            month: r.month,
+            sheet_id: r.id,
+            rate_sheet_id: before.id,
+            meter: r.meter,
+            quantity_milli: r.hours_milli,
+            rate_paise: rate,
+            amount_paise: amount,
+          });
+        emit(deps, person, machineEvent, {
+          projectId: r.project_id,
+          docType: "FIN_MACHINE_CHARGE",
+          docId: id,
+          docNo: r.number,
+          amountPaise: amount,
+          postingDate: monthDays(r.month)[1],
+          costCode: "PLT-OWN",
+          taxSplit: {},
         });
-      emit(deps, person, machineEvent, {
-        projectId: r.project_id,
-        docType: "FIN_MACHINE_CHARGE",
-        docId: id,
-        docNo: r.number,
-        amountPaise: amount,
-        postingDate: monthDays(r.month)[1],
-        costCode: "PLT-OWN",
-        taxSplit: {},
       });
-    });
-    made++;
+      made++;
+    } catch (e) {
+      // One sheet never holds up the machines after it.
+      console.error("Machine not charged", r.number, e.message);
+    }
   }
   return made;
 }

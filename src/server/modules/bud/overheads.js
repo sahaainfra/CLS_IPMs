@@ -35,6 +35,8 @@ export function runMonth(g, rule, asked) {
   );
   return month;
 }
+/** The rule that shares the head office cost, and each run of it. */
+export const isSharing = (d) => ["ALLOCATION", "RUN"].includes(d.kind);
 export const knownMethod = (method) => Object.hasOwn(shareMethods, method);
 /** Whether the books of a project take its share, by the option of Accounts. */
 export const sharesPosted = (s, projectId) =>

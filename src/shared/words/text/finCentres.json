@@ -74,5 +74,6 @@
   "Cost that leaves the project": {"en": "Cost that leaves the project", "te": "ప్రాజెక్టు నుంచి వెళ్లే ఖర్చు", "hi": "प्रोजेक्ट से जाने वाला खर्च", "state": "new"},
   "Cost that comes to the project": {"en": "Cost that comes to the project", "te": "ప్రాజెక్టుకు వచ్చే ఖర్చు", "hi": "प्रोजेक्ट में आने वाला खर्च", "state": "new"},
   "Only the sharing of the head office cost": {"en": "Only the sharing of the head office cost", "te": "హెడ్ ఆఫీస్ ఖర్చు పంచేటప్పుడు మాత్రమే", "hi": "सिर्फ़ हेड ऑफ़िस का खर्च बाँटते समय", "state": "new"},
-  "The Accounts Manager made the paper": {"en": "The Accounts Manager made the paper", "te": "అకౌంట్స్ మేనేజర్ రాసిన పేపర్", "hi": "अकाउंट्स मैनेजर ने पेपर बनाया", "state": "new"}
+  "The Accounts Manager made the paper": {"en": "The Accounts Manager made the paper", "te": "అకౌంట్స్ మేనేజర్ రాసిన పేపర్", "hi": "अकाउंट्स मैनेजर ने पेपर बनाया", "state": "new"},
+  "Months not charged yet: {n}": {"en": "Months not charged yet: {n}", "te": "ఇంకా లెక్కించని నెలలు: {n}", "hi": "अभी नहीं लगाए महीने: {n}", "state": "new"}
 }
