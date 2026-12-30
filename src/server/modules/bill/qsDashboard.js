@@ -232,10 +232,12 @@ function margins(g) {
           (i.source === "OPENING" ? "/ctr/opening-work-orders?" : "/ctr/work-orders?") +
           new URLSearchParams({ project: g.projectId, id: i.orderId }),
       };
-    })
-    .sort((a, b) => bad(b) - bad(a) || a.reference.localeCompare(b.reference));
+    });
 }
-const bad = (r) => Number(["PAID_ABOVE", "RATE_ABOVE"].includes(r.word));
+const bad = (r) => Number(["PAID_ABOVE", "RATE_ABOVE"].includes(r.word)),
+  // What needs a look comes first, whatever its project.
+  worstFirst = (a, b) => bad(b) - bad(a) || a.reference.localeCompare(b.reference),
+  longestFirst = (a, b) => (b.days ?? 0) - (a.days ?? 0);
 // ---------- 5. deviations, extra items, instructions ----------
 function variations(g) {
   const rates = new Map(
@@ -294,7 +296,7 @@ function variations(g) {
       `SELECT * FROM bill_client_instructions i WHERE company_id=? AND project_id=? AND state<>'WITHDRAWN' AND leads_to IN ('EXTRA','SUBSTITUTED','CHANGE_OF_SCOPE') AND deleted_at IS NULL
         AND NOT EXISTS (SELECT 1 FROM bill_extra_items x WHERE x.instruction_id=i.id AND x.deleted_at IS NULL)`,
     ).map((d) => ({ ...row(d, "Client instruction", d.description, null, d.given_on), rateNeeded: true })),
-  ].sort((a, b) => (b.days ?? 0) - (a.days ?? 0));
+  ];
 }
 // ---------- 6. price variation of the quarter, and the material ----------
 const quarterOf = (day) => {
@@ -442,8 +444,8 @@ function load(deps, actor, projects, asked) {
         chain: block("chain", (v) => v.chain),
         next_bill: block("next_bill", (v) => v.next),
         subcontract: block("subcontract", (v) => v.sub),
-        margin: block("margin", (v) => v.margin),
-        variations: block("variations", (v) => v.variations),
+        margin: block("margin", (v) => v.margin)?.sort(worstFirst) ?? null,
+        variations: block("variations", (v) => v.variations)?.sort(longestFirst) ?? null,
         escalation: block("escalation", (v) => v.escalation),
         budget: block("budget", (v) => v.budget),
       },
@@ -493,4 +495,4 @@ export function getQs(deps, { actor, query: q = {} }) {
     },
   });
 }
-export const routes = [["get", "/bill/qs", qsView, getQs]];
+export const routes = [["get", "/bill/qs/home", qsView, getQs]];

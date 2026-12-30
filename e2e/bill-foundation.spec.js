@@ -64,8 +64,8 @@ everySize("Billing settings", async (page, w) => {
     ).toHaveCount(0);
   }
   const show = (group) => root.locator(".billFilter select").selectOption(group);
-  // The Project Director sees the 35 options with both projects.
-  expect(billOptions).toHaveLength(35);
+  // The Project Director sees the 42 options with both projects.
+  expect(billOptions).toHaveLength(42);
   await projectSession(page, "mahesh.r", () => code);
   await open();
   for (const { key, label } of billOptions)

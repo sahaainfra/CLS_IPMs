@@ -165,14 +165,15 @@ test("every record has a number of its own series, and a bill the number of its 
   assert.equal(contractNumber(g, "bill_bills", "INFRA-1/RA"), "INFRA-1/RA-08");
   db.prepare("DELETE FROM bill_bills WHERE reference='INFRA-1/RA-07'").run();
 });
-test("35 options: the standard, the contract, a project and a client contract", async () => {
+// 35 of ERP-130 and the seven blocks of the QS dashboard (ERP-131).
+test("42 options: the standard, the contract, a project and a client contract", async () => {
   const pm = await as("ramesh.p"),
     pd = await as("mahesh.r"),
     read = async (get, option) => (await get("bill/settings")).options.find((o) => o.key === "bill.opt." + option),
     values = (o) => [o.company.value, ...o.projects.map((p) => [p.projectId, p.value, p.from])];
   const first = await pd("bill/settings");
-  assert.equal(billOptions.length, 35);
-  assert.deepEqual([first.options.length, first.alwaysOn.length, first.changes.length, first.canChangeCompany], [35, 7, 0, true]);
+  assert.equal(billOptions.length, 42);
+  assert.deepEqual([first.options.length, first.alwaysOn.length, first.changes.length, first.canChangeCompany], [42, 7, 0, true]);
   assert.deepEqual(values(await read(pd, "ncr_gate")), [true, [lake, true, "STANDARD"], [bridge, true, "STANDARD"]]);
   // What the contract says counts where nobody set a value.
   assert.deepEqual(values(await read(pd, "stage_part_claim")), [null, [lake, false, "TERMS"], [bridge, false, "TERMS"]]);
@@ -463,12 +464,13 @@ test("the menu has the pages in order, and opens only those that are there", asy
   const { groups } = await (await as("ramesh.p"))("ui/navigation"),
     paths = (title) => groups.find((x) => x.title === title)?.pages.map((p) => p.path);
   // ERP-132 opens the billing terms.
-  assert.deepEqual(paths("Client billing"), ["/bill/terms", "/bill/settings"]);
+  assert.deepEqual(paths("Client billing"), ["/bill/home", "/bill/qs", "/bill/terms", "/bill/settings"]);
   assert.deepEqual(paths("More billing pages")?.sort(), ["/bill/advances", "/bill/retention"]);
   assert.deepEqual(
     all("SELECT label FROM ui_navigation_entries WHERE group_name='Client billing' AND menu=1 ORDER BY position").flat(),
     [
       "Client billing dashboard",
+      "QS dashboard",
       "Billing portal",
       "Contract billing terms",
       "Client measurement book",
