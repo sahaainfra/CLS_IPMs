@@ -102,7 +102,7 @@ const taxableOf = (f, l) =>
 export function PayableForm({ actor, scope, lang, id, close }) {
   const t = finText(lang),
     [chosen, project] = useState(
-      scope && scope !== "all" ? scope : (actor.projects?.[0] ?? ""),
+      scope && scope !== "all" ? scope : (actor.projects?.[0]?.code ?? ""),
     ),
     old = useServerData(!!id, "fin/ap/bills/" + id, "", undefined, "", true),
     desk = useServerData(!id, "fin/ap/match-desk", "", { projectId: "all" }),

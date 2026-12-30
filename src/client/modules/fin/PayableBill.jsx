@@ -348,8 +348,41 @@ function useDecisions({ bill: b, lang, t, done }) {
         button("release", "Take the hold away", () =>
           send(root + "/release", "POST", {}, finish),
         ),
+      b.approval.taskId &&
+        button("return", "Send back", () => open("return")),
+      b.approval.taskId && button("reject", "Reject", () => open("reject")),
+      b.approval.instanceId &&
+        button("withdraw", "Withdraw", () =>
+          send(
+            "workflow/instances/" + b.approval.instanceId + "/withdraw",
+            "POST",
+            { action: "withdraw", comment: "" },
+            finish,
+          ),
+        ),
     ].filter(Boolean);
+  const decide = (action) => (words) =>
+    send(
+      "workflow/tasks/" + b.approval.taskId + "/act",
+      "POST",
+      { action, comment: words },
+      finish,
+    );
   const forms = {
+    return: {
+      title: "Send back",
+      help: "The maker corrects the bill and sends it again",
+      label: "Reason",
+      send: "Send back",
+      run: decide("return"),
+    },
+    reject: {
+      title: "Reject",
+      help: "The bill ends here. Its invoice number can be entered again",
+      label: "Reason",
+      send: "Reject",
+      run: decide("reject"),
+    },
     ask: {
       title: "Ask",
       help: "The Procurement Manager answers for a rate, the Storekeeper for a quantity and Procurement for the hours of a machine",
@@ -735,7 +768,7 @@ export function PayableBill({ actor, id, back, go, scope, lang }) {
                 docId={b.id}
                 language={lang}
                 onChange={reload}
-                quiet={b.state === "HELD"}
+                quiet
               />,
             )}
         </div>

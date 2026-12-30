@@ -195,7 +195,10 @@
   color: var(--muted);
 }
 .payFacts dd {
+  /* A GSTIN stays in one piece. The word before it takes a second line. */
+  min-width: min-content;
   margin: 0;
+  overflow-wrap: break-word;
   text-align: end;
   font-weight: 600;
 }

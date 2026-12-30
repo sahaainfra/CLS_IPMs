@@ -170,5 +170,7 @@
   "Price difference and GST that is no credit": {"en": "Price difference and GST that is no credit", "te": "రేటు తేడా, క్రెడిట్ రాని GST", "hi": "रेट का फ़र्क और बिना क्रेडिट का GST", "state": "new"},
   "To recover from the supplier": {"en": "To recover from the supplier", "te": "సప్లయర్ నుంచి రావాల్సింది", "hi": "सप्लायर से वापस लेना है", "state": "new"},
   "To pay to the supplier": {"en": "To pay to the supplier", "te": "సప్లయర్‌కు ఇవ్వాల్సింది", "hi": "सप्लायर को देना है", "state": "new"},
-  "Reverse charge that is no credit": {"en": "Reverse charge that is no credit", "te": "క్రెడిట్ రాని రివర్స్ ఛార్జ్", "hi": "बिना क्रेडिट का रिवर्स चार्ज", "state": "new"}
+  "Reverse charge that is no credit": {"en": "Reverse charge that is no credit", "te": "క్రెడిట్ రాని రివర్స్ ఛార్జ్", "hi": "बिना क्रेडिट का रिवर्स चार्ज", "state": "new"},
+  "The maker corrects the bill and sends it again": {"en": "The maker corrects the bill and sends it again", "te": "బిల్ రాసినవారు సరిచేసి మళ్లీ పంపుతారు", "hi": "बिल बनाने वाला इसे सुधारकर फिर भेजता है", "state": "new"},
+  "The bill ends here. Its invoice number can be entered again": {"en": "The bill ends here. Its invoice number can be entered again", "te": "ఈ బిల్ ఇక్కడితో ముగుస్తుంది. దీని ఇన్వాయిస్ నంబర్ మళ్లీ రాయొచ్చు", "hi": "यह बिल यहीं ख़त्म होता है। इसका इनवॉइस नंबर फिर लिखा जा सकता है", "state": "new"}
 }
