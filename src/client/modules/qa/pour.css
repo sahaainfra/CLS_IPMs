@@ -1,0 +1,112 @@
+/* Pour cards and hold points. Cards, rows and forms come from Site work and
+   requests.css; sizes from src/client/platform/layout.css. */
+@media (min-width: 1024px) {
+  .pourTop {
+    grid-column: 1 / -1;
+  }
+}
+.pourPage .steps {
+  margin: 4px 6px 8px;
+}
+.siteState.pourWord {
+  padding: 4px 12px;
+  font-size: var(--body-size);
+  font-weight: 700;
+}
+.pourTicks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+}
+.pourTick {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.pourTick > svg {
+  flex: none;
+  color: var(--muted);
+}
+.pourTick:is([data-state="DONE"], [data-state="WAIVED"]) > svg {
+  color: var(--good);
+}
+.pourTick[data-state="REQUESTED"] > svg {
+  color: var(--brand-desk-action);
+}
+.frame .pourHead {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 10px 6px 4px;
+  color: var(--brand-desk-heading);
+  font-size: var(--body-size);
+  font-weight: 700;
+}
+.pourLines,
+.pourChecks {
+  margin: 0;
+  padding: 0 6px;
+  list-style: none;
+}
+.pourLines > li {
+  padding: 5px 0;
+  border-top: 1px solid var(--edge);
+}
+.pourLines > li:first-child {
+  border-top: 0;
+}
+.pourLines small {
+  padding-inline-start: 18px;
+}
+.pourChecks > li {
+  display: grid;
+  gap: 4px;
+  padding: 4px 0;
+  border-top: 1px solid var(--edge);
+}
+.frame .pourChecks label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  margin: 0;
+  font-weight: 600;
+}
+.frame.frame .pourChecks label > input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  min-height: 0;
+  margin: 0;
+}
+.pourActs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 4px;
+}
+.frame .siteButtons > .pourWaits {
+  align-self: center;
+  color: var(--error);
+}
+.pourLoads {
+  max-height: 340px;
+  overflow: auto;
+}
+.pourLoads .num {
+  text-align: end;
+}
+.pourLoads td[data-tone="bad"] {
+  color: var(--error);
+}
+.frame.frame .siteLevels .rfiOpen {
+  --target-margin: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  box-shadow: none;
+  background: none;
+  color: var(--brand-desk-action);
+  font-weight: 700;
+  text-align: start;
+}

@@ -223,6 +223,13 @@ export function submit(g, id) {
   const flow = workflow(deps),
     w = instance(s, r, docType);
   if (key === "batches") released(g, r.pour_id);
+  // The draft of the work desk has only its elements at first.
+  check(
+    key !== "requisitions" ||
+      (r.plant_id && r.mix_id && r.site_id && r.placement && r.pour_time),
+    422,
+    "Choose the plant, the mix, the place and the time first",
+  );
   check(!w || w.status === "RETURNED", 409, "Already submitted");
   if (w) flow.transition(actor, w.id, "resubmit", {}, randomUUID());
   else

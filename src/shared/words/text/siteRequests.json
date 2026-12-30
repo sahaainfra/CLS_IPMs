@@ -57,5 +57,10 @@
   "From Stores": {"en": "From Stores", "te": "స్టోర్స్ నుంచి", "hi": "स्टोर्स से", "state": "new"},
   "No requisition here": {"en": "No requisition here", "te": "ఇక్కడ రిక్వెస్ట్ ఏదీ లేదు", "hi": "यहाँ कोई मांग नहीं है", "state": "new"},
   "Raised|request": {"en": "Raised", "te": "అడిగారు", "hi": "मांगा", "state": "new"},
-  "Asked for without elements, still to come": {"en": "Asked for without elements, still to come", "te": "ఎలిమెంట్ చెప్పకుండా అడిగింది, ఇంకా రావాలి", "hi": "बिना एलिमेंट बताए मांगा, अभी आना बाकी", "state": "new"}
+  "Asked for without elements, still to come": {"en": "Asked for without elements, still to come", "te": "ఎలిమెంట్ చెప్పకుండా అడిగింది, ఇంకా రావాలి", "hi": "बिना एलिमेंट बताए मांगा, अभी आना बाकी", "state": "new"},
+  "Make a concrete request for the cleared elements": {"en": "Make a concrete request for the cleared elements", "te": "క్లియర్ అయిన ఎలిమెంట్లకు కాంక్రీట్ రిక్వెస్ట్ చేయండి", "hi": "पास हुए एलिमेंट के लिए कंक्रीट रिक्वेस्ट बनाएं", "state": "new"},
+  "It stays a draft at the batching plant until you add the time and send it.": {"en": "It stays a draft at the batching plant until you add the time and send it.", "te": "మీరు టైమ్ పెట్టి పంపే వరకు అది బ్యాచింగ్ ప్లాంట్‌లో డ్రాఫ్ట్‌గా ఉంటుంది.", "hi": "जब तक आप समय भरकर नहीं भेजते, यह बैचिंग प्लांट में ड्राफ़्ट रहेगी।", "state": "new"},
+  "The concrete request is a draft at the batching plant. Add the time and send it there.": {"en": "The concrete request is a draft at the batching plant. Add the time and send it there.", "te": "కాంక్రీట్ రిక్వెస్ట్ బ్యాచింగ్ ప్లాంట్‌లో డ్రాఫ్ట్‌గా ఉంది. అక్కడ టైమ్ పెట్టి పంపండి.", "hi": "कंक्रीट रिक्वेस्ट बैचिंग प्लांट में ड्राफ़्ट है। वहां समय भरकर भेजें।", "state": "new"},
+  "Asked for already": {"en": "Asked for already", "te": "ఇప్పటికే అడిగారు", "hi": "पहले ही मांगा गया", "state": "new"},
+  "Waiting for the pour": {"en": "Waiting for the pour", "te": "కాంక్రీట్ పోయడం కోసం ఆగింది", "hi": "ढलाई का इंतज़ार", "state": "new"}
 }

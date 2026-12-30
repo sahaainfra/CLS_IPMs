@@ -4,8 +4,9 @@ import rfi from "../../../shared/words/text/qaRfi.json" with { type: "json" };
 import look from "../../../shared/words/text/qaInspect.json" with { type: "json" };
 import tests from "../../../shared/words/text/qaTests.json" with { type: "json" };
 import checklists from "../../../shared/words/text/qaChecklists.json" with { type: "json" };
+import pour from "../../../shared/words/text/qaPour.json" with { type: "json" };
 import { siteText } from "../site/words.js";
-const sentence = sentences({ ...qa, ...rfi, ...look, ...tests, ...checklists });
+const sentence = sentences({ ...qa, ...rfi, ...look, ...tests, ...checklists, ...pour });
 export const qaText = (lang) => {
   const common = siteText(lang);
   return Object.assign(

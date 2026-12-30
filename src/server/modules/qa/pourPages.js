@@ -66,7 +66,8 @@ export function listCards(deps, { actor, query: q = {} }) {
     counts,
     total: counts[list],
     size,
-    canCreate: projects.some((p) => may({ actor, projectId: p.code }, cardCreate)),
+    // The projects where this person makes a card.
+    makeIn: projects.map((p) => p.code).filter((projectId) => may({ actor, projectId }, cardCreate)),
   };
 }
 // ---------- one card ----------

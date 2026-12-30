@@ -41,6 +41,7 @@ import qaRfi from "./text/qaRfi.json" with { type: "json" };
 import qaTests from "./text/qaTests.json" with { type: "json" };
 import qaInspect from "./text/qaInspect.json" with { type: "json" };
 import qaChecklists from "./text/qaChecklists.json" with { type: "json" };
+import qaPour from "./text/qaPour.json" with { type: "json" };
 import hse from "./text/hse.json" with { type: "json" };
 import finAccounts from "./text/finAccounts.json" with { type: "json" };
 import finPostings from "./text/finPostings.json" with { type: "json" };
@@ -112,6 +113,7 @@ export const texts = new Map(
     ...qaTests,
     ...qaInspect,
     ...qaChecklists,
+    ...qaPour,
     ...hse,
   })),
 );
