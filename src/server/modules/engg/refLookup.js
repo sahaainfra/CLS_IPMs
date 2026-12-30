@@ -11,6 +11,7 @@ import { files } from "../core/files/service.js";
 import { check, valid } from "../eng/validators.js";
 import { pageOf } from "../inv/requisitions.js";
 import { store } from "../updates/store.js";
+import { noteOpening } from "./fileOpens.js";
 import { bandOf, revisionWord } from "./register.js";
 import {
   chosenProjects,
@@ -266,6 +267,7 @@ export async function openFile(deps, r) {
     // the same file can hang on another record that knows no band.
     band = bandOf({ s }, revision),
     { bytes, mime } = band ? await banded(file, band) : file;
+  noteOpening({ deps, actor, s }, revision);
   return {
     inline: true,
     bytes,

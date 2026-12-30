@@ -21,7 +21,7 @@ import { check, valid } from "../eng/validators.js";
 import { store } from "../updates/store.js";
 import { copiesOf, copyWord } from "./copies.js";
 import { elementRows } from "./elements.js";
-import { noteOpening } from "./approvals.js";
+import { noteOpening } from "./fileOpens.js";
 import { blockedBy, releasesOf } from "./issue.js";
 import { instanceOf, protocolOf } from "./papers.js";
 import { bandOf, linksOf, revisionWord, waitsAtClient } from "./register.js";

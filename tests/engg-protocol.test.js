@@ -200,8 +200,12 @@ test("an issued revision is withdrawn by two people, and stays usable until the 
   assert.throws(() => act("swathi.k", type, paper), { status: 403 });
   act("arvind.s", type, paper, back("Say which floors it is about"));
   assert.equal(rev(number, "B").state, "APPROVED");
+  // Sent again from the approval itself, it keeps its reason.
+  workflow(deps).transition(actor("swathi.k"), flow("swathi.k", type, paper).instanceId, "resubmit", {}, key());
+  assert.equal(flow("arvind.s", type, paper).cycle, 2);
+  act("arvind.s", type, paper, back("Say which floors it is about"));
   await maker(path, "POST", { reason: "The duct layout of floors 11 to 14 is wrong" });
-  assert.deepEqual([flow("arvind.s", type, paper).cycle, rev(number, "B").state], [2, "APPROVED"]);
+  assert.deepEqual([flow("arvind.s", type, paper).cycle, rev(number, "B").state], [3, "APPROVED"]);
   act("arvind.s", type, paper);
   assert.deepEqual([rev(number, "B").state, usable()], ["APPROVED", "usable"]);
   act("ramesh.p", type, paper);
@@ -217,8 +221,10 @@ test("an issued revision is withdrawn by two people, and stays usable until the 
   assert.deepEqual(
     (await maker("engg/revisions/" + id + "/history")).filter((x) => /[Ww]ithdraw/.test(x.what)).map((x) => [x.what, x.by, x.note]),
     [
-      ["Withdrawal asked for", "Swathi K", "The duct layout is wrong"],
-      ["Withdrawal sent back", "Arvind S", "Say which floors it is about"],
+      ...[1, 2].flatMap(() => [
+        ["Withdrawal asked for", "Swathi K", "The duct layout is wrong"],
+        ["Withdrawal sent back", "Arvind S", "Say which floors it is about"],
+      ]),
       ["Withdrawal asked for", "Swathi K", "The duct layout of floors 11 to 14 is wrong"],
       ["Withdrawn", "Ramesh P", "The duct layout of floors 11 to 14 is wrong"],
     ],
