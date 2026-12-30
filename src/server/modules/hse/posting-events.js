@@ -34,13 +34,18 @@ definePostingEvent("hse.post.client_penalty", {
     parts: [],
   }),
 });
+definePostingEvent("hse.post.ppe_recovery", {
+  module,
+  step,
+  label: "Safety equipment recovered",
+  memo: "The bill of the subcontractor posts it once, with its material recovery",
+});
 definePostingEvent("hse.post.incident_cost", {
   module,
   step,
   label: "Cost of an incident",
 });
 for (const [name, label, act] of [
-  ["ppe_recovery", "Safety equipment recovered", "Safety approves the recovery"],
   ["safety_arrangement_recovery", "Safety arrangement recovered", "Safety approves the recovery"],
   ["safety_bonus", "Safety bonus of a subcontractor", "Safety approves the bonus"],
 ])

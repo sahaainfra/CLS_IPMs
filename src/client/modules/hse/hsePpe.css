@@ -1,0 +1,52 @@
+/* PPE of the workers. The rows, cards and forms come from hseWorkers.css and Site
+   work; sizes from src/client/platform/layout.css. */
+.ppeChoice {
+  padding: 6px;
+}
+.ppeTick {
+  white-space: nowrap;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  color: var(--good);
+  font-size: var(--detail-size);
+  font-weight: 650;
+}
+.ppeActs {
+  justify-content: flex-end;
+}
+.ppeKit {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ppeKit > li {
+  display: grid;
+  gap: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--edge);
+}
+.siteForm .ppeLine {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+}
+.siteForm .ppeLine > input[type="checkbox"] {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+}
+.ppeLine small {
+  display: block;
+  color: var(--muted);
+  font-size: var(--detail-size);
+  font-weight: 400;
+}
+.ppeSite {
+  max-width: 340px;
+}

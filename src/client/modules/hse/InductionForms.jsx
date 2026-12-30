@@ -9,6 +9,7 @@ import { sendFile } from "../../platform/files/upload";
 import { Overlay } from "../../platform/shell/ShellParts";
 import { Pad } from "../core/MySignature";
 import { useSend } from "../qa/testParts";
+import { pictureFile } from "./workerParts";
 import { Film, LanguageTabs, Told } from "./Induction";
 const languages = Object.keys(languageNames),
   blank = () => Object.fromEntries(languages.map((l) => [l, ""])),
@@ -159,11 +160,6 @@ export function ContentForm({ project, content, close, done, t }) {
       </form>
     </Overlay>
   );
-}
-// The picture of the pad as a file.
-function pictureFile(data) {
-  const bytes = Uint8Array.from(atob(data.split(",")[1]), (c) => c.charCodeAt(0));
-  return new File([bytes], "signature.jpg", { type: "image/jpeg" });
 }
 // The phone goes to the worker: the words in the own language, the questions, the
 // signature or the thumb mark drawn on the screen.

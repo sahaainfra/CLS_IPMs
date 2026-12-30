@@ -15,6 +15,7 @@ import {
   permitFlag,
   permitIssue,
   permitView,
+  ppeFlag,
   workerEdit,
   workerFlag,
   workerView,
@@ -27,6 +28,7 @@ import {
   talksPath,
   workersPath,
 } from "../../../shared/hseWorkers.js";
+import { dueDays, ppeIssueRight, ppeRegisterPath } from "../../../shared/hsePpe.js";
 import { hsePageBuilt } from "../../../shared/hsePages.js";
 import { say } from "../../../shared/words/say.js";
 import { can } from "../../platform/authz/index.js";
@@ -307,6 +309,27 @@ export function workRows(deps, actor, projectId) {
         due: x.validTo,
         stage: x.renewalAppliedOn ? "Waiting" : "Plan",
       });
+  // Equipment that ends together is one row for the whole site.
+  if (has(ppeIssueRight, ppeFlag)) {
+    const due = g.s.one(
+      "SELECT count(*) n,min(due_on) day FROM hse_ppe_issues WHERE company_id=? AND project_id=? AND state='GIVEN' AND due_on<=? AND deleted_at IS NULL",
+      g.s.c,
+      projectId,
+      offset(g.day, dueDays),
+    );
+    if (due.n)
+      out.push({
+        id: "ppe-" + projectId,
+        title: `${say(actor.language, "PPE to replace")} · ${due.n}`,
+        detail: say(actor.language, due.day < g.day ? "Overdue" : "Due this week"),
+        ownerId: actor.userId,
+        owner: actor.name,
+        due: due.day,
+        permission: workerView,
+        stage: "Plan",
+        link: `${ppeRegisterPath}?project=${projectId}`,
+      });
+  }
   if (has(checkCreate, checkFlag))
     for (const x of checksDue(g, g.day))
       add("/hse/observations", checkCreate, {

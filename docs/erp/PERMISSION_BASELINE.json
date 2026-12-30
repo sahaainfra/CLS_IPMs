@@ -488,5 +488,6 @@
   "fin.ap.hold": ["CFO", "ACCMGR"],
   "fin.ap.answer": ["SK", "PROCMGR", "PROCIC", "CFO", "ACCMGR", "ACC", "DIR", "PD", "PM"],
   "qa.hold_point.decide": ["QCMGR"],
-  "bill.client_check.record": ["QS", "BILLMGR"]
+  "bill.client_check.record": ["QS", "BILLMGR"],
+  "hse.ppe.issue": ["HSEE", "HSEMGR"]
 }

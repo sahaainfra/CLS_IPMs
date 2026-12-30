@@ -22,8 +22,10 @@ import {
   workerEdit,
   workerFlag,
   workerView,
+  ppeFlag,
 } from "../../../shared/hse.js";
 import { labourEdit, labourView, talkCreate } from "../../../shared/hseWorkers.js";
+import { ppeIssueRight } from "../../../shared/hsePpe.js";
 import { can } from "../../platform/authz/index.js";
 import { mountRoutes } from "../core/mountRoutes.js";
 import { mountEnergy } from "../rmc/powerRoutes.js";
@@ -37,6 +39,7 @@ import { riskResolvers } from "./risk.js";
 import { hseRoutes } from "./routes.js";
 import { paperRule, photoRule } from "./service.js";
 import { penaltyResolver } from "./violations.js";
+import { pieces } from "./ppe.js";
 import { talks } from "./talks.js";
 import { certificates } from "./workers.js";
 import "./events.js";
@@ -67,6 +70,7 @@ export function withHse(deps) {
     // The signature of a worker is for the people who hold the induction.
     [bookings]: paperRule(out, bookings, { view: workerEdit, edit: workerEdit, flag: workerFlag, kinds: ["SIGNATURE"] }),
     [labourDocuments]: paperRule(out, labourDocuments, { view: labourView, edit: labourEdit, flag: workerFlag, kinds: ["CERTIFICATE", "RECEIPT"] }),
+    [pieces]: paperRule(out, pieces, { view: ppeIssueRight, edit: ppeIssueRight, flag: ppeFlag, kinds: ["PHOTO", "SIGNATURE"] }),
     hse_inspections: photoRule(out, "hse_inspections", checkView, [checkCreate]),
     hse_drills: photoRule(out, "hse_drills", checkView, [checkCreate]),
     hse_client_findings: photoRule(out, "hse_client_findings", contractView, [clientInspectionRecord, clientInspectionReply]),
@@ -100,6 +104,10 @@ export const hse = {
     "induction_bookings",
     "gate_scans",
     "labour_documents",
+    "ppe_items",
+    "ppe_kits",
+    "ppe_issues",
+    "ppe_recoveries",
     "incidents",
     "incident_actions",
     "permits",
