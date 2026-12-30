@@ -108,7 +108,9 @@ export function listParties(deps, a, q = {}) {
     partner = ledger.key === "partner",
     twice = partner ? sameNumbers(s, partners(s)) : new Map(),
     msme = partner && s.option("mdm.opt.msme_flag"),
-    text = String(q.search ?? "").trim().toLowerCase();
+    text = String(q.search ?? "")
+      .trim()
+      .toLowerCase();
   check(text.length <= 100, 422, "Check the filter");
   const every = q.all === "true" || ledger.key === "bank";
   const rows = [...known]
@@ -139,15 +141,9 @@ export function listParties(deps, a, q = {}) {
         unbilledPaise: free ? (of.UNBILLED ?? 0) : null,
         earnedPaise: free ? -(of.EARNED ?? 0) : null,
         costPaise: free ? (of.COST ?? 0) : null,
-        advancePaise: f
-          ? f.advance
-          : free
-            ? Math.abs(of.ADVANCE ?? 0)
-            : null,
+        advancePaise: f ? f.advance : free ? Math.abs(of.ADVANCE ?? 0) : null,
         heldPaise: held,
-        overduePaise: f
-          ? late.reduce((n, b) => n + b.openPaise, 0)
-          : null,
+        overduePaise: f ? late.reduce((n, b) => n + b.openPaise, 0) : null,
         msme: msme ? (statutoryOf(p.row).msme?.category ?? "") : "",
         hold:
           partner && type !== "clients" && balance < 0
@@ -338,14 +334,10 @@ export function oneParty(deps, a, type, id, q = {}) {
     },
     balancePaise: free ? balance : null,
     overduePaise: kept
-      ? bills
-          .filter((b) => b.lateDays > 0)
-          .reduce((n, b) => n + b.openPaise, 0)
+      ? bills.filter((b) => b.lateDays > 0).reduce((n, b) => n + b.openPaise, 0)
       : null,
     // The accounts of the books that make the ledger of this party.
-    accounts: [
-      ...Map.groupBy(rows, (r) => r.account).values(),
-    ].map((own) => ({
+    accounts: [...Map.groupBy(rows, (r) => r.account).values()].map((own) => ({
       account: own[0].account,
       name: own[0].accountName,
       role: ledger.accounts[own[0].account],
@@ -381,8 +373,7 @@ export function oneParty(deps, a, type, id, q = {}) {
     orders: f.orders,
     letters: partner && g.company ? lettersOf(s, type, key) : [],
     can: {
-      letter:
-        partner && g.company && can(a, lettersSend, { projectId: null }),
+      letter: partner && g.company && can(a, lettersSend, { projectId: null }),
     },
   };
 }

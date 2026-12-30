@@ -116,6 +116,7 @@ import {
 } from "./ShellParts";
 import "./shell.css";
 import "../messages/chat.css";
+import { partyPage } from "../../../shared/finParties.js";
 
 const chat = "/collab/messages";
 function current() {
@@ -149,6 +150,9 @@ function current() {
   if(registration && registration[1]!=="new"){ route.path="/ctr/subcontractors"; route.id=registration[1]; }
   const bimModel = route.path.match(/^\/bim\/models\/([\w-]+)$/);
   if(bimModel){route.path="/bim/models";route.id=bimModel[1];}
+  // One party of the party ledgers: /finance/parties/<kind>/<code>.
+  const party = route.path.match(/^\/finance\/parties\/([a-z]+)\/([^/]+)$/);
+  if(party){route.path=partyPage;route.partyType=party[1];route.id=decodeURIComponent(party[2]);}
   const params = new URLSearchParams(location.hash.split("?")[1]);
   return {
     ...route,

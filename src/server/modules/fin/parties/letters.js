@@ -10,7 +10,10 @@ import {
 } from "../../../../shared/finParties.js";
 import { fullDate } from "../../../../shared/longDate.js";
 import { cash } from "../../../../shared/rupees.js";
-import { statementFlag, statementView } from "../../../../shared/subStatements.js";
+import {
+  statementFlag,
+  statementView,
+} from "../../../../shared/subStatements.js";
 import { can } from "../../../platform/authz/index.js";
 import { isEnabled } from "../../core/flags.js";
 import { ensureSeries, issueNumber } from "../../core/numbering/index.js";
@@ -40,7 +43,11 @@ const table = "fin_balance_confirmations",
 function letterScope(deps, a, right = null) {
   const g = partyScope(deps, a);
   check(g.company, 403, "Finance access denied");
-  check(!right || can(a, right, { projectId: null }), 403, "Finance access denied");
+  check(
+    !right || can(a, right, { projectId: null }),
+    403,
+    "Finance access denied",
+  );
   return g;
 }
 const names = (s, id) => (id ? (s.find("iam_users", id)?.name ?? null) : null);
@@ -189,7 +196,7 @@ const may = (a) => ({ send: can(a, lettersSend, { projectId: null }) });
 /** GET /fin/balance-confirmations/:id */
 export function getLetter(deps, a, id) {
   const g = letterScope(deps, a);
-  return { ...whole(g.s, one(g, id)), can: may(a), ways: sentWays };
+  return { ...whole(g.s, one(g, id)), today: today(deps), can: may(a) };
 }
 /** GET /fin/balance-confirmations: every letter, for Accounts and the auditor. */
 export function listLetters(deps, a, q = {}) {
@@ -458,7 +465,14 @@ export function quarterLetters(s, asOf) {
       for (const party of partiesOf(s, type).values()) {
         if (open(s, type, party.code, asOf)) continue;
         if (!figures(g, type, party.code, asOf).any) continue;
-        make(g, type, party, asOf, "RUN", ["run", asOf, type, party.code].join("-"));
+        make(
+          g,
+          type,
+          party,
+          asOf,
+          "RUN",
+          ["run", asOf, type, party.code].join("-"),
+        );
         made++;
       }
   });

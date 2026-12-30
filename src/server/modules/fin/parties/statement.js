@@ -1,8 +1,5 @@
 import { createHash } from "node:crypto";
-import {
-  partyStatementKey,
-  sideOf,
-} from "../../../../shared/finParties.js";
+import { partyStatementKey, sideOf } from "../../../../shared/finParties.js";
 import { fullDate } from "../../../../shared/longDate.js";
 import { cash } from "../../../../shared/rupees.js";
 import { reportPaper } from "../../core/reportPaper.js";
@@ -130,7 +127,14 @@ export function statementSheet(deps, a, type, id, q) {
         column("balance", "Balance", 22),
       ],
       rows: [
-        row(fullDate(d.from), "", "Opening balance", null, null, d.openingPaise),
+        row(
+          fullDate(d.from),
+          "",
+          "Opening balance",
+          null,
+          null,
+          d.openingPaise,
+        ),
         ...d.rows.map((l) =>
           row(
             fullDate(l.day),

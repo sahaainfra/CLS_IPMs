@@ -28,7 +28,11 @@ export const partyRoutes = [
     "/fin/parties/:type/:id",
     (d, a, r) => oneParty(d, a, r.params.type, r.params.id, r.query),
   ],
-  ["get", "/fin/balance-confirmations", (d, a, r) => listLetters(d, a, r.query)],
+  [
+    "get",
+    "/fin/balance-confirmations",
+    (d, a, r) => listLetters(d, a, r.query),
+  ],
   [
     "post",
     "/fin/balance-confirmations",

@@ -881,3 +881,12 @@ Accounts: use `src/server/modules/fin/`. Read an option with `optionValue(s, "fi
 | /finance/postings | ff.fin.p2318 | fin.posting.view; to post again and to replay fin.posting.create |
 
 The prompts say `gl.js`, `posting.js`, `EVENTS`, `fin_posting_rules` with versions. Here: `journals.js` is the only writer of `fin_journals` and `fin_journal_lines` (`writeJournal`, `reverseJournal`, `journalOf`, `balanceOf`, `closedPeriod`, `registerPeriodLock`), `engine.js` posts the queue (`postWaiting`, `repost`), `posting/registry.js` holds the events (`definePostingEvent`, `awaitPostingEvent`, `definePostingCheck`), and each module registers its own in `src/server/modules/<module>/posting-events.js`, listed in `fin/posting/all.js`. A rule is a finance master (`POSTING_RULE`), its versions are the revisions of that master. The first rules are in `fin/posting/defaults.js`. A journal tells the other modules with the event `fin.journal.posted`. `inv.transfer.posted` of the prompt is `inv.transfer.dispatched` here, `pay.wage_run.approved` is `pay.wages.approved`, `pay.wage_run.paid` is `pay.payment.approved`, `pay.fnf.approved` is `pay.settlement.approved`, `plant.hire_bill.approved` is `plant.hire.approved`, `plant.repair.approved` is `plant.service_bill.approved`, `proj.advance.received` and `proj.milestone.withheld` stand for the opening advances and withheld money of a project.
+
+### Party ledgers (ERP-162)
+
+| Page | Gate | Permission |
+| --- | --- | --- |
+| /finance/parties, /finance/parties/:type/:id | ff.fin.p2321 | fin.party.view |
+| /finance/balance-confirmations | ff.fin.p2321 | fin.party.view; to make, send and answer a letter fin.balconf.send |
+
+The prompts say `subledger-balances.js`. Here: `src/server/modules/fin/parties/`. The control accounts of each kind of party stand in `partyLedgers` of `src/shared/finParties.js`; a party ledger is read from `fin_journal_lines` (`sums`, `lines` in `ledgers.js`) and stored nowhere. `checkLedger` in `check.js` compares, `registerPartyFacts(type, read)` in `registers.js` takes the open bills of a kind of party from the module that keeps them, `statement` in `statement.js` gives the account of a party, `letters.js` holds the balance letters (`fin_balance_confirmations`, numbers `BCF`). The letters of Subcontracts (`ctr_balance_confirmations`, `SBC`) stay in Subcontracts and stand in the same list.

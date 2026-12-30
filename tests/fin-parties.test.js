@@ -5,7 +5,10 @@ import { all, inside, refuses as refused, row } from "./helpers/receipts.js";
 import { books, now, openBooks, run } from "./helpers/books.js";
 import { seedMaterial } from "../seeds/demo/subMaterial.js";
 import { seedParties } from "../seeds/demo/parties.js";
-import { reverseJournal, writeJournal } from "../src/server/modules/fin/journals.js";
+import {
+  reverseJournal,
+  writeJournal,
+} from "../src/server/modules/fin/journals.js";
 import {
   registerPartyFacts,
   factsOf,
@@ -236,10 +239,7 @@ test("the statement of a party runs from its opening to the balance, on every ed
     const last = read({ from: "2026-11-01", to: "2026-11-30" });
     assert.equal(last.rows.length, 1);
     assert.equal(last.closingPaise, -700000);
-    assert.equal(
-      party("subcontractors", "BHC").balancePaise,
-      -500000,
-    );
+    assert.equal(party("subcontractors", "BHC").balancePaise, -500000);
     // The paper has the same lines and sums, opening and closing around them.
     const sheet = statementSheet(now, actor(lakshmi), "subcontractors", "BHC", {
       from: "2026-12-01",
@@ -251,7 +251,10 @@ test("the statement of a party runs from its opening to the balance, on every ed
       [december.debitPaise, december.creditPaise],
     );
     assert.match(sheet.notes, /Order WOP-0001, value ₹2,10,96,800\.00/);
-    assert.equal(party("subcontractors", "BHC").money.lastPaid.paidPaise, 200000);
+    assert.equal(
+      party("subcontractors", "BHC").money.lastPaid.paidPaise,
+      200000,
+    );
     refuses(() => read({ from: "2026-12-02", to: "2026-12-01" }), 422);
   }));
 test("tax that is cut in the year stands on the page, on both sides", () =>
@@ -306,7 +309,9 @@ test("Deccan answers another figure: both stay, with the reason of the differenc
   assert.throws(
     () =>
       db
-        .prepare("UPDATE fin_balance_confirmations SET balance_paise=1 WHERE id=?")
+        .prepare(
+          "UPDATE fin_balance_confirmations SET balance_paise=1 WHERE id=?",
+        )
         .run(x.id),
     /never changed/,
   );
@@ -332,7 +337,10 @@ test("a letter goes its way: made, sent by a person, answered once", () =>
     const reply = (b) => letterReply(now, me, x.id, b);
     refuses(() => reply({ answer: "AGREED", repliedBy: "Sai Krishna" }), 409);
     refuses(() => letterSent(now, me, x.id, { how: "PIGEON" }), 422);
-    refuses(() => letterSent(now, me, x.id, { how: "HAND", on: "2026-12-17" }), 422);
+    refuses(
+      () => letterSent(now, me, x.id, { how: "HAND", on: "2026-12-17" }),
+      422,
+    );
     letterSent(now, me, x.id, { how: "HAND" });
     assert.equal(reply({ answer: "NO_REPLY" }).state, "NO_REPLY");
     // Their figure must be another one, and its lines are figures.
@@ -449,7 +457,12 @@ test("rights: no right, another project, salaries and the letters", () =>
     assert.equal(listLetters(now, actor("suresh.b")).can.send, false);
     refuses(
       () =>
-        makeLetter(now, actor("suresh.b"), { type: "suppliers", id: "SKA" }, "z"),
+        makeLetter(
+          now,
+          actor("suresh.b"),
+          { type: "suppliers", id: "SKA" },
+          "z",
+        ),
       403,
     );
     // An accountant of the bridge alone sees the bridge alone.

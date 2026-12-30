@@ -52,7 +52,11 @@ export const nightScope = (s) => ({
 });
 const free = (g, module, project) => !g.a || salaryFree(g.a, module, project);
 export const ledgerOf = (type) => {
-  check(Object.hasOwn(partyLedgers, String(type)), 404, "Choose a party ledger");
+  check(
+    Object.hasOwn(partyLedgers, String(type)),
+    404,
+    "Choose a party ledger",
+  );
   return partyLedgers[type];
 };
 // The lines of these accounts that the person may see, up to a day.

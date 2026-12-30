@@ -64,7 +64,8 @@ function subcontractors(g, day) {
         };
         if (b.state === "APPROVED" && b.approved_on <= day) {
           const open = b.net_paise - (b.paid_paise ?? 0);
-          if (open > 0) r.bills.push({ ...row, openPaise: open, hold: b.hold || "" });
+          if (open > 0)
+            r.bills.push({ ...row, openPaise: open, hold: b.hold || "" });
         } else if (["SUBMITTED", "RETURNED"].includes(b.state))
           r.waiting.push(row);
       }
