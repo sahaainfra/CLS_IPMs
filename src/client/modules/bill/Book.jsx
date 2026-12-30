@@ -191,7 +191,7 @@ function Entries({ actor, go, project, period, version, refresh, change, t }) {
   );
 }
 const EntryTable = ({ data, open, t }) => (
-  <div className="rfiTable">
+  <div className="rfiTable bookTable">
     <table>
       <thead>
         <tr>
@@ -294,7 +294,12 @@ function FromSite({ actor, go, project, period, version, refresh, change, t }) {
             </section>
             {data.stages.length > 0 && (
               <section className="siteCard">
-                <DeskSection title={t("Stages")} icon={ListChecks} count={data.stages.length}>
+                <DeskSection
+                  title={t("Stages without a record")}
+                  icon={ListChecks}
+                  count={data.stages.length < 40 ? data.stages.length : "40 +"}
+                  initial={data.stages.length < 7}
+                >
                   <ul className="bookDays">
                     {data.stages.map((x) => (
                       <li key={x.id} data-stage={x.code}>

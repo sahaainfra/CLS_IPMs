@@ -332,9 +332,12 @@ function stagesOf(g, to) {
       g.s.c,
       g.projectId,
     ),
-    open = all.filter((x) => x.achieved_bp && !x.billed && !x.entry_id),
+    open = all.filter(
+      (x) => x.achieved_bp && (x.achieved_on ?? to) <= to && !x.billed && !x.entry_id,
+    ),
     next = all.filter((x) => !x.achieved_bp && x.target_on && x.target_on <= to);
-  return [...open, ...next].slice(0, 40).map((x) => ({
+  // What is not achieved first: it needs somebody. The form of an entry has them all.
+  return [...next, ...open].slice(0, 40).map((x) => ({
     id: x.id,
     code: x.code,
     name: x.name,

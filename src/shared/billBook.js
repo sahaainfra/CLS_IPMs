@@ -37,6 +37,11 @@ export const shareWords = {
   SHORT: "Short",
   NO_RULE: "Not in the contract",
 };
-// The whole line: held when one gate holds it.
+// The whole line: held when one gate holds it. Where nobody can say whether the work was
+// inspected, or lies under an NCR, the line does not call itself eligible.
 export const lineWord = (gates) =>
-  gates.some((x) => x.word === "HELD") ? "HELD" : "ELIGIBLE";
+  gates.some((x) => x.word === "HELD")
+    ? "HELD"
+    : gates.some((x) => ["RFI", "NCR"].includes(x.gate) && x.word === "NOT_CHECKED")
+      ? "NOT_CHECKED"
+      : "ELIGIBLE";

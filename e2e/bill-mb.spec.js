@@ -107,7 +107,8 @@ everySize(
     await projectSession(page, "mounika.s", () => code);
     await page.goto("/#/bill/mb-entries?project=NH44-B&q=2026-12");
     await expect(row("01-P-P8")).toContainText("NCR-0022");
-    await expect(row("01-P-P8")).toContainText("Held");
+    await expect(row("01-P-P8").locator('[data-word="HELD"]')).toBeVisible();
+    await expect(row("01-P-P8").getByText("100 %").first()).toBeVisible();
     await expect(row("02-P-P6")).toContainText("NCR-0020");
     await review(page, w, "held");
     for (const l of ["te", "hi"]) {

@@ -75,7 +75,7 @@ registerGate("NCR", (g, line) => {
         id: n.id,
         no: n.reference,
         reason: n.location,
-        state: ncrStates[n.status] ?? n.status,
+        state: n.status === "OPEN" ? "Not closed yet" : (ncrStates[n.status] ?? n.status),
       };
   }
   return null;

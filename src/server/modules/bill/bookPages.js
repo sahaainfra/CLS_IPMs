@@ -139,6 +139,7 @@ export function getEligibility(deps, { actor, query: q = {} }) {
     rows: list,
     eligiblePaise: total("ELIGIBLE"),
     heldPaise: total("HELD"),
+    uncheckedPaise: total("NOT_CHECKED"),
     waiting: list.filter((x) => x.state !== "APPROVED").length,
   };
 }

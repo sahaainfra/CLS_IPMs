@@ -83,7 +83,7 @@ test("the demo: two stages held by their NCRs, and what the client checked", () 
     [p8.word, gate(p8, "NCR").no, gate(p8, "NCR").reason, gate(p8, "NCR").state, p8.quantityMilli, p8.amountPaise],
     ["HELD", "NCR-0022", "Pier P8, pile P8-3", "Closure being checked", 100000, 1548000000],
   );
-  assert.deepEqual([p6.word, gate(p6, "NCR").no, gate(p6, "NCR").reason, gate(p6, "NCR").state], ["HELD", "NCR-0020", "Pier P6, shaft", "Open"]);
+  assert.deepEqual([p6.word, gate(p6, "NCR").no, gate(p6, "NCR").reason, gate(p6, "NCR").state], ["HELD", "NCR-0020", "Pier P6, shaft", "Not closed yet"]);
   // Pile cap P7 is poured today: planned for December and not achieved.
   assert.deepEqual(site("mounika.s", bridge).stages.filter((x) => !x.achievedBp).map((x) => x.code), ["01-C-P7"]);
   // Slab 13 of RA-19: three lines, the steel with the inspection of beam B15.

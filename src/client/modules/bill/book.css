@@ -31,6 +31,12 @@
     min-width: 44px;
   }
 }
+@media (min-width: 768px) {
+  .bookMonth {
+    justify-self: start;
+    width: 260px;
+  }
+}
 .gateStrip {
   display: flex;
   flex-wrap: wrap;
@@ -206,4 +212,12 @@
   justify-items: end;
   gap: 4px;
   text-align: end;
+}
+/* The register of the RFIs leaves columns out on a tablet. The quantity and the gates of
+   an entry are what this page is for. */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .rfiTable.bookTable tr > :is(th, td):nth-child(n) {
+    display: table-cell;
+    padding-inline: 5px;
+  }
 }

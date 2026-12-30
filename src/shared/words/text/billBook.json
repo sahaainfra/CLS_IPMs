@@ -76,5 +76,8 @@
   "Choose a line of a bill from before the ERP": {"en": "Choose a line of a bill from before the ERP", "te": "ERP కి ముందు బిల్లులోని లైన్ ఎంచుకోండి", "hi": "ERP से पहले के बिल की लाइन चुनें", "state": "new"},
   "This line has its measurement already": {"en": "This line has its measurement already", "te": "ఈ లైన్‌కి కొలత ఇప్పటికే ఉంది", "hi": "इस लाइन की नाप पहले से है", "state": "new"},
   "less than ours": {"en": "less than ours", "te": "మన కొలత కంటే తక్కువ", "hi": "हमारी नाप से कम", "state": "new"},
-  "more than ours": {"en": "more than ours", "te": "మన కొలత కంటే ఎక్కువ", "hi": "हमारी नाप से ज़्यादा", "state": "new"}
+  "more than ours": {"en": "more than ours", "te": "మన కొలత కంటే ఎక్కువ", "hi": "हमारी नाप से ज़्यादा", "state": "new"},
+  "From site": {"en": "From site", "te": "సైట్ నుంచి", "hi": "साइट से", "state": "new"},
+  "Not closed yet": {"en": "Not closed yet", "te": "ఇంకా క్లోజ్ కాలేదు", "hi": "अभी बंद नहीं हुआ", "state": "new"},
+  "Stages without a record": {"en": "Stages without a record", "te": "నమోదు కాని దశలు", "hi": "बिना रिकॉर्ड के चरण", "state": "new"}
 }
