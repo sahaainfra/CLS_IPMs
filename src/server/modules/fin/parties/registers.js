@@ -235,10 +235,21 @@ function suppliers(g) {
   return found;
 }
 /** @type {Record<string,(g:any,day:string)=>Map<string,any>>} */
-const readers = { subcontractors, clients, suppliers };
+const readers = { subcontractors, clients, suppliers },
+  // The kinds whose module keeps the bills and the money held.
+  keepers = new Set(["subcontractors", "clients"]);
 /** The open bills of a kind of party come from the module that keeps them. A
  * module of a later step puts its own reader here. */
-export const registerPartyFacts = (type, read) => {
+export function registerPartyFacts(type, read) {
+  const old = [readers[type], keepers.has(type)];
   readers[type] = read;
-};
+  keepers.add(type);
+  return () => {
+    readers[type] = old[0];
+    if (!old[1]) keepers.delete(type);
+  };
+}
 export const factsOf = (g, type, day) => readers[type]?.(g, day) ?? new Map();
+/** Whether the facts of a kind of party hold its bills. Without them the page
+ * shows what the books say, and no due day. */
+export const keepsBills = (type) => keepers.has(type);

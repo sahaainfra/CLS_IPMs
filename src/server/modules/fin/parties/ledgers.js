@@ -101,6 +101,12 @@ export function lines(g, ledger, accounts, period, party) {
     )
     .map((r) => ({ ...r, free: free(g, r.module, r.project) }));
 }
+/** Lines without the journals that were taken back, and without what took them
+ * back: together they are nothing. */
+export function standingLines(rows) {
+  const back = new Set(rows.map((l) => l.reverses).filter(Boolean));
+  return rows.filter((l) => !l.reverses && !back.has(l.journalId));
+}
 const registered = (s) =>
   new Set(
     s

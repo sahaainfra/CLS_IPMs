@@ -49,11 +49,12 @@ function Letters({ actor, go, scope, hasPath }) {
   const lang = actor.language,
     t = partyText(lang),
     [asOf, choose] = useState(""),
+    [page, turn] = useState(1),
     { data: d, error } = useServerData(
       true,
       root,
       "",
-      asOf ? { asOf } : {},
+      { page: String(page), ...(asOf && { asOf }) },
       "",
       true,
     );
@@ -74,16 +75,15 @@ function Letters({ actor, go, scope, hasPath }) {
         )
       ) : (
         <section className="accCard">
-          <DeskSection
-            title={t("Letters")}
-            icon={ScrollText}
-            count={d.rows.length}
-          >
+          <DeskSection title={t("Letters")} icon={ScrollText} count={d.total}>
             <div className="partyFind">
               <select
                 aria-label={t("Balance on")}
                 value={asOf}
-                onChange={(e) => choose(e.target.value)}
+                onChange={(e) => {
+                  turn(1);
+                  choose(e.target.value);
+                }}
               >
                 <option value="">{t("All days")}</option>
                 {d.days.map((day) => (
@@ -149,6 +149,24 @@ function Letters({ actor, go, scope, hasPath }) {
               </div>
             ) : (
               <p className="accNote">{t("No balance confirmation yet")}</p>
+            )}
+            {(page > 1 || d.more) && (
+              <div className="accActs">
+                <button
+                  type="button"
+                  disabled={page === 1}
+                  onClick={() => turn(page - 1)}
+                >
+                  {t("Previous page")}
+                </button>
+                <button
+                  type="button"
+                  disabled={!d.more}
+                  onClick={() => turn(page + 1)}
+                >
+                  {t("Next page")}
+                </button>
+              </div>
             )}
             <p className="accNote">
               {d.on

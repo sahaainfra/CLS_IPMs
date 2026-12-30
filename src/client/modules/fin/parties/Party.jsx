@@ -229,6 +229,8 @@ function Top({ d, lang, t }) {
               ? t("Amount not entered")
               : cash(until.amountPaise),
             say(lang, "valid to {day}", { day: fullDate(until.validTo) }),
+            // A guarantee that ended covers nothing.
+            until.validTo && until.validTo < d.day ? "bad" : "",
           ],
         ]}
       />

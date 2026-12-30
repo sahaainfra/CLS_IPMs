@@ -29,6 +29,7 @@ import {
   nightScope,
   partiesOf,
   partyScope,
+  standingLines,
   sums,
 } from "./ledgers.js";
 import { openItems, roleSums } from "./party.js";
@@ -37,6 +38,7 @@ import { openItems, roleSums } from "./party.js";
 // how. The answer of the party stands beside our figures, which never change.
 const table = "fin_balance_confirmations",
   outside = ["clients", "suppliers", "subcontractors"],
+  size = 100,
   most = 1000000000000000;
 /** A letter speaks for the whole company, so its reader and its writer have
  * their right in the whole company. */
@@ -108,15 +110,16 @@ function figures(g, type, code, asOf) {
     holds: Object.entries(of)
       .filter(([role, paise]) => role !== "BALANCE" && paise)
       .map(([role, paise]) => ({ role, paise })),
-    items: openItems(lines(g, ledger, due, { to: asOf }, code), balance).map(
-      ({ no, day, project, amountPaise, openPaise }) => ({
-        no,
-        day,
-        project,
-        amountPaise,
-        openPaise,
-      }),
-    ),
+    items: openItems(
+      standingLines(lines(g, ledger, due, { to: asOf }, code)),
+      balance,
+    ).map(({ no, day, project, amountPaise, openPaise }) => ({
+      no,
+      day,
+      project,
+      amountPaise,
+      openPaise,
+    })),
   };
 }
 function make(g, type, party, asOf, source, key) {
@@ -238,7 +241,15 @@ export function listLetters(deps, a, q = {}) {
           }))
       : [],
     all = [...rows, ...theirs],
-    days = [...new Set(all.map((r) => r.asOf))].sort().reverse();
+    days = [...new Set(all.map((r) => r.asOf))].sort().reverse(),
+    page = Math.max(1, Number.parseInt(q.page, 10) || 1),
+    chosen = all
+      .filter((r) => !q.asOf || r.asOf === q.asOf)
+      .sort(
+        (x, y) =>
+          y.asOf.localeCompare(x.asOf) ||
+          y.reference.localeCompare(x.reference),
+      );
   check(!q.asOf || date(q.asOf), 422, "Check the date");
   return {
     day,
@@ -247,13 +258,10 @@ export function listLetters(deps, a, q = {}) {
     days,
     states: letterStates,
     can: may(a),
-    rows: all
-      .filter((r) => !q.asOf || r.asOf === q.asOf)
-      .sort(
-        (x, y) =>
-          y.asOf.localeCompare(x.asOf) ||
-          y.reference.localeCompare(x.reference),
-      ),
+    total: chosen.length,
+    page,
+    more: chosen.length > page * size,
+    rows: chosen.slice((page - 1) * size, page * size),
   };
 }
 const day = (deps, x, value, first) => {
@@ -299,7 +307,11 @@ export function letterReply(deps, a, id, b = {}) {
     "Choose the answer of the party",
   );
   check(x.sent_on, 409, "Send the letter first");
-  check(x.state !== "AGREED", 409, "The party has answered this letter");
+  check(
+    x.state !== "AGREED" && !(x.state === "DIFFERS" && state === "NO_REPLY"),
+    409,
+    "The party has answered this letter",
+  );
   check(
     b.version === undefined || b.version === x.version,
     409,

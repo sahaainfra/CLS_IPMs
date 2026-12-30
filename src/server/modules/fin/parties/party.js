@@ -18,10 +18,11 @@ import {
   partiesOf,
   partners,
   partyScope,
+  standingLines,
   sums,
 } from "./ledgers.js";
 import { lettersOf } from "./letters.js";
-import { factsOf } from "./registers.js";
+import { factsOf, keepsBills } from "./registers.js";
 // Party ledgers: one row for each party, and one page with everything we owe it,
 // it owes us and what is held. Debit is above zero.
 const none = {
@@ -105,6 +106,7 @@ export function listParties(deps, a, q = {}) {
       (r) => r.party,
     ),
     facts = factsOf(g, type, day),
+    kept = keepsBills(type),
     partner = ledger.key === "partner",
     twice = partner ? sameNumbers(s, partners(s)) : new Map(),
     msme = partner && s.option("mdm.opt.msme_flag"),
@@ -123,7 +125,7 @@ export function listParties(deps, a, q = {}) {
     )
     .map(([key, p]) => {
       const { free, of, balance } = roleSums(ledger, booked.get(key) ?? []),
-        f = facts.get(key),
+        f = kept ? facts.get(key) : null,
         late = f?.bills.filter((b) => b.due && b.due < day) ?? [],
         // The module knows the money held of earlier years too.
         held = f
@@ -145,10 +147,7 @@ export function listParties(deps, a, q = {}) {
         heldPaise: held,
         overduePaise: f ? late.reduce((n, b) => n + b.openPaise, 0) : null,
         msme: msme ? (statutoryOf(p.row).msme?.category ?? "") : "",
-        hold:
-          partner && type !== "clients" && balance < 0
-            ? words(s, key, day)
-            : "",
+        owed: balance < 0,
         twice: twice.get(key) ?? [],
       };
     })
@@ -166,7 +165,11 @@ export function listParties(deps, a, q = {}) {
     total: rows.length,
     page,
     more: rows.length > page * size,
-    rows: rows.slice((page - 1) * size, page * size),
+    rows: rows.slice((page - 1) * size, page * size).map(({ owed, ...r }) => ({
+      ...r,
+      // Why we may not pay it now, when we owe it something.
+      hold: owed && partner && type !== "clients" ? words(s, r.code, day) : "",
+    })),
   };
 }
 /** The papers that make a balance when nobody wrote which payment is for which
@@ -284,21 +287,21 @@ export function oneParty(deps, a, type, id, q = {}) {
       (r) => r.party === key,
     ),
     { free, of, balance } = roleSums(ledger, rows),
-    kept = factsOf(g, type, day).get(key),
-    f = kept ?? none,
+    facts = factsOf(g, type, day).get(key),
+    f = facts ?? none,
+    // The bills come from the module that keeps them. Where none does, the
+    // papers of the books stand for them.
+    kept = !!facts && keepsBills(type),
     due = Object.keys(ledger.accounts).filter((c) =>
       ["BALANCE", "UNBILLED"].includes(ledger.accounts[c]),
     );
-  // The bills come from the module that keeps them. A supplier has none before
-  // the pages of supplier bills: the papers of the books stand for them.
   const booked = free
       ? openItems(
-          lines(g, ledger, due, { to: day }, key),
+          standingLines(lines(g, ledger, due, { to: day }, key)),
           balance + (of.UNBILLED ?? 0),
         )
       : [],
-    fromModule = ["clients", "subcontractors"].includes(type) && !!kept,
-    bills = (fromModule ? f.bills : booked)
+    bills = (kept ? f.bills : booked)
       .map((b) => ({
         ...b,
         ageDays: b.day ? Math.max(0, daysBetween(b.day, day)) : null,
@@ -351,16 +354,18 @@ export function oneParty(deps, a, type, id, q = {}) {
     ]
       .filter(([role]) => Object.values(ledger.accounts).includes(role))
       .map(([role, own]) => register(role, own)),
-    guarantees: f.guarantees,
+    guarantees: f.guarantees.toSorted((x, y) =>
+      (x.validTo ?? "9999").localeCompare(y.validTo ?? "9999"),
+    ),
     notes: f.notes,
     bills: {
-      from: fromModule ? "MODULE" : "BOOKS",
+      from: kept ? "MODULE" : "BOOKS",
       rows: bills,
       waiting: f.waiting,
       openPaise,
       // What the same papers are in the books.
       booksPaise: free
-        ? Math.abs(balance + (fromModule ? 0 : (of.UNBILLED ?? 0)))
+        ? Math.abs(balance + (kept ? 0 : (of.UNBILLED ?? 0)))
         : null,
       ageing: ageing(bills, day),
     },

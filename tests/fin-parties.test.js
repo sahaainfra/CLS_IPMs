@@ -293,6 +293,30 @@ test("open papers without a match: the oldest are settled first, and their sum i
   );
   assert.deepEqual(openItems(rows, 0), []);
 });
+test("a paper that was taken back is not open", () =>
+  inside(() => {
+    const before = party("suppliers", "SKA").bills.rows.map((b) => b.no),
+      { id } = voucher(
+        [
+          ["560015", 4000],
+          [
+            "230001",
+            -4000,
+            { partner: { code: "SKA", name: "Sai Krishna Aggregates" } },
+          ],
+        ],
+        { postingDate: "2026-12-06" },
+      );
+    assert.equal(
+      party("suppliers", "SKA").bills.rows.length,
+      before.length + 1,
+    );
+    reverseJournal(books(), id, { reason: "Entered twice" });
+    assert.deepEqual(
+      party("suppliers", "SKA").bills.rows.map((b) => b.no),
+      before,
+    );
+  }));
 test("Deccan answers another figure: both stay, with the reason of the difference", () => {
   const { rows } = listLetters(now, actor(lakshmi), { asOf: "2026-09-30" });
   assert.equal(rows.length, 1);
@@ -365,6 +389,7 @@ test("a letter goes its way: made, sent by a person, answered once", () =>
       items: [{ text: "Invoice SKA/2291", amountPaise: -60000000 }],
     });
     assert.equal(differs.unexplainedPaise, -20649000);
+    refuses(() => reply({ answer: "NO_REPLY" }), 409);
     assert.equal(differs.balancePaise, 0);
     assert.equal(
       reply({ answer: "AGREED", repliedBy: "Sai Krishna" }).theirPaise,
@@ -505,9 +530,35 @@ test("a module of a later step gives the open bills of its parties", () => {
     old = (x, day) => factsOf(x, "suppliers", day),
     kept = old(g, "2026-12-18");
   assert.ok(kept.get("SKA").orders.length);
-  registerPartyFacts("suppliers", () => new Map([["SKA", { bills: [] }]]));
-  assert.deepEqual(old(g, "2026-12-18").get("SKA").bills, []);
-  registerPartyFacts("suppliers", () => kept);
+  // Until then the papers of the books stand for the bills, without a due day.
+  assert.deepEqual(
+    [
+      party("suppliers", "SKA").bills.from,
+      party("suppliers", "SKA").overduePaise,
+      party("suppliers", "SKA").bills.openPaise,
+    ],
+    ["BOOKS", null, 80649000],
+  );
+  const bill = {
+      no: "SKA/2291",
+      kind: "Bill",
+      project: lake,
+      day: "2026-11-01",
+      due: "2026-12-01",
+      amountPaise: 500,
+      openPaise: 500,
+    },
+    end = registerPartyFacts(
+      "suppliers",
+      () => new Map([["SKA", { ...kept.get("SKA"), bills: [bill] }]]),
+    );
+  try {
+    const x = party("suppliers", "SKA");
+    assert.deepEqual([x.bills.from, x.overduePaise], ["MODULE", 500]);
+  } finally {
+    end();
+  }
+  assert.equal(party("suppliers", "SKA").bills.from, "BOOKS");
 });
 test("the routes answer, print, and refuse on the server", async () => {
   const call = await login(lakshmi),
