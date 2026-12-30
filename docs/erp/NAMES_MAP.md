@@ -825,6 +825,8 @@ Design submittals: `submittals.js` in `src/server/modules/engg/` records the ste
 | /bill/home | ff.bill.p2211 | bill.home.view |
 | /bill/qs | ff.bill.p2236 | bill.qs.view |
 
+The figures of a contract are worked out in one place, `src/server/modules/bill/billingComparison.js`: `projectComparison(g)` for one project up to today, `totalOf(rows)` for several, `GET /bill/billing-comparison` with `from` and `to` for a period, `unbilledWork(g)` and `heldLines(g)`. The portal, the back-to-back page and the reports call it and add nothing up themselves. `BillingComparisonTable` in `src/client/modules/bill/home/` draws the rows. The older names `qsdash.js` and `/bill/qs-dashboard` are `qsDashboard.js` and `/bill/qs` here.
+
 The other pages of the group Client billing have their menu row already. `src/shared/billPages.js` keeps each one out of the menu until its prompt sets its line to true.
 
 The prompts of Step 22 (ERP-131 to ERP-156) were written with table names that Step 11 had used for something else. Read them so:

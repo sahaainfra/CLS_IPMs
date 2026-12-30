@@ -135,6 +135,14 @@
   font-weight: 600;
   text-align: end;
 }
+/* An amount never breaks. */
+.billFacts dd,
+.billMonths dd,
+.billSide b,
+.billChain li b,
+.billBars li b {
+  white-space: nowrap;
+}
 .frame .content .billHome .billChips {
   margin: 6px 7px 0;
   overflow-x: auto;
