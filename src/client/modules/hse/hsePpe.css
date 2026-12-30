@@ -4,6 +4,7 @@
   padding: 6px;
 }
 .ppeTick {
+  white-space: nowrap;
   display: inline-flex;
   flex: none;
   align-items: center;
