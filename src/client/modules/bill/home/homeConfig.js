@@ -1,12 +1,13 @@
 import { cash } from "../../../../shared/rupees";
 import { fullDate } from "../../../../shared/longDate";
+import { shortMoney } from "../../../platform/workdesk/HomeWidgets";
 import { say } from "../../../../shared/words/say";
 import "../../../../shared/words/billHome";
 // The tiles of the two dashboards: the label, the short one of a phone, and the
 // line under the figure. The figures come from the server.
 export const wordsOf = (language) => (key, values) => say(language, key, values);
 export const percent = (bp) =>
-  bp == null ? "—" : Number((bp / 100).toFixed(2)) + " %";
+  bp == null ? "—" : (bp / 100).toFixed(bp % 100 ? 2 : 0) + " %";
 const days = (n, t) => t("{count} days", { count: n }),
   join = (...parts) => parts.filter(Boolean).join(" · ");
 export const notes = {
@@ -54,6 +55,19 @@ export const notes = {
   "qs.subBills": (x, t) =>
     x.days != null && t("the oldest {count} days", { count: x.days }),
   "qs.escalation": (x, t) => t("{count} bills", { count: x.bills }),
+};
+// A tile of a phone is half as wide: one short line, or none.
+export const phoneNotes = {
+  billed: (x, t) =>
+    x.againstPlanPaise == null
+      ? null
+      : (x.againstPlanPaise < 0 ? t("Behind") : t("Ahead")) +
+        " " +
+        shortMoney(Math.abs(x.againstPlanPaise)),
+  waiting: (x) => x.dueOn && fullDate(x.dueOn),
+  receivable: (x) => x.dueOn && fullDate(x.dueOn),
+  overdue: notes.overdue,
+  "qs.variations": (x) => x.withClientPaise !== 0 && shortMoney(x.withClientPaise),
 };
 const tiles = (rows) =>
   rows.map(([key, labelKey, shortKey = null]) => ({ key, labelKey, shortKey }));

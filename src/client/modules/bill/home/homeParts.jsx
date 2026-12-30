@@ -6,7 +6,7 @@ import { FigureTile } from "../../../platform/workdesk/HomeWidgets";
 import { PageHeader, usePhone } from "../../../platform/workdesk/PageHeader";
 import { PhoneActionBar } from "../../../platform/workdesk/PhoneActionBar";
 import { useModuleHome } from "../../../platform/workdesk/useModuleHome";
-import { metric, notes } from "./homeConfig";
+import { metric, notes, phoneNotes } from "./homeConfig";
 import "../bill.css";
 import "./home.css";
 const Overview = lazy(() =>
@@ -37,7 +37,7 @@ export function Line({ title, note = null, side = null, open = null, name = unde
   return (
     <li data-row={name}>
       {open ? (
-        <button type="button" className="billLine treeLeaf" onClick={open}>
+        <button type="button" className="billLine workRow" onClick={open}>
           {body}
         </button>
       ) : (
@@ -85,7 +85,7 @@ export function Dashboard({ module, config, t, route, go, press, head, actions =
             {(phone ? config.phone : config.shown).map((key) => {
               const tile = data.tiles.find((x) => x.key === key),
                 { labelKey, shortKey } = config.tiles.find((x) => x.key === key),
-                note = tile && notes[prefix + key]?.(tile, t),
+                note = tile && (phone ? phoneNotes : notes)[prefix + key]?.(tile, t),
                 next = key === "nextBill";
               return (
                 tile && (
