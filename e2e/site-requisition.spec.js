@@ -231,7 +231,7 @@ everySize(
       await page.goto("/#/site/desk?project=LVR-A&id=" + item("WI-0101").id);
       await expect(root.locator("[data-material]")).toBeVisible();
       await review(page, w, "item-" + language, true, root.locator("[data-material]"));
-      if (w < 700) await page.locator(".phoneAction button").last().click();
+      if (w < 700) await page.locator(".phoneAction .sheetToggle").click();
       await page.getByRole("button", { name: words }).last().click();
       await expect(dialog.locator(".askForm")).toBeVisible();
       await review(page, w, "ask-" + language, false);
