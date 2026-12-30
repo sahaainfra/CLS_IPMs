@@ -7,7 +7,6 @@ export const traceView = "fin.trace.view";
 export const stepLabels = {
   ORDER: "Order",
   RECEIPT: "Goods receipt",
-  INVOICE: "Supplier invoice",
   ACCOUNTS_BILL: "Bill in Accounts",
   MEASURE: "Measurement",
   BILL: "Bill",

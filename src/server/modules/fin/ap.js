@@ -860,17 +860,17 @@ export function confirmService(deps, a, id, body) {
   );
   const l = linesOf(s, b.id).find((r) => r.id === body?.lineId);
   check(l, 422, "Choose a line of the bill");
-  s.save(
-    linesTable,
-    {
-      done_milli: amount(body.quantityMilli, "Enter the quantity that is done"),
-      done_by: a.userId,
-      done_on: today(deps),
-      done_note: words(body.note, "The note is too long", 500) || null,
-    },
-    l,
-  );
   return atomic(deps.db, () => {
+    s.save(
+      linesTable,
+      {
+        done_milli: amount(body.quantityMilli, "Enter the quantity that is done"),
+        done_by: a.userId,
+        done_on: today(deps),
+        done_note: words(body.note, "The note is too long", 500) || null,
+      },
+      l,
+    );
     keepMatch(g, b.id);
     return readBillPage(deps, a, b.id);
   });

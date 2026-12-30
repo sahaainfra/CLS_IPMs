@@ -63,7 +63,7 @@ test("an order shows its receipts, their journals and what is open to the paisa"
     );
     assert.deepEqual(
       x.steps.map((s) => s.step),
-      ["ORDER", "RECEIPT", "INVOICE", "ACCOUNTS_BILL", "PAYMENT", "BANK"],
+      ["ORDER", "RECEIPT", "ACCOUNTS_BILL", "PAYMENT", "BANK"],
     );
     assert.deepEqual(
       step(x, "RECEIPT").papers.map((p) => [p.no, p.state, p.amountPaise]),
@@ -77,7 +77,7 @@ test("an order shows its receipts, their journals and what is open to the paisa"
     // Not received yet, and received without an invoice.
     assert.deepEqual(x.open, [
       { step: "RECEIPT", openPaise: 162400000 - received, due: null },
-      { step: "INVOICE", openPaise: received, due: null },
+      { step: "ACCOUNTS_BILL", openPaise: received, due: null },
     ]);
     assert.equal(step(x, "BANK").state, "NOT_YET");
     // The journals are those of the receipts, each equal on both sides.

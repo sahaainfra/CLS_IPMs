@@ -25,6 +25,7 @@ import {
   registerGstStatement,
   tdsOf,
 } from "../src/server/modules/fin/apTax.js";
+import { trace } from "../src/server/modules/fin/trace.js";
 import { registerHireSource } from "../src/server/modules/fin/apMatch.js";
 import {
   askBill,
@@ -1526,4 +1527,35 @@ test("the choices offer what can still be billed", () =>
     assert.equal(mine().openMilli, 450000);
     enter(goods(m, { quantityMilli: 450000 }));
     assert.equal(mine(), undefined);
+  }));
+
+test("a bill stands in the chain of its receipt, and what is open to pay is the net amount", () =>
+  inside(() => {
+    openBooks();
+    const m = material(),
+      b = send(goods(m, { ratePaise: 555000 }, { totalPaise: 425685000 })),
+      grnId = m.grn.id,
+      seen = (type, id) => {
+        const x = trace(deps, actor("lakshmi.v"), type, id);
+        return Object.fromEntries(x.steps.map((r) => [r.step, [r.state, r.openPaise]]));
+      };
+    // A bill that waits takes nothing of its receipt yet.
+    assert.deepEqual(seen("INV_GRN", grnId).ACCOUNTS_BILL, ["OPEN", 357500000]);
+    askBill(deps, actor(lakshmi), b.id, {}, key());
+    answer(b.id, "rajesh.b");
+    const { debitNote } = makeNote(deps, actor(naveen), b.id, { reason: "Rate above the order" }, key());
+    approve(b);
+    for (const [type, id, left] of [["INV_GRN", grnId, 0], ["FIN_AP_BILL", b.id, null]]) {
+      const x = seen(type, id);
+      assert.deepEqual([x.ACCOUNTS_BILL, x.PAYMENT], [["DONE", left], ["OPEN", 421850000]]);
+    }
+    const links = all(
+      "SELECT from_type,to_type,amount_paise FROM fin_doc_links WHERE (from_id=? OR to_id=?) AND deleted_at IS NULL ORDER BY from_type",
+      b.id,
+      b.id,
+    );
+    assert.deepEqual(
+      links.map((l) => [l.from_type, l.to_type, l.amount_paise]).filter((l) => l[1] !== "FIN_JOURNAL"),
+      [["FIN_AP_BILL", "FIN_AP_DEBIT_NOTE", debitNote.totalPaise], ["INV_GRN", "FIN_AP_BILL", 357500000]],
+    );
   }));

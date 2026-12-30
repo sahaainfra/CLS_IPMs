@@ -6,7 +6,8 @@ import { store } from "../updates/store.js";
 /** The steps of money in the order in which they come. A type names its step in
  * each chain it belongs to. The first word of a step is its key. */
 export const chains = {
-  PURCHASE: ["ORDER", "RECEIPT", "INVOICE", "ACCOUNTS_BILL", "PAYMENT", "BANK"],
+  // The invoice of the supplier and the bill in Accounts are one paper.
+  PURCHASE: ["ORDER", "RECEIPT", "ACCOUNTS_BILL", "PAYMENT", "BANK"],
   SUBCONTRACT: ["ORDER", "MEASURE", "BILL", "ACCOUNTS_BILL", "PAYMENT", "BANK"],
   CLIENT: [
     "MEASURE",
