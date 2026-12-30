@@ -169,6 +169,8 @@ function Register({ actor, t, go, hasPath, project, route, home }) {
           <Toolbar
             t={t}
             active={!!(period.from || period.to)}
+            // On a phone the chips stay in sight; only the period is in the sheet.
+            filterSheet={phone}
             search={
               <input
                 type="search"
