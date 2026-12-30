@@ -422,7 +422,13 @@ function Before({ d, actor, go, hasPath, t }) {
   );
 }
 function Concrete({ d, go, hasPath, act, t }) {
-  const r = d.request;
+  const r = d.request,
+    // Also when the first request was refused or closed.
+    choose = (
+      <button type="button" onClick={() => act("request")}>
+        {t("Choose the request")}
+      </button>
+    );
   return (
     <section className="siteCard" data-concrete="">
       <DeskSection title={t("Concrete")} icon={Factory} summary={r?.reference}>
@@ -443,22 +449,17 @@ function Concrete({ d, go, hasPath, act, t }) {
                 [t("Slump"), slumpRange(r.slump, t)],
               ]}
             />
-            {d.can.seePlant && hasPath("/rmc/requisitions") && (
-              <div className="siteButtons">
+            <div className="siteButtons">
+              {d.can.seePlant && hasPath("/rmc/requisitions") && (
                 <LinkButton onClick={() => go("/rmc/requisitions", "All", r.id, d.projectId)}>{t("Open at the plant")}</LinkButton>
-              </div>
-            )}
+              )}
+              {d.can.request && choose}
+            </div>
           </>
         ) : (
           <>
             <p className="siteNote">{t("No concrete request yet")}</p>
-            {d.can.request && (
-              <div className="siteButtons">
-                <button type="button" onClick={() => act("request")}>
-                  {t("Choose the request")}
-                </button>
-              </div>
-            )}
+            {d.can.request && <div className="siteButtons">{choose}</div>}
           </>
         )}
       </DeskSection>

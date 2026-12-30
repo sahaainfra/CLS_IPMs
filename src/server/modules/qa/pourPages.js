@@ -20,7 +20,7 @@ import { may, nameOf } from "../site/service.js";
 import { offset, store } from "../updates/store.js";
 import { optionOf } from "./options.js";
 import { cardPage, cards, isExempt } from "./pourCards.js";
-import { loadRow, loadsOf, requestOf } from "./pourLoads.js";
+import { loadRow, loadsOf, requestOf, waitsForRequest } from "./pourLoads.js";
 import { refusedCost } from "./pourPlant.js";
 import { indiaDay, qaProjects, qaRecord, qaScope } from "./service.js";
 // ---------- the list ----------
@@ -124,7 +124,7 @@ export function getCard(deps, r) {
       start: row.state === "RELEASED" && may(g, cardCreate),
       finish: row.state === "POURING" && may(g, cardCreate),
       curing: ["POURING", "POURED"].includes(row.state) && !row.curing_from && may(g, cardCreate),
-      request: !row.rmc_requisition_id && row.state !== "POURED" && may(g, cardCreate),
+      request: waitsForRequest(g, row) && may(g, cardCreate),
       cubes: ["POURING", "POURED"].includes(row.state) && may(g, sampleCreate),
       receive: may(g, "rmc.ticket.receive"),
       seeRequests: may(g, requestView),

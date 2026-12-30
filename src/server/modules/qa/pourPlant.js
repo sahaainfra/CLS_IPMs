@@ -11,6 +11,7 @@ import { check } from "../eng/validators.js";
 import { elementClearance } from "./clearance.js";
 import { post } from "./events.js";
 import { optionOf } from "./options.js";
+import { waitsForRequest } from "./pourLoads.js";
 import { cards, cardWord, holdsOf, isExempt, plantWords } from "./pourCards.js";
 const scoped = (g, row) => ({ ...g, projectId: row.project_id });
 export const cardOf = (g, requisitionId) =>
@@ -58,12 +59,15 @@ export function gate(g0, pour, { started = false } = {}) {
       : { ...free, stop: "Make the pour card first" };
   const holds = holdsOf(g, card);
   return {
-    // A point that was opened again after the permission locks the request again.
-    stop: holds.length
-      ? `Pour card ${card.reference} is not released: ${plantWords(holds)}`
-      : !passed.includes(card.state)
-        ? `Pour card ${card.reference} has no pouring permission yet`
-        : elementStop(g, pour),
+    // The request may have been changed after it was put on the card, and a point may
+    // have been opened again after the permission.
+    stop: !sameGrade(card.grade, pour.grade)
+      ? "The pour card is for another grade"
+      : holds.length
+        ? `Pour card ${card.reference} is not released: ${plantWords(holds)}`
+        : !passed.includes(card.state)
+          ? `Pour card ${card.reference} has no pouring permission yet`
+          : elementStop(g, pour),
     cardId: card.id,
     reference: card.reference,
     word: cardWords[cardWord(card, holds)],
@@ -78,8 +82,8 @@ export function linkRequest(g0, pour, cardId) {
   check(card?.project_id === g.projectId, 422, "Choose a pour card of this project");
   if (now?.id === card.id) return;
   check(!now, 409, "This concrete request has a pour card already");
-  check(!card.rmc_requisition_id, 409, "This pour card has a concrete request already");
   check(card.state !== "POURED", 409, "This pour is over");
+  check(waitsForRequest(g, card), 409, "This pour card has a concrete request already");
   check(sameGrade(card.grade, pour.grade), 422, "The pour card is for another grade");
   g.s.save(cards, { rmc_requisition_id: pour.id }, card);
 }
@@ -94,10 +98,11 @@ export const sameGrade = (a, b) => plain(a) === plain(b);
 export const freeCards = (g, projectId) =>
   g.s
     .all(
-      "SELECT id,reference,title,grade,volume_milli FROM qa_pour_cards WHERE company_id=? AND project_id=? AND rmc_requisition_id IS NULL AND state<>'POURED' AND deleted_at IS NULL ORDER BY planned_at",
+      "SELECT * FROM qa_pour_cards WHERE company_id=? AND project_id=? AND state<>'POURED' AND deleted_at IS NULL ORDER BY planned_at",
       g.s.c,
       projectId,
     )
+    .filter((c) => waitsForRequest(g, c))
     .map((c) => ({ id: c.id, label: c.reference + " · " + c.title, grade: c.grade, volumeMilli: c.volume_milli }));
 export function limits(g, pour) {
   const { slump, minutes } = optionOf(g.s, pour.project_id, "qa.opt.load_check"),

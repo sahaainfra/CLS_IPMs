@@ -30,7 +30,7 @@ import { atomic, instant } from "../updates/store.js";
 import { randomUUID } from "node:crypto";
 import { tell } from "./events.js";
 import { pointsAt } from "./itps.js";
-import { loadsOf } from "./pourLoads.js";
+import { loadsOf, waitsForRequest } from "./pourLoads.js";
 import { pourLines, standardChecks } from "./lineSettings.js";
 import { optionOf } from "./options.js";
 import { notCast } from "./notCast.js";
@@ -380,8 +380,8 @@ export function startCuring(deps, r) {
 export function putRequest(deps, r) {
   const { row, ...g } = mine(deps, r, cardCreate);
   sameVersion(row, r.body, () => page(g, row.id));
-  check(!row.rmc_requisition_id, 409, "This pour card has a concrete request already");
   check(row.state !== "POURED", 409, "This pour is over");
+  check(waitsForRequest(g, row), 409, "This pour card has a concrete request already");
   check(r.body?.requisitionId, 422, "Choose a concrete request of this project");
   return atomic(deps.db, () => {
     const request = requisitionOf(g, r.body.requisitionId, row.grade);

@@ -32,6 +32,19 @@ export function loadsOf(g, card) {
     slumpMost: slumps.length ? Math.max(...slumps) : null,
   };
 }
+// A card waits for a request: it has none, or the one that it had was refused, taken back
+// or closed before the pour began.
+export function waitsForRequest(g, card) {
+  if (["POURING", "POURED"].includes(card.state)) return !card.rmc_requisition_id && card.state === "POURING";
+  if (!card.rmc_requisition_id) return true;
+  const r = g.s.one(
+    `SELECT r.production_state state,(SELECT w.status FROM wf_instances w WHERE w.company_id=r.company_id AND w.doc_id=r.id AND w.doc_type IN ('RMC_REQUISITION','RMC_POUR') AND w.deleted_at IS NULL LIMIT 1) status
+     FROM rmc_pours r WHERE r.company_id=? AND r.id=? AND r.deleted_at IS NULL`,
+    g.s.c,
+    card.rmc_requisition_id,
+  );
+  return !r || r.state === "CLOSED" || ["REJECTED", "WITHDRAWN"].includes(r.status);
+}
 const plantStates = {
   PENDING: "Not released to batching",
   SCHEDULED: "Released to batching",

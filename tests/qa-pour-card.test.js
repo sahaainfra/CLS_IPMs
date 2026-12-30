@@ -254,6 +254,17 @@ test("a request for concrete goes on a card of its own project and grade, once",
     approvedRequest(id);
     fails(() => schedule("ravi.t", { id, project_id: lake }), 409, "Pour card PC-0052 is not released: Reinforcement not inspected yet; Embedments not inspected yet");
     fails(() => call(putRequest, "kiran.j", { version: card("PC-0052").version, requisitionId: id }, { id: card("PC-0052").id }), 409, "This pour card has a concrete request already");
+    // A refused request gives its card free for the next one.
+    undone(() => {
+      db.prepare("UPDATE wf_instances SET status='REJECTED' WHERE doc_id=?").run(id);
+      const next = saveRequest(g, { ...body, pourCardId: card("PC-0052").id });
+      assert.equal(card("PC-0052").rmc_requisition_id, next.id);
+    });
+    // The request changed its grade after it was put on the card.
+    undone(() => {
+      db.prepare("UPDATE rmc_pours SET grade='M40' WHERE id=?").run(id);
+      fails(() => schedule("ravi.t", { id, project_id: lake }), 409, "The pour card is for another grade");
+    });
     // A draft that is given up frees its card.
     db.prepare("UPDATE qa_pour_cards SET rmc_requisition_id=NULL WHERE reference='PC-0052'").run();
     const draft = saveRequest(g, { ...body, pourCardId: card("PC-0052").id });
