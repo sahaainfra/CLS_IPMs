@@ -155,3 +155,8 @@
 .frame.frame .content .siteCard .hindCause .deskTabs {
   margin-inline: 0;
 }
+/* The dates of the period keep their size, the search takes the rest. */
+.frame .sitePage .kitToolbar > input[type="date"] {
+  flex: none;
+  width: 150px;
+}

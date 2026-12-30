@@ -169,8 +169,6 @@ function Register({ actor, t, go, hasPath, project, route, home }) {
           <Toolbar
             t={t}
             active={!!(period.from || period.to)}
-            // On a phone the chips stay in sight; only the period is in the sheet.
-            filterSheet={phone}
             search={
               <input
                 type="search"
@@ -191,22 +189,20 @@ function Register({ actor, t, go, hasPath, project, route, home }) {
                 onChange={(e) => reset(span)({ ...period, [k]: e.target.value })}
               />
             ))}
-            tabs={
-              <DeskTabs label={t("Filters")}>
-                {Object.entries(hindranceChips).map(([k, [label]]) => (
-                  <button
-                    key={k}
-                    type="button"
-                    data-chip={k}
-                    aria-pressed={chip === k}
-                    onClick={() => reset(pick)(k)}
-                  >
-                    {k === "OPEN" ? stateWord(k, t) : t(label)} {data.chips[k]}
-                  </button>
-                ))}
-              </DeskTabs>
-            }
           />
+          <DeskTabs label={t("Filters")}>
+            {Object.entries(hindranceChips).map(([k, [label]]) => (
+              <button
+                key={k}
+                type="button"
+                data-chip={k}
+                aria-pressed={chip === k}
+                onClick={() => reset(pick)(k)}
+              >
+                {k === "OPEN" ? stateWord(k, t) : t(label)} {data.chips[k]}
+              </button>
+            ))}
+          </DeskTabs>
           {start.length > 1 && (
             <div className="siteButtons">
               {start.map((p) => (
@@ -266,7 +262,7 @@ function List({ rows, home, t }) {
             type="button"
             className="workRow sitePick deskRow"
             data-ref={r.reference}
-            onClick={() => home(r.id, r.projectId)}
+            onClick={() => home(r.id)}
           >
             <span>
               <small>
@@ -318,7 +314,7 @@ function Table({ rows, current, home, t }) {
               <button
                 type="button"
                 className="hindOpen"
-                onClick={() => home(r.id, r.projectId)}
+                onClick={() => home(r.id)}
               >
                 {r.reference}
               </button>
