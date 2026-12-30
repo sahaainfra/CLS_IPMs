@@ -66,7 +66,7 @@ function toRelease(deps, actor, s, projects) {
     .map((r) => ({ r, g: { deps, actor, s, projectId: r.project_id } }))
     .filter(({ g }) => may(g, unreleasedView))
     .map(({ r, g }) => ({
-      id: "release-" + r.id,
+      id: releaseType + "~" + r.id,
       project: r.project_id,
       since: r.issued_at,
       due: late(r.issued_at),
@@ -149,7 +149,8 @@ export function listApprovals(deps, { actor, query: q = {} }) {
       .map((x) => ({ ...x, d: repo.instance(x.id) }))
       .filter(({ d }) => flow.canRead(actor, d))
       .map(({ d, id, since, due }) => ({
-        id,
+        // The page keeps it in its address.
+        id: d.doc_type + "~" + d.doc_id,
         project: d.project_id,
         since,
         due,

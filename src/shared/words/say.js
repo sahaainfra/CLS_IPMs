@@ -31,6 +31,7 @@ import engg from "./text/engg.json" with { type: "json" };
 import enggRegister from "./text/enggRegister.json" with { type: "json" };
 import enggMovement from "./text/enggMovement.json" with { type: "json" };
 import enggDesign from "./text/enggDesign.json" with { type: "json" };
+import enggApprovals from "./text/enggApprovals.json" with { type: "json" };
 import enggPicker from "./text/enggPicker.json" with { type: "json" };
 import site from "./text/site.json" with { type: "json" };
 import siteMeasure from "./text/siteMeasure.json" with { type: "json" };
@@ -96,6 +97,7 @@ export const texts = new Map(
     ...enggRegister,
     ...enggMovement,
     ...enggDesign,
+    ...enggApprovals,
     ...enggPicker,
     ...site,
     ...siteMeasure,

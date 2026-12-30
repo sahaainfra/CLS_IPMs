@@ -247,6 +247,11 @@ export function RecordTimeline({ rows, language }) {
       {rows.toReversed().map((x) => (
         <li key={x.id}>
           <b>{t(x.what, x.values)}</b>
+          {x.changes?.map((c) => (
+            <small key={c.label}>
+              {t(c.label)}: {c.from ?? "—"} → {c.to ?? "—"}
+            </small>
+          ))}
           {x.note && <p>{x.note}</p>}
           <small>
             {[x.by, x.role, longDateTime(x.at), where(x.channel, t)]

@@ -9,9 +9,10 @@ import {
   ListChecks,
   Ruler,
   Send,
+  Undo2,
   Upload,
 } from "lucide-react";
-import { disciplines, filePath, issueType } from "../../../shared/engg";
+import { disciplines, filePath, leastRemark } from "../../../shared/engg";
 import { registerPath, sitePath } from "../../../shared/enggRegister";
 import { useServerData } from "../../platform/shell/useNavigation";
 import { ApiState } from "../../platform/workdesk/ApiState";
@@ -19,6 +20,7 @@ import { ApprovalProtocol } from "../../platform/workdesk/ApprovalProtocol";
 import { DeskSection, DeskTabs } from "../../platform/workdesk/DeskParts";
 import { PageHeader, usePhone } from "../../platform/workdesk/PageHeader";
 import { PhoneActionBar } from "../../platform/workdesk/PhoneActionBar";
+import { RecordTimeline } from "../../platform/workdesk/RecordThread";
 import { useSend } from "../proc/parts";
 import {
   Band,
@@ -31,9 +33,11 @@ import {
   useWords,
 } from "./drawingParts";
 import { AddElements, AddFile, NewRevision, Release } from "./RevisionForms";
+import { ReasonForm } from "./TransmittalForms";
 import { WhereUsed } from "./WhereUsed";
 import "./engg.css";
 import "./register.css";
+import "./approvals.css";
 const usedTab = "Where used";
 // One drawing. The revision to work from stands first, then every other one
 // with its band, who holds a copy, and what the drawing is for.
@@ -46,6 +50,7 @@ function Record({ actor, route, go, scope, hasPath }) {
     [version, refresh] = useState(0),
     [tab, pick] = useState(route.tab === "Approvals" ? "Approvals" : "Drawing"),
     [sheet, open] = useState(""),
+    [paperOf, choose] = useState(""),
     { busy, send, error: refused } = useSend("engg/", t),
     { data: d, error } = useServerData(
       !!route.id,
@@ -88,9 +93,16 @@ function Record({ actor, route, go, scope, hasPath }) {
     draft = can("submit"),
     empty = d.revisions.find((r) => r.can.file && !r.fileUrl),
     mine = d.copies?.find((c) => c.mine),
+    // The revision whose papers and history stand under Approvals: the one that
+    // was picked, the one that waits, the one of the link, or the newest.
+    waits = (r) => r.state === "SUBMITTED" || r.withdrawal?.state === "SUBMITTED",
     approval =
-      d.revisions.find((r) => r.state === "SUBMITTED") ??
-      (asked?.approval ? asked : d.revisions.find((r) => r.approval)),
+      d.revisions.find((r) => r.id === paperOf) ??
+      d.revisions.find(waits) ??
+      (asked?.papers.length
+        ? asked
+        : (d.revisions.find((r) => r.papers.length) ?? d.revisions[0])),
+    issued = can("withdraw"),
     elements = can("elements"),
     // The elements that stand on a replaced revision only.
     left = d.elements.find((e) => !e.usable && e.source.revisionId !== elements?.id);
@@ -137,6 +149,10 @@ function Record({ actor, route, go, scope, hasPath }) {
       d.can.compare && button("compare", t("Compare"), GitCompare, () => open("compare")),
     more = [
       d.can.revise && button("revision", t("New revision"), History, () => open("revision")),
+      issued &&
+        button("withdraw", t("Withdraw {revision}", { revision: rev(issued.revision) }), Undo2, () =>
+          open("withdraw"),
+        ),
       elements && button("elements", t("Add elements"), Boxes, () => open("elements")),
     ].filter(Boolean),
     file = now && (
@@ -268,13 +284,9 @@ function Record({ actor, route, go, scope, hasPath }) {
         </section>
       )}
       {tab === "Approvals" && approval && (
-        <ApprovalProtocol
-          key={approval.id + approval.state}
-          docType={issueType}
-          docId={approval.id}
-          language={actor.language}
-          onChange={again}
-          summary={d.number + " · " + rev(approval.revision)}
+        <Papers
+          key={approval.id}
+          {...{ d, r: approval, actor, t, choose, again, version }}
         />
       )}
       {phone && tab !== "Approvals" && (file || step) && (
@@ -286,6 +298,22 @@ function Record({ actor, route, go, scope, hasPath }) {
       {sheet === "compare" && <Compare {...{ d, t, dates }} close={() => open("")} />}
       {sheet === "release" && (
         <Release {...{ d, r: release, t }} close={() => open("")} done={again} />
+      )}
+      {sheet === "withdraw" && issued && (
+        <ReasonForm
+          heading={t("Withdraw {revision}", { revision: rev(issued.revision) })}
+          note={t("It stays in use until the Design Coordinator and the Project Manager approve. Then nobody may use it.")}
+          path={"revisions/" + issued.id + "/withdraw"}
+          reason={issued.withdrawal?.reason}
+          least={leastRemark}
+          t={t}
+          close={() => open("")}
+          done={() => {
+            choose(issued.id);
+            pick("Approvals");
+            again();
+          }}
+        />
       )}
       {sheet === "file" && (
         <AddFile {...{ d, r: empty, actor, t }} close={() => open("")} done={again} />
@@ -301,6 +329,66 @@ function Record({ actor, route, go, scope, hasPath }) {
         />
       )}
     </div>
+  );
+}
+// The approvals of one revision and everything that happened to it.
+function Papers({ d, r, actor, t, choose, again, version }) {
+  const { data: rows, error } = useServerData(
+    true,
+    "engg/revisions/" + r.id + "/history",
+    "",
+    undefined,
+    String(version),
+    true,
+  );
+  return (
+    <>
+      {d.revisions.length > 1 && (
+        <DeskTabs label={t("Revisions")}>
+          {d.revisions.map((x) => (
+            <button
+              key={x.id}
+              type="button"
+              aria-pressed={x.id === r.id}
+              onClick={() => choose(x.id)}
+            >
+              {rev(x.revision)}
+            </button>
+          ))}
+        </DeskTabs>
+      )}
+      <div className="regColumns even">
+        <div className="regSide">
+          {r.papers.map((p, i) => (
+            <ApprovalProtocol
+              key={p.docId + r.state + r.withdrawal?.state}
+              {...p}
+              language={actor.language}
+              // Only the newest paper can wait for somebody.
+              quiet={i > 0}
+              onChange={again}
+              summary={d.number + " · " + rev(r.revision)}
+            />
+          ))}
+          {!r.papers.length && (
+            <section className="enggCard">
+              <p className="enggEmpty">{t("No approval yet")}</p>
+            </section>
+          )}
+        </div>
+        <section className="enggCard" data-card="history">
+          <DeskSection title={t("History")} icon={History} count={rows?.length}>
+            {rows ? (
+              <RecordTimeline rows={rows} language={actor.language} />
+            ) : (
+              <p role={error ? "alert" : "status"} className="enggEmpty">
+                {t(error?.message ?? "Loading")}
+              </p>
+            )}
+          </DeskSection>
+        </section>
+      </div>
+    </>
   );
 }
 const Copies = ({ copies, t, dates }) =>

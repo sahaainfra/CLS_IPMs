@@ -5,8 +5,9 @@ import engg from "../../../shared/words/text/engg.json" with { type: "json" };
 import register from "../../../shared/words/text/enggRegister.json" with { type: "json" };
 import movement from "../../../shared/words/text/enggMovement.json" with { type: "json" };
 import design from "../../../shared/words/text/enggDesign.json" with { type: "json" };
+import approvals from "../../../shared/words/text/enggApprovals.json" with { type: "json" };
 import { procText } from "../proc/words.js";
-const sentence = sentences({ ...engg, ...register, ...movement, ...design });
+const sentence = sentences({ ...engg, ...register, ...movement, ...design, ...approvals });
 // Words that mean something else on other pages: a wheel, "with".
 const meanings = Object.fromEntries(
   ["Cycle", "With", "Since", "Release"].map((k) => [

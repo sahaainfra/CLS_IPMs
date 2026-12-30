@@ -1,0 +1,65 @@
+/* Drawings approvals: the list with the steps of each paper, and the paper beside
+   it. Rows and cards come from engg.css and submittals.css. */
+.apColumns,
+.apPaper {
+  display: grid;
+  align-items: start;
+  align-content: start;
+  gap: var(--card-gap);
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 1080px) {
+  .apColumns.open {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  }
+}
+.frame.frame .content .apRow {
+  align-items: start;
+}
+.apRow > span:first-child {
+  display: grid;
+  gap: 2px;
+}
+.apAbout {
+  color: var(--ink);
+}
+.apSteps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  color: var(--muted);
+  font-size: var(--detail-size);
+}
+.apSteps > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+.apSteps > [data-state="WAITING"] {
+  color: var(--brand-desk-action);
+  font-weight: 650;
+}
+.apSteps svg {
+  flex: none;
+  color: var(--good);
+}
+.apSteps > [data-state="SKIPPED"] svg {
+  color: var(--muted);
+}
+.apAsk {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 13px;
+}
+.frame .apAsk p {
+  display: grid;
+  gap: 2px;
+  flex: 1 1 200px;
+}
+/* The papers of one revision under each other, and the switch between them. */
+.frame .content .apRevisions {
+  margin: 0;
+}
