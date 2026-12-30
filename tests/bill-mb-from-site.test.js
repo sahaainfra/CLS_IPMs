@@ -86,6 +86,11 @@ test("the demo: two stages held by their NCRs, and what the client checked", () 
   assert.deepEqual([p6.word, gate(p6, "NCR").no, gate(p6, "NCR").reason, gate(p6, "NCR").state], ["HELD", "NCR-0020", "Pier P6, shaft", "Open"]);
   // Pile cap P7 is poured today: planned for December and not achieved.
   assert.deepEqual(site("mounika.s", bridge).stages.filter((x) => !x.achievedBp).map((x) => x.code), ["01-C-P7"]);
+  // Slab 13 of RA-19: three lines, the steel with the inspection of beam B15.
+  const slab = call(listEntries, "pavan.r", { projectId: lake, period: dec, q: "slab 13" }).rows;
+  assert.deepEqual([slab.length, slab.every((r) => r.word === "ELIGIBLE"), slab.reduce((n, r) => n + r.amountPaise, 0)], [3, true, 599015000]);
+  const steel = gate(slab.find((r) => r.itemCode === "C-2.05"), "RFI");
+  assert.deepEqual([steel.word, steel.no], ["ELIGIBLE", "RFI-0137"]);
   const nov = call(listChecks, "pavan.r", { projectId: lake, period: "2026-11" });
   assert.deepEqual(
     nov.rows.map((r) => [r.itemCode, r.quantityMilli, r.checks[0].checkedMilli, r.checks[0].differenceMilli, r.checks[0].reason, r.checks[0].name, r.checks[0].level, r.checks[0].checkedOn, r.bill]),

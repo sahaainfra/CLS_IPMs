@@ -1,7 +1,7 @@
 // What Quality and Safety know of a line of the client bill: the inspection of its
 // place, an open NCR on it, and high-risk work that was stopped for want of a permit.
 // It reads their own rules and keeps none of its own.
-import { ncrStates, ncrView, requestView } from "../../../shared/qa.js";
+import { ncrStates, requestView } from "../../../shared/qa.js";
 import { permitCodes } from "../../../shared/hse.js";
 import { holdPointsAt } from "../qa/clearance.js";
 import { requestLink } from "../qa/requests.js";
@@ -76,7 +76,6 @@ registerGate("NCR", (g, line) => {
         no: n.reference,
         reason: n.location,
         state: ncrStates[n.status] ?? n.status,
-        seen: may(g, ncrView),
       };
   }
   return null;

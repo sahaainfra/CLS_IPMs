@@ -3,9 +3,20 @@
 // up, and each row stands in one entry only. Nobody types a quantity again. What a
 // subcontractor is certified for is never read here.
 import { siteSource } from "../../../shared/billBook.js";
-import { measureCreate, measureFlag as flag, measureType, measureView } from "../../../shared/bill.js";
+import {
+  measureCreate,
+  measureFlag as flag,
+  measurePath,
+  measureType,
+  measureView,
+} from "../../../shared/bill.js";
 import { can } from "../../platform/authz/index.js";
-import { attachDrawingRefs, refStates, shownRefs } from "../engg/drawingRefs.js";
+import {
+  attachDrawingRefs,
+  refStates,
+  registerDrawingUseSource,
+  shownRefs,
+} from "../engg/drawingRefs.js";
 import { check, valid } from "../eng/validators.js";
 import { outsideKind } from "../proj/outsideBoq.js";
 import { photosOf as shownPhotos } from "../site/desk.js";
@@ -235,6 +246,22 @@ export function fromSite(deps, { actor, body: b = {} }, key) {
     return { entries: out };
   });
 }
+// A draft whose drawing gets a new revision comes back to its maker.
+registerDrawingUseSource(
+  "bill",
+  measureType,
+  ({ s, docId }) => {
+    const e = s.find(entries, docId);
+    return (
+      e?.state === "DRAFT" && {
+        makerId: e.created_by,
+        holders: [],
+        revisionIds: parse(e.drawing_refs_json).map((d) => d.revisionId),
+      }
+    );
+  },
+  { name: "MB entry", link: ({ docId, projectId }) => `${measurePath}?id=${docId}&project=${projectId}` },
+);
 // The released revisions in force for the work, as every record names them. The drawings
 // that the site measured on (`used`) come along, each in the revision of today: what was
 // used on the day stays on the row of the site, and the gate compares the two.

@@ -228,6 +228,7 @@ Check `can(actor, key, { projectId })` in `src/server/platform/authz/index.js`. 
 | bill.home.view | QS, BILLMGR, PM, PD, DIR, ACC, ACCMGR, CFO, COMMGR, PCMGR | Current |
 | bill.mb.view | QS, SE, BILLMGR, PM, PD, DIR, COMMGR, PCMGR | Current |
 | bill.mb.create | QS | Current |
+| bill.client_check.record | QS, BILLMGR | Current |
 | bill.record.create | QS, BILLMGR, PM, ACC, ACCMGR | Current |
 | bill.terms.edit | BILLMGR, PM | Reserved |
 | bill.client_bill.prepare | QS | Current |
@@ -494,6 +495,8 @@ Add each dashboard at `/<module>/home`. Migrate its existing row in `ui_navigati
 | /hse/settings | hse | ERP-115 | hse.settings.edit | ff.hse.p2101 |
 | /bill/settings | bill | ERP-130 | bill.settings.edit | ff.bill.p2210 |
 | /bill/terms | bill | ERP-132 | bill.home.view to read, bill.terms.edit to change | ff.bill.p2212 |
+| /bill/mb-entries (tabs MB entries and From site; one entry with `id`; the month or `site.` and the month with `q`) | bill | ERP-133 | bill.mb.view | ff.bill.p2213 |
+| /bill/client-check | bill | ERP-133 | bill.mb.view to read, bill.client_check.record to record | ff.bill.p2213 |
 | /site | site | 223 | site.dpr.create | ff.ui.p0307 |
 | /quality | qa | 234 | ui.quality.view | ff.ui.p0307 |
 | /safety | hse | 248 | ui.safety.view | ff.ui.p0307 |
@@ -840,6 +843,8 @@ The prompts of Step 22 (ERP-131 to ERP-156) were written with table names that S
 Every sum of certified, deducted and received money is read from the ledgers of Step 11, never from two places. `src/server/modules/bill/figures.js` has the one function for the figures of a project.
 
 Billing terms (ERP-132): a bill reads its terms through `contractRules(g)` in `options.js` and nowhere else. A term that `proj_contracts` holds is never saved a second time; `src/shared/billTerms.js` lists the fields that stand in `bill_contract_terms` (`ownFields`) and the controls that a clause can have (`controls`). A prompt that builds a control needs no change there: once its page is set to true in `billPages.js`, the clause register stops saying that the page comes later. `bill_bills.terms_id` is the version that a bill followed when it went for approval. `raisePoints` in `src/server/modules/proj/pointsToRaise.js` is the one way for another module to add a question to the points to raise.
+
+Client's measurement book (ERP-133): `bill/siteBook.js` makes entries from the approved rows of `site_daily_measures`; `bill_mb_sources` says which row stands in which entry, and nothing else may write it. `getEligibility` in `bill/bookPages.js` answers every line that no bill has, with its gates: the preview of a bill (ERP-134) starts from it. The gates of a line are asked through `eligibility` in `bill/gates.js`; `siteGates.js` has what Quality and Safety know, `lineGates.js` the drawing and the quantity of the contract. `holdPointsAt(g, rows)` in `qa/clearance.js` says for any place, element and drawing revision which hold point is open. `openNcrs` in `site/measureChecks.js` finds the NCRs of a place, by the activity or the WBS code. A check of the client is a row of `bill_mb_checks`, one for each level (`recordCheck` in `bill/clientChecks.js`).
 
 ### Tender data (ERP-356)
 

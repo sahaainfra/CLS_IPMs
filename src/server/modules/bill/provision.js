@@ -225,6 +225,20 @@ export function recordEarlierReceipt(deps, r, key) {
 }
 // Approved lines of the paper measurement book. They have no BOQ line yet: the
 // items of the contract come with ERP-147.
+const wbsOf = (g, code) => {
+  check(
+    !code ||
+      g.s.one(
+        "SELECT 1 FROM proj_wbs WHERE company_id=? AND project_id=? AND code=? AND deleted_at IS NULL",
+        g.s.c,
+        g.projectId,
+        code,
+      ),
+    422,
+    "Check the WBS code",
+  );
+  return code ?? null;
+};
 export function recordEarlierEntries(deps, r, key) {
   const { actor, body: b = {} } = r,
     g = billScope(deps, actor, b.projectId, billPrepare, flag),
@@ -244,6 +258,7 @@ export function recordEarlierEntries(deps, r, key) {
         unit: textOf(e.unit, "Check the unit", { needed: true, most: 20 }),
         rate_paise: e.ratePaise,
         place: textOf(e.place, "Check the place"),
+        wbs_code: wbsOf(g, e.wbsCode),
         measured_on: dayOf(e.measuredOn, "Check the day", { needed: true, latest: g.day }),
         template: "QTY",
         quantity_milli: e.milli,
