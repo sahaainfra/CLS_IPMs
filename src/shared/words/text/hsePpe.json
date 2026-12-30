@@ -1,7 +1,6 @@
 {
   "A worker is there twice": {"en": "A worker is there twice", "te": "ఒక వర్కర్ రెండుసార్లు ఉన్నారు", "hi": "एक वर्कर दो बार है", "state": "new"},
   "A worker without it comes off the permit when it is issued.": {"en": "A worker without it comes off the permit when it is issued.", "te": "ఇది లేని వర్కర్‌ను పర్మిట్ ఇచ్చేటప్పుడు దాని నుంచి తీసేస్తారు.", "hi": "जिस वर्कर के पास यह नहीं है, वह परमिट देते समय उससे हट जाता है।", "state": "new"},
-  "Add a photo": {"en": "Add a photo", "te": "ఫోటో చేర్చండి", "hi": "फ़ोटो जोड़ें", "state": "new"},
   "Add kit": {"en": "Add kit", "te": "కిట్ చేర్చండి", "hi": "किट जोड़ें", "state": "new"},
   "Apron": {"en": "Apron", "te": "ఏప్రన్", "hi": "एप्रन", "state": "new"},
   "Asked for by a permit": {"en": "Asked for by a permit", "te": "పర్మిట్ అడిగేవి", "hi": "परमिट में ज़रूरी", "state": "new"},
@@ -13,7 +12,6 @@
   "Check the size": {"en": "Check the size", "te": "సైజు సరిచూడండి", "hi": "साइज़ जाँचें", "state": "new"},
   "Check the trade": {"en": "Check the trade", "te": "ట్రేడ్ సరిచూడండి", "hi": "ट्रेड जाँचें", "state": "new"},
   "Choose an item of Stores": {"en": "Choose an item of Stores", "te": "స్టోర్స్ ఐటమ్ ఎంచుకోండి", "hi": "स्टोर की आइटम चुनें", "state": "new"},
-  "Choose the work order": {"en": "Choose the work order", "te": "వర్క్ ఆర్డర్ ఎంచుకోండి", "hi": "वर्क ऑर्डर चुनें", "state": "new"},
   "Choose what the order says about PPE": {"en": "Choose what the order says about PPE", "te": "PPE గురించి ఆర్డర్‌లో ఏముందో ఎంచుకోండి", "hi": "ऑर्डर PPE के बारे में क्या कहता है, चुनें", "state": "new"},
   "Clause of the contract that asks for more": {"en": "Clause of the contract that asks for more", "te": "అదనంగా అడిగే కాంట్రాక్ట్ క్లాజ్", "hi": "ज़्यादा माँगने वाला कॉन्ट्रैक्ट का क्लॉज़", "state": "new"},
   "Confirmed by every worker": {"en": "Confirmed by every worker", "te": "అందరు వర్కర్లు కన్ఫర్మ్ చేశారు", "hi": "सभी वर्करों ने पुष्टि की", "state": "new"},

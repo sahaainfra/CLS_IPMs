@@ -5,7 +5,6 @@
   "No entry in this month": {"en": "No entry in this month", "te": "ఈ నెలలో ఎంట్రీ లేదు", "hi": "इस महीने कोई एंट्री नहीं", "state": "new"},
   "Item and place": {"en": "Item and place", "te": "ఐటమ్, స్థలం", "hi": "आइटम और जगह", "state": "new"},
   "Eligibility": {"en": "Eligibility", "te": "బిల్లుకి అర్హత", "hi": "बिल की योग्यता", "state": "new"},
-  "Eligible": {"en": "Eligible", "te": "బిల్లుకి సరే", "hi": "बिल के लिए ठीक", "state": "new"},
   "Make MB entries": {"en": "Make MB entries", "te": "MB ఎంట్రీలు చేయండి", "hi": "MB एंट्री बनाएं", "state": "new"},
   "By BOQ item and place": {"en": "By BOQ item and place", "te": "BOQ ఐటమ్, స్థలం ప్రకారం", "hi": "BOQ आइटम और जगह के हिसाब से", "state": "new"},
   "Every approved site measurement of this month is in the book": {"en": "Every approved site measurement of this month is in the book", "te": "ఈ నెల అప్రూవ్ అయిన సైట్ కొలతలన్నీ బుక్‌లో ఉన్నాయి", "hi": "इस महीने की मंज़ूर साइट की सारी नाप बुक में है", "state": "new"},
@@ -32,14 +31,12 @@
   "No approved entry in this month": {"en": "No approved entry in this month", "te": "ఈ నెలలో అప్రూవ్ అయిన ఎంట్రీ లేదు", "hi": "इस महीने कोई मंज़ूर एंट्री नहीं", "state": "new"},
   "Share checked, by value": {"en": "Share checked, by value", "te": "చెక్ అయిన భాగం, విలువ ప్రకారం", "hi": "जाँचा गया हिस्सा, रकम के हिसाब से", "state": "new"},
   "Who checked": {"en": "Who checked", "te": "ఎవరు చెక్ చేశారు", "hi": "किसने जाँचा", "state": "new"},
-  "Checked on": {"en": "Checked on", "te": "చెక్ చేసిన తేదీ", "hi": "जाँच की तारीख", "state": "new"},
   "Reason for the difference": {"en": "Reason for the difference", "te": "తేడా ఎందుకు", "hi": "फ़र्क की वजह", "state": "new"},
   "Photo of the signed sheet": {"en": "Photo of the signed sheet", "te": "సంతకం చేసిన షీట్ ఫోటో", "hi": "साइन की हुई शीट की फ़ोटो", "state": "new"},
   "The client signs the sheet. The ERP keeps the photo and signs nothing.": {"en": "The client signs the sheet. The ERP keeps the photo and signs nothing.", "te": "షీట్ మీద సంతకం క్లయింట్‌ది. ERP ఫోటో మాత్రమే ఉంచుతుంది, సంతకం చేయదు.", "hi": "शीट पर साइन क्लाइंट का है। ERP सिर्फ़ फ़ोटो रखता है, साइन नहीं करता।", "state": "new"},
   "Signed sheet": {"en": "Signed sheet", "te": "సంతకం షీట్", "hi": "साइन की हुई शीट", "state": "new"},
   "Quantity Surveyor of the PMC": {"en": "Quantity Surveyor of the PMC", "te": "PMC క్వాంటిటీ సర్వేయర్", "hi": "PMC के क्वांटिटी सर्वेयर", "state": "new"},
   "Engineer of the Authority's Engineer": {"en": "Engineer of the Authority's Engineer", "te": "అథారిటీ ఇంజనీర్ తరఫు ఇంజనీర్", "hi": "अथॉरिटी इंजीनियर के इंजीनियर", "state": "new"},
-  "On plan": {"en": "On plan", "te": "ప్లాన్ ప్రకారం ఉంది", "hi": "प्लान के हिसाब से", "state": "new"},
   "The item is not in the approved BOQ any more": {"en": "The item is not in the approved BOQ any more", "te": "ఈ ఐటమ్ ఇప్పుడు అప్రూవ్ అయిన BOQ లో లేదు", "hi": "यह आइटम अब मंज़ूर BOQ में नहीं है", "state": "new"},
   "This work is outside the contract": {"en": "This work is outside the contract", "te": "ఈ పని కాంట్రాక్ట్ బయటది", "hi": "यह काम कॉन्ट्रैक्ट से बाहर है", "state": "new"},
   "The site measured in another unit than the contract": {"en": "The site measured in another unit than the contract", "te": "సైట్ కొలిచిన యూనిట్, కాంట్రాక్ట్ యూనిట్ వేరు", "hi": "साइट की नाप की यूनिट कॉन्ट्रैक्ट से अलग है", "state": "new"},
@@ -79,5 +76,6 @@
   "more than ours": {"en": "more than ours", "te": "మన కొలత కంటే ఎక్కువ", "hi": "हमारी नाप से ज़्यादा", "state": "new"},
   "From site": {"en": "From site", "te": "సైట్ నుంచి", "hi": "साइट से", "state": "new"},
   "Not closed yet": {"en": "Not closed yet", "te": "ఇంకా క్లోజ్ కాలేదు", "hi": "अभी बंद नहीं हुआ", "state": "new"},
-  "Stages without a record": {"en": "Stages without a record", "te": "నమోదు కాని దశలు", "hi": "बिना रिकॉर्ड के चरण", "state": "new"}
+  "Stages without a record": {"en": "Stages without a record", "te": "నమోదు కాని దశలు", "hi": "बिना रिकॉर्ड के चरण", "state": "new"},
+  "Eligible|bill": {"en": "Eligible", "te": "బిల్లుకి సరే", "hi": "बिल के लिए ठीक", "state": "new"}
 }

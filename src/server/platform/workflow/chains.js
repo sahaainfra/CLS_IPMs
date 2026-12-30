@@ -26,7 +26,7 @@ const standard = [
 ];
 export const chains = {
   WORD_CHANGE: [{code:"WORDS",role:"SYSADM,ITADMIN,ITADM,DIR",label:"Language approver"}],
-  BUD_BUDGET:[control,pm,{...finance,dueHours:24},...standard.slice(2)],BUD_CHANGE:[control,pm,{...finance,dueHours:24},{"code": "PD", "role": "PD", "label": "Project Director", "when": {"field": "amountChange", "min": 201}, "reason": "Up to 2 %"},{"code": "DIR", "role": "DIR", "label": "Director", "when": {"field": "amountChange", "min": 501}, "reason": "Up to 5 %"}],BUD_CONTINGENCY:[pm,{...finance,dueHours:24},pd],BUD_POLICY:[pm,finance,pd],
+  BUD_BUDGET:[control,pm,{...finance,dueHours:24},...standard.slice(2)],BUD_CHANGE:[control,pm,{...finance,dueHours:24},{"code": "PD", "role": "PD", "label": "Project Director", "when": {"field": "amountChange", "min": 201}, "reason": "Up to 2 %"},{"code": "DIR", "role": "DIR", "label": "Director", "when": {"field": "amountChange", "min": 501}, "reason": "Up to 5 %"}],BUD_CONTINGENCY:[pm,{...finance,dueHours:24},pd],BUD_POLICY:[pm,finance,pd,{"code": "CFO", "role": "CFO", "label": "CFO", "when": {"field": "sharing", "equals": true}, "reason": "Only the sharing of the head office cost"}],
   RA_PM: [pm], RA_DIR: [director], RA_COMMGR: [{code:"COMMGR",role:"COMMGR",label:"Commercial Manager"}],
   EST_COMMERCIAL: [{code:"COMMGR",role:"COMMGR",label:"Commercial Manager"},pd],
   RMC_REQUISITION: [{"code": "QC", "role": "QCE", "label": "QC"}, {"code": "PM", "role": "PM", "label": "PM"}, {"code": "PLANT", "role": "PLANTMGR", "label": "PLANT"}],
@@ -179,6 +179,8 @@ export const chains = {
   // Supplier bills. The rows of wf_definitions decide.
   FIN_AP_BILL: [{"code": "ACCMGR", "role": "ACCMGR", "label": "Accounts Manager", "when": {"field": "makerRole", "except": "ACCMGR"}, "reason": "The Accounts Manager made the bill"}, {"code": "CFO", "role": "CFO", "label": "CFO", "when": {"any": [{"field": "cfo", "equals": true}, {"field": "makerRole", "equals": "ACCMGR"}]}, "reason": "Below the limit of the CFO"}],
   FIN_AP_DIRECT: [{"code": "HEAD", "role": "PM", "label": "Project Manager", "when": {"field": "place", "equals": "PROJECT"}, "reason": "A bill of the head office"}, {"code": "HOHEAD", "role": "DIR", "label": "Director", "when": {"field": "place", "equals": "HO"}, "reason": "A bill of a project"}, {"code": "ACCMGR", "role": "ACCMGR", "label": "Accounts Manager", "when": {"field": "makerRole", "except": "ACCMGR"}, "reason": "The Accounts Manager made the bill"}, {"code": "CFO", "role": "CFO", "label": "CFO", "when": {"any": [{"field": "cfo", "equals": true}, {"field": "makerRole", "equals": "ACCMGR"}]}, "reason": "Below the limit of the CFO"}],
+  // A cost that moves between two projects. The rows of wf_definitions decide.
+  FIN_CENTRE_TRANSFER: [{"code": "ACCMGR", "role": "ACCMGR", "label": "Accounts Manager", "when": {"field": "makerRole", "except": "ACCMGR"}, "reason": "The Accounts Manager made the paper"}, {"code": "CFO", "role": "CFO", "label": "CFO"}],
   STANDARD_PROJECT_NO_MONEY: [pm, noMoney, pd],
   // Tenders and rate schedules. The rows of wf_definitions decide.
   ...matrix10,

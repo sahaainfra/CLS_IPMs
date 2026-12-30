@@ -175,6 +175,8 @@ The API checks the IAM flag on sign-in and on authenticated IAM requests. Root a
 | ff.fin.p2321 | Party ledgers and balance confirmations | OFF | ON | ON | ON | OFF | OFF |
 | ff.fin.p2322 | Cost centres and head office costs | OFF | ON | ON | ON | OFF | OFF |
 | ff.fin.p2323 | Supplier bills with the three-way match, bills of hire and services, bills without an order, debit notes to suppliers (ERP-164) | OFF | ON | ON | ON | OFF | OFF |
+| ff.fin.p2322 | Cost centres, profit centres, the head office cost shared with the projects, own machines charged each month (ERP-163) | OFF | ON | ON | ON | OFF | OFF |
+| ff.fin.p2323 | Supplier bills and the three-way match | OFF | ON | ON | ON | OFF | OFF |
 | ff.fin.p2324 | Subcontractor bills in Accounts | OFF | ON | ON | ON | OFF | OFF |
 | ff.fin.p2325 | Payments and the limits on cash | OFF | ON | ON | ON | OFF | OFF |
 | ff.fin.p2326 | MSME payment tracking | OFF | ON | ON | ON | OFF | OFF |

@@ -3,6 +3,7 @@ import { transaction } from "../../platform/db/index.js";
 import { ensureSeries, issueNumber } from "../core/numbering/index.js";
 import { check } from "../eng/validators.js";
 import { postingsRun } from "../../../shared/finPostings.js";
+import { centreBook } from "./centres/places.js";
 // The general journal: the only writer of fin_journals and fin_journal_lines.
 // A journal balances to the paisa, is never changed after its posting (triggers
 // of the database hold both), and is put right by a reversal, a journal of its
@@ -126,6 +127,18 @@ export function writeJournal(s, j) {
       reverses_id: j.reversesId ?? null,
       reason: j.reason ?? null,
     });
+  // Every line of cost or income gets its centres here, whoever writes it. A
+  // reversal keeps those of the line that it takes back.
+  const own = j.kind === "REVERSAL" ? () => ({}) : centreBook(s),
+    placeOf = (l) => {
+      const { costCentre = null, profitCentre = null, office } = own(l);
+      return {
+        // A line of the head office carries no project.
+        ...(office && { project_id: null }),
+        cost_centre: l.costCentre ?? costCentre,
+        profit_centre: l.profitCentre ?? profitCentre,
+      };
+    };
   lines.forEach((l, i) =>
     s.save("fin_journal_lines", {
       journal_id: id,
@@ -139,6 +152,7 @@ export function writeJournal(s, j) {
       ...Object.fromEntries(
         Object.entries(columns).map(([k, column]) => [column, l[k] ?? null]),
       ),
+      ...placeOf(l),
     }),
   );
   emit(s.deps, { companyId: s.c, userId: s.me }, "fin.journal.posted", {

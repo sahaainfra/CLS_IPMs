@@ -183,9 +183,9 @@
   "bud.check.configure": ["PCE", "PCMGR", "QS"],
   "bud.dept_budget.view": ["PCE", "PCMGR", "PM", "ACCMGR", "PD", "DIR", "QS", "COMMGR"],
   "bud.dept_report.view": ["PCE", "PCMGR", "PM", "ACCMGR", "PD", "DIR", "QS", "COMMGR"],
-  "bud.alloc.view": ["PCE", "PCMGR", "PM", "ACCMGR", "PD", "DIR", "QS", "COMMGR"],
+  "bud.alloc.view": ["PCE", "PCMGR", "PM", "ACCMGR", "PD", "DIR", "QS", "COMMGR", "CFO"],
   "bud.alloc.run": ["PCE", "PCMGR", "QS"],
-  "bud.budget.view": ["PCE", "PCMGR", "PM", "ACCMGR", "PD", "DIR", "QS", "COMMGR"],
+  "bud.budget.view": ["PCE", "PCMGR", "PM", "ACCMGR", "PD", "DIR", "QS", "COMMGR", "CFO"],
   "bud.budget.create": ["PCE", "PCMGR", "QS"],
   "plan.schedule.view": ["PLAN", "PCMGR", "PCE", "CM", "PM", "SE", "PD", "DIR", "COMMGR", "ACCMGR"],
   "plan.resource.view": ["PLAN", "PCMGR", "PCE", "CM", "PM", "SE", "PD", "DIR", "COMMGR", "ACCMGR"],
@@ -492,5 +492,8 @@
   "hse.ppe.issue": ["HSEE", "HSEMGR"],
   "bill.qs.view": ["QS", "COMMGR", "PM", "PD", "DIR"],
   "fin.party.view": ["CFO", "ACCMGR", "ACC", "DIR"],
-  "fin.balconf.send": ["ACCMGR", "ACC"]
+  "fin.balconf.send": ["ACCMGR", "ACC"],
+  "fin.centre.view": ["CFO", "ACCMGR", "ACC", "DIR", "PD", "PM", "PCMGR"],
+  "fin.centre.create": ["ACCMGR", "ACC"],
+  "fin.pl.view_overheads": ["CFO", "ACCMGR", "ACC", "DIR"]
 }

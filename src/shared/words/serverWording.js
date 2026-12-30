@@ -28,6 +28,7 @@ import hsePpe from "./text/hsePpe.json" with { type: "json" };
 import bill from "./text/bill.json" with { type: "json" };
 import finAccounts from "./text/finAccounts.json" with { type: "json" };
 import finParties from "./text/finParties.json" with { type: "json" };
+import finCentres from "./text/finCentres.json" with { type: "json" };
 import finPostings from "./text/finPostings.json" with { type: "json" };
 import finTrace from "./text/finTrace.json" with { type: "json" };
 import payables from "./text/payables.json" with { type: "json" };
@@ -63,6 +64,7 @@ const matches = [
     ...Object.keys(bill),
     ...Object.keys(finAccounts),
     ...Object.keys(finParties),
+    ...Object.keys(finCentres),
     ...Object.keys(finPostings),
     ...Object.keys(finTrace),
     ...Object.keys(payables),

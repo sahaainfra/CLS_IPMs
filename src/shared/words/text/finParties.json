@@ -60,8 +60,6 @@
   "Posted without a party": {"en": "Posted without a party", "te": "పార్టీ పేరు లేకుండా పోస్ట్ అయింది", "hi": "पार्टी के बिना पोस्ट हुआ", "state": "new"},
   "This party does not belong to this account": {"en": "This party does not belong to this account", "te": "ఈ పార్టీ ఈ ఖాతాకు చెందదు", "hi": "यह पार्टी इस खाते की नहीं है", "state": "new"},
   "Up to 30 days": {"en": "Up to 30 days", "te": "30 రోజుల వరకు", "hi": "30 दिन तक", "state": "new"},
-  "31 to 60 days": {"en": "31 to 60 days", "te": "31 నుంచి 60 రోజులు", "hi": "31 से 60 दिन", "state": "new"},
-  "61 to 90 days": {"en": "61 to 90 days", "te": "61 నుంచి 90 రోజులు", "hi": "61 से 90 दिन", "state": "new"},
   "Over 90 days": {"en": "Over 90 days", "te": "90 రోజులు దాటినవి", "hi": "90 दिन से ज़्यादा", "state": "new"},
   "No reply": {"en": "No reply", "te": "జవాబు లేదు", "hi": "जवाब नहीं", "state": "new"},
   "By hand": {"en": "By hand", "te": "చేతికి ఇచ్చారు", "hi": "हाथ से", "state": "new"},

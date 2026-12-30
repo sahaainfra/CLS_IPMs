@@ -6,6 +6,7 @@ import { seedSiteDprRows } from "../seeds/demo/siteDpr.js";
 import { seedSiteLabourRows } from "../seeds/demo/siteLabour.js";
 import { seedAccountsPeople } from "../seeds/demo/users.js";
 import { seedSiteRequestRows } from "../seeds/demo/siteRequests.js";
+import { seedCentres } from "../seeds/demo/centres.js";
 import { seedPostings } from "../seeds/demo/postings.js";
 import { seedPayables } from "../seeds/demo/payables.js";
 import { seedParties } from "../seeds/demo/parties.js";
@@ -25,7 +26,9 @@ try {
       // Supplier bills, on the receipts and the books of the steps before.
       seedPayables(db, config) +
       // Balances from before the ERP, in a number series of their own.
-      seedParties(db, config),
+      seedParties(db, config) +
+      // The centres read the books, so they come after them.
+      seedCentres(db, config),
   );
   if (process.argv.includes("--subcontractor-dashboard"))
     console.log(
