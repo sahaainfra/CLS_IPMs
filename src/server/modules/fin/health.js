@@ -3,6 +3,7 @@ import {
   settingsFlag as flag,
   settingsRight as right,
 } from "../../../shared/finOptions.js";
+import { partiesPath } from "../../../shared/finParties.js";
 import { postingsPath } from "../../../shared/finPostings.js";
 import { today } from "../updates/store.js";
 import { finScope } from "./access.js";
@@ -58,11 +59,12 @@ function equal(s) {
   const label = "Party ledgers equal their control account";
   if (!optionValue(s, "fin.opt.subledger_daily_check").on)
     return answer("SUBLEDGERS", label, 0, [line("The daily check is switched off")], null, false);
-  if (!subledgers.size)
+  const read = [...subledgers.values()].map((l) => ({ ...l, parts: l.read(s) }));
+  // Before the first journal there is nothing to compare.
+  if (!read.some((l) => l.parts.length))
     return answer("SUBLEDGERS", label, 0, [line("There is no general ledger yet")], null, false);
-  const wrong = [...subledgers.values()].flatMap((l) =>
-    l
-      .read(s)
+  const wrong = read.flatMap((l) =>
+    l.parts
       .filter((p) => p.ledgerPaise !== p.controlPaise)
       .map((p) => ({
         text: l.label,
@@ -70,7 +72,7 @@ function equal(s) {
         differencePaise: p.ledgerPaise - p.controlPaise,
       })),
   );
-  return answer("SUBLEDGERS", label, wrong.length, wrong);
+  return answer("SUBLEDGERS", label, wrong.length, wrong, partiesPath);
 }
 // Only a financial year can be closed today. The months close on a later page.
 function closed(s, codes, day) {

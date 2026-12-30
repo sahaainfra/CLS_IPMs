@@ -52,6 +52,7 @@ import {
 } from "./postingPages.js";
 import { dryRun, replayRequest } from "./replay.js";
 import { defaultsRequest, missingDefaults } from "./ruleDefaults.js";
+import { partyPapers, partyRoutes } from "./parties/routes.js";
 export const financeRoutes = [
   ["get", "/fin/home", (d, a, r) => financeHome(d, a, r.query.projectId)],
   ["get", "/fin/accounts", (d, a) => listAccounts(d, a)],
@@ -148,6 +149,7 @@ export const financeRoutes = [
   ],
   ["get", "/fin/journals", (d, a, r) => listJournals(d, a, r.query)],
   ["get", "/fin/journals/:id", (d, a, r) => oneJournal(d, a, r.params.id)],
+  ...partyRoutes,
   ["get", "/fin/changes", (d, a, r) => listChanges(d, a, r.query)],
   ["get", "/fin/changes/:id", (d, a, r) => readChange(d, a, r.params.id)],
   [
@@ -197,6 +199,7 @@ export const otherFinanceRoutes = [
     },
   ]),
   ["get", "/fin/accounts/export", chart],
+  ...partyPapers,
   ...[
     "/fin/accounts/:code",
     "/fin/accounts/:code/dimension-rules",

@@ -20,6 +20,8 @@ export const fin = {
     "fin_journal_lines",
     "fin_posting_log",
     "fin_replays",
+    "fin_subledger_checks",
+    "fin_balance_confirmations",
   ],
   mount,
 };

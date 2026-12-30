@@ -5,6 +5,7 @@ import { seedDemo } from "../seeds/demo/index.js";
 import { seedSiteLabourRows } from "../seeds/demo/siteLabour.js";
 import { seedAccountsPeople } from "../seeds/demo/users.js";
 import { seedPostings } from "../seeds/demo/postings.js";
+import { seedParties } from "../seeds/demo/parties.js";
 const config = loadConfig();
 if (!config.demo)
   throw Error(
@@ -17,7 +18,9 @@ try {
     seedDemo(db, config) +
       seedAccountsPeople(db, config) +
       // The books open last: they post the papers of every step before.
-      seedPostings(db, config),
+      seedPostings(db, config) +
+      // Balances from before the ERP, in a number series of their own.
+      seedParties(db, config),
   );
   if (process.argv.includes("--subcontractor-dashboard"))
     console.log(

@@ -13,6 +13,8 @@ import {scheduledInv} from "./modules/inv/reminders.js";
 import {scheduledTests} from "./modules/qa/lots.js";
 import {scheduledCalendar} from "./modules/core/holidaySources.js";
 import {scheduledPostings} from "./modules/fin/engine.js";
+import {scheduledPartyCheck} from "./modules/fin/parties/check.js";
+import {scheduledPartyLetters} from "./modules/fin/parties/letters.js";
 import { mkdtempDisposableSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -47,6 +49,8 @@ try {
     ["Tests that are due by days failed", () => scheduledTests({db,config})],
     ["Calendar update failed", () => scheduledCalendar({db,config})],
     ["Postings failed", () => scheduledPostings({db,config})],
+    ["Check of the party ledgers failed", () => scheduledPartyCheck({db,config})],
+    ["Balance letters of Accounts failed", () => scheduledPartyLetters({db,config})],
   ];
   if (config.mode !== "test") {
     const tick = () => {
