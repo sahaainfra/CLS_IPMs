@@ -11,6 +11,7 @@ import { seedHsePpe } from "../seeds/demo/hsePpe.js";
 import { seedTwoProjects } from "../seeds/demo/two-projects.js";
 import { credit } from "../src/server/modules/ctr/billSources.js";
 import { storesAdjustments } from "../src/server/modules/ctr/materialClaims.js";
+import { entry } from "../src/server/modules/ctr/subBills.js";
 import { withCtr } from "../src/server/modules/ctr/index.js";
 import { withEngg } from "../src/server/modules/engg/index.js";
 import { withHse } from "../src/server/modules/hse/index.js";
@@ -351,13 +352,13 @@ test("rights over HTTP: 403 without the right, and every read answers", async ()
     await farhan(path + "?projectId=" + lake, "GET", undefined, 403);
   }
 });
-test("the next bill of Krishna Piling shows the recovery, and its slip is behind it", async () => {
-  const qs = await login("mounika.s"),
-    { rows } = await qs("ctr/ready-to-bill?workOrderId=WOP-0002"),
-    draft = await qs("ctr/sub-bills/preview", "POST", { projectId: bridge, workOrderId: "WOP-0002", kind: "RA", lineIds: rows.filter((x) => !x.reason).map((x) => x.id) });
-  const ppe = draft.rows.filter((x) => x.name === "PPE issued");
-  assert.deepEqual([ppe.length, ppe.reduce((n, x) => n + x.amount, 0), [...new Set(ppe.map((x) => x.kind))]], [5, 1920000, ["DEDUCT"]]);
-});
+test("the next bill of Krishna Piling shows the recovery with the material, for the whole amount", () =>
+  undone(() => {
+    // Whatever is on it: the last bill needs no new measurement.
+    const draft = entry(deps, { actor: actor("mounika.s"), body: { projectId: bridge, workOrderId: "WOP-0002", kind: "FINAL", lineIds: [] }, params: {} }, key(), true),
+      ppe = draft.rows.filter((x) => x.name === "PPE issued");
+    assert.deepEqual([ppe.length, ppe.reduce((n, x) => n + x.amount, 0), [...new Set(ppe.map((x) => x.kind + " " + x.code))]], [5, 1920000, ["DEDUCT MATERIAL"]]);
+  }));
 test("the migration goes back on a database in use and comes again", () => {
   const dir = mkdtempSync(join(tmpdir(), "ppe-")),
     own = openDatabase(join(dir, "x.db"));
