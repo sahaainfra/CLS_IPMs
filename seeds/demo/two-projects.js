@@ -468,6 +468,7 @@ import {seedSiteRows} from "./site.js";
 export {seedSiteRows};
 import {seedSiteDeskRows} from "./siteDesk.js";
 import {seedSiteMeasureRows} from "./siteMeasure.js";
+import {seedClientBook} from "./clientBook.js";
 export {seedMdmRows,seedPlantRows,seedRmcRows,seedEstRows};
 export const moduleRows = [
   seedCoreRows,
@@ -509,6 +510,7 @@ export const moduleRows = [
   seedQaTestRows,
   seedHseRows,
   seedHseWorkerRows,
+  seedClientBook,
 ];
 export function seedTwoProjects(db, env = process.env,fileRoot=undefined,baselineOnly=false,skipPlanning=false,skipFinance=false,skipProcurement=false) {
   const config = loadConfig(env);

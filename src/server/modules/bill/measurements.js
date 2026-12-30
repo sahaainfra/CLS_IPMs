@@ -1,7 +1,8 @@
 // The measurement book of the client. The Quantity Surveyor measures, also on a
 // phone without signal; the Site Engineer and the Billing Manager check and
-// approve online. Only an approved entry can go in a bill. ERP-133 fills it from
-// the site measurements and adds the pages.
+// approve online. Only an approved entry can go in a bill. siteBook.js fills it from
+// the site measurements, bookPages.js reads it, clientChecks.js keeps what the staff of
+// the client measured again.
 import {
   measureCreate,
   measureFlag as flag,
@@ -11,8 +12,10 @@ import {
 } from "../../../shared/bill.js";
 import { check } from "../eng/validators.js";
 import { paperResolver, sendForApproval } from "../engg/papers.js";
+import { outsideKind } from "../proj/outsideBoq.js";
 import { own } from "../proj/provision.js";
 import { atomic } from "../updates/store.js";
+import { siteSource } from "../../../shared/billBook.js";
 import { tell } from "./events.js";
 import {
   billScope,
@@ -25,6 +28,7 @@ import {
   textOf,
   whole,
 } from "./service.js";
+import { nameDrawings } from "./siteBook.js";
 const table = "bill_mb_entries";
 // Number, length, breadth and depth in thousandths; a side that is not given
 // does not count.
@@ -60,7 +64,11 @@ function subject(g, b) {
   const line = own(g, "proj_boq_lines", b.boqLineId),
     version = g.s.find("proj_records", line.record_id),
     wbs = g.s.find("proj_wbs", line.wbs_id);
-  check(version?.state === "APPROVED", 422, "Choose an item of the approved BOQ");
+  check(
+    version?.state === "APPROVED" && version.kind !== outsideKind,
+    422,
+    "Choose an item of the approved BOQ",
+  );
   return {
     stage_id: null,
     boq_line_id: line.id,
@@ -71,7 +79,7 @@ function subject(g, b) {
     wbs_code: line.wbs_code ?? wbs?.code ?? null,
   };
 }
-const shown = (r) => ({
+export const shown = (r) => ({
   id: r.id,
   reference: r.reference,
   version: r.version,
@@ -90,6 +98,24 @@ const shown = (r) => ({
   updatedAt: r.updated_at,
   updatedBy: r.updated_by,
 });
+// An entry from the site keeps the quantity, the place and the item of its rows. Only
+// where it stands in the paper book is written here.
+function placeInBook(g, row, b) {
+  check(
+    b.quantityMilli === undefined || b.quantityMilli === row.quantity_milli,
+    422,
+    "The quantity comes from the site measurements",
+  );
+  return atomic(g.deps.db, () => {
+    g.s.save(table, bookFields(b), row);
+    return shown(g.s.find(table, row.id));
+  });
+}
+const bookFields = (b) => ({
+  book: textOf(b.book, "Check the book", { most: 40 }),
+  page_no: whole(b.pageNo, 1, 100000) ? b.pageNo : null,
+  line_no: whole(b.lineNo, 1, 100000) ? b.lineNo : null,
+});
 export function saveEntry(deps, r, key) {
   const { actor, body: b = {}, params } = r,
     old = params?.id
@@ -106,10 +132,12 @@ export function saveEntry(deps, r, key) {
         iamDetails: {
           server: shown(row),
           yours: { ...b, id: row.id, quantityMilli: quantityOf(b) },
+          conflict: { current: shown(row), sent: b },
         },
       });
     check(row.state === "DRAFT", 409, "Only a draft can change");
     check(row.created_by === actor.userId, 403, "Only its maker changes a draft");
+    if (row.source_type === siteSource) return placeInBook(g, row, b);
   }
   const contract = contractOf(g),
     template = b.template ?? "QTY",
@@ -119,6 +147,18 @@ export function saveEntry(deps, r, key) {
   const what = subject(g, b),
     dims = template === "DIM";
   check(!what.stage_id || quantity <= 100000, 422, "A stage is done up to 100 %");
+  if (what.stage_id) {
+    // Only what is achieved gets a record, and once.
+    const { achieved_bp: done } = g.s.find("proj_payment_stages", what.stage_id),
+      { n } = g.s.one(
+        "SELECT coalesce(sum(quantity_milli),0) n FROM bill_mb_entries WHERE company_id=? AND stage_id=? AND id<>? AND state<>'WITHDRAWN' AND deleted_at IS NULL",
+        g.s.c,
+        what.stage_id,
+        row?.id ?? "",
+      );
+    check(!n || n + quantity <= done * 10, 409, "This stage has its record already");
+    check(quantity <= done * 10, 422, "Only what is achieved is recorded");
+  }
   return atomic(deps.db, () => {
     const fields = {
       ...what,
@@ -133,9 +173,7 @@ export function saveEntry(deps, r, key) {
       breadth_milli: dims ? (b.breadthMilli ?? null) : null,
       depth_milli: dims ? (b.depthMilli ?? null) : null,
       quantity_milli: quantity,
-      book: textOf(b.book, "Check the book", { most: 40 }),
-      page_no: whole(b.pageNo, 1, 100000) ? b.pageNo : null,
-      line_no: whole(b.lineNo, 1, 100000) ? b.lineNo : null,
+      ...bookFields(b),
       drawing_ref: textOf(b.drawingRef, "Check the drawing", { most: 80 }),
       photo_ids_json: JSON.stringify(photosOf(g, b.photoIds)),
       captured_at: textOf(b.capturedAt, "Check the time", { most: 40 }),
@@ -152,6 +190,9 @@ export function saveEntry(deps, r, key) {
           },
       row,
     );
+    // The drawings in force for this work come by themselves.
+    if (what.wbs_code)
+      nameDrawings(g, id, { wbsCode: what.wbs_code, locationId: fields.place ?? undefined });
     return shown(g.s.find(table, id));
   });
 }

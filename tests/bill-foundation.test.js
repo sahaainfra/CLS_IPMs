@@ -221,7 +221,7 @@ test("a change without the right is refused and leaves a trace", async () => {
   assert.equal(one("SELECT count(*) n FROM bill_options WHERE key='bill.opt.ncr_gate'").n, 0);
 });
 test("a measurement kept offline is saved once, and an older copy never overwrites", async () => {
-  const line = one("SELECT l.id FROM proj_boq_lines l JOIN proj_records r ON r.id=l.record_id WHERE r.project_id=? AND r.state='APPROVED' AND l.unit='m³' ORDER BY l.rate_paise LIMIT 1", lake),
+  const line = one("SELECT l.id FROM proj_boq_lines l JOIN proj_records r ON r.id=l.record_id WHERE r.project_id=? AND r.state='APPROVED' AND r.kind='VERSION' AND l.unit='m³' ORDER BY l.rate_paise LIMIT 1", lake),
     qs = await as("pavan.r"),
     k = key(),
     body = {
@@ -315,6 +315,9 @@ test("a held stage is released by the Project Director, and the bill then runs t
     item = (code) => one("SELECT * FROM bill_client_bill_items WHERE bill_id=? AND item_code=? AND deleted_at IS NULL", draft().id, code),
     reason = "Closure report of pile P8-3 accepted by the Engineer",
     release = (who, code, body = { reason }) => askOverride(deps, ask(who, body, item(code).id), key());
+  // The record of the stage in the measurement book has photos, and they are its proof
+  // (ERP-133). This test wants a stage without one.
+  s.save("bill_mb_entries", { photo_ids_json: "[]" }, one("SELECT * FROM bill_mb_entries WHERE item_code='01-P-P8'"));
   fails(() => submitBill(deps, ask("mounika.s", {}, draft().id), key()), 422, "The bill checklist is not complete");
   fails(() => release("mounika.s", "01-P-P8"), 403);
   fails(() => release("harish.n", "01-P-P8", { reason: "Please" }), 422, "Give a reason of at least 20 characters");
@@ -429,11 +432,12 @@ test("a stage certified at less is read again when the next draft leaves", () =>
   const stage = one("SELECT * FROM proj_payment_stages WHERE project_id=? AND code='01-P-P8'", bridge);
   s.save("proj_payment_stages", { proof_file_id: paper(bridge, "mounika.s") }, stage);
   const body = { projectId: bridge, ...month, stages: [{ stageId: stage.id }] },
-    // The NCR register of Quality will say this by itself.
+    // Quality holds this stage by itself now (NCR-0022, ERP-133). Here the test answers for it.
     off = registerGate("NCR", (g, line) => (line.code === "01-P-P8" ? { id: "n1", no: "NCR-0099", reason: "Open" } : null)),
     held = saveBill(deps, ask("mounika.s", body));
   assert.deepEqual([held.lines[0].held, held.grossPaise, held.heldPaise], [{ source: "NCR", no: "NCR-0099", reason: "Open" }, 0, 774000000]);
   off();
+  const free = registerGate("NCR", () => null);
   fails(() => saveBill(deps, ask("mounika.s", { ...body, stages: [...body.stages, ...body.stages], version: held.version }, held.id)), 409, "This stage is in a bill already");
   const draft = saveBill(deps, ask("mounika.s", { ...body, version: held.version }, held.id));
   assert.equal(one("SELECT count(*) n FROM bill_gate_log WHERE bill_id=? AND state='OPEN'", held.id).n, 0);
@@ -449,6 +453,7 @@ test("a stage certified at less is read again when the next draft leaves", () =>
   const sent = submitBill(deps, ask("mounika.s", {}, draft.id), key());
   assert.deepEqual(sent.lines.map((l) => [l.previousBp, l.previousPaise, l.amountPaise, l.cumulativePaise]), [[4000, 619200000, 774000000, 1393200000]]);
   s.save("bill_client_lines", { claimed_bp: 5000 }, s.find("bill_client_lines", ledger.id));
+  free();
 });
 test("My work names what waits for the surveyor, the manager and Accounts", () => {
   const titles = (who, project) => billNeeds(deps, actor(who), project).map((n) => n.title);
@@ -462,8 +467,8 @@ test("My work names what waits for the surveyor, the manager and Accounts", () =
 test("the menu has the pages in order, and opens only those that are there", async () => {
   const { groups } = await (await as("ramesh.p"))("ui/navigation"),
     paths = (title) => groups.find((x) => x.title === title)?.pages.map((p) => p.path);
-  // ERP-132 opens the billing terms.
-  assert.deepEqual(paths("Client billing"), ["/bill/terms", "/bill/settings"]);
+  // ERP-132 opens the billing terms, ERP-133 the measurement book.
+  assert.deepEqual(paths("Client billing"), ["/bill/terms", "/bill/mb-entries", "/bill/settings"]);
   assert.deepEqual(paths("More billing pages")?.sort(), ["/bill/advances", "/bill/retention"]);
   assert.deepEqual(
     all("SELECT label FROM ui_navigation_entries WHERE group_name='Client billing' AND menu=1 ORDER BY position").flat(),

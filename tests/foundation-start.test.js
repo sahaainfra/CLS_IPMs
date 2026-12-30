@@ -252,6 +252,7 @@ test("seed refusal, audit and repeatability", (t) => {
     51 + // ERP-110: two locks, two added lines with their approvals and versions, two changes that wait, and their numbers
     23 + // ERP-104: the sixteen decisions of the inspection requests, one of them signed by the client, and two more photos of lines that were not OK
     21 + // ERP-105: eighteen loads of pile cap P7 with their two photos, and the slump that was asked for
+    72 + // ERP-133: five checks of the client with their sheets, seven entries of the measurement book, and the approvals of two stage records
     94 + // ERP-108: six cube sets with their results, checks and approvals, two sent to a laboratory, and three machines
     650 + // ERP-119: 141 more workers with their induction and medical check, 189 cards at the gate, two refused with their booking, the induction of two sites, a time, a topic, two refreshers and twelve labour papers with their steps
     771 + // ERP-115: people of Safety, permits with their steps, observations, incidents, findings, HIRA, JSA, talks and inspections, their approvals, news and numbers

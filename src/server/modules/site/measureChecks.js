@@ -124,13 +124,13 @@ const wordsOf = (place) =>
       .split(" ")
       .map((w) => (w.length > 3 ? w.replace(/s$/, "") : w)),
   );
-function samePlace(a, b) {
+export function samePlace(a, b) {
   const [small, large] = [wordsOf(a), wordsOf(b)].sort((x, y) => x.size - y.size);
   return [...small].every((w) => large.has(w));
 }
 export function openNcrs(s, projectIds) {
   const list = s.all(
-    `SELECT reference,project_id,activity_id,location,severity FROM qa_ncrs WHERE company_id=? AND project_id IN (SELECT value FROM json_each(?)) AND activity_id IS NOT NULL
+    `SELECT id,reference,project_id,activity_id,wbs_code,location,status FROM qa_ncrs WHERE company_id=? AND project_id IN (SELECT value FROM json_each(?)) AND (activity_id IS NOT NULL OR wbs_code IS NOT NULL)
      AND status NOT IN ('CLOSED','CONCESSION_APPROVED') AND deleted_at IS NULL ORDER BY reference`,
     s.c,
     JSON.stringify(projectIds),
@@ -144,14 +144,20 @@ export function openNcrs(s, projectIds) {
           )
           .map((x) => x.name + " · "),
     inside = (place) =>
-      place.slice(sites.find((x) => place.startsWith(x))?.length ?? 0);
+      place.slice(sites.find((x) => place.startsWith(x))?.length ?? 0),
+    // The activity says which work it is. Where one of the two names none, the WBS
+    // code says it (a test or the client raises an NCR without an activity).
+    sameWork = (n, row) =>
+      n.activity_id && row.activity_id
+        ? n.activity_id === row.activity_id
+        : !!n.wbs_code && n.wbs_code === row.wbs_code;
   return (row) =>
     list
       .filter(
         (n) =>
           n.project_id === row.project_id &&
-          n.activity_id === row.activity_id &&
+          sameWork(n, row) &&
           samePlace(inside(n.location), inside(row.location)),
       )
-      .map((n) => ({ reference: n.reference, location: n.location }));
+      .map((n) => ({ id: n.id, reference: n.reference, location: n.location, status: n.status }));
 }
