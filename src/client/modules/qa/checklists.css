@@ -29,8 +29,7 @@
 .lineTable .lineMid {
   text-align: center;
 }
-.lineTable td:nth-child(4) {
-  white-space: nowrap;
+.sitePage .lineTable :is(td, td span) {
   overflow-wrap: normal;
 }
 .frame.frame .content .lineSwitch {
