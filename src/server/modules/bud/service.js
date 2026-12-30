@@ -14,8 +14,8 @@ import { check, valid } from "../eng/validators.js";
 import { issueNumber } from "../core/numbering/index.js";
 import { parseProjectId } from "../../platform/widgets/home.js";
 import { list } from "../proj/commercial.js";
-import { monthDays } from "../../../shared/finCentres.js";
-import { knownMethod, sharesPosted } from "./overheads.js";
+import { headOfficeView, monthDays } from "../../../shared/finCentres.js";
+import { isSharing, knownMethod, sharesPosted } from "./overheads.js";
 import { preview, codes, target } from "./baseline.js";
 
 export const view = "bud.budget.view",
@@ -126,8 +126,10 @@ export function canReadBudgetDocument(deps, actor, d) {
   }[d.kind] || [2, "change.view"];
   const scope = { projectId: d.project_id };
   return (
-    can(actor, view, scope) &&
-    can(actor, "bud." + permission, scope) &&
+    ((can(actor, view, scope) && can(actor, "bud." + permission, scope)) ||
+      // The CFO decides how the head office cost is shared, without the rest
+      // of the budget.
+      (isSharing(d) && can(actor, headOfficeView, scope))) &&
     isEnabled(deps.db, flag, deps.config.mode, actor.companyId) &&
     isEnabled(deps.db, "ff.bud.p120" + part, deps.config.mode, actor.companyId)
   );
@@ -777,13 +779,11 @@ export function withBudget(deps) {
         );
       },
       submitContext: (actor, _projectId, id) => ({
-        sharing: ["ALLOCATION", "RUN"].includes(
-          store(deps, actor).find("bud_documents", id).kind,
-        ),
+        sharing: isSharing(store(deps, actor).find("bud_documents", id)),
       }),
       resubmitContext: (actor, instance) => ({
-        sharing: ["ALLOCATION", "RUN"].includes(
-          store(deps, actor).find("bud_documents", instance.doc_id).kind,
+        sharing: isSharing(
+          store(deps, actor).find("bud_documents", instance.doc_id),
         ),
       }),
       resubmitAmount(actor, instance) {
@@ -813,7 +813,11 @@ export function withBudget(deps) {
         return { budget: [r.reference, r.reason, r.amount_paise, r.revision] };
       },
       onDecision(actor, instance) {
-        const g = budgetScope(deps, actor, instance.project_id),
+        const base = store(deps, actor),
+          sharing = isSharing(base.find("bud_documents", instance.doc_id)),
+          g = sharing
+            ? { deps, actor, s: base, projectId: instance.project_id }
+            : budgetScope(deps, actor, instance.project_id),
           r = own(g, instance.doc_id);
         if (instance.status === r.state) return;
         if (

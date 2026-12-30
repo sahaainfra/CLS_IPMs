@@ -439,6 +439,16 @@ test("an own machine earns its hours at the rate of the month before, once", () 
       row("SELECT count(*) n FROM fin_machine_charges WHERE month>='2026-12'").n,
       0,
     );
+    // Over the year only the charged months count, with their cost: October
+    // earned by the rate of September, and September itself waits.
+    const year = profitCentres(deps, actor("suresh.b"), {
+      from: "2026-04-01",
+      to: "2026-12-18",
+    }).machines.find((r) => r.code === "EXC-00004");
+    assert.deepEqual(
+      [year.revenuePaise, year.costPaise, year.open],
+      [18800000 + 35712000, 19200000 + 19600000, 2],
+    );
     // The project carries the charge as the cost of its own machinery.
     const cost = centreStatement(deps, actor("suresh.b"), bridge, november).costs;
     assert.ok(cost.find((r) => r.code === "PLT-OWN").paise >= 35712000);
