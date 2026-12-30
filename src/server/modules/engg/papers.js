@@ -57,9 +57,10 @@ export const protocolOf = (g, docType, id) =>
 // returned  what happens when a step sends it back or the maker takes it back
 // send      the module's own sending, used when the maker sends it again
 // withdrawReturned  the maker may drop a paper that came back (dropPaper)
+// least     how many characters the remark of a send-back has at least
 export function paperResolver(
   deps,
-  { type, table, stateKey = "state", right, flag, waiting, link, sees, enrich, approved, returned, send, withdrawReturned = false },
+  { type, table, stateKey = "state", right, flag, waiting, link, sees, enrich, approved, returned, send, withdrawReturned = false, least = 1 },
 ) {
   const waits = (row) => row?.[stateKey] === waiting,
     read = (actor, id) => store(deps, actor).find(table, id),
@@ -85,6 +86,11 @@ export function paperResolver(
         (sees?.(scopeOf(actor, row), row) ?? true)
       );
     },
+    // What a module's own wrapper reads from the record for the chain.
+    factsOf: (actor, id, facts) => {
+      const row = read(actor, id);
+      return facts(scopeOf(actor, row), row);
+    },
     submitContext(actor, projectId, id) {
       const row = read(actor, id);
       check(
@@ -98,7 +104,7 @@ export function paperResolver(
     enrich(actor, x, result) {
       // Nothing is rejected for good: it goes back to the maker with a remark.
       result.canAct = result.canAct.filter((v) => v !== "reject");
-      enrich?.(actor, x, result);
+      enrich?.(actor, x, result, scopeOf(actor, read(actor, x.doc_id)));
     },
     beforeAction(actor, x, task, action, body) {
       check(
@@ -108,6 +114,11 @@ export function paperResolver(
         "Choose a submitted document",
       );
       check(action !== "return" || valid(body?.comment), 422, "Give a reason");
+      check(
+        action !== "return" || body.comment.trim().length >= least,
+        422,
+        `Give a reason of at least ${least} characters`,
+      );
     },
     onDecision(actor, x) {
       const row = read(actor, x.doc_id),

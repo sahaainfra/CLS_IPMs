@@ -1,5 +1,6 @@
 // One drawing with its revisions, and two revisions side by side.
 import {
+  approvalFlag,
   copyAcknowledge,
   drawingCreate,
   drawingView,
@@ -10,6 +11,7 @@ import {
   statusCodes,
   transmittalView,
   unreleasedView,
+  withdrawalType,
 } from "../../../shared/engg.js";
 import { waitsForRelease } from "../../../shared/enggRegister.js";
 import { isEnabled } from "../core/flags.js";
@@ -19,10 +21,12 @@ import { check, valid } from "../eng/validators.js";
 import { store } from "../updates/store.js";
 import { copiesOf, copyWord } from "./copies.js";
 import { elementRows } from "./elements.js";
+import { noteOpening } from "./fileOpens.js";
 import { blockedBy, releasesOf } from "./issue.js";
 import { instanceOf, protocolOf } from "./papers.js";
 import { bandOf, linksOf, revisionWord, waitsAtClient } from "./register.js";
 import { fileUrl } from "./registerList.js";
+import { canWithdraw, withdrawalOf } from "./withdrawals.js";
 import {
   drawings,
   inUse,
@@ -107,6 +111,7 @@ export function drawingPage(deps, r) {
         !x.superseded_at &&
         x.sequence > (current?.sequence ?? -1),
     ),
+    approvals = isEnabled(deps.db, approvalFlag, deps.config.mode, r.actor.companyId),
     releases = isEnabled(deps.db, releaseFlag, deps.config.mode, r.actor.companyId),
     links = linksOf(g, drawing.id),
     shown = current ?? seen[0] ?? null,
@@ -141,7 +146,8 @@ export function drawingPage(deps, r) {
     revisions: seen.map((x) => {
       const out = releasesOf(g, x.id),
         open = x.state === "APPROVED" && !x.superseded_at,
-        stop = maker && x.state === "DRAFT" ? blockedBy(g, drawing, x) : null;
+        stop = maker && x.state === "DRAFT" ? blockedBy(g, drawing, x) : null,
+        withdrawal = approvals ? withdrawalOf(g, x.id) : null;
       return {
         ...tell(g, x, all),
         pictureUrl: pictures.has(x.file_id) ? fileUrl(x) + "?variant=preview" : null,
@@ -152,7 +158,18 @@ export function drawingPage(deps, r) {
           x.state === "SUBMITTED"
             ? (protocolOf(g, issueType, x.id)?.waitingWith?.names ?? [])
             : [],
-        approval: !!instanceOf(g, issueType, x.id),
+        // The papers of this revision, the newest first.
+        papers: [
+          [withdrawalType, withdrawal?.id],
+          [issueType, x.id],
+        ]
+          .filter(([type, id]) => id && instanceOf(g, type, id))
+          .map(([docType, docId]) => ({ docType, docId })),
+        withdrawal: withdrawal && {
+          state: withdrawal.state,
+          reason: withdrawal.reason,
+          sentBack: maker ? withdrawal.sent_back : null,
+        },
         releases: out.map((o) => ({
           id: o.id,
           scope: o.scope,
@@ -170,6 +187,7 @@ export function drawingPage(deps, r) {
           file:
             maker &&
             (x.state === "DRAFT" || (x.source === "EARLIER" && !x.file_id)),
+          withdraw: maker && approvals && canWithdraw(g, x),
           elements: maker && !x.superseded_at && x.state !== "WITHDRAWN",
           release:
             releases &&
@@ -267,6 +285,7 @@ export async function revisionFile(deps, r) {
     revision.file_id,
     Object.fromEntries(new URL(link, "http://erp").searchParams),
   );
+  if (kind === "original") noteOpening({ deps, actor: r.actor, s }, revision);
   // The revision says it, not the record that let the person read the file.
   return band ? banded(file, band) : file;
 }

@@ -108,7 +108,9 @@ export function ApprovalProtocol({
         {t("loading")}
       </div>
     );
-  const { generatedBy: maker, waitingWith: waiting } = p;
+  const { generatedBy: maker, waitingWith: waiting } = p,
+    // A module may ask for more words when a paper goes back.
+    least = p.leastRemark ?? 5;
   const say = approvalText(language),
     kinds = { CHECK: "Check", APPROVE: "Approve", FINANCE: "Finance" };
   const label = (s) =>
@@ -424,7 +426,7 @@ export function ApprovalProtocol({
         <form
           onSubmit={(e) => {
             e.preventDefault();
-            if (comment.trim().length >= 5) act(reject ? "reject" : "return");
+            if (comment.trim().length >= least) act(reject ? "reject" : "return");
           }}
         >
           {(planning || budget) && !reject && (
@@ -446,7 +448,7 @@ export function ApprovalProtocol({
             </label>
           )}
           <label>
-            {t("remark")}
+            {p.leastRemark ? word(language, "Reason for sending back") : t("remark")}
             <textarea
               autoFocus
               required
@@ -454,13 +456,18 @@ export function ApprovalProtocol({
               value={comment}
               onChange={(e) => edit(e.target.value)}
             />
+            {p.leastRemark && (
+              <small>
+                {word(language, "At least {count} characters", { count: least })}
+              </small>
+            )}
           </label>
           <div className="heading">
             <button type="button" onClick={() => dialog.current.close()}>
               {t("cancel")}
             </button>
             <button
-              disabled={busy || comment.trim().length < 5}
+              disabled={busy || comment.trim().length < least}
               className="primary"
             >
               {reject ? said("Reject") : returnLabel || t("return")}

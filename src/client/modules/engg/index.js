@@ -2,6 +2,8 @@
 // line, and sets their paths to true in src/shared/enggPages.js.
 import { lazy } from "react";
 import {
+  approvalFlag,
+  approvalsPath,
   drawingView,
   enggFlag,
   filePath,
@@ -151,5 +153,13 @@ export const enggPages = [
     Page: lazy(() => import("./DesignSubmittals")),
   },
   // ERP-087
+  {
+    path: approvalsPath,
+    label: "Drawings approvals",
+    permission: drawingView,
+    flag: approvalFlag,
+    icon: "files",
+    Page: lazy(() => import("./Approvals")),
+  },
   // ERP-088
 ];

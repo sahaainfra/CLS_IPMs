@@ -20,7 +20,8 @@ import { copiesOf, sendCopies, stillHere, supersedeCopies } from "./copies.js";
 import { closeElements } from "./elements.js";
 import { drawingFields } from "./events.js";
 import { optionOf } from "./options.js";
-import { paperResolver, sendForApproval } from "./papers.js";
+import { sendForApproval } from "./papers.js";
+import { checkFact, clientFact, documentCheck, drawingPaper } from "./recorded.js";
 import { waitsAtClient } from "./register.js";
 import {
   drawings,
@@ -36,15 +37,6 @@ import {
 } from "./service.js";
 import { markIssued, submittalOf, withWhom } from "./submittals.js";
 // ---------- before the approval ----------
-// The document control check: what must be right on the drawing itself.
-export function documentCheck(drawing, revision) {
-  return [
-    ["NUMBER", "Drawing number", valid(drawing.drawing_no)],
-    ["TITLE", "Title", valid(drawing.title)],
-    ["REVISION", "Revision", valid(revision.revision)],
-    ["FILE", "File of the drawing", !!revision.file_id],
-  ].map(([code, label, ok]) => ({ code, label, ok }));
-}
 // Why this revision may not go for approval yet, or null.
 export function blockedBy(g, drawing, revision) {
   const missing = documentCheck(drawing, revision).find((x) => !x.ok);
@@ -128,7 +120,15 @@ function issued(g, row) {
     release({ ...g, revision, drawing }, { scope: "PROJECT", codes: [] });
 }
 export const issueResolver = (deps) =>
-  paperResolver(deps, {
+  drawingPaper(deps, {
+    facts: (g, revision) => ({
+      docCheck: checkFact([{ drawing: g.s.find(drawings, revision.drawing_id), revision }]),
+      ...clientFact(
+        g,
+        revision,
+        optionOf(g.s, g.projectId, "engg.opt.client_approval_before_ifc"),
+      ),
+    }),
     type,
     table: revisions,
     right: drawingView,

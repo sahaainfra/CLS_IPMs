@@ -11,6 +11,7 @@ import enggRegister from "./text/enggRegister.json" with { type: "json" };
 import enggPicker from "./text/enggPicker.json" with { type: "json" };
 import enggMovement from "./text/enggMovement.json" with { type: "json" };
 import enggDesign from "./text/enggDesign.json" with { type: "json" };
+import enggApprovals from "./text/enggApprovals.json" with { type: "json" };
 import site from "./text/site.json" with { type: "json" };
 import siteMeasure from "./text/siteMeasure.json" with { type: "json" };
 import siteDpr from "./text/siteDpr.json" with { type: "json" };
@@ -44,6 +45,7 @@ const matches = [
     ...Object.keys(enggMovement),
     ...Object.keys(enggPicker),
     ...Object.keys(enggDesign),
+    ...Object.keys(enggApprovals),
     ...Object.keys(site),
     ...Object.keys(siteMeasure),
     ...Object.keys(siteDpr),

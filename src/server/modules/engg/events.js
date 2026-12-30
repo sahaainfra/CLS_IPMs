@@ -16,6 +16,8 @@ const events = {
     "constraintIds",
   ],
   "revision.superseded": [...drawing, "byRevisionId", "byRevision", "at"],
+  // Nobody may use it from now on, and no other revision takes its place.
+  "revision.withdrawn": [...drawing, "reason", "at"],
   "copy.acknowledged": [...drawing, "copyId", "holderId", "holderName", "at"],
   "drawing.used": [
     ...drawing,
