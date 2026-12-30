@@ -111,6 +111,8 @@ everySize(
         path: "/qa/inspection-requests",
         name: "Requests for inspection (RFI)",
       },
+      // ERP-105
+      { path: "/qa/pour-cards", name: "Hold points and pour cards" },
       // ERP-108
       { path: "/qa/test-tracker", name: "Tests and cubes" },
       // ERP-110

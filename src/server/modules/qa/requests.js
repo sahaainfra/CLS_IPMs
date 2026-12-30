@@ -1,6 +1,6 @@
 // Requests for Inspection (RFI): how one is filled from the work, raised, and asked
-// again after a rejection. The number
-// and the date come from the server when the request is issued.
+// again after a rejection. The number and the date come from the server when the
+// request is issued.
 //   raiseRequest  the one door: the work desk, the RFI list and the phone's queue
 //   saveDraft     what a person entered and has not sent. It has no number.
 // The inspection and its decision are in inspections.js and inspect.js.
