@@ -9,7 +9,8 @@ test("Plant report catalogue, source totals, data permissions and audited downlo
   const hub = await get(endpoint + "?projectId=all");
   assert.equal(hub.reports.length, 16);
   assert.equal(hub.tiles.made, 412);
-  assert.equal(hub.tiles.sent, 5);
+  // Eighteen loads of pile cap P7 came with ERP-105.
+  assert.equal(hub.tiles.sent, 23);
   await site(endpoint + "?projectId=LVR-A", "GET", undefined, 403);
   await plan(endpoint + "/cost?projectId=LVR-A", "GET", undefined, 403);
   assert.equal((await plan(endpoint + "?projectId=LVR-A")).reports.length, 11);

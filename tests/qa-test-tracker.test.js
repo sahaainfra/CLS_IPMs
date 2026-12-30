@@ -348,6 +348,8 @@ test("a missed test is never typed in afterwards and closes only with the Qualit
   // Sets that a pour should have had and nobody cast.
   inside(() => {
     const card = one("SELECT * FROM qa_pour_cards WHERE reference='PC-0047'");
+    // The loads that are still open are given up; the volume is what the tickets brought.
+    db.prepare("UPDATE rmc_tickets SET state='CANCELLED' WHERE pour_id=? AND state IN ('DISPATCHED','ARRIVED')").run(card.rmc_requisition_id);
     call(finishPour, "gopal.k", { at: "2026-12-18T10:35:00+05:30", volumeMilli: 142000 }, { id: card.id });
     const row = tracker({ due: "MISSED" }).rows.find((r) => r.doc === "PC-0047");
     assert.deepEqual([row.title, row.sets, row.missed, row.kind], ["Cube sets not cast", 3, true, "cube"]);

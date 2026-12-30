@@ -49,7 +49,7 @@ const cardPoints = "qa_pour_card_points";
 export const pointsOf = (g, id) =>
   g.s.all(
     `SELECT p.*,r.reference request_no,r.state request_state,r.requested_for FROM qa_pour_card_points c JOIN qa_planned_points p ON p.id=c.point_id
-      LEFT JOIN qa_inspection_requests r ON r.id=p.request_id
+      LEFT JOIN qa_inspection_requests r ON r.id=p.request_id AND p.state<>'PLANNED'
      WHERE c.company_id=? AND c.pour_card_id=? AND c.deleted_at IS NULL ORDER BY p.sequence`,
     g.s.c,
     id,

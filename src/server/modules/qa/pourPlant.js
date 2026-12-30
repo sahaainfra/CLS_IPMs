@@ -127,4 +127,5 @@ export function refusedCost(g, ticket) {
     ? Math.round((batch.cost_paise * ticket.quantity_milli) / batch.quantity_milli)
     : null;
 }
-registerPourGate({ gate, link: linkRequest, unlink: unlinkRequest, limits, refused, cards: freeCards });
+export const plantAnswers = { gate, link: linkRequest, unlink: unlinkRequest, limits, refused, cards: freeCards };
+registerPourGate(plantAnswers);
