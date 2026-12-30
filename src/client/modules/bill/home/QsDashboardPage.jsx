@@ -181,7 +181,7 @@ function NextBill({ rows, t, open, name }) {
                 </small>
               </h3>
               {go && (
-                <button type="button" onClick={go}>
+                <button type="button" className="deskAction" onClick={go}>
                   {t("Open|button")}
                 </button>
               )}
@@ -384,7 +384,7 @@ function Budget({ rows, t, open }) {
             ))}
           </dl>
           {open(r.link) && (
-            <button type="button" className="billMore" onClick={open(r.link)}>
+            <button type="button" className="deskAction billMore" onClick={open(r.link)}>
               {t("Open the budget")}
             </button>
           )}

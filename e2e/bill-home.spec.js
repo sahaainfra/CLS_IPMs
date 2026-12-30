@@ -68,9 +68,9 @@ everySize(
       await expect(figure("billed")).toHaveText("₹121.36 Cr");
       await expect(figure("overdue")).toHaveText("₹12.40 L");
     } else {
-      await expect(figure("billed")).toHaveText("₹1,21,35,76,200.00");
+      await expect(figure("billed")).toHaveText("₹121,35,76,200.00");
       await expect(tile("billed")).toContainText("Behind");
-      await expect(figure("certified")).toHaveText("₹1,15,08,00,000.00");
+      await expect(figure("certified")).toHaveText("₹115,08,00,000.00");
       await expect(tile("certified")).toContainText("49.18 %");
       await expect(figure("waiting")).toHaveText("₹6,27,76,200.00");
       await expect(tile("waiting")).toContainText("2 bills · due 20 Dec 2026");
@@ -82,10 +82,10 @@ everySize(
       await expect(tile("nextBill")).toContainText("RA-19 · 31 Dec 2026");
     }
     const lake = root.locator('.billCompare [data-project="LVR-A"]:visible');
-    await expect(lake).toContainText("₹1,48,00,00,000.00");
+    await expect(lake).toContainText("₹148,00,00,000.00");
     await expect(lake).toContainText("₹88,76,36,200.00");
     await expect(lake).toContainText("Behind");
-    await expect(root.locator('.billCompare [data-project="total"]:visible')).toContainText("₹2,34,00,00,000.00");
+    await expect(root.locator('.billCompare [data-project="total"]:visible')).toContainText("₹234,00,00,000.00");
     const decide = root.locator('[data-kind="HELD_SMALL"]');
     await expect(decide).toContainText("NH44-B/SPS-16 has 2 held lines (₹2,83,80,000.00) and does not reach the minimum bill of ₹1,00,00,000.00.");
     await expect(root.locator('[data-kind="SHORT"]')).toContainText("NH44-B/SPS-13 was paid ₹12,40,000.00 short");

@@ -200,7 +200,7 @@ function Decisions({ data, t, open }) {
                   {d.reasons && <small>{d.reasons.join(" · ")}</small>}
                 </span>
                 {go && (
-                  <button type="button" onClick={go}>
+                  <button type="button" className="deskAction" onClick={go}>
                     {t("Open|button")}
                   </button>
                 )}
@@ -210,7 +210,7 @@ function Decisions({ data, t, open }) {
         })}
       </ul>
       {data.decisions.length > 3 && (
-        <button type="button" className="billMore" aria-expanded={all} onClick={() => more(!all)}>
+        <button type="button" className="deskAction billMore" aria-expanded={all} onClick={() => more(!all)}>
           {all ? t("Show less") : t("Show all {count}", { count: data.decisions.length })}
         </button>
       )}

@@ -32,7 +32,8 @@
 .billRows {
   list-style: none;
   margin: 0;
-  padding: 0 13px;
+  /* The bar above keeps its own touch area. */
+  padding: 3px 13px 0;
 }
 .billRows > li + li {
   border-top: 1px solid var(--edge);
@@ -48,6 +49,7 @@
   text-align: start;
 }
 .frame.frame .content button.billLine {
+  min-height: var(--list-height);
   margin: 0;
   padding: 7px 0;
   border: 0;
@@ -78,18 +80,10 @@
 .billSide .billState {
   white-space: normal;
 }
-.frame.frame .content .billHome :is(.billLine, .billTop) > button,
-.frame.frame .content .billMore,
-.frame.frame .content .billCharts > button {
-  --target-margin: 0;
+.frame.frame .content .billHome .deskAction {
   flex: none;
-  margin: 0;
+  justify-self: start;
   padding-inline: 12px;
-  border-radius: 9px;
-  font-weight: 650;
-  color: var(--brand-desk-action);
-  border-color: var(--brand-desk-icon-edge);
-  background-color: var(--surface);
 }
 .frame.frame .content .billMore {
   margin: 4px 13px 6px;

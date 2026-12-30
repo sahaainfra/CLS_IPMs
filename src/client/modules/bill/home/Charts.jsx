@@ -82,7 +82,7 @@ export function Months({ months, t }) {
         <Axis months={months} />
       </figure>
       <p>{t("Before the first bill on record only the plan is drawn.")}</p>
-      <button type="button" aria-expanded={table} onClick={() => show(!table)}>
+      <button type="button" className="deskAction" aria-expanded={table} onClick={() => show(!table)}>
         {t("Figures of the months")}
       </button>
       {table && (

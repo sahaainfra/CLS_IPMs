@@ -16,7 +16,9 @@ import {
 } from "../../../shared/bill.js";
 import { can } from "../../platform/authz/index.js";
 import { billPageBuilt } from "../../../shared/billPages.js";
+import { qsFlag, qsPath, qsView } from "../../../shared/billHome.js";
 import { registerMyDaySection } from "../ui/myDaySections.js";
+import { registerProfileSection } from "../updates/profile.js";
 import { store, today } from "../updates/store.js";
 import { dueSteps } from "./followups.js";
 import { openBills } from "./receipts.js";
@@ -111,6 +113,16 @@ export function billNeeds(deps, actor, projectId) {
       need(d, "Client deduction to decide", d.description, null, "/bill/back-to-back");
   return needs;
 }
+// My profile of a Quantity Surveyor opens with the way to the QS dashboard.
+registerProfileSection("qs", (deps, actor, target, projectId) =>
+  flagOn(deps, actor, qsFlag) &&
+  target.roles.some((r) => r.code === "QS" && (!r.projectId || r.projectId === projectId))
+    ? {
+        permission: qsView,
+        data: { project: projectId, link: qsPath + "?" + new URLSearchParams({ project: projectId }) },
+      }
+    : null,
+);
 registerMyDaySection("bill", (deps, actor, projectId, day) => {
   if (
     !flagOn(deps, actor, certificationFlag) ||

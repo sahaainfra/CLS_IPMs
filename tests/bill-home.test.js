@@ -11,6 +11,7 @@ import { projectData } from "../src/server/modules/ctr/home.js";
 import { budgetMargin, current } from "../src/server/modules/bud/service.js";
 import { billScope } from "../src/server/modules/bill/service.js";
 import { board, runClose } from "../src/server/modules/updates/close.js";
+import { profile } from "../src/server/modules/updates/profile.js";
 import { store } from "../src/server/modules/updates/store.js";
 const lake = "LVR-A",
   bridge = "NH44-B",
@@ -246,6 +247,14 @@ test("a block goes when its option is off", () => {
     assert.equal(blocks.margin, null);
     assert.ok(blocks.chain.length === 2 && blocks.budget.length === 2);
   });
+});
+test("the profile of a surveyor opens with the QS dashboard", () => {
+  const mine = (who) => profile(deps, actor(who), {}),
+    qsFirst = mine("pavan.r"),
+    manager = mine("ramesh.p");
+  assert.equal(qsFirst.layout.order[0], "qs");
+  assert.deepEqual(qsFirst.sections.qs, [{ project: lake, link: "/bill/qs?project=LVR-A" }]);
+  assert.equal(manager.sections.qs, undefined);
 });
 test("from the server: who may open which dashboard", async () => {
   const pavan = await login("pavan.r"),

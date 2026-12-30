@@ -37,7 +37,7 @@ export function Line({ title, note = null, side = null, open = null, name = unde
   return (
     <li data-row={name}>
       {open ? (
-        <button type="button" className="billLine" onClick={open}>
+        <button type="button" className="billLine treeLeaf" onClick={open}>
           {body}
         </button>
       ) : (
