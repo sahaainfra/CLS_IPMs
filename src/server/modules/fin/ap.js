@@ -881,6 +881,8 @@ function decisionOf(deps, a, row) {
   return {
     taskId: p.canAct.length ? p.taskId : null,
     approve: p.canAct.includes("approve"),
+    // The maker takes the bill back while nobody has decided on it.
+    instanceId: p.canWithdraw ? row.id : null,
     waitingWith: p.waitingWith?.names ?? [],
   };
 }
@@ -986,7 +988,7 @@ export function readBillPage(deps, a, id) {
     overPaise: adds(x.match, "overPaise"),
     // The step that waits, when this person may decide it.
     approval:
-      waiting && row ? decisionOf(deps, a, row) : { taskId: null, approve: false },
+      waiting && row ? decisionOf(deps, a, row) : { taskId: null, approve: false, instanceId: null },
     question: question
       ? {
           id: question.id,

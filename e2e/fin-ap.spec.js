@@ -204,6 +204,9 @@ everySize(
     await expect(root.locator(".payTitle")).toContainText("VEW/" + w);
     await expect(root.locator(".payTitle")).toContainText("Matched");
     await expect(root.locator(".proofThumb img")).toBeVisible();
+    // The maker may take it back, and cannot approve it.
+    await expect(button(root, "Withdraw")).toBeVisible();
+    await expect(button(root, "Approve")).toHaveCount(0);
 
     // Anand K sees his question and answers it once.
     await as("anand.k");
