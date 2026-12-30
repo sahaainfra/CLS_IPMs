@@ -334,3 +334,19 @@
 .frame .rmcOps .kitToolbar > .sheetToggle {
   flex: none;
 }
+/* Why the plant may not batch yet, with the way to the pour card. */
+.rmcLock {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.rmcLock[data-lock] {
+  padding: 8px 10px;
+  border-radius: 8px;
+  color: var(--error);
+  background: color-mix(in srgb, var(--error) 7%, var(--surface));
+}
+.rmcLock > svg {
+  flex: none;
+}

@@ -17,7 +17,7 @@ function Lock({ ctx, row }) {
     { stop, cardId, reference, word } = row.lock;
   if (!stop && !cardId) return null;
   return (
-    <div className={stop ? "rmcWarning" : undefined} data-lock={stop ? "" : undefined}>
+    <div className="rmcLock" data-lock={stop ? "" : undefined}>
       {stop ? (
         <>
           <LockIcon size={14} aria-hidden="true" />{" "}
