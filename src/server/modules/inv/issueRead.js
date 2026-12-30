@@ -512,7 +512,7 @@ export function oneReturn(deps, actor, id) {
     store: s.find("inv_stores", row.store_id).name,
     on: row.day,
     by: s.person(row.created_by)?.name ?? null,
-    issue: { id: slip.id, reference: slip.reference, kind: slip.kind },
+    issue: { id: slip.id, reference: slip.reference, kind: slip.kind, purpose: slip.purpose },
     from: receiverOf(s, slip),
     subcontractor: subcon ? s.find("mdm_catalog", subcon).name : null,
     reason: row.reason,

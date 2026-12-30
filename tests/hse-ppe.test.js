@@ -179,12 +179,12 @@ test("the term of the work order and the option decide what is recovered", () =>
     const slip = give(["KRP-W-001"], ["Helmet"]);
     assert.deepEqual([slip.term, bill("WOP-0002").some((x) => x[3] === slip.reference)], [null, false]);
   });
-  // Material on charge comes back that way: not a second time here.
-  undone(() => {
+  // Material on charge, and of the free-issue list, comes back that way: not twice.
+  for (const [table, more] of [["ctr_wo_chargeable", { handling_bp: 0 }], ["ctr_wo_free_issue", { allowance_bp: 0 }]]) undone(() => {
     const s = store(deps, { companyId: "CLS", userId: "test" }),
       o = one("SELECT id FROM ctr_work_orders WHERE reference='WOP-0002'"),
       item = one("SELECT item_id,name FROM hse_ppe_items p JOIN mdm_items i ON i.id=p.item_id WHERE p.id=?", kind("Helmet"));
-    s.save("ctr_wo_chargeable", { project_id: bridge, work_order_id: o.id, item_id: item.item_id, name: item.name, unit: "no.", handling_bp: 0 });
+    s.save(table, { project_id: bridge, work_order_id: o.id, item_id: item.item_id, name: item.name, unit: "no.", ...more });
     const slip = give(["KRP-W-001"], ["Helmet"]);
     assert.equal(bill("WOP-0002").some((x) => x[3] === slip.reference), false);
   });

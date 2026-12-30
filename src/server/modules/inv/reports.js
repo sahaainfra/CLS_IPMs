@@ -7,7 +7,7 @@ import {
   bands,
   damagedBin,
   grnStates,
-  issueKinds,
+  issueKindWord,
   issueType,
   ledgerView,
   qualityStates,
@@ -73,7 +73,7 @@ const itemOf = (s, id) => s.find("mdm_items", id);
 const issued = (c, more = "") =>
   c
     .sql(
-      `SELECT l.*,l.id AS line,d.id AS slip,d.kind,d.day AS on_day,d.reference,d.project_id AS project,d.receiver_name,d.issued_to,d.plant_id,d.machine_id,d.subcontractor_id,d.wbs_code AS slip_wbs,
+      `SELECT l.*,l.id AS line,d.id AS slip,d.kind,d.purpose,d.day AS on_day,d.reference,d.project_id AS project,d.receiver_name,d.issued_to,d.plant_id,d.machine_id,d.subcontractor_id,d.wbs_code AS slip_wbs,
      x.name AS store,i.name AS item,l.quantity_milli-l.returned_milli AS net_milli
      FROM inv_issue_slips d JOIN inv_issues l ON l.slip_id=d.id JOIN inv_stores x ON x.id=l.inv_store_id JOIN mdm_items i ON i.id=l.item_id
      WHERE d.company_id=? AND d.project_id IN (SELECT value FROM json_each(?)) AND d.state='POSTED' AND d.deleted_at IS NULL AND l.deleted_at IS NULL
@@ -561,7 +561,7 @@ const reports = {
       project: r.project,
       on: day(r.on_day),
       reference: r.reference,
-      kind: issueKinds[r.kind],
+      kind: issueKindWord(r.kind, r.purpose),
       to: toOf(c, r).name,
       wbs: r.wbs_code,
       store: r.store,

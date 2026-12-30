@@ -1,5 +1,5 @@
 import {
-  issueKinds,
+  issueKindWord,
   issuePhotos,
   issueType,
   returnPhotos,
@@ -190,7 +190,7 @@ export async function printReturn(deps, actor, id, q) {
               ["Number", row.reference],
               ["Date", longDay(row.day)],
               ["Project", row.project_id],
-              ["Issue", d.issue.reference + " · " + issueKinds[d.issue.kind]],
+              ["Issue", d.issue.reference + " · " + issueKindWord(d.issue.kind, d.issue.purpose)],
               ["State", d.label],
               ...photoRows(d.photos, returnPhotos),
             ],

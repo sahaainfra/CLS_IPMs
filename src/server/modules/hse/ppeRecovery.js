@@ -14,16 +14,19 @@ export function termOf(order) {
   const term = JSON.parse(order?.order_detail || "{}").terms?.ppeIssue;
   return Object.hasOwn(ppeTerms, term ?? "") ? term : null;
 }
-// An item that the order lists as material on charge comes back that way already.
-const onCharge = (g, orderId, itemId) =>
-  !!g.s.one(
-    "SELECT 1 FROM ctr_wo_chargeable WHERE company_id=? AND work_order_id=? AND item_id=? AND deleted_at IS NULL",
-    g.s.c,
-    orderId,
-    itemId,
+// An item that the order lists as material on charge comes back that way already, and
+// one of its free-issue list with the material reconciliation.
+const elsewhere = (g, orderId, itemId) =>
+  ["ctr_wo_chargeable", "ctr_wo_free_issue"].some((table) =>
+    g.s.one(
+      `SELECT 1 FROM ${table} WHERE company_id=? AND work_order_id=? AND item_id=? AND deleted_at IS NULL`,
+      g.s.c,
+      orderId,
+      itemId,
+    ),
   );
 function recover(g, kind, { order, line, piece = null, amount, number }) {
-  if (!(amount > 0) || onCharge(g, order, line.item_id)) return;
+  if (!(amount > 0) || elsewhere(g, order, line.item_id)) return;
   const id = g.s.save(recoveries, {
     project_id: g.projectId,
     kind,
