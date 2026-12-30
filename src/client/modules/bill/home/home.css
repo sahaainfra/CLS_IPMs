@@ -21,8 +21,8 @@
   background: color-mix(in srgb, var(--error) 8%, var(--surface));
 }
 .billHome .billState[data-tone="wait"] {
-  color: var(--ink);
-  background: color-mix(in srgb, var(--warn, var(--brand-primary)) 14%, var(--surface));
+  color: var(--caution);
+  background: color-mix(in srgb, var(--caution) 10%, var(--surface));
 }
 .billHome .billBad,
 .frame .billHome small.billBad {
@@ -60,6 +60,22 @@
 }
 .billLine > :first-child {
   flex: 1;
+}
+/* A row that opens something looks like the one that does not. */
+.frame.frame .content .billLine.workRow > span:first-child {
+  display: block;
+  flex: 1;
+}
+.frame.frame .content .billLine.workRow > .billSide {
+  display: grid;
+  gap: 3px;
+  max-width: 52%;
+}
+.frame .billLine.workRow em {
+  color: var(--ink);
+  font-size: inherit;
+  font-weight: inherit;
+  text-transform: none;
 }
 .billLine small {
   display: block;
@@ -172,6 +188,10 @@
   position: absolute;
   inset-block: -4px;
   width: 2px;
+  height: auto;
+  min-width: 0;
+  padding: 0;
+  border-radius: 0;
   background: var(--ink);
 }
 /* ---------- the comparison ---------- */
@@ -261,6 +281,9 @@
 }
 .billParts .billFacts {
   padding: 0;
+}
+.billParts section + section > h3 {
+  margin-top: 14px;
 }
 /* ---------- charts ---------- */
 .billCharts {

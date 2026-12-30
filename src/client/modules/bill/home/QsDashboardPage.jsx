@@ -11,12 +11,14 @@ import {
 import { chainSteps, homePath, marginWords, qsBlocks, readyWords } from "../../../../shared/billHome";
 import { cash } from "../../../../shared/rupees";
 import { fullDate } from "../../../../shared/longDate";
-import { quantity } from "../../proc/words";
+import { quantity as measured } from "../../proc/words";
 import { percent, qsConfig, wordsOf } from "./homeConfig";
 import { Card, Dashboard, Line, opener, State } from "./homeParts";
 // The home of the Quantity Surveyor: how far the work of each project has come on
 // its way to the money, and what stands in the way. The server leaves a block out
 // when its option is off.
+// The unit stays with its figure.
+const quantity = (milli, unit) => measured(milli, unit).replaceAll(" ", "\u00a0");
 const rate = (paise, unit, t) => (paise == null ? "—" : cash(paise) + " " + t("per {unit}", { unit }));
 const anchors = {
   wip: "chain",
@@ -134,7 +136,7 @@ function Chain({ rows, t }) {
                   {s.gapPaise > 0 && (
                     <small>
                       {t("{amount} has not come this far", { amount: cash(s.gapPaise) })}
-                      {s.days !== null && " · " + t("the oldest {count} days", { count: s.days })}
+                      {s.days > 0 && " · " + t("the oldest {count} days", { count: s.days })}
                     </small>
                   )}
                 </li>
