@@ -12,7 +12,7 @@ import {
   Undo2,
   Upload,
 } from "lucide-react";
-import { disciplines, filePath, leastRemark } from "../../../shared/engg";
+import { disciplines, filePath, leastRemark, paperNames } from "../../../shared/engg";
 import { registerPath, sitePath } from "../../../shared/enggRegister";
 import { useServerData } from "../../platform/shell/useNavigation";
 import { ApiState } from "../../platform/workdesk/ApiState";
@@ -360,15 +360,22 @@ function Papers({ d, r, actor, t, choose, again, version }) {
       <div className="regColumns even">
         <div className="regSide">
           {r.papers.map((p, i) => (
-            <ApprovalProtocol
-              key={p.docId + r.state + r.withdrawal?.state}
-              {...p}
-              language={actor.language}
-              // Only the newest paper can wait for somebody.
-              quiet={i > 0}
-              onChange={again}
-              summary={d.number + " · " + rev(r.revision)}
-            />
+            <div key={p.docId + r.state + r.withdrawal?.state} className="apOne">
+              {r.papers.length > 1 && <h3>{t(paperNames[p.docType])}</h3>}
+              <ApprovalProtocol
+                {...p}
+                language={actor.language}
+                // Only the newest paper can wait for somebody.
+                quiet={i > 0}
+                onChange={again}
+                summary={[
+                  r.papers.length > 1 && t(paperNames[p.docType]),
+                  d.number + " " + rev(r.revision),
+                ]
+                  .filter(Boolean)
+                  .join(" · ")}
+              />
+            </div>
           ))}
           {!r.papers.length && (
             <section className="enggCard">

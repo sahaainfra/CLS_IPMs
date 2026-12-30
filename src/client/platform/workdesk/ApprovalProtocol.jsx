@@ -448,7 +448,7 @@ export function ApprovalProtocol({
             </label>
           )}
           <label>
-            {t("remark")}
+            {p.leastRemark ? word(language, "Reason for sending back") : t("remark")}
             <textarea
               autoFocus
               required

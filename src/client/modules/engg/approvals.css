@@ -16,9 +16,16 @@
 .frame.frame .content .apRow {
   align-items: start;
 }
-.apRow > span:first-child {
+.frame.frame .content .workRow.apRow > span:first-child {
   display: grid;
+  justify-items: start;
   gap: 2px;
+}
+/* The approval takes the width of its column. */
+.frame.frame .content :is(.apPaper, .apOne) > .protocol {
+  width: 100%;
+  max-width: none;
+  margin: 0;
 }
 .apAbout {
   color: var(--ink);
@@ -59,7 +66,9 @@
   gap: 2px;
   flex: 1 1 200px;
 }
-/* The papers of one revision under each other, and the switch between them. */
-.frame .content .apRevisions {
-  margin: 0;
+/* The papers of one revision under each other, each with its name. */
+.frame .content .apOne > h3 {
+  margin: 0 0 6px;
+  color: var(--brand-desk-heading);
+  font-size: var(--body-size);
 }

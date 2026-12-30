@@ -6,6 +6,7 @@ import { Check, FileText, Minus, ShieldCheck } from "lucide-react";
 import {
   approvalsPath as path,
   enggTypes,
+  paperNames,
   releaseType,
 } from "../../../shared/engg";
 import { longDateTime } from "../../../shared/longDate";
@@ -21,14 +22,6 @@ import "./register.css";
 import "./submittals.css";
 import "./movement.css";
 import "./approvals.css";
-const kinds = {
-  ENGG_DRAWING_IFC: "Issue for construction",
-  ENGG_TRANSMITTAL: "Transmittal",
-  ENGG_RFI_ISSUE: "Technical query",
-  ENGG_RFI_CLOSE: "Closing of a technical query",
-  ENGG_WITHDRAWAL: "Withdrawal of a revision",
-  ENGG_RELEASE: "Release to site",
-};
 const done = ["APPROVED", "ACKNOWLEDGED"];
 // The steps of a paper in one line: done, whose turn it is, still to come.
 export const Steps = ({ steps, t }) => (
@@ -67,7 +60,7 @@ function Row({ x, t, chosen, open, several }) {
     >
       <span>
         <small>
-          {[t(kinds[x.docType]), several && x.project].filter(Boolean).join(" · ")}
+          {[t(paperNames[x.docType]), several && x.project].filter(Boolean).join(" · ")}
         </small>
         <b>{x.reference}</b>
         {x.about && <span className="apAbout">{x.about}</span>}
@@ -180,7 +173,7 @@ function Paper({ actor, t, row, docType, docId, changed }) {
       {row && (
         <section className="enggCard apAsk">
           <p>
-            <small>{t(kinds[docType])}</small>
+            <small>{t(paperNames[docType])}</small>
             <b>{row.about}</b>
           </p>
           {row.link && (

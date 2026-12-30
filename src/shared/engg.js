@@ -52,6 +52,15 @@ export const enggTypes = [
   queryCloseType,
   withdrawalType,
 ];
+// What each paper asks for.
+export const paperNames = {
+  [issueType]: "Issue for construction",
+  [transmittalType]: "Transmittal",
+  [queryIssueType]: "Technical query",
+  [queryCloseType]: "Closing of a technical query",
+  [withdrawalType]: "Withdrawal of a revision",
+  [releaseType]: "Release to site",
+};
 // Who sends a paper back says at least this much.
 export const leastRemark = 10;
 export const approvalsPath = "/engg/approvals";
