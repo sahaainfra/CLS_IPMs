@@ -384,7 +384,13 @@ export function seedBudRows(db, config = loadConfig(process.env)) {
           reason: "Head office overhead by contract value",
         }),
       ])
-        review(a, d, [pm[0], finance, pd]);
+        review(a, d, [
+          pm[0],
+          finance,
+          pd,
+          // The CFO approves how the head office cost is shared.
+          ...(d.kind === "ALLOCATION" ? ["suresh.b"] : []),
+        ]);
       day = "2026-12-16";
       if (originals[1].__existing) prior(a, "BUD", "BUD-0008");
       prior(a, "BUD", "BUD-0010");

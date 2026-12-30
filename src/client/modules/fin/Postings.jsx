@@ -89,7 +89,9 @@ export function faultWords(r, lang, t) {
     case "DIMENSION":
       return words("{name} is required on {code}", {
         name: t(
-          dimensions.find(([k]) => k === f.dimension)?.[1] ?? f.dimension,
+          f.dimension === "COST_CODE"
+            ? "Cost code"
+            : (dimensions.find(([k]) => k === f.dimension)?.[1] ?? f.dimension),
         ),
         code: f.account,
       });

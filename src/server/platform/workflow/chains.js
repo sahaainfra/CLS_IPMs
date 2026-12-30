@@ -26,7 +26,7 @@ const standard = [
 ];
 export const chains = {
   WORD_CHANGE: [{code:"WORDS",role:"SYSADM,ITADMIN,ITADM,DIR",label:"Language approver"}],
-  BUD_BUDGET:[control,pm,{...finance,dueHours:24},...standard.slice(2)],BUD_CHANGE:[control,pm,{...finance,dueHours:24},{"code": "PD", "role": "PD", "label": "Project Director", "when": {"field": "amountChange", "min": 201}, "reason": "Up to 2 %"},{"code": "DIR", "role": "DIR", "label": "Director", "when": {"field": "amountChange", "min": 501}, "reason": "Up to 5 %"}],BUD_CONTINGENCY:[pm,{...finance,dueHours:24},pd],BUD_POLICY:[pm,finance,pd],
+  BUD_BUDGET:[control,pm,{...finance,dueHours:24},...standard.slice(2)],BUD_CHANGE:[control,pm,{...finance,dueHours:24},{"code": "PD", "role": "PD", "label": "Project Director", "when": {"field": "amountChange", "min": 201}, "reason": "Up to 2 %"},{"code": "DIR", "role": "DIR", "label": "Director", "when": {"field": "amountChange", "min": 501}, "reason": "Up to 5 %"}],BUD_CONTINGENCY:[pm,{...finance,dueHours:24},pd],BUD_POLICY:[pm,finance,pd,{"code": "CFO", "role": "CFO", "label": "CFO", "when": {"field": "sharing", "equals": true}, "reason": "Only the sharing of the head office cost"}],
   RA_PM: [pm], RA_DIR: [director], RA_COMMGR: [{code:"COMMGR",role:"COMMGR",label:"Commercial Manager"}],
   EST_COMMERCIAL: [{code:"COMMGR",role:"COMMGR",label:"Commercial Manager"},pd],
   RMC_REQUISITION: [{"code": "QC", "role": "QCE", "label": "QC"}, {"code": "PM", "role": "PM", "label": "PM"}, {"code": "PLANT", "role": "PLANTMGR", "label": "PLANT"}],
@@ -171,6 +171,8 @@ export const chains = {
   BILL_RECEIPT: [{"code":"ACCMGR","role":"ACCMGR","label":"Accounts Manager"}],
   BILL_TERMS: [{"code":"PM","role":"PM","label":"Project Manager","when":{"field":"makerIsPm","equals":false},"reason":"The Project Manager made the change"},{"code":"PD","role":"PD","label":"Project Director","when":{"any":[{"field":"billed","equals":true},{"field":"makerIsPm","equals":true}]},"reason":"No bill follows these terms yet"}],
   CLIENT_BILL: [{"code":"BILLMGR","role":"BILLMGR","label":"Billing and Commercial Manager"},{"code":"PM","role":"PM","label":"Project Manager"},{"code":"PD","role":"PD","label":"Project Director","when":{"any":[{"field":"final","equals":true},{"field":"override","equals":true}]},"reason":"Not a final bill and no gate override"}],
+  // A cost that moves between two projects. The rows of wf_definitions decide.
+  FIN_CENTRE_TRANSFER: [{"code": "ACCMGR", "role": "ACCMGR", "label": "Accounts Manager", "when": {"field": "makerRole", "except": "ACCMGR"}, "reason": "The Accounts Manager made the paper"}, {"code": "CFO", "role": "CFO", "label": "CFO"}],
   STANDARD_PROJECT_NO_MONEY: [pm, noMoney, pd],
   // Tenders and rate schedules. The rows of wf_definitions decide.
   ...matrix10,

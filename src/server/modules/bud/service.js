@@ -14,6 +14,8 @@ import { check, valid } from "../eng/validators.js";
 import { issueNumber } from "../core/numbering/index.js";
 import { parseProjectId } from "../../platform/widgets/home.js";
 import { list } from "../proj/commercial.js";
+import { monthDays } from "../../../shared/finCentres.js";
+import { knownMethod, sharesPosted } from "./overheads.js";
 import { preview, codes, target } from "./baseline.js";
 
 export const view = "bud.budget.view",
@@ -638,7 +640,7 @@ export function ledgerConfig(g, kind, b) {
   } else {
     check(
       kind === "ALLOCATION" &&
-        ["REVENUE", "FIXED", "DIRECT"].includes(b.method),
+        knownMethod(b.method),
       422,
       "Check allocation rule",
     );
@@ -774,6 +776,16 @@ export function withBudget(deps) {
           canReadBudgetDocument(deps, actor, d)
         );
       },
+      submitContext: (actor, _projectId, id) => ({
+        sharing: ["ALLOCATION", "RUN"].includes(
+          store(deps, actor).find("bud_documents", id).kind,
+        ),
+      }),
+      resubmitContext: (actor, instance) => ({
+        sharing: ["ALLOCATION", "RUN"].includes(
+          store(deps, actor).find("bud_documents", instance.doc_id).kind,
+        ),
+      }),
       resubmitAmount(actor, instance) {
         const g = budgetScope(deps, actor, instance.project_id),
           d = own(g, instance.doc_id);
@@ -898,15 +910,17 @@ export function withBudget(deps) {
           );
         }
         if (instance.status === "APPROVED" && r.kind === "RUN") {
-          for (const share of JSON.parse(r.payload).shares)
-            if (share.amount)
+          const { month, shares } = JSON.parse(r.payload);
+          for (const share of shares)
+            if (share.amount && sharesPosted(g.s, share.projectId))
               emit(deps, actor, "bud.overhead.allocated", {
                 projectId: share.projectId,
                 amountPaise: share.amount,
                 docType: "BUD_POLICY",
                 docId: r.id,
                 docNo: r.reference,
-                postingDate: today(deps),
+                // A run of an earlier version has no month.
+                postingDate: month ? monthDays(month)[1] : today(deps),
                 costCode: "HOH-ADMIN",
                 taxSplit: {},
               });

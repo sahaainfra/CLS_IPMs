@@ -14,7 +14,7 @@ const prefixes = [
   "QA",
   "HSE",
 ];
-const types = ["FMC_CHANGE", "MDM_PARTNER_CHANGE"];
+const types = ["FMC_CHANGE", "MDM_PARTNER_CHANGE", "FIN_CENTRE_TRANSFER"];
 /** @param {string} type */
 export const ownPaper = (type) => prefixes.includes(type.split("_")[0]);
 /** @param {string} type */

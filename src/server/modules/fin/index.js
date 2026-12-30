@@ -1,5 +1,15 @@
 import { mount } from "./routes.js";
-export { withFinance } from "./changes.js";
+import { withFinance as withMasters } from "./changes.js";
+import { centreResolvers } from "./centres/transfers.js";
+import { mountCentres } from "./centres/routes.js";
+// The papers of Accounts beside the change request of its masters.
+export const withFinance = (input) => {
+  const deps = withMasters(input);
+  return {
+    ...deps,
+    workflowResolvers: { ...deps.workflowResolvers, ...centreResolvers(deps) },
+  };
+};
 export const fin = {
   code: "fin",
   routePrefix: "/fin",
@@ -20,6 +30,11 @@ export const fin = {
     "fin_journal_lines",
     "fin_posting_log",
     "fin_replays",
+    "fin_machine_charges",
+    "fin_centre_transfers",
   ],
-  mount,
+  mount(api, deps) {
+    mount(api, deps);
+    mountCentres(api, deps);
+  },
 };

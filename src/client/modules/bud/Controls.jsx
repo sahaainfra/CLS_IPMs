@@ -191,6 +191,8 @@ export function Controls({ page, rows, ctx }) {
               {
                 REVENUE: "By revenue (contract value)",
                 DIRECT: "By direct cost",
+                TURNOVER: "By turnover in the books",
+                MONTHS: "By months of work",
                 FIXED: "Fixed percentages",
               }[d.details.method]
             }
@@ -212,12 +214,23 @@ export function Controls({ page, rows, ctx }) {
                       projectId: d.projectId,
                       ruleId: d.id,
                       amountPaise: Math.round(Number(f.get("amount")) * 100),
+                      month: f.get("month"),
                       reason: f.get("reason"),
                     },
                     ctx.submit,
                   );
                 }}
               >
+                <label>
+                  {word("Month")}
+                  <input
+                    type="month"
+                    name="month"
+                    max={lastMonth()}
+                    defaultValue={lastMonth()}
+                    required
+                  />
+                </label>
                 <label>
                   {word("Amount (₹)")}
                   <input

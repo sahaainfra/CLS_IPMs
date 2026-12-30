@@ -28,6 +28,9 @@ export const defaultAccounts = [
   ["560016", "Labour cess on contracts", "5600"],
   ["560017", "Safety expenses", "5600"],
   ["560018", "Cost of incidents", "5600"],
+  ["560021", "Share of the head office cost", "5600"],
+  ["560022", "Head office cost shared with projects", "5600"],
+  ["560023", "Cost moved between projects", "5600"],
   ["560019", "Recovery of the concrete plant", "5600"],
 ].map(([code, name, group]) => ({ code, name, group }));
 // A line is written "DR 130001 value". "party" after it: the party must be in
@@ -178,6 +181,21 @@ export const defaultRules = [
     "Own machines charged to the works",
     "DR 560012 amount",
     "CR 560013 amount",
+  ),
+  // Head office cost and cost that moves between projects (ERP-163)
+  rule(
+    "bud.overhead.allocated",
+    "Head office cost shared with the projects",
+    "DR 560021 share",
+    "CR 560022 shared",
+  ),
+  rule(
+    "fin.centre.transferred",
+    "Cost moved from one project to another",
+    "DR 160011 sent",
+    "CR 560023 given",
+    "DR 560023 taken",
+    "CR 160011 received",
   ),
   // Concrete plant
   rule(

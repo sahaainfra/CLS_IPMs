@@ -20,6 +20,7 @@ import { cashFlow } from "../../../client/modules/bud/cashFlow.js";
 import { effect, compare, reasons } from "./changes.js";
 import { preview, codes } from "./baseline.js";
 import { financials, views, sharesOf } from "./views.js";
+import { runMonth } from "./overheads.js";
 import { list, flag } from "../proj/commercial.js";
 import "./close.js";
 import { replay } from "../../platform/http/idempotency.js";
@@ -492,6 +493,7 @@ export const bud = {
               422,
               "Check rule and amount",
             );
+            const month = runMonth(g, rule, b.month);
             const all = budgetScope(deps, actor, "all", "bud.alloc.run");
             check(
               all.projects.length ===
@@ -506,7 +508,13 @@ export const bud = {
               g,
               "RUN",
               {
-                shares: sharesOf(all, b.amountPaise, JSON.parse(rule.payload)),
+                month,
+                shares: sharesOf(
+                  all,
+                  b.amountPaise,
+                  JSON.parse(rule.payload),
+                  month,
+                ),
               },
               b.amountPaise,
               b.reason,

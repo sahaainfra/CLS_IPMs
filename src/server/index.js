@@ -13,6 +13,7 @@ import {scheduledInv} from "./modules/inv/reminders.js";
 import {scheduledTests} from "./modules/qa/lots.js";
 import {scheduledCalendar} from "./modules/core/holidaySources.js";
 import {scheduledPostings} from "./modules/fin/engine.js";
+import {scheduledCharges} from "./modules/fin/centres/machines.js";
 import { mkdtempDisposableSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -46,6 +47,7 @@ try {
     ["Reminders of Stores failed", () => scheduledInv({db,config})],
     ["Tests that are due by days failed", () => scheduledTests({db,config})],
     ["Calendar update failed", () => scheduledCalendar({db,config})],
+    ["Monthly charge of own machines failed", () => scheduledCharges({db,config})],
     ["Postings failed", () => scheduledPostings({db,config})],
   ];
   if (config.mode !== "test") {

@@ -183,6 +183,14 @@ export function buildLines(s, b, row) {
         // What an account does not take is not written on its line.
         if (rules[dimension] === "NOT_ALLOWED") place[field] = null;
       }
+      // A cost that needs its work needs its cost code too, or no budget line
+      // of the project ever meets it.
+      if (rules.WBS === "MANDATORY" && !place.costCode)
+        throw new PostingFault(
+          "DIMENSION",
+          { dimension: "COST_CODE", account },
+          row.module,
+        );
       if (l.party && !p.partner?.code)
         throw new PostingFault(
           "PARTNER",
