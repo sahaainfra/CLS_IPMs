@@ -22,7 +22,11 @@ async function review(page, w, name, { full = true } = {}) {
     await noCutText(page);
     await designD(page, ".sitePage");
   }
-  if (full) await page.evaluate(() => scrollTo(0, 0));
+  if (full)
+    await page.evaluate(() => {
+      scrollTo(0, 0);
+      document.querySelector(".siteScroll")?.scrollTo(0, 0);
+    });
   await page.screenshot({
     path: pictures + name + "-" + w + ".png",
     ...(full && { fullPage: true, style: "nav[aria-label=Main]{position:static!important}" }),
@@ -117,7 +121,8 @@ everySize(
     await expect(row("BHV-W-131")).toBeVisible();
     // One worker: the certificate that is over, with its refresher.
     await list("Expiring in 30 days").click();
-    await row("BHV-W-114").locator("button").or(row("BHV-W-114")).first().click();
+    // A table at a desk; rows that are buttons on a phone and a tablet.
+    await (w < 1024 ? row("BHV-W-114") : button(row("BHV-W-114"), "BHV-W-114")).click();
     await expect(page.locator("h1")).toHaveText("BHV-W-114");
     const height = page.locator('[data-certificate="HEIGHT"]').first();
     await expect(height).toContainText("Expired");
@@ -125,7 +130,7 @@ everySize(
     await review(page, w, "worker");
     // A certificate comes with its photo.
     await button(page.locator("[data-certificates]"), "Add certificate").click();
-    await dialog.getByLabel("Certificate", { exact: true }).selectOption("RIGGER");
+    await dialog.locator("select[name=kind]").selectOption("RIGGER");
     await dialog.getByLabel("Number").fill("RG-" + w);
     await dialog.getByLabel("Issued by").fill("Demo institute");
     await dialog.getByLabel("Issued on").fill("2026-12-01");

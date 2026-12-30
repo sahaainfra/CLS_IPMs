@@ -45,7 +45,6 @@ export function useSite(scope, t) {
       ) : null,
   };
 }
-// Reads a card with the camera of the phone. The code goes to `receive`.
 // A record opens at its top. The effect returns nothing: scrollTo answers with a
 // promise in newer browsers, and React would call it when the page changes.
 export function useTop(id) {
@@ -53,6 +52,7 @@ export function useTop(id) {
     scrollTo(0, 0);
   }, [id]);
 }
+// Reads a card with the camera of the phone. The code goes to `receive`.
 export function useCardCamera(receive) {
   const input = useRef(null),
     [error, fail] = useState(""),

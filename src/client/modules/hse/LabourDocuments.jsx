@@ -84,7 +84,7 @@ function Project({ p, act, t }) {
         <table>
           <thead>
             <tr>
-              {["Document", "Number", "Valid until", "With the client", "State"].map((h) => (
+              {["Document", "Number", "Valid until", "With the client", "Status"].map((h) => (
                 <th key={h}>{t(h)}</th>
               ))}
               {p.canEdit && <th>{t("Change")}</th>}
@@ -125,7 +125,7 @@ function Project({ p, act, t }) {
                     {d.submittedBy && <small>{d.submittedBy}</small>}
                   </span>
                 </td>
-                <td data-name={t("State")}>
+                <td data-name={t("Status")}>
                   <span
                     className="siteState"
                     data-tone={["Missing", "Expired"].includes(d.word) ? "bad" : d.word === "Valid" ? "good" : undefined}

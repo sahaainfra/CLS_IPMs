@@ -220,9 +220,10 @@ function Talk({ d, t }) {
   return (
     <div className="siteList hseTwo">
       <section className="siteCard" data-detail={d.reference}>
-        <DeskSection title={d.topic} icon={Megaphone}>
+        <DeskSection title={t("Toolbox talk")} icon={Megaphone}>
           <Facts
             rows={[
+              [t("Topic"), d.topic],
               [t("Held"), fullDate(d.heldAt) + ", " + hour(d.heldAt)],
               [t("Place"), d.location],
               [t("Crew"), d.crew ?? t("Whole site")],
