@@ -1,0 +1,209 @@
+/* The client's measurement book. Cards, rows and forms come from Site work, the table
+   from the register of the RFIs; sizes from src/client/platform/layout.css. */
+.bookPage > .deskTabs {
+  margin: 0;
+}
+.bookMonth {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.bookMonth b {
+  font-weight: 650;
+}
+.frame.frame .bookMonth button {
+  --target-margin: 0;
+  display: inline-grid;
+  place-items: center;
+  margin: 0;
+  padding: 0;
+  width: var(--control);
+  min-width: var(--control);
+  border-radius: 9px;
+  color: var(--brand-desk-action);
+  border-color: var(--brand-desk-icon-edge);
+  background: var(--surface);
+}
+@media (max-width: 767px) {
+  .frame.frame .bookMonth button {
+    width: 44px;
+    min-width: 44px;
+  }
+}
+.gateStrip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  color: var(--muted);
+  font-size: var(--detail-size);
+}
+.gateStrip > span {
+  white-space: nowrap;
+}
+.gateStrip b {
+  flex: none;
+  font-weight: 650;
+}
+.gateStrip b[data-tone="good"] {
+  color: var(--good);
+}
+.gateStrip b[data-tone="bad"],
+.gateHeld,
+.bookChecks small[data-tone="bad"] {
+  color: var(--error);
+}
+.gateHeld {
+  display: grid;
+  gap: 2px;
+  font-size: var(--detail-size);
+}
+.bookGates {
+  margin: 0;
+  padding: 0 6px;
+  list-style: none;
+}
+.bookGates > li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 7px 0;
+  border-top: 1px solid var(--edge);
+}
+.bookGates > li:first-child {
+  border-top: 0;
+}
+.bookGates small,
+.bookChecks small,
+.bookSite small {
+  display: block;
+  color: var(--muted);
+  font-size: var(--detail-size);
+}
+.bookChecks,
+.bookDays,
+.bookSite {
+  margin: 0;
+  padding: 0 6px;
+  list-style: none;
+}
+.bookChecks > li,
+.bookDays > li {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 0;
+  border-top: 1px solid var(--edge);
+}
+.bookChecks > li:first-child,
+.bookDays > li:first-child {
+  border-top: 0;
+}
+.bookChecks > li > span:first-child,
+.bookDays > li > span:first-child {
+  flex: 1;
+}
+.bookDays small {
+  display: block;
+  color: var(--muted);
+  font-size: var(--detail-size);
+}
+.bookFigure {
+  flex: none;
+  display: grid;
+  justify-items: end;
+  gap: 4px;
+  text-align: end;
+}
+.bookFigure b {
+  white-space: nowrap;
+}
+.bookSum {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 14px;
+  margin: 0;
+  padding: 8px 6px;
+  border-top: 1px solid var(--edge);
+  font-weight: 650;
+}
+.bookSite > li {
+  display: grid;
+  gap: 6px;
+  padding: 10px 0;
+  border-top: 1px solid var(--edge);
+}
+.bookSite > li:first-child {
+  border-top: 0;
+}
+.frame .bookPick {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0;
+  min-height: 44px;
+}
+.frame.frame .bookPick input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  min-height: 0;
+  margin: 2px 0 0;
+}
+.bookPick > span:nth-of-type(1) {
+  flex: 1;
+}
+.bookPick b {
+  font-weight: 650;
+}
+.bookSheet {
+  display: grid;
+  gap: 6px;
+}
+.bookSheet > b {
+  font-weight: 650;
+}
+.bookShares {
+  margin: 0;
+  padding: 0 6px;
+  list-style: none;
+}
+.bookShares > li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 10px;
+  padding: 7px 0;
+  border-top: 1px solid var(--edge);
+}
+.bookShares > li:first-child {
+  border-top: 0;
+}
+.bookShares > li > span:first-child {
+  flex: 1;
+}
+.bookShares small {
+  display: block;
+  color: var(--muted);
+  font-size: var(--detail-size);
+}
+.rfiTable .bookNumber {
+  text-align: end;
+  white-space: nowrap;
+}
+.rfiTable .gateStrip {
+  margin-top: 2px;
+}
+.frame.frame .content .deskRow > .bookEnd {
+  max-width: 46%;
+}
+.bookEnd {
+  display: grid;
+  justify-items: end;
+  gap: 4px;
+  text-align: end;
+}

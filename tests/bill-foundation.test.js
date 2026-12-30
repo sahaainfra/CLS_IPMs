@@ -221,7 +221,7 @@ test("a change without the right is refused and leaves a trace", async () => {
   assert.equal(one("SELECT count(*) n FROM bill_options WHERE key='bill.opt.ncr_gate'").n, 0);
 });
 test("a measurement kept offline is saved once, and an older copy never overwrites", async () => {
-  const line = one("SELECT l.id FROM proj_boq_lines l JOIN proj_records r ON r.id=l.record_id WHERE r.project_id=? AND r.state='APPROVED' AND l.unit='m³' ORDER BY l.rate_paise LIMIT 1", lake),
+  const line = one("SELECT l.id FROM proj_boq_lines l JOIN proj_records r ON r.id=l.record_id WHERE r.project_id=? AND r.state='APPROVED' AND r.kind='VERSION' AND l.unit='m³' ORDER BY l.rate_paise LIMIT 1", lake),
     qs = await as("pavan.r"),
     k = key(),
     body = {
@@ -315,6 +315,9 @@ test("a held stage is released by the Project Director, and the bill then runs t
     item = (code) => one("SELECT * FROM bill_client_bill_items WHERE bill_id=? AND item_code=? AND deleted_at IS NULL", draft().id, code),
     reason = "Closure report of pile P8-3 accepted by the Engineer",
     release = (who, code, body = { reason }) => askOverride(deps, ask(who, body, item(code).id), key());
+  // The record of the stage in the measurement book has photos, and they are its proof
+  // (ERP-133). This test wants a stage without one.
+  s.save("bill_mb_entries", { photo_ids_json: "[]" }, one("SELECT * FROM bill_mb_entries WHERE item_code='01-P-P8'"));
   fails(() => submitBill(deps, ask("mounika.s", {}, draft().id), key()), 422, "The bill checklist is not complete");
   fails(() => release("mounika.s", "01-P-P8"), 403);
   fails(() => release("harish.n", "01-P-P8", { reason: "Please" }), 422, "Give a reason of at least 20 characters");

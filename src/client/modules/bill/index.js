@@ -1,7 +1,16 @@
 // The pages of Client billing. Each prompt adds its pages under its own line,
 // and sets their paths to true in src/shared/billPages.js.
 import { lazy } from "react";
-import { homeView, settingsEdit, settingsFlag, settingsPath } from "../../../shared/bill.js";
+import {
+  homeView,
+  measureFlag,
+  measurePath,
+  measureView,
+  settingsEdit,
+  settingsFlag,
+  settingsPath,
+} from "../../../shared/bill.js";
+import { checkPath } from "../../../shared/billBook.js";
 import { termsFlag, termsPath } from "../../../shared/billTermPaths.js";
 /** @type {{path:string,label:string,permission:string,flag:string,icon:string,Page:any}[]} */
 export const billPages = [
@@ -25,6 +34,22 @@ export const billPages = [
     Page: lazy(() => import("./Terms")),
   },
   // ERP-133
+  {
+    path: measurePath,
+    label: "Client measurement book",
+    permission: measureView,
+    flag: measureFlag,
+    icon: "files",
+    Page: lazy(() => import("./Book")),
+  },
+  {
+    path: checkPath,
+    label: "Client check",
+    permission: measureView,
+    flag: measureFlag,
+    icon: "files",
+    Page: lazy(() => import("./ClientCheck")),
+  },
   // ERP-134
   // ERP-135
   // ERP-136
