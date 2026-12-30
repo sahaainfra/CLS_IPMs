@@ -143,7 +143,6 @@ everySize(
     if (sand.state !== "APPROVED") {
       await expect(button(root, "Approve").first()).toBeVisible();
       await review("bill-matched");
-      await button(root, "Hold with reason").first().count();
     }
     if (w >= 1280 && sand.state === "MATCHED") {
       await button(root, "Approve").first().click();
@@ -178,16 +177,18 @@ everySize(
     await as("naveen.k");
     await open();
     await button(root, "Enter a bill").click();
-    await root.getByLabel("Kind of bill").selectOption("DIRECT");
-    await root.getByLabel("Supplier").selectOption("VEW");
+    const choice = (at, name) =>
+      at.getByRole("combobox", { name, exact: true });
+    await choice(root, "Kind of bill").selectOption("DIRECT");
+    await choice(root, "Supplier").selectOption("VEW");
     await root.getByLabel("Invoice number").fill("VEW/" + w);
     await root.getByLabel("Invoice date").fill("2026-12-14");
-    await root.getByLabel("Expense head").selectOption("ELECTRICITY");
+    await choice(root, "Expense head").selectOption("ELECTRICITY");
     const line = root.locator('[data-line="1"]');
-    await line.getByLabel("Cost code").selectOption("SOH-UTIL");
-    await line.getByLabel("Work").selectOption("LVR-A.01");
+    await choice(line, "Cost code").selectOption("SOH-UTIL");
+    await choice(line, "Work").selectOption("LVR-A.01");
     await line.getByLabel("Taxable amount (₹)").fill(String(1000 + w));
-    await line.getByLabel("GST", { exact: true }).selectOption("GST18");
+    await choice(line, "GST").selectOption("GST18");
     await root.getByLabel("Total of the invoice (₹)").fill("1");
     await expect(root.locator("[data-off]")).toBeVisible();
     await root
@@ -197,7 +198,7 @@ everySize(
     await root
       .locator('input[type="file"]')
       .setInputFiles("seeds/demo/challan.png");
-    await expect(root.locator(".payPhotos [role=status]")).toContainText("1");
+    await expect(root.locator(".payPhotos > [role=status]")).toContainText("1");
     await review("form");
     await button(page, "Send for approval").click();
     await expect(root.locator(".payTitle")).toContainText("VEW/" + w);
@@ -208,13 +209,13 @@ everySize(
     await as("anand.k");
     await open("id=" + rig.id);
     const mine = root.getByLabel("Your answer");
-    if (await mine.count()) {
-      await review(phone ? "answer" : null);
-      if (w >= 1280) {
-        await mine.fill("The rig stood idle for eight days");
-        await button(root, "Send the answer").click();
-        await expect(root).toContainText("The rig stood idle for eight days");
-      }
+    await expect(mine).toBeVisible();
+    await review(phone ? "answer" : null);
+    if (w >= 1280) {
+      await mine.fill("The rig stood idle for eight days");
+      await button(root, "Send the answer").click();
+      await expect(mine).toHaveCount(0);
+      await expect(root).toContainText("The rig stood idle for eight days");
     }
     expect((await page.request.get("/api/v1/fin/ap/bills/" + sand.id)).status()).toBe(403);
 
