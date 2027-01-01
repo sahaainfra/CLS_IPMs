@@ -143,7 +143,7 @@ everySize(
     await button(box, "History").click();
     await expect(box).toContainText("Sent again");
     await expect(box).toContainText("Mahender G");
-    await review(page, w, "history", false);
+    await review(page, w, "history");
     // The next width starts with the Project Manager again.
     approve("gopal.k");
   },

@@ -71,14 +71,14 @@ function StepBar({ r, t, say }) {
   return (
     <ol className="apprSteps" aria-label={t("Steps")}>
       <li data-state="APPROVED">
-        <i aria-hidden="true">✓</i>
+        <span className="apprMark" aria-hidden="true">✓</span>
         <span>{r.by}</span>
       </li>
       {r.steps
         .filter((x) => x.state !== "SKIPPED")
         .map((x) => (
           <li key={x.label} data-state={x.state} aria-label={say(x.label) + ": " + t(marks[x.state][1])}>
-            <i aria-hidden="true">{marks[x.state][0]}</i>
+            <span className="apprMark" aria-hidden="true">{marks[x.state][0]}</span>
             <span>{x.by ?? say(x.label)}</span>
           </li>
         ))}
