@@ -16,14 +16,14 @@ export function deployedOn(s, { code, projectId, period }) {
     code,
   );
   if (line) return byProject(JSON.parse(line.allocation), projectId);
-  // One code on two projects is one person only where the register of people
-  // knows it once.
+  // A person who works on two projects is in the register of people of both, with
+  // one code and one name. One code with two names is two persons.
   const people = s.one(
-    "SELECT count(*) n FROM hr_people WHERE company_id=? AND code=? AND deleted_at IS NULL",
+    "SELECT count(*) n,count(DISTINCT lower(trim(name))) names FROM hr_people WHERE company_id=? AND code=? AND deleted_at IS NULL",
     s.c,
     code,
-  ).n;
-  if (people !== 1) return home;
+  );
+  if (people.n < 2 || people.names !== 1) return home;
   const days = s.all(
     "SELECT project_id projectId,count(DISTINCT work_day) weight FROM hr_attendance WHERE company_id=? AND person_code=? AND present=1 AND substr(work_day,1,7)=? AND deleted_at IS NULL GROUP BY project_id ORDER BY project_id<>?,project_id",
     s.c,

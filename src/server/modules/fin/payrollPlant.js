@@ -140,7 +140,6 @@ function once(deps, number, run) {
 }
 // ---------- the concrete ----------
 const plain = (grade) => String(grade ?? "").replace(/\s/g, "").toUpperCase();
-const closedOver = "('REJECTED','WITHDRAWN','CANCELLED')";
 /** The works of a pour: the elements that were asked for, else its pour card,
  * else the work of the site that asked. Nothing is guessed. */
 function pourWorks(s, pourId) {
@@ -151,12 +150,12 @@ function pourWorks(s, pourId) {
     pourId,
   );
   if (elements.length && elements.every((e) => e.wbs)) return elements;
-  const cards = s.all(
-    `SELECT wbs_code wbs,sum(max(volume_milli,1)) weight FROM qa_pour_cards WHERE company_id=? AND rmc_requisition_id=? AND wbs_code IS NOT NULL AND state NOT IN ${closedOver} AND deleted_at IS NULL GROUP BY 1 ORDER BY 1`,
+  const card = s.all(
+    "SELECT wbs_code wbs,1 weight FROM qa_pour_cards WHERE company_id=? AND rmc_requisition_id=? AND wbs_code IS NOT NULL AND deleted_at IS NULL",
     s.c,
     pourId,
   );
-  if (cards.length) return cards;
+  if (card.length === 1) return card;
   return s.all(
     "SELECT i.wbs_code wbs,1 weight FROM rmc_pours p JOIN site_work_items i ON i.id=p.source_work_item_id AND i.company_id=p.company_id WHERE p.company_id=? AND p.id=? AND i.wbs_code IS NOT NULL",
     s.c,

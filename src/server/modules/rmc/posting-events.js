@@ -19,10 +19,13 @@ definePostingEvent("rmc.delivery.accepted", {
   step,
   label: "Concrete delivered to the works",
   read({ s, row }) {
-    const c = s.find("fin_concrete_charges", row.doc_id);
+    const c = s.find("fin_concrete_charges", row.doc_id),
+      works = c
+        ? JSON.parse(c.works_json)
+        : [{ wbs: row.wbs_code, paise: row.amount_paise }];
     return {
-      common: { reference: c.number },
-      parts: JSON.parse(c.works_json).map((w) => ({
+      common: { reference: row.doc_no },
+      parts: works.map((w) => ({
         figure: "works",
         amountPaise: w.paise,
         wbs: w.wbs,

@@ -1115,10 +1115,10 @@ test("the coverage names each event with its rule, and an event nobody registere
     assert.equal(find("site.post.hindrance_claim").state, "MEMO");
     assert.equal(find("pay.contractor.approved").state, "NOT_COVERED");
     assert.deepEqual(
-      [find("pay.post.employer_share").state, find("pay.post.employer_share").act],
+      [find("rmc.month.closed").state, find("rmc.month.closed").act],
       [
         "AWAITED",
-        "Payroll approves the month with the employer share of each person",
+        "Accounts names the accounts that the power, the staff and the machines of the plant are taken from",
       ],
     );
     defineEvent("test.money.moved", { module: "test", money: true });
