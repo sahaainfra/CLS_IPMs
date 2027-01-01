@@ -482,6 +482,7 @@ const papers = [
       amountPaise: 4496400 + 2 * 404676,
       party: "Kurnool Equipment Hire",
       wbsCode: "LVR-A.03.004",
+      costCode: "PLT-HIRE",
     }),
     [
       ["560002", "Dr", 4496400],

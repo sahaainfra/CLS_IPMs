@@ -52,6 +52,7 @@ definePostingEvent("shut.hire_bill.passed", {
     return {
       common: {
         wbs: row.wbs_code,
+        costCode: row.cost_code,
         partner: partnerOf(s, row.party),
         reference: bill?.bill_no,
       },

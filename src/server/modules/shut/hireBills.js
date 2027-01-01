@@ -460,7 +460,9 @@ export const hireResolver = (deps) => {
           ...facts,
           amountPaise: row.total_paise,
           postingDate: day,
+          // The cost code of the budget entry below: a cost of a work needs both.
           wbsCode: row.wbs_code,
+          costCode: rentCode,
           party: codeOf(g.s, row.vendor_id),
         });
       // The rent is a cost of its work in the budget, like a bill of Accounts.
