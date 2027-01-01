@@ -13,6 +13,7 @@ import {
   homeView,
   overrideType,
 } from "../../../shared/bill.js";
+import { writeAudit } from "../../platform/audit/index.js";
 import { check } from "../eng/validators.js";
 import { paperResolver, sendForApproval } from "../engg/papers.js";
 import { own } from "../proj/provision.js";
@@ -174,7 +175,7 @@ function refreshPrevious(g, billId) {
   }
 }
 // The totals of a draft, after its lines changed.
-export function settle(g, rules, billId, materials) {
+export function settle(g, rules, billId) {
   const bill = g.s.find(table, billId),
     all = itemsOf(g, billId),
     live = all.filter((i) => !i.held),
@@ -185,7 +186,6 @@ export function settle(g, rules, billId, materials) {
       grossPaise,
       kind: bill.bill_kind_detail,
       on: bill.period_to,
-      materials,
     });
   g.s.save(
     table,
@@ -245,6 +245,22 @@ export const openDraft = (g, partId = null) =>
   );
 export const nextReference = (g, contract, part) =>
   billNumber(g, billPrefix(null, stageWise(contract)) + (part ? "-" + part.prefix : ""));
+// Nobody types an amount (ERP-135). One that a request carries is not read; it stays in the
+// audit trail with the person who sent it.
+const typed = /(Paise|^(deductions|materials|amount|gross|net|rate))$/;
+export function noteTyped(g, id, body, entity = table) {
+  const sent = Object.entries(body ?? {}).filter(([key]) => typed.test(key));
+  if (sent.length)
+    writeAudit(
+      g.deps.db,
+      g.s.c,
+      entity,
+      id,
+      null,
+      { event: "typed_amount_ignored", projectId: g.projectId, sent: JSON.stringify(Object.fromEntries(sent)).slice(0, 1000) },
+      g.s.me,
+    );
+}
 // Makes a draft, or makes the lines of a draft again, from the plan of billLines.js.
 // Whatever the request says of a deduction, a rate or an amount is not read.
 export function saveBill(deps, r) {
@@ -287,6 +303,7 @@ export function saveBill(deps, r) {
         note: textOf(b.note, "The note is too long", { most: 500 }),
       });
     fillLines(g, rules, id, b, { part, kept });
+    noteTyped(g, id, b);
     return readBill(g, id);
   });
 }

@@ -26,10 +26,14 @@ export const measureType = "BILL_MB",
   billType = "CLIENT_BILL",
   certificationType = "BILL_CERTIFICATION",
   receiptType = "BILL_RECEIPT",
-  overrideType = "BILL_OVERRIDE";
+  overrideType = "BILL_OVERRIDE",
+  // ERP-135: an instalment of the advance, and what we do about a deduction of the client
+  advanceType = "BILL_ADVANCE",
+  deductionType = "BILL_DEDUCTION";
 export const settingsPath = "/bill/settings",
   measurePath = "/bill/mb-entries",
   billsPath = "/bill/client-bills",
+  deductionsPath = "/bill/deductions",
   trackerPath = "/bill/tracker";
 
 export const billKinds = {
@@ -99,6 +103,9 @@ export const deductionKinds = {
   GST_TDS: "GST TDS",
   CESS: "Labour cess",
   WITHHELD: "Milestone money withheld",
+  // ERP-135
+  ADVANCE_INTEREST: "Interest on the mobilisation advance",
+  WITHHELD_REFUND: "Milestone money refunded",
 };
 // The names of the same deductions in the ledger of certified bills (Step 11).
 export const ledgerKinds = {
@@ -110,6 +117,7 @@ export const ledgerKinds = {
   GST_TDS: "GST TDS",
   CESS: "Labour cess",
   WITHHELD: "Milestone money withheld",
+  ADVANCE_INTEREST: "Interest on the mobilisation advance",
 };
 // What is always on. Nobody can switch it off, so it is not an option.
 export const alwaysOn = [

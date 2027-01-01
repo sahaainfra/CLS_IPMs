@@ -8,6 +8,7 @@ import {
   certificationFlag,
   certificationRecord,
   deductionDecide,
+  deductionsPath,
   homeView,
   measureCreate,
   measurePath,
@@ -110,7 +111,7 @@ export function billNeeds(deps, actor, projectId) {
     for (const d of list(
       "SELECT id,reference,description,updated_at FROM bill_client_deductions WHERE company_id=? AND project_id=? AND state='DEDUCTED' AND decision IS NULL AND deleted_at IS NULL ORDER BY updated_at LIMIT 50",
     ))
-      need(d, "Client deduction to decide", d.description, null, "/bill/back-to-back");
+      need(d, "Client deduction to decide", d.description, null, deductionsPath);
   return needs;
 }
 // My profile of a Quantity Surveyor opens with the way to the QS dashboard.

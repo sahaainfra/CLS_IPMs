@@ -1,7 +1,9 @@
 import { replay } from "../../platform/http/idempotency.js";
 import {
+  advanceType,
   billType,
   certificationType,
+  deductionType,
   measureType,
   overrideType,
   receiptType,
@@ -12,11 +14,14 @@ import { measureResolver } from "./measurements.js";
 import { receiptResolver } from "./receipts.js";
 import { checklistResolver } from "./billPapers.js";
 import { checklistType } from "../../../shared/billRa.js";
+import { advanceResolver } from "./advances.js";
+import { clientDeductionResolver } from "./clientDeductions.js";
 import { termsResolver } from "./contractTerms.js";
 import { termsType } from "../../../shared/billTerms.js";
 import "../../../shared/words/billTerms.js";
 import "../../../shared/words/billBook.js";
 import "../../../shared/words/billRa.js";
+import "../../../shared/words/billDeductions.js";
 import { billRoutes } from "./routes.js";
 import { online, paperFiles } from "./service.js";
 import "./events.js";
@@ -31,6 +36,8 @@ const resolvers = {
   [receiptType]: receiptResolver,
   [termsType]: termsResolver,
   [checklistType]: checklistResolver,
+  [advanceType]: advanceResolver,
+  [deductionType]: clientDeductionResolver,
 };
 // The papers of Client billing in the approval engine, and the client's papers.
 // A decision that a phone kept while it was offline is refused here for all.
@@ -84,6 +91,7 @@ export const bill = {
     "gate_log",
     "checklist_changes",
     "papers",
+    "advance_receipts",
   ].map((t) => "bill_" + t),
   mount(api, deps) {
     for (const [method, path, , answer, created = 200] of billRoutes)

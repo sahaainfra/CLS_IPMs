@@ -19,6 +19,8 @@ import { partsOf } from "./billLines.js";
 import { papersShown } from "./billPapers.js";
 import { sum } from "./calc.js";
 import { checklist, missingOf, withOwners } from "./checklist.js";
+import { expectedOn } from "./clientDeductions.js";
+import { notesOf } from "./deductionPages.js";
 import { contractRules } from "./options.js";
 import { may, recordScope } from "./service.js";
 const parse = JSON.parse;
@@ -174,6 +176,8 @@ export function getBill(deps, r) {
     today: g.day,
     checklist: lines,
     missing: missingOf(lines).length,
+    notes: notesOf(g, row),
+    expected: expectedOn(g, row),
     papers: papersShown(g, row.id),
     requests: requests(g, row.id),
     revisions: history,

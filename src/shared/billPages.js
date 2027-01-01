@@ -20,7 +20,7 @@ export const billPages = {
   "/bill/client-bill-new": true,
   "/bill/bills": true,
   // ERP-135
-  "/bill/deductions": false,
+  "/bill/deductions": true,
   // ERP-136
   "/bill/price-variation": false,
   // ERP-137

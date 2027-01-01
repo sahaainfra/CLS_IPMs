@@ -41,6 +41,7 @@ const read = {
       : null,
   COMPONENTS: (v) =>
     v.length ? v.map((r) => ({ name: r.name, bp: hundredths(r.percent) ?? 0 })) : null,
+  ITEMS: (v) => (v.length ? v.map(({ itemId, code, name }) => ({ itemId, code, name })) : null),
   PART_MONEY: (v) => {
     const rows = Object.entries(v ?? {})
       .filter(([, rupees]) => rupees !== "")
@@ -66,6 +67,7 @@ const start = {
       row: i,
     })),
   COMPONENTS: (v) => (v ?? []).map((r, i) => ({ name: r.name, percent: shown(r.bp), row: i })),
+  ITEMS: (v) => (v ?? []).map((r, i) => ({ ...r, row: i })),
   PART_MONEY: (v) => Object.fromEntries((v ?? []).map((r) => [r.partId, shown(r.paise)])),
 };
 let lastRow = 1000;
@@ -118,7 +120,7 @@ export default function TermForm({ d, fresh, t, done, close }) {
                   {list.map((f) => (
                     <Field
                       key={f.key}
-                      {...{ f, t, parts: d.parts, value: form[f.key] }}
+                      {...{ f, t, parts: d.parts, items: d.stockItems ?? [], value: form[f.key] }}
                       put={(value) => put(f.key, value)}
                     />
                   ))}
@@ -181,7 +183,7 @@ function alike(a, b) {
     );
   return plain(a) === plain(b);
 }
-function Field({ f, value, put, parts, t }) {
+function Field({ f, value, put, parts, items, t }) {
   const input = (more) => (
     <label data-field={f.key}>
       <span>
@@ -292,6 +294,32 @@ function Field({ f, value, put, parts, t }) {
                 onChange={(e) => change({ percent: e.target.value })}
               />
             </>
+          )}
+        />
+      );
+    case "ITEMS":
+      return (
+        <Rows
+          {...{ f, value, put, t }}
+          fresh={{ itemId: "" }}
+          add="Add a material"
+          cells={(r, change) => (
+            <select
+              aria-label={t("Material")}
+              required
+              value={r.itemId}
+              onChange={(e) => {
+                const item = items.find((i) => i.id === e.target.value);
+                change({ itemId: item?.id ?? "", code: item?.code, name: item?.name });
+              }}
+            >
+              <option value="">{t("Choose")}</option>
+              {items.map((i) => (
+                <option key={i.id} value={i.id} disabled={value.some((x) => x !== r && x.itemId === i.id)}>
+                  {i.name}
+                </option>
+              ))}
+            </select>
           )}
         />
       );

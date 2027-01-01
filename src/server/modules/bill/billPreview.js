@@ -63,7 +63,7 @@ export function previewBill(deps, { actor, body: b = {} }) {
     live = items.filter((i) => !i.held),
     grossPaise = sum(live, "amount_paise"),
     kind = kindOf(items, b.final === true),
-    { lines: deductions, netPaise } = fillDeductions(g, rules, {
+    { lines: deductions, notes, netPaise } = fillDeductions(g, rules, {
       id: draft?.id,
       grossPaise,
       kind,
@@ -107,6 +107,7 @@ export function previewBill(deps, { actor, body: b = {} }) {
     grossPaise,
     heldPaise: sum(views.filter((l) => l.held)),
     deductions,
+    notes,
     netPaise,
     checklist: check_,
     missing: missingOf(check_).length,

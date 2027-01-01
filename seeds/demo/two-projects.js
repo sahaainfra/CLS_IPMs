@@ -455,6 +455,7 @@ import {seedCtrRows} from "./ctr.js";
 import {seedEnggRows} from "./engg.js";
 import {seedBdRows} from "./bd.js";
 import {seedBillRows} from "./bill.js";
+import {seedBillDeductions} from "./billDeductions.js";
 import {seedShutRows} from "./shut.js";
 import {seedBimRows} from "./bim.js";
 import {seedQaRows} from "./qa.js";
@@ -511,6 +512,7 @@ export const moduleRows = [
   seedHseRows,
   seedHseWorkerRows,
   seedClientBook,
+  seedBillDeductions,
 ];
 export function seedTwoProjects(db, env = process.env,fileRoot=undefined,baselineOnly=false,skipPlanning=false,skipFinance=false,skipProcurement=false) {
   const config = loadConfig(env);
