@@ -36,8 +36,10 @@ import { role } from "../ctr/financeLedger.js";
 import { registerAgenticSource } from "../ui/agentic.js";
 import { registerMyDaySection } from "../ui/myDaySections.js";
 import { instant, offset, store, today } from "../updates/store.js";
+import { liftingRows } from "./checks.js";
 import { inspectionsDue } from "./inspections.js";
 import { labourAlerts } from "./labourDocuments.js";
+import { option } from "./options.js";
 import { heldWork } from "./permitGate.js";
 import { permitRow } from "./permits.js";
 import { dateWords, indiaDay } from "./service.js";
@@ -163,6 +165,24 @@ export function checksDue(g, day) {
         why: x.expires_on < day ? "Its time is over" : "Its time ends soon",
         link: `${equipmentPath}?id=${x.id}&project=${g.projectId}`,
       })),
+    // The papers of cranes that are over or end within 7 days, a machine a row.
+    lifting = option(g, "lifting_certificates")
+      ? liftingRows(g).flatMap((m) => {
+          const ends = m.papers.flatMap((p) => (p.validTo && p.validTo <= offset(day, 7) ? [p.validTo] : [])).sort();
+          return ends.length
+            ? [
+                {
+                  id: m.id,
+                  name: m.tag + " · " + m.name,
+                  detail: say(g.actor.language, "Papers of cranes"),
+                  due: ends[0],
+                  why: ends[0] < day ? "Its time is over" : "Its time ends soon",
+                  link: `${equipmentPath}?project=${g.projectId}`,
+                },
+              ]
+            : [];
+        })
+      : [],
     over = new Set(ending.map((x) => x.id)),
     due = inspectionsDue(g).filter((x) => x.now && !over.has(x.id)),
     to = (x) => `${inspectionsPath}?project=${g.projectId}&q=${[x.code, x.id].filter(Boolean).map(encodeURIComponent).join("~")}`,
@@ -189,6 +209,7 @@ export function checksDue(g, day) {
       link: `${inspectionsPath}?project=${g.projectId}`,
     })),
     ...ending,
+    ...lifting,
   ];
 }
 registerMyDaySection("hseChecks", (deps, actor, projectId, day) => {

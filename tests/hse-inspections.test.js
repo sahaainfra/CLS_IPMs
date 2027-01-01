@@ -239,8 +239,10 @@ test("the papers of a crane: load test, inspection and licence refuse a lift whe
     assert.deepEqual(lift(), ["TC-2: the third-party inspection ended on 10 Dec 2026"]);
     db.prepare("UPDATE plant_profiles SET licence_end='2026-12-17' WHERE machine_id=?").run(tc2);
     assert.deepEqual([lift().at(-1), papers()], ["TC-2: the licence of the operator ended on 17 Dec 2026", [null, "OVER", "OVER"]]);
+    const work = () => workRows(deps, actor("anil.r"), lake).find((r) => r.id === tc2)?.detail;
+    assert.equal(work(), "Its time is over · Papers of cranes");
     option("hse.opt.lifting_certificates", false);
-    assert.deepEqual(lift(), []);
+    assert.deepEqual([lift(), work()], [[], undefined]);
   });
 });
 

@@ -162,22 +162,23 @@ const paperEnd = (g, id, type) =>
     id,
     type,
   ).valid_to;
+// Every lifting machine with its papers and their end.
+export function liftingRows(g) {
+  const alert = (end) => (!end ? "MISSING" : end < g.day ? "OVER" : end <= nextDue(g.day, "MONTH") ? "SOON" : null);
+  return liftingMachines(g).map((m) => ({
+    id: m.id,
+    tag: m.tag,
+    name: m.name,
+    operator: m.operator,
+    papers: [
+      ...Object.keys(liftingPapers).map((type) => [type, paperEnd(g, m.id, type)]),
+      ["OPERATOR_LICENCE", m.licence ? m.licence_end : null],
+    ].map(([type, end]) => ({ type, validTo: end ?? null, alert: alert(end) })),
+  }));
+}
 export function listLifting(deps, { actor, query: q }) {
-  const g = hseScope(deps, actor, q?.projectId, checkView, checkFlag),
-    alert = (end) => (!end ? "MISSING" : end < g.day ? "OVER" : end <= nextDue(g.day, "MONTH") ? "SOON" : null);
-  return {
-    on: !!option(g, "lifting_certificates"),
-    rows: liftingMachines(g).map((m) => ({
-      id: m.id,
-      tag: m.tag,
-      name: m.name,
-      operator: m.operator,
-      papers: [
-        ...Object.keys(liftingPapers).map((type) => [type, paperEnd(g, m.id, type)]),
-        ["OPERATOR_LICENCE", m.licence ? m.licence_end : null],
-      ].map(([type, end]) => ({ type, validTo: end ?? null, alert: alert(end) })),
-    })),
-  };
+  const g = hseScope(deps, actor, q?.projectId, checkView, checkFlag);
+  return { on: !!option(g, "lifting_certificates"), rows: liftingRows(g) };
 }
 const liftingPapers = { LOAD_TEST: "load test", THIRD_PARTY_INSPECTION: "third-party inspection" };
 // The load test, the third-party inspection and the operator's licence of a crane,
