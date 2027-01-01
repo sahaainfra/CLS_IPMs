@@ -106,3 +106,6 @@
   height: min(70vh, 720px);
   border: 1px solid var(--edge);
 }
+.portalPage .sitePhotos {
+  padding: 4px 6px 10px;
+}

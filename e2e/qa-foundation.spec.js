@@ -105,8 +105,9 @@ everySize(
     await projectSession(page, "ramesh.p", () => code);
     const groups = await menu(page),
       titles = groups.map((g) => g.title);
-    // The register came with ERP-103.
+    // The register came with ERP-103, the QC portal with ERP-106.
     expect(groups.find((g) => g.title === "Quality").pages).toMatchObject([
+      { path: "/qa/portal", name: "QC portal" },
       {
         path: "/qa/inspection-requests",
         name: "Requests for inspection (RFI)",

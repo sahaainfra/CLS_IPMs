@@ -642,7 +642,8 @@ export default function Portal({ actor, go, scope, hasPath }) {
           }}
         />
       )}
-      {phone && (scan || inspect) && (
+      {/* While the order is changed, its own buttons stand under the list. */}
+      {phone && !order && (scan || inspect) && (
         <PhoneActionBar t={t}>
           {scan || null}
           {inspect || null}
