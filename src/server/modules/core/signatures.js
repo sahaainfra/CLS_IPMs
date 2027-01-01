@@ -91,7 +91,7 @@ export function signatures(deps, actor) {
   const absent = (d, role, at) =>
     s.one(
       `SELECT u.name FROM wf_delegations g JOIN iam_users u ON u.id=g.user_id
- WHERE g.company_id=? AND g.role=? AND g.delegate_id=? AND (g.instance_id IS NULL OR g.instance_id=?)
+ WHERE g.company_id=? AND g.role=? AND g.delegate_id=? AND (g.instance_id IS NULL OR g.instance_id=?) AND (g.place IS NULL OR g.place=?)
  AND g.starts_at<=? AND g.ends_at>? AND g.deleted_at IS NULL
  AND NOT EXISTS(SELECT 1 FROM iam_assignments a WHERE a.company_id=g.company_id AND a.user_id=g.delegate_id
   AND a.role_code=g.role AND (a.project_id IS NULL OR a.project_id=?) AND a.deleted_at IS NULL)
@@ -100,6 +100,7 @@ export function signatures(deps, actor) {
       role,
       s.me,
       d.id,
+      d.project_id,
       at,
       at,
       d.project_id,

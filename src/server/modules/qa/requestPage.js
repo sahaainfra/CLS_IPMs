@@ -1,13 +1,13 @@
 // One request as its page reads it: the work, the drawings, the checklist with what
 // the inspector found, the photos, the requests before and after it, and what people
 // wrote. Nothing is decided on this page's messages.
-import { requestCreate, requestFlag, requestView } from "../../../shared/qa.js";
+import { cardRelease, requestCreate, requestFlag, requestView } from "../../../shared/qa.js";
 import { check } from "../eng/validators.js";
 import { textOf } from "../engg/service.js";
 import { photosOf as shownPhotos } from "../site/desk.js";
 import { may, offlineFacts } from "../site/service.js";
 import { atomic } from "../updates/store.js";
-import { decisionViews, inspectForm } from "./inspect.js";
+import { decisionViews, inspectForm, noShowFrom } from "./inspect.js";
 import { inspectionOf, inspectionPage } from "./inspections.js";
 import { optionOf } from "./options.js";
 import { whoseWork } from "./requestForm.js";
@@ -125,7 +125,10 @@ function fullPage(g, row) {
       comment: row.state !== "DRAFT",
       inspect: look.canInspect,
       handOver: look.canHandOver,
+      // Nobody of the client came: from this moment on the Project Manager says so.
+      noShow: row.state === "WITNESS" && may(g, cardRelease),
     },
+    noShowFrom: row.state === "WITNESS" ? noShowFrom(g, row) : null,
     // The page of the inspection, and who may take the request over.
     look,
   };

@@ -4,12 +4,15 @@ import {
   inspectCreate,
   inspectFlag,
   requestApprove,
+  requestType,
   requestView,
 } from "../../../shared/qa.js";
 import { check } from "../eng/validators.js";
 import { listOf, textOf } from "../engg/service.js";
 import { may, offlineFacts, photosOf, sameVersion } from "../site/service.js";
 import { atomic, instant } from "../updates/store.js";
+import { holds } from "./handovers.js";
+import { instanceOf } from "./papers.js";
 import { distanceOf, elementsOf, linkPhotos, qaRecord } from "./service.js";
 export const inspections = "qa_inspections";
 const answers = "qa_inspection_answers",
@@ -74,19 +77,23 @@ export function startInspection(deps, { actor, params, body: b = {} }) {
   );
   inspectorOnly(g, row);
   check(
-    !row.inspector_id || row.inspector_id === actor.userId,
+    holds(g, row.inspector_id),
     403,
     "This request is with another Quality Engineer",
   );
   return atomic(deps.db, () => {
-    const old = inspectionOf(g, row.id);
+    const before = inspectionOf(g, row.id);
     // Two Quality Engineers may press at the same moment: the first one has it.
     check(
-      !old || old.inspector_id === actor.userId,
+      holds(g, before?.inspector_id),
       409,
       "This request is with another Quality Engineer",
     );
-    check(old || openStates.includes(row.state), 409, "This request is decided already");
+    check(before || openStates.includes(row.state), 409, "This request is decided already");
+    // Handed over for these days: from now on it is with the one who starts it.
+    const taken = openStates.includes(row.state) && (before?.inspector_id ?? row.inspector_id ?? actor.userId) !== actor.userId;
+    if (taken) giveTo(g, row, before, actor.userId);
+    const old = before && inspectionOf(g, row.id);
     let now = old;
     if (!old) {
       const late = offlineFacts(g, b.offline),
@@ -103,7 +110,8 @@ export function startInspection(deps, { actor, params, body: b = {} }) {
           geo_distance_m: distanceOf(g, b.place),
           ...late,
         });
-      if (row.state === "SUBMITTED") g.s.save(requests, { state: "INSPECTING" }, row);
+      if (row.state === "SUBMITTED")
+        g.s.save(requests, { state: "INSPECTING" }, g.s.find(requests, row.id));
       now = g.s.find(inspections, id);
     }
     return b.answers || b.rows || b.photoIds
@@ -233,6 +241,17 @@ export function clearLook(g, row, more = {}) {
     { photo_ids_json: "[]", remark: null, elements_json: "[]", look_at: null, ...more },
     g.s.find(inspections, row.id),
   );
+}
+// The request goes to another inspector, with its step in the approval engine.
+export function giveTo(g, row, inspection, userId) {
+  g.s.save(requests, { inspector_id: userId }, row);
+  if (inspection) clearLook(g, inspection, { inspector_id: userId });
+  const task = g.s.one(
+    "SELECT * FROM wf_tasks WHERE company_id=? AND instance_id=? AND action IS NULL AND deleted_at IS NULL",
+    g.s.c,
+    instanceOf(g, requestType, row.id).id,
+  );
+  g.s.save("wf_tasks", { assignee: userId }, task);
 }
 // The lines of a checklist with what was found.
 export const foundLines = (list, given) =>

@@ -33,7 +33,8 @@ import {
   sendCard,
   startPour,
 } from "../../src/server/modules/qa/pourCards.js";
-import { decide, witness } from "../../src/server/modules/qa/inspect.js";
+import { signRequest } from "../../src/server/modules/qa/consultant.js";
+import { decide } from "../../src/server/modules/qa/inspect.js";
 import { raiseRequest } from "../../src/server/modules/qa/requests.js";
 import { series } from "../../src/server/modules/qa/service.js";
 import {
@@ -498,12 +499,15 @@ export function seedQaRows(db, config) {
     );
     at("2026-12-16 15:30");
     call(
-      witness,
+      signRequest,
       "sanjay.m",
       {
         version: version("qa_inspection_requests", cap7steel),
         result: "SIGNED",
         note: "Seen at the pile cap",
+        designation: "Resident Engineer",
+        organisation: "Kurnool Highway Consultants (Authority's Engineer)",
+        place: place[bridge],
       },
       { id: cap7steel },
     );

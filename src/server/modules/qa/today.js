@@ -21,6 +21,7 @@ import { isEnabled } from "../core/flags.js";
 import { registerAgenticSource } from "../ui/agentic.js";
 import { registerMyDaySection } from "../ui/myDaySections.js";
 import { offset, store, today } from "../updates/store.js";
+import { holds } from "./handovers.js";
 import { mayInspect } from "./inspections.js";
 import { cardPage, holdWords } from "./pourCards.js";
 import { requestRow } from "./requests.js";
@@ -249,7 +250,7 @@ export function workRows(deps, actor, projectId) {
   // The Quality Engineer, and the Project Manager where the ITP lets them inspect.
   if (inspects)
     for (const r of openRequests(g))
-      if ((!r.inspector_id || r.inspector_id === actor.userId) && mayInspect(g, r))
+      if (holds(g, r.inspector_id) && mayInspect(g, r))
         out.push({
           ...row(r, { stage: "Doing", word: "To inspect" }),
           link: workLink(path + "/inspect", r.id, projectId),

@@ -186,7 +186,8 @@ test("numbers have four digits, count for the company and never change", () => {
 });
 
 test("the options: first values, a value of a project, and who may change them", async () => {
-  assert.equal(qaOptions.length, 25);
+  // 24 of ERP-101, the check of a load of ERP-105, and the time of the client's consultant of ERP-106.
+  assert.equal(qaOptions.length, 26);
   for (const o of qaOptions) assert.ok(fits(o, o.standard), o.key);
   const at = (project, name) => optionOf(scope(project).s, project, name);
   assert.deepEqual([at(lake, "qa.opt.consultant_witness"), at(bridge, "qa.opt.consultant_witness")], [false, true]);
@@ -425,6 +426,9 @@ test("the client's witness holds the point until the signature, or the word of t
   seen((id, sign) => {
     fails(() => sign("sanjay.m", { result: "DECLINED", note: "Nobody came here" }), 403);
     fails(() => sign("venkat.s", { result: "DECLINED", note: "No" }), 422, "Give a reason");
+    // Nobody can have stayed away before the time that was asked for (ERP-106).
+    fails(() => sign("venkat.s", { result: "DECLINED", note: "Invited twice, nobody came" }), 409);
+    db.prepare("UPDATE qa_inspection_requests SET requested_for=? WHERE id=?").run(new Date(clock() - 3600000).toISOString(), id);
     const row = sign("venkat.s", { result: "DECLINED", note: "Invited twice, nobody came" });
     assert.deepEqual([row.state, row.consultantState, row.consultantBy], ["APPROVED", "DECLINED", "Venkat S"]);
   });
@@ -692,14 +696,16 @@ test("the migration goes back and comes again on a database in use", () => {
       // with ERP-104.
       later103 = 2 + 1,
       // The changes of check lines came with ERP-110.
-      later110 = 1;
+      later110 = 1,
+      // The hand-overs and the order of the day came with ERP-106.
+      later106 = 2;
     while (copy.prepare("SELECT 1 FROM core_migrations WHERE id LIKE '%_qa_foundation'").get()) migrateDown(copy);
     // ERP-108 adds four tables, which go first and come last.
-    assert.deepEqual([tables(), ncrs()], [all - 17 - later103 - later110, kept]);
+    assert.deepEqual([tables(), ncrs()], [all - 17 - later103 - later110 - later106, kept]);
     assert.equal(copy.prepare("SELECT label FROM ui_navigation_entries WHERE id='/quality'").get().label, "Quality");
     for (const name of ["20261231110100_qa_foundation", "20270101110800_qa_tests"])
       copy.exec(readFileSync(`migrations/${name}.up.sql`, "utf8"));
-    assert.deepEqual([tables(), ncrs()], [all - later103 - later110, kept]);
+    assert.deepEqual([tables(), ncrs()], [all - later103 - later110 - later106, kept]);
     copy.close();
   } finally {
     rmSync(folder, { recursive: true });

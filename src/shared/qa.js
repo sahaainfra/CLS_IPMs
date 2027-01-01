@@ -125,7 +125,8 @@ export const requestResults = ["APPROVED", "APPROVED_WITH_COMMENTS", "REJECTED"]
 export const consultantStates = {
   NOT_NEEDED: "Not needed",
   INVITED: "Invited",
-  WITNESSED: "Witnessed",
+  // The witness came and did not sign: the request is rejected with the remark.
+  WITNESSED: "Not satisfied",
   SIGNED: "Signed",
   DECLINED: "Did not come",
 };
@@ -293,7 +294,16 @@ export const qaOptions = [
     help: "The client's consultant sees and signs the RFIs of hold points in the partner portal.",
     unit: "SWITCH",
     standard: false,
-    page: "/qa/consultant",
+    page: "/portal/qa/rfis",
+  },
+  {
+    key: "qa.opt.consultant_notice_hours",
+    group: "REQUEST",
+    label: "Time for the client's consultant to come",
+    help: "The hours that the contract gives after the time asked for. Only then may the Project Manager record that nobody came. Enter it from the contract.",
+    unit: "HOURS",
+    standard: 0,
+    page: requests,
   },
   {
     key: "qa.opt.inspection_lookahead",

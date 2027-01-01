@@ -2,6 +2,9 @@
 // its own list at the end of its file. The register of the NCRs and their older
 // routes stay with Subcontracts until ERP-107.
 import { routes as inspect } from "./inspect.js";
+import { routes as handovers } from "./handovers.js";
+import { routes as portal } from "./portal.js";
+import { routes as consultant } from "./consultant.js";
 import { routes as inspections } from "./inspections.js";
 import { routes as itps } from "./itps.js";
 import { routes as ncrs } from "./ncrWork.js";
@@ -30,6 +33,9 @@ export const qaRoutes = [
   ...inspect,
   ...holdPoints,
   ...cardPages,
+  ...portal,
+  ...handovers,
+  ...consultant,
   ...cards,
   ...ncrs,
   ...tests,

@@ -16,7 +16,7 @@ import { can } from "../../platform/authz/index.js";
 import { ensureSeries, issueNumber } from "../core/numbering/index.js";
 import { check, valid } from "../eng/validators.js";
 import { wholeOf } from "../site/service.js";
-import { instant } from "../updates/store.js";
+import { instant, store } from "../updates/store.js";
 export const {
   scope: qaScope,
   projects: qaProjects,
@@ -99,13 +99,16 @@ export function linkPhotos(g, entityType, entityId, ids) {
       "qa-photo-" + fileId,
     );
 }
-// Who opens the photos of a record, and who may add one: who makes the entry.
+// Who opens the photos of a record, and who may add one: who makes the entry. link is
+// the page that the QR code of the record opens, as soon as that page is there.
 export const photoRule =
-  (deps, table, right, makers) =>
+  (deps, table, right, makers, link = (_row, _s) => null) =>
   (actor, id) => {
     const { row } = qaRecord(deps, actor, table, id, right, qaFlag);
+    const page = link(row, store(deps, actor));
     return {
       projectId: row.project_id,
+      ...(page && { link: page, name: row.reference }),
       canView: true,
       canAttach: makers.some((x) => can(actor, x, { projectId: row.project_id })),
       canRemove: false,
@@ -160,3 +163,5 @@ export function momentOf(value, message) {
 }
 export const indiaDay = (at) =>
   new Date(at).toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+// A local day runs from its midnight to the next one, in the zone of the project.
+export const midnight = (day) => new Date(day + "T00:00:00+05:30").toISOString();

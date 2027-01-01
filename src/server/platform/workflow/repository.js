@@ -56,7 +56,7 @@ export function repository(db) {
   // A project-scoped holder can review company policy only with the role in every project.
   const eligible = `u.company_id=d.company_id AND u.deleted_at IS NULL AND u.id<>d.submitted_by
  AND (${holds("u.id")} OR EXISTS(SELECT 1 FROM wf_delegations g WHERE g.company_id=d.company_id AND g.role=d.role AND g.delegate_id=u.id
-   AND (g.instance_id IS NULL OR g.instance_id=d.id) AND g.starts_at<=d.at AND g.ends_at>d.at AND g.deleted_at IS NULL AND ${holds("g.user_id")}))
+   AND (g.instance_id IS NULL OR g.instance_id=d.id) AND (g.place IS NULL OR g.place=d.place) AND g.starts_at<=d.at AND g.ends_at>d.at AND g.deleted_at IS NULL AND ${holds("g.user_id")}))
  AND (NOT EXISTS(SELECT 1 FROM wf_matrix m WHERE m.company_id=d.company_id AND m.role=d.role AND m.project_id=d.place AND m.deleted_at IS NULL)
    OR EXISTS(SELECT 1 FROM wf_matrix m WHERE m.company_id=d.company_id AND m.role=d.role AND m.project_id=d.place AND m.user_id=u.id AND m.deleted_at IS NULL))
  AND EXISTS(SELECT 1 FROM iam_assignments a WHERE a.user_id=u.id AND a.company_id=u.company_id AND ${covers} AND a.deleted_at IS NULL)

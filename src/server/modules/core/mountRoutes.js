@@ -1,5 +1,6 @@
 // The routes of a module from its list: method, path, right, answer and the
 // status of a new record. A write is replayed by its key and never done twice.
+import { sendFile } from "../../platform/http/sendFile.js";
 import { replay } from "../../platform/http/idempotency.js";
 import { check } from "../eng/validators.js";
 import { sendPaper } from "./documentFormats.js";
@@ -26,7 +27,7 @@ export function mountRoutes(api, deps, routes) {
         const data = answer(deps, req);
         // A report as a file is made on its way: Excel, PDF or its pages.
         return data instanceof Promise
-          ? data.then((paper) => sendPaper(res, paper))
+          ? data.then((paper) => (paper.inline ? sendFile : sendPaper)(res, paper))
           : res.json({ data });
       }
       ownEntry(req);

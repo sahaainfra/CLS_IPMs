@@ -32,10 +32,11 @@ export function coverOf(s, now, d, waiting) {
   return s
     .all(
       `SELECT u.name AS holder,v.name AS cover FROM wf_delegations g JOIN iam_users u ON u.id=g.user_id JOIN iam_users v ON v.id=g.delegate_id
-       WHERE g.company_id=? AND g.role=? AND (g.instance_id IS NULL OR g.instance_id=?) AND g.starts_at<=? AND g.ends_at>? AND g.deleted_at IS NULL ORDER BY v.name`,
+       WHERE g.company_id=? AND g.role=? AND (g.instance_id IS NULL OR g.instance_id=?) AND (g.place IS NULL OR g.place=?) AND g.starts_at<=? AND g.ends_at>? AND g.deleted_at IS NULL ORDER BY v.name`,
       s.c,
       waiting.role,
       d.id,
+      waiting.place ?? d.project_id,
       now,
       now,
     )

@@ -1,4 +1,5 @@
 import { replay } from "../../platform/http/idempotency.js";
+import { sendFile } from "../../platform/http/sendFile.js";
 import { sendPaper } from "../core/documentFormats.js";
 import {
   issueType,
@@ -41,21 +42,6 @@ export function withEngg(deps) {
     [withdrawalType]: withdrawalResolver(out),
   };
   return out;
-}
-// A drawing opens in the browser, a report is saved. Neither may run anything.
-function sendFile(res, { bytes, type, fileName }) {
-  const shown = /^(application\/pdf|image\/)/.test(type);
-  res.set(
-    "Content-Security-Policy",
-    "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'self'",
-  );
-  res.attachment(fileName + (shown && type === "application/pdf" ? ".pdf" : ""));
-  if (shown)
-    res.set(
-      "Content-Disposition",
-      res.get("Content-Disposition").replace("attachment", "inline"),
-    );
-  return res.type(type).send(bytes);
 }
 export const engg = {
   code: "engg",

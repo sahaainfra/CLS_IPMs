@@ -27,7 +27,7 @@ const tones = {
   CLEARED: "good",
   REJECTED: "bad",
 };
-export const StateWord = ({ state, word, t, late = false }) => (
+export const StateWord = ({ state = "", word, t, late = false }) => (
   <span className="siteState" data-state={state} data-tone={late ? "bad" : tones[state]}>
     {t(word)}
   </span>
