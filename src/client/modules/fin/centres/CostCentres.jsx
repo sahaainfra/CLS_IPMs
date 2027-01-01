@@ -14,7 +14,7 @@ import { DeskSection, DeskTabs } from "../../../platform/workdesk/DeskParts";
 import { PageHeader, usePhone } from "../../../platform/workdesk/PageHeader";
 import { finText } from "../words";
 import { CentreStatement } from "./CentreStatement";
-import { BudgetWord, Loaded, money, monthWord, Period } from "./parts";
+import { BudgetWord, Loaded, money, Period } from "./parts";
 import { Transfers } from "./Transfers";
 // The tree of the cost centres: the company, its projects with their works and
 // cost codes, the concrete plants and the departments of the head office. The
@@ -88,12 +88,12 @@ function Tree({ scope, month, open, lang, t }) {
       {(d) => (
         <>
           {d.rows.map((p) => (
-            <Project key={p.id} {...{ p, wide, open, month: d.month, lang, t }} />
+            <Project key={p.id} {...{ p, wide, open, t }} />
           ))}
           {d.plants.length > 0 && (
             <section className="accCard">
               <DeskSection
-                title={t("Concrete plant") + " · " + monthWord(d.month, lang)}
+                title={t("Concrete plant")}
                 icon={Factory}
                 count={d.plants.length}
               >
@@ -115,7 +115,7 @@ function Tree({ scope, month, open, lang, t }) {
           {d.office && (
             <section className="accCard" data-centre="HO">
               <DeskSection
-                title={t("Head office") + " · " + monthWord(d.month, lang)}
+                title={t("Head office")}
                 icon={Landmark}
                 count={d.office.length}
               >
@@ -155,11 +155,11 @@ const Row = ({ name, note, value, onClick, children = null, open = undefined }) 
     )}
   </button>
 );
-function Project({ p, wide, open, month, lang, t }) {
+function Project({ p, wide, open, t }) {
   return (
     <section className="accCard" data-centre={p.id}>
       <DeskSection
-        title={p.name + " · " + monthWord(month, lang)}
+        title={p.name}
         icon={Building2}
         count={p.works.length}
       >

@@ -1,9 +1,15 @@
 /* Cost centres, profit centres and the head office cost. Cards, rows and tables
    come from accountSettings.css, the figures from postings.css. */
-.centreFigures {
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+/* The figures of the postings have a fixed number of columns and may load after
+   this file, so the page is named here. */
+.centrePage .centreFigures {
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
 }
-.centreFigures dd {
+/* Crores in large letters need more room than the counts of the postings. */
+.comfortable .centrePage .centreFigures {
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+}
+.centrePage .centreFigures dd {
   white-space: nowrap;
 }
 .accState[data-tone="wait"] {
@@ -98,21 +104,29 @@
   }
 }
 @media (min-width: 900px) {
-  .centreTable .num {
+  .centreTable {
+    overflow-x: auto;
+  }
+  .centreTable :is(th, td) {
+    padding-inline: 5px;
+  }
+  .centreTable :is(.num, .accState) {
     white-space: nowrap;
+    overflow-wrap: normal;
   }
 }
 @media (max-width: 519px) {
-  .centreFigures {
+  .centrePage .centreFigures,
+  .comfortable .centrePage .centreFigures {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .centreFigures dd {
+  .centrePage .centreFigures dd {
     font-size: 15px;
   }
-  .centreFigures > div:nth-child(odd) {
+  .centrePage .centreFigures > div:nth-child(odd) {
     border-inline-start: 0;
   }
-  .centreFigures > div:nth-child(n + 3) {
+  .centrePage .centreFigures > div:nth-child(n + 3) {
     border-top: 1px solid var(--edge);
   }
 }
