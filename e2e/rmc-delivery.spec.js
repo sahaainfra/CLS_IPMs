@@ -68,6 +68,8 @@ everySize("Online and offline concrete receipt", async (page, w) => {
     await root
       .getByRole("button", { name: "Received at site, with photos" })
       .click();
+    // The eighteen loads of pile cap P7 stand before this one.
+    await root.getByRole("button", { name: /^Show more/ }).click();
     await expect(root.locator("table img")).toHaveCount(2);
     await review(page, w, "097/received-proofs");
     for (const [format, ext] of [

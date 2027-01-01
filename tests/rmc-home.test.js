@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { login, actor, db, deps } from "./helpers/catchup.js";
+import { login, actor, db, deps, startAt } from "./helpers/catchup.js";
 import {
   homeConfig,
   value,
@@ -11,6 +11,7 @@ import { rmcHome } from "../src/server/modules/rmc/home.js";
 import { withUpdates } from "../src/server/modules/updates/index.js";
 import { board, closeAct } from "../src/server/modules/updates/close.js";
 import { atomic } from "../src/server/modules/updates/store.js";
+startAt("2027-01-02T06:00:00Z");
 
 test("Batching tiles, source registers, weekly totals, work and launchpad agree", async () => {
   const get = await login("mahesh.r");

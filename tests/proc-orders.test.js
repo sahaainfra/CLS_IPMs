@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { procHome } from "../src/server/modules/proc/home.js";
 import { PDFDocument } from "pdf-lib";
-import { login, db, actor } from "./helpers/catchup.js";
+import { login, db, actor, startAt } from "./helpers/catchup.js";
 import { withBudget } from "../src/server/modules/bud/service.js";
 import { ledger } from "../src/server/modules/bud/ledger.js";
 import { withProc } from "../src/server/modules/proc/index.js";
@@ -19,6 +19,7 @@ import {
 } from "../src/server/modules/proc/orders.js";
 import { atomic, store } from "../src/server/modules/updates/store.js";
 import { workflow } from "../src/server/platform/workflow/service.js";
+startAt("2027-01-02T06:00:00Z");
 const deps = withProc(
   withBudget({
     db,

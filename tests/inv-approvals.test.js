@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { actor, db, login } from "./helpers/catchup.js";
+import { actor, db, login, startAt } from "./helpers/catchup.js";
 import {
   decide,
   inside,
@@ -38,6 +38,7 @@ import { channelOf, verifyAudit } from "../src/server/platform/audit/index.js";
 import { applies } from "../src/server/platform/workflow/chains.js";
 import { workflow } from "../src/server/platform/workflow/service.js";
 import { papers } from "../src/shared/stores.js";
+startAt("2027-01-02T06:00:00Z");
 const now = moment("2026-12-18T06:00Z"),
   adjust = "INV_ADJUST",
   s = store(now, actor("ramesh.p"));

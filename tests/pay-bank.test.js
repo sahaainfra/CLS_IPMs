@@ -4,9 +4,10 @@ import { mkdtempDisposableSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import sharp from "sharp";
-import { login, db, actor } from "./helpers/catchup.js";
+import { login, db, actor, startAt } from "./helpers/catchup.js";
 import { withHr } from "../src/server/modules/hr/index.js";
 import { files } from "../src/server/modules/core/files/service.js";
+startAt("2027-01-02T06:00:00Z");
 test("open lines, server warning groups, proof and independent verification update the same count", async (t) => {
   const pay = await login("swathi.g"),
     hr = await login("suresh.k"),

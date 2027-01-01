@@ -1,7 +1,7 @@
 import { workflow } from "../src/server/platform/workflow/service.js";
 import test from "node:test";
 import assert from "node:assert/strict";
-import { login, actor, db, deps } from "./helpers/catchup.js";
+import { login, actor, db, deps, startAt } from "./helpers/catchup.js";
 import {
   homeConfig,
   value,
@@ -12,6 +12,7 @@ import { board, closeAct } from "../src/server/modules/updates/close.js";
 import { plantHome, plantList } from "../src/server/modules/plant/home.js";
 import { withPlant } from "../src/server/modules/plant/index.js";
 import { withUpdates } from "../src/server/modules/updates/index.js";
+startAt("2027-01-02T06:00:00Z");
 
 test("Machinery totals, chip counts, weekly utilisation and approval-backed records match the filtered lists", async () => {
   const get = await login("ravi.s");

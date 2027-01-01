@@ -64,3 +64,7 @@ export function advance(ms) {
 export function clock() {
   return now;
 }
+/** Sets the clock of the server, for a test whose papers have fixed days: with the real clock their month closes one day, and their dates pass. Call it before the first sign-in. */
+export function startAt(instant) {
+  now = Date.parse(instant);
+}
