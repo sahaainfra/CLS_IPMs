@@ -7,7 +7,6 @@ import {
   CalendarDays,
   Check,
   ClipboardCheck,
-  FlaskConical,
   ListChecks,
   PackageCheck,
   Route,
@@ -46,7 +45,15 @@ const titleOf = (r, t) =>
   r.kind === "TEST" ? testWords(r, t) : r.kind === "CHECK" ? t("Check before the pour") : r.title;
 // "After RFI-0144" for a check that waits for it, the day for a test.
 const whenOf = (r, t) =>
-  r.at ? clock(r.at) : r.after ? t("After") + " " + r.after : r.on ? shortDay(r.on) : null;
+  r.at ? (
+    clock(r.at)
+  ) : r.after ? (
+    <>
+      {t("After")} <span>{r.after}</span>
+    </>
+  ) : r.on ? (
+    shortDay(r.on)
+  ) : null;
 const factsOf = (r, t) =>
   [
     r.by && t("Raised by") + " " + r.by,
@@ -61,7 +68,13 @@ const factsOf = (r, t) =>
     .filter(Boolean)
     .join(" · ");
 const wordOf = (r) =>
-  r.alert ? testAlerts[r.alert] : r.partial ? "Partly cleared" : (r.stateWord ?? "");
+  r.alert
+    ? testAlerts[r.alert]
+    : r.partial
+      ? "Partly cleared"
+      : r.state === "SUBMITTED" && r.kind === "INSPECT"
+        ? "Waiting"
+        : (r.stateWord ?? "");
 const toneOf = (r) => (r.late ? "bad" : undefined);
 function Row({ r, go, project, move, first, last, t }) {
   const open = r.link ?? r.record;
@@ -615,14 +628,6 @@ export default function Portal({ actor, go, scope, hasPath }) {
                 </section>
               )}
               {d.month && <Month m={d.month} t={t} />}
-              {d.coming.tests.length > 0 && !phone && hasPath("/qa/test-tracker") && (
-                <div className="siteButtons">
-                  <button type="button" className="siteView" onClick={() => go("/qa/test-tracker", "All", "", d.projectId)}>
-                    <FlaskConical size={15} aria-hidden="true" />
-                    {t("All tests")}
-                  </button>
-                </div>
-              )}
             </div>
           </div>
         </>

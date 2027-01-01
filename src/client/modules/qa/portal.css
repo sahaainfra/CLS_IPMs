@@ -8,7 +8,7 @@
 /* ---------- a row of the day: the time, the work, the state and its button ---------- */
 .portalRow {
   display: grid;
-  grid-template-columns: 74px minmax(0, 1fr) auto;
+  grid-template-columns: 78px minmax(0, 1fr) auto;
   align-items: center;
   gap: 4px 8px;
   padding: 4px 6px 4px 8px;
@@ -17,13 +17,16 @@
   font-weight: 700;
   color: var(--brand-desk-heading);
 }
+.portalTime > span {
+  white-space: nowrap;
+}
 .portalTime small {
   font-weight: 400;
 }
 .frame.frame .content .portalRow > .sitePick {
   padding-inline: 2px;
 }
-.frame.frame .content .portalRow > .sitePick:disabled {
+.frame.frame .portalPage .sitePick:disabled {
   opacity: 1;
   color: var(--ink);
 }

@@ -12,7 +12,7 @@ import {
   Signature,
   X,
 } from "lucide-react";
-import { rejectReasons, requestStates } from "../../../shared/qa";
+import { pointTypes, rejectReasons, requestStates } from "../../../shared/qa";
 import { fullDate } from "../../../shared/longDate";
 import { api } from "../../platform/api/client";
 import { position } from "../../platform/device/camera";
@@ -25,7 +25,7 @@ import { DeskSection } from "../../platform/workdesk/DeskParts";
 import { PageHeader, usePhone } from "../../platform/workdesk/PageHeader";
 import { PhoneActionBar } from "../../platform/workdesk/PhoneActionBar";
 import { kilometres } from "./lookParts";
-import { Checklist, Facts, moment, Photos, purposeWords, StateWord, useLargePhoto } from "./rfiParts";
+import { Checklist, Facts, moment, Photos, purposeNames, purposeWords, StateWord, useLargePhoto } from "./rfiParts";
 import { qaText } from "./words";
 import "./portal.css";
 const path = "/portal/qa/rfis",
@@ -43,15 +43,19 @@ function Rows({ rows, heading, icon, open, empty, t }) {
               <li key={r.id}>
                 <button type="button" className="workRow sitePick deskRow" data-rfi={r.reference} onClick={() => open(r.id)}>
                   <span>
-                    <small>{[r.reference, purposeWords(r, t), r.location].join(" · ")}</small>
+                    <small>{[r.reference, r.location].join(" · ")}</small>
                     <b>{r.title}</b>
+                    <small>
+                      {[r.purpose && t(purposeNames[r.purpose]), t(pointTypes[r.pointType])].filter(Boolean).join(" · ")}
+                    </small>
                     <small>
                       {r.consultantAt
                         ? [t(r.consultantWord), moment(r.consultantAt), r.consultantBy].filter(Boolean).join(" · ")
                         : t("Asked for") + " " + moment(r.requestedFor)}
                     </small>
                   </span>
-                  <StateWord state={r.toSign ? "" : tone(r)} word={r.stateWord} t={t} />
+                  {/* The heading of the list says what waits for the signature. */}
+                  {!r.toSign && <StateWord state={tone(r)} word={r.stateWord} t={t} />}
                 </button>
               </li>
             ))}
@@ -210,11 +214,11 @@ function One({ d, phone, show, t }) {
     buttons = d.toSign
       ? [
           <button key="no" type="button" data-witness="NOT_SATISFIED" onClick={() => choose("NOT_SATISFIED")}>
-            <X size={16} aria-hidden="true" />
+            {!phone && <X size={16} aria-hidden="true" />}
             {t("Not satisfied")}
           </button>,
           <button key="yes" type="button" className="primary" data-witness="SIGNED" onClick={() => choose("SIGNED")}>
-            <Signature size={16} aria-hidden="true" />
+            {!phone && <Signature size={16} aria-hidden="true" />}
             {t("Witness and sign")}
           </button>,
         ]

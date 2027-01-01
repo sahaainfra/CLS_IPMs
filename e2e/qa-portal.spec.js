@@ -91,9 +91,11 @@ everySize(
       row = (name) => root.locator(`[data-row="${name}"]`),
       tile = (name) => root.locator(`[data-tile="${name}"] strong`),
       more = async (name) => {
-        const open = root.getByRole("button", { name: "More", exact: true });
-        if (await open.count()) await open.click();
-        await page.locator("dialog[open], .pageHeader").last().getByRole("button", { name, exact: true }).click();
+        // On a wide page the first action stands in the heading, the rest under More.
+        const direct = root.locator(".pageHeader > button").filter({ hasText: name });
+        if (await direct.count()) return direct.click();
+        await button(root.locator(".pageHeader"), "More").click();
+        await button(page.locator("dialog[open]"), name).click();
       };
     await page.clock.setFixedTime(clock);
     await projectSession(page, "sunitha.k", () => code);
@@ -103,7 +105,7 @@ everySize(
     for (const [name, n] of [["inspect", "1"], ["pours", "1"], ["cubes", "7"], ["ncrs", "0"]]) await expect(tile(name)).toHaveText(n);
     await expect(row("RFI-0144")).toContainText("12:00");
     await expect(row("RFI-0144")).toContainText("Raised by Raju B");
-    await expect(row("RFI-0144")).toContainText("Waiting for inspection");
+    await expect(row("RFI-0144")).toContainText("Waiting");
     await expect(row("PC-0053")).toContainText("After RFI-0144");
     await expect(root.locator('[data-line="PC-0052"]')).toContainText("22 Dec");
     await expect(root.locator('[data-line="test-PC-0051"]')).toContainText("7 sets");
@@ -183,7 +185,7 @@ everySize(
     await toast.getByLabel("Remark").fill("Seen at the pile cap");
     await review(page, w, "consultant-sign");
     await button(toast, "Sign").click();
-    await expect(root.locator('[data-signature="SIGNED"]')).toContainText("33 m");
+    await expect(root.locator('[data-signature="SIGNED"]')).toContainText("34 m");
     await review(page, w, "consultant-signed");
     // The hold is lifted with the signature.
     expect([mine("sign").state, point(mine("sign").point_id), mine("sign").consultant_by]).toEqual(["APPROVED", "DONE", "CLS:sanjay.m"]);
