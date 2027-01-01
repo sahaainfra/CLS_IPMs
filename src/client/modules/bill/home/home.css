@@ -144,9 +144,7 @@
 .billMonths dt {
   min-width: 0;
 }
-.billFacts dd,
-.billCompare dd,
-.billMonths dd {
+.billHome :is(.billFacts, .billCompare, .billMonths) dd {
   margin-inline-start: auto;
 }
 .billFacts > div {
