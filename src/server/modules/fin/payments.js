@@ -371,7 +371,8 @@ export function toPay(deps, a, q = {}) {
     rows = owed(g, codes, day),
     sum = (list, k) => list.reduce((n, r) => n + r[k], 0),
     ready = rows.filter((r) => !r.holds.length && r.readyPaise > 0),
-    held = rows.filter((r) => r.holds.length);
+    // A bill that the approvers still have waits. It is not held.
+    held = rows.filter((r) => r.holds.length && r.holds[0].key !== "APPROVAL");
   return {
     projects: g.projects,
     day,
