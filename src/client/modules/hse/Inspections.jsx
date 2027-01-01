@@ -10,7 +10,7 @@ import { PageHeader, usePhone } from "../../platform/workdesk/PageHeader";
 import { EntryForm, Paper } from "../qa/testParts";
 import { lineText } from "../qa/words";
 import { Facts, shortDay, SiteQueue } from "../site/deskParts";
-import { figure, sitesPath, useCheckForm } from "./checkParts";
+import { figure, keptWords, sayNext, sitesPath, useCheckForm, useTold } from "./checkParts";
 import { AnswerWord, InspectLines } from "./InspectLines";
 import { hour, indiaDay, Pages, useSite, useTop, Wait } from "./workerParts";
 import { hseText } from "./words";
@@ -22,7 +22,7 @@ export default function Inspections({ actor, go, route, scope }) {
     [version, bump] = useState(0),
     [page, turn] = useState(1),
     [type, pick] = useState(""),
-    [told, tell] = useState(""),
+    [told, tell] = useTold(),
     [doing, act] = useState(null),
     refresh = () => bump((n) => n + 1),
     [code, thingId] = (route.q || "").split("~").map(decodeURIComponent),
@@ -85,7 +85,10 @@ export default function Inspections({ actor, go, route, scope }) {
                 refresh();
                 if (result) go(inspectionsPath, "All", result.id, project);
                 else {
-                  tell(queued ? "Kept on this phone. It goes out when there is signal." : "");
+                  if (queued) {
+                    sayNext(keptWords);
+                    tell(keptWords);
+                  }
                   home();
                 }
               }}
@@ -104,6 +107,37 @@ export default function Inspections({ actor, go, route, scope }) {
             <div className="siteList">
             <Due rows={data.due.filter((x) => x.now)} can={data.can.inspect} start={start} t={t} />
             <Due rows={data.due.filter((x) => !x.now)} later can={data.can.inspect} start={start} t={t} />
+            <section className="siteCard" data-types={data.types.length}>
+              <DeskSection title={t("Kinds of inspection")} icon={Settings2} count={data.types.length} initial={!phone || !data.types.length}>
+                {!data.types.length && (
+                  <p className="siteNote">{t("The Safety Manager adds the inspections of the site with their lines")}</p>
+                )}
+                <ul className="siteRows">
+                  {data.types.map((x) => (
+                    <li key={x.code} className="hseRow">
+                      <span>
+                        <b>{t(x.title)}</b>
+                        <small>{[t(howOften[x.every]), t(checkSubjects[x.subject])].join(" · ")}</small>
+                      </span>
+                      {!x.inUse && <span className="siteState">{t("Not in use")}</span>}
+                      {data.can.types && (
+                        <button type="button" className="siteView" onClick={() => act(x)}>
+                          {t("Change")}
+                        </button>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+                {data.can.types && (
+                  <div className="siteButtons">
+                    <button type="button" onClick={() => act("new")}>
+                      <Plus size={16} aria-hidden="true" />
+                      {t("Add an inspection")}
+                    </button>
+                  </div>
+                )}
+              </DeskSection>
+            </section>
             </div>
             <div className="siteList">
             <section className="siteCard" data-done={data.total}>
@@ -142,37 +176,6 @@ export default function Inspections({ actor, go, route, scope }) {
                   ))}
                 </ul>
                 <Pages {...{ data, page, turn, t }} />
-              </DeskSection>
-            </section>
-            <section className="siteCard" data-types={data.types.length}>
-              <DeskSection title={t("Kinds of inspection")} icon={Settings2} count={data.types.length} initial={!phone || !data.types.length}>
-                {!data.types.length && (
-                  <p className="siteNote">{t("The Safety Manager adds the inspections of the site with their lines")}</p>
-                )}
-                <ul className="siteRows">
-                  {data.types.map((x) => (
-                    <li key={x.code} className="hseRow">
-                      <span>
-                        <b>{t(x.title)}</b>
-                        <small>{[t(howOften[x.every]), t(checkSubjects[x.subject])].join(" · ")}</small>
-                      </span>
-                      {!x.inUse && <span className="siteState">{t("Not in use")}</span>}
-                      {data.can.types && (
-                        <button type="button" className="siteView" onClick={() => act(x)}>
-                          {t("Change")}
-                        </button>
-                      )}
-                    </li>
-                  ))}
-                </ul>
-                {data.can.types && (
-                  <div className="siteButtons">
-                    <button type="button" onClick={() => act("new")}>
-                      <Plus size={16} aria-hidden="true" />
-                      {t("Add an inspection")}
-                    </button>
-                  </div>
-                )}
               </DeskSection>
             </section>
             </div>

@@ -11,6 +11,19 @@ export const place = async () => {
   const at = await position({ fresh: true });
   return at.lat === undefined ? null : { lat: at.lat / 1e6, lng: at.lng / 1e6 };
 };
+// What the next page says once: a page is made anew when its address changes.
+let word = "";
+export const sayNext = (words) => {
+  word = words;
+  // Where the page stayed, the words are not for a later one.
+  if (words) setTimeout(() => sayNext(""), 2000);
+};
+export function useTold() {
+  const told = useState(word);
+  useEffect(() => sayNext(""), []);
+  return told;
+}
+export const keptWords = "Kept on this phone. It goes out when there is signal.";
 // The form of a site, kept in memory while the app is open, so that an entry starts
 // without signal too. Of one person: who signs in after them reads it anew.
 let kept = { owner: "", forms: new Map() };

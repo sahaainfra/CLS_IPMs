@@ -20,7 +20,24 @@
   white-space: nowrap;
 }
 .hseChecks .siteTable td.siteButtons {
+  display: table-cell;
+  width: 1%;
   padding: 4px 8px;
+}
+.frame.frame .hseChecks .siteTable td.siteButtons > button + button {
+  margin-top: 4px;
+}
+@media (min-width: 1024px) {
+  .hseChecks .siteTable td.siteButtons {
+    white-space: nowrap;
+  }
+  .frame.frame .hseChecks .siteTable td.siteButtons > button + button {
+    margin-block-start: 0;
+    margin-inline-start: 8px;
+  }
+}
+.hseChecks .siteTable :is(thead th, td, td span) {
+  overflow-wrap: normal;
 }
 .hseChecks .siteTable tbody th {
   white-space: nowrap;

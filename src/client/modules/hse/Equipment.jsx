@@ -61,7 +61,7 @@ export default function Equipment({ actor, go, route, scope }) {
       ) : (
         <div className="siteScroll hseStack">
           <section className="siteCard" data-total={data.rows.length}>
-            <DeskSection title={t("Fire extinguishers, first aid and spill kits")} icon={Flame} count={data.rows.length}>
+            <DeskSection title={t("Fire and first aid")} icon={Flame} count={data.rows.length}>
               {!data.rows.length && <p className="siteNote">{t("No equipment is written down yet")}</p>}
               <ul className="siteRows checkGrid">
                 {data.rows.map((x) => (
