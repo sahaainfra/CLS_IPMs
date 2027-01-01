@@ -39,7 +39,7 @@ export default function Bills({ actor, go, route, scope }) {
     scrollTo(0, 0);
   }, [route.id, settings]);
   return (
-    <div className="sitePage bookPage raPage">
+    <div className="sitePage bookPage cbPage">
       <PageHeader
         title={t(route.id ? "Client bill" : settings ? "Lines of the checklist" : "Bills (RA and stage)")}
         parent={t(route.id || settings ? "Bills (RA and stage)" : "Client billing")}
@@ -154,7 +154,7 @@ function List({ go, project, t }) {
                 ))}
               </ul>
             ) : (
-              <div className="rfiTable raTable raBills">
+              <div className="rfiTable cbTable cbBills">
                 <table>
                   <thead>
                     <tr>
@@ -238,7 +238,7 @@ function Bill({ actor, id, go, t }) {
           onClick={() => run((send) => send(`bill/client-bills/${id}/submit`, {}), refresh)}
         >
           {t("Send for check")}
-          {d.missing > 0 && ` (${d.missing} ${t("missing")})`}
+          {d.missing > 0 && !phone && ` (${d.missing} ${t("missing")})`}
         </button>
       ),
       d.can.change && (
@@ -300,7 +300,7 @@ function Bill({ actor, id, go, t }) {
           ]}
         />
         {flow && (
-          <section className="siteCard raFlow">
+          <section className="siteCard cbFlow">
             <DeskSection title={t("Approval")} icon={History}>
               <ApprovalProtocol
                 docType={d.docType}

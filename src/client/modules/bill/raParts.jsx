@@ -21,7 +21,7 @@ export const BillState = ({ b, t }) => (
   </span>
 );
 export const Tiles = ({ list }) => (
-  <dl className="raTiles">
+  <dl className="cbTiles">
     {list.map(([label, value, tone]) => (
       <div key={label} data-tone={tone}>
         <dt>{label}</dt>
@@ -43,7 +43,7 @@ function Lines({ lines, tool = undefined, t }) {
   const phone = usePhone();
   if (phone)
     return (
-      <ul className="bookDays raLines">
+      <ul className="bookDays cbLines">
         {lines.map((l, i) => {
           const [before, now, all] = figures(l);
           return (
@@ -72,7 +72,7 @@ function Lines({ lines, tool = undefined, t }) {
       </ul>
     );
   return (
-    <div className="rfiTable raTable">
+    <div className="rfiTable cbTable">
       <table>
         <thead>
           <tr>
@@ -144,7 +144,7 @@ export const Parts = ({ view, tool = undefined, t }) => (
 // What a gate keeps out of the bill, with the record that holds it.
 export const Held = ({ lines, tool = undefined, t }) =>
   lines.length > 0 && (
-    <section className="siteCard raHeld" data-held-lines={lines.length}>
+    <section className="siteCard cbHeld" data-held-lines={lines.length}>
       <DeskSection title={t("Held, not in this bill")} icon={Ban} count={lines.length}>
         <ul className="bookDays">
           {lines.map((l, i) => (
@@ -234,10 +234,10 @@ const evidenceOf = (l, t) =>
     .join(" · ");
 // Every line with its word, the person who answers for it and its proof.
 export const CheckRows = ({ lines, tool = (_) => null, brief = false, t }) => (
-  <ul className="raCheck">
+  <ul className="cbCheck">
     {lines.map((l) => (
       <li key={l.key} data-check-line={l.key} data-word={l.word}>
-        <span className="raCheckName">
+        <span className="cbCheckName">
           <b>
             {t(l.label)}
             {(l.locked || l.never) && <Lock size={13} role="img" aria-label={t("Locked")} />}
@@ -249,8 +249,8 @@ export const CheckRows = ({ lines, tool = (_) => null, brief = false, t }) => (
             </small>
           )}
         </span>
-        {!brief && <span className="raOwner">{l.ownerNames?.join(", ")}</span>}
-        <span className="raEvidence">{evidenceOf(l, t)}</span>
+        {!brief && <span className="cbOwner">{l.ownerNames?.join(", ")}</span>}
+        <span className="cbEvidence">{evidenceOf(l, t)}</span>
         <CheckWord l={l} t={t} />
         {tool(l)}
       </li>

@@ -37,7 +37,7 @@ export default function BillChecklist({ actor, go, route, scope }) {
     );
   if (!d)
     return (
-      <div className="sitePage bookPage raPage">
+      <div className="sitePage bookPage cbPage">
         {head}
         {error ? <ApiState error={error} t={t} /> : <p role="status">{t(route.id ? "Loading" : "Choose a bill")}</p>}
       </div>
@@ -54,7 +54,7 @@ export default function BillChecklist({ actor, go, route, scope }) {
           onClick={() => run((send) => send(`bill/client-bills/${d.id}/submit`, {}), bill)}
         >
           {t("Send for check")}
-          {d.missing > 0 && ` (${d.missing} ${t("missing")})`}
+          {d.missing > 0 && !phone && ` (${d.missing} ${t("missing")})`}
         </button>
       ),
       d.can.attach && (
@@ -65,7 +65,7 @@ export default function BillChecklist({ actor, go, route, scope }) {
       ),
     ].filter(Boolean);
   return (
-    <div className="sitePage bookPage raPage">
+    <div className="sitePage bookPage cbPage">
       {head}
       <div className="siteScroll siteList" data-checklist={d.reference} data-missing={d.missing}>
         <section className="siteCard">
@@ -84,7 +84,7 @@ export default function BillChecklist({ actor, go, route, scope }) {
                 const paper = d.can.attach && l.word === "MISSING",
                   release = d.can.release && l.word === "MISSING" && !l.never;
                 return paper || release || asked(l.key) ? (
-                  <span className="raTools">
+                  <span className="cbTools">
                     {paper && l.missing?.some((k) => [...registerPapers, "MATERIAL_BILLS"].includes(k)) && (
                       <button type="button" className="siteView" onClick={() => open({ kinds: l.missing })}>
                         {t("Attach")}
