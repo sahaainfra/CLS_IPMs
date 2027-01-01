@@ -54,7 +54,7 @@ export function FormSheet({ heading, help = null, label, close, t, busy, error, 
   return (
     <Overlay title={heading} close={close} t={t}>
       <form
-        className="accForm paySheet"
+        className="accForm paySheet prunForm"
         onSubmit={(e) => {
           e.preventDefault();
           run(Object.fromEntries(new FormData(e.currentTarget)));
