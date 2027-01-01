@@ -58,7 +58,7 @@ const kinds = {
 let code;
 function codeOf() {
   if (code) return code;
-  const sum = createHash("sha256").update(process.version + todayIST() + root);
+  const sum = createHash("sha256").update(process.version + root);
   for (const name of ["package-lock.json", "docs/erp/PERMISSION_BASELINE.json"])
     sum.update(readFileSync(join(root, name)));
   for (const folder of [
@@ -126,7 +126,9 @@ function make(target, kind, mode) {
 }
 // The folder of the kept copy: rows.sqlite and the files that its rows name.
 function kept(kind, mode) {
-  const target = join(shelf, [kind, mode, codeOf()].join("-")),
+  // The day is asked every time: a test process may live past midnight in India, and
+  // rows that were due "tomorrow" in yesterday's copy are late in it.
+  const target = join(shelf, [kind, mode, todayIST(), codeOf()].join("-")),
     lock = target + ".lock",
     rows = join(target, "rows.sqlite");
   mkdirSync(shelf, { recursive: true, mode: 0o700 });
