@@ -154,7 +154,7 @@ function requestPart(g, at) {
         text("purpose", "Purpose and step", 24),
         text("checks", "Checklist", 12),
         text("result", "Result", 14),
-        text("by", "Decided by", 24),
+        text("by", "Who decided", 24),
         text("remark", "Remark", 26),
         text("witness", "Client's witness", 24),
       ],
@@ -288,7 +288,7 @@ function curingPart(g, cards) {
           method: d.methodWord ?? "",
           by: [d.by, d.at && longDateTime(d.at)].filter(Boolean).join(", "),
           photos: d.photoIds.length || "",
-          word: d.state === "TODAY" ? "Not entered yet" : d.word,
+          word: d.state === "TODAY" ? "No entry yet" : d.word,
         })),
     ),
     missed = logs.reduce((n, x) => n + x.missed, 0);

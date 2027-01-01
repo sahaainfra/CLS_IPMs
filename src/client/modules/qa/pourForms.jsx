@@ -7,6 +7,8 @@ import { cardsApi, cubic, holdLine } from "./pourParts";
 import { amount, fromField, shortDay, toField } from "./rfiParts";
 import { Reason } from "./testForms";
 import { EntryForm, FilePick, milli, uploadAll, useSend } from "./testParts";
+import { WeatherLine } from "./weatherParts";
+import { cementKinds } from "../../../shared/qaAdditions";
 import { lineText } from "./words";
 const Head = ({ d }) => (
   <p>
@@ -248,7 +250,7 @@ export const SendForm = ({ d, ...props }) => (
   </EntryForm>
 );
 export const ReleaseForm = ({ d, ...props }) => (
-  <EntryForm {...props} title={props.t("Give pouring permission")} press="Give pouring permission" save={sendTo(d, "release")}>
+  <EntryForm {...props} title={props.t("Give pouring permission")} press="Give pouring permission" save={(v, send) => send(`${cardsApi}/${d.id}/release`, { version: d.version, comment: v.reason || undefined })}>
     <Head d={d} />
     <ul className="siteChanges">
       {d.points.map((p) => (
@@ -258,6 +260,8 @@ export const ReleaseForm = ({ d, ...props }) => (
         </li>
       ))}
     </ul>
+    {d.weather && <WeatherLine w={d.weather} t={props.t} />}
+    {d.weather && !d.weather.settled && <Reason t={props.t} label="Why the pour goes on with this weather" />}
     <p className="siteNote">{props.t("Every request is read again at this moment. Then the plant may release the concrete.")}</p>
   </EntryForm>
 );
@@ -285,6 +289,7 @@ export const FinishForm = ({ d, ...props }) => {
           version: d.version,
           at: fromField(v.at),
           ...(v.curingAt && { curingAt: fromField(v.curingAt) }),
+          ...(v.cement && { cement: v.cement }),
           ...(!d.loads && { volumeMilli: milli(v.volume) }),
         })
       }
@@ -299,6 +304,19 @@ export const FinishForm = ({ d, ...props }) => {
         <label>
           {t("Volume") + ", m³"}
           <input name="volume" type="number" inputMode="decimal" min="0.001" step="0.001" required />
+        </label>
+      )}
+      {d.curingAsks && (
+        <label>
+          {t("Cement of this concrete")}
+          <select name="cement" defaultValue="">
+            <option value="">{t("Not known, the longer curing counts")}</option>
+            {Object.entries(cementKinds).map(([k, label]) => (
+              <option key={k} value={k}>
+                {t(label)}
+              </option>
+            ))}
+          </select>
         </label>
       )}
       {!d.curingFrom && <Moment name="curingAt" label="Start of the curing, if it began" start="" needed={false} t={t} />}

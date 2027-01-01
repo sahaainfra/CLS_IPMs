@@ -54,11 +54,11 @@ export const measuresFor = (warnings) =>
  * @param {{rainPercent:number|null,leastMilli:number|null,mostMilli:number|null}} r
  * @param {{rain:number,hot:number,cold:number}} limits */
 export const warningsOf = (r, limits) =>
-  [
+  /** @type {(string|false)[]} */ ([
     r.rainPercent !== null && r.rainPercent >= limits.rain && "RAIN",
     r.mostMilli !== null && r.mostMilli > limits.hot * 1000 && "HOT",
     r.leastMilli !== null && r.leastMilli < limits.cold * 1000 && "COLD",
-  ].filter((x) => x !== false);
+  ]).filter((x) => x !== false);
 // ---------- curing ----------
 export const curingMethods = {
   PONDING: "Ponding",

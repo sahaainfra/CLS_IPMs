@@ -187,7 +187,8 @@ export function byQr(deps, { actor, query: q = {} }) {
 }
 // The result of a set that our own laboratory tests names the label of each of its cubes,
 // in their order. Cubes at an outside laboratory come back as a report.
-export const scanNeeded = (g, test) => !test.sent_on && !!addition(g, option);
+export const labelsOn = (g) => !!addition(g, option),
+  scanNeeded = (g, test) => !test.sent_on && labelsOn(g);
 export function scanned(g, test, codes) {
   check(
     Array.isArray(codes) && codes.length === cubesOfSet && codes.every((c) => readCubeLabel(c)),
