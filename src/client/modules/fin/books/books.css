@@ -82,6 +82,10 @@
   white-space: nowrap;
   overflow-wrap: normal;
 }
+.bookTable .accState {
+  display: inline-block;
+  white-space: nowrap;
+}
 .bookTable th[scope="row"] small,
 .bookTable td small {
   font-weight: 400;
@@ -191,6 +195,10 @@
 .bookHead b {
   display: block;
   font-size: 15px;
+}
+/* The button of the files keeps clear of the touch area of its heading. */
+.bookPage .proofs {
+  padding: 8px 4px 4px;
 }
 .bookTwo,
 .bookStack {
