@@ -3,14 +3,17 @@ import { withFinance as withMasters } from "./changes.js";
 import { mount } from "./routes.js";
 import { payableFiles, payableResolvers } from "./apFlow.js";
 import { mountPayables } from "./apRoutes.js";
+import { mountBooks } from "./books/routes.js";
+import { voucherFiles, voucherResolvers } from "./books/vouchers.js";
 export const withFinance = (input) => {
   const deps = withMasters(input);
   return {
     ...deps,
-    fileResolvers: { ...deps.fileResolvers, ...payableFiles(deps) },
+    fileResolvers: { ...deps.fileResolvers, ...payableFiles(deps), ...voucherFiles(deps) },
     workflowResolvers: {
       ...deps.workflowResolvers,
       ...payableResolvers(deps),
+      ...voucherResolvers(deps),
     },
   };
 };
@@ -39,9 +42,12 @@ export const fin = {
     "fin_ap_bill_lines",
     "fin_ap_debit_notes",
     "fin_ap_tds",
+    "fin_vouchers",
+    "fin_voucher_lines",
   ],
   mount(api, deps) {
     mount(api, deps);
     mountPayables(api, deps);
+    mountBooks(api, deps);
   },
 };

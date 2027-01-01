@@ -11,7 +11,7 @@ import { paperLinks, placesOf } from "./trace.js";
 // The lines of the books behind any figure of Accounts, with the paper of each.
 // Every page uses this one answer, so a figure and its lines are always the same
 // sum.
-const columns = {
+export const drillColumns = {
   project: "l.project_id",
   wbs: "l.wbs_code",
   costCode: "l.cost_code",
@@ -33,8 +33,8 @@ const columns = {
   module: "j.module",
   journal: "j.id",
 };
-export const drillKeys = Object.keys(columns);
-function dimsOf(text) {
+export const drillKeys = Object.keys(drillColumns);
+export function dimsOf(text) {
   if (!text) return [];
   let given;
   try {
@@ -48,7 +48,7 @@ function dimsOf(text) {
       !Array.isArray(given) &&
       Object.entries(given).every(
         ([key, v]) =>
-          Object.hasOwn(columns, key) &&
+          Object.hasOwn(drillColumns, key) &&
           (v === null || (typeof v === "string" && v.length <= 200)),
       ),
     422,
@@ -104,9 +104,9 @@ export function drill(deps, a, q = {}) {
     values.push(account.id);
   }
   for (const [key, v] of dims)
-    if (v === null) where.push(columns[key] + " IS NULL");
+    if (v === null) where.push(drillColumns[key] + " IS NULL");
     else {
-      where.push(columns[key] + "=?");
+      where.push(drillColumns[key] + "=?");
       values.push(v);
     }
   const base = `FROM fin_journal_lines l JOIN fin_journals j ON j.id=l.journal_id JOIN fin_accounts c ON c.id=l.account_id WHERE ${where.join(" AND ")}`,

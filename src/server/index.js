@@ -13,6 +13,7 @@ import {scheduledInv} from "./modules/inv/reminders.js";
 import {scheduledTests} from "./modules/qa/lots.js";
 import { escalate } from "./modules/qa/inspect.js";
 import {scheduledCalendar} from "./modules/core/holidaySources.js";
+import {scheduledTakeBack} from "./modules/fin/books/vouchers.js";
 import {scheduledPostings} from "./modules/fin/engine.js";
 import {completeLinks} from "./modules/fin/documents.js";
 import { mkdtempDisposableSync } from "node:fs";
@@ -49,6 +50,7 @@ try {
     ["Tests that are due by days failed", () => scheduledTests({db,config})],
     ["Requests that wait too long failed", () => escalate({db,config})],
     ["Calendar update failed", () => scheduledCalendar({db,config})],
+    ["Accruals to take back failed", () => scheduledTakeBack({db,config})],
     ["Postings failed", () => scheduledPostings({db,config})],
   ];
   // The papers that were saved before the chain was kept take their links once.

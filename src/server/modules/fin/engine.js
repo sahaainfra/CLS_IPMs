@@ -4,6 +4,7 @@ import {
   postingsFlag,
   postingsRun,
 } from "../../../shared/finPostings.js";
+import { cash } from "../../../shared/rupees.js";
 import { can } from "../../platform/authz/index.js";
 import { isEnabled } from "../core/flags.js";
 import { check } from "../eng/validators.js";
@@ -239,6 +240,37 @@ export function sourceKey(row) {
     ? [group, row.doc_type, row.doc_id].join(":")
     : [row.event_name, row.id].join(":");
 }
+/** What a book says of a paper without opening it: its number, the party, what it
+ * is, the project, the month and the amount. A salary shows no amount. */
+function narrationOf(s, row, lines, label) {
+  const project = s.one(
+      "SELECT name FROM proj_projects WHERE company_id=? AND code=?",
+      s.c,
+      row.project_id,
+    )?.name,
+    sum = (list) =>
+      list.reduce((n, l) => n + (l.debitPaise ?? l.creditPaise ?? 0), 0),
+    gross = sum(lines.filter((l) => l.figure === "gross")),
+    debits = sum(lines.filter((l) => l.debitPaise));
+  return [
+    row.doc_no,
+    partyOf(lines),
+    label,
+    project,
+    new Date(row.posting_date + "T00:00:00Z").toLocaleDateString("en-IN", {
+      month: "short",
+      year: "numeric",
+      timeZone: "UTC",
+    }),
+    row.module === "pay"
+      ? null
+      : gross
+        ? "gross " + cash(gross)
+        : cash(debits),
+  ]
+    .filter(Boolean)
+    .join(" · ");
+}
 const isMemo = (row) => !!postingEvents.get(row.event_name)?.memo;
 const partyOf = (lines) => lines.find((l) => l.partner?.name)?.partner.name;
 /** The journal that the rows of one paper make, without writing it. */
@@ -269,9 +301,7 @@ export function buildJournal(s, b, rows) {
       sourceId: first.doc_id,
       sourceNo: first.doc_no,
       sourceKey: sourceKey(first),
-      narration: [first.doc_no, partyOf(lines), label]
-        .filter(Boolean)
-        .join(" · "),
+      narration: narrationOf(s, first, lines, label),
       rules: built.map((x) => ({
         event: x.row.event_name,
         revision: x.revision,

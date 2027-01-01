@@ -65,7 +65,8 @@ test("every option of the step is there with its first value, its help and its w
   for (const name of on) first["fin.opt." + name] = { on: true };
   const page = read(lakshmi);
   // 52 of the step and three of supplier bills (ERP-164).
-  assert.equal(page.options.length, 55);
+  // Two of manual vouchers (ERP-161).
+  assert.equal(page.options.length, 57);
   for (const [name, standard] of Object.entries(first)) {
     assert.deepEqual(find(page, name)?.standard, standard, name);
     assert.deepEqual(find(page, name).value, standard, name);

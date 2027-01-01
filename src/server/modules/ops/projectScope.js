@@ -126,6 +126,7 @@ export const scope = {
   core_file_meta: child("core_files", "file_id"),
 
   core_revision_lines: child("core_revisions", "revision_id"),
+  fin_voucher_lines: child("fin_vouchers", "voucher_id"),
   hr_cover_items: child("hr_covers", "cover_id"),
   hr_designation_history: child("hr_people", "employee_id"),
   hr_employee_documents: child("hr_people", "employee_id"),

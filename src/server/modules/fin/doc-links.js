@@ -2,6 +2,11 @@
 // payments of the project ledger.
 import { defineDocument, defineLinks } from "./docLinks.js";
 import { clientOf } from "./docParts.js";
+import {
+  vouchersPath,
+  vouchersView,
+  voucherType,
+} from "../../../shared/finBooks.js";
 import { postingsView } from "../../../shared/finPostings.js";
 import {
   apView,
@@ -42,6 +47,17 @@ defineDocument("BUD_POLICY", {
   where: "kind='RUN'",
   right: "bud.budget.view",
   amount: () => null,
+});
+// The manual voucher (ERP-161). Its journal is written by its last approval.
+defineDocument(voucherType, {
+  module: "fin",
+  label: "Manual voucher",
+  table: "fin_vouchers",
+  right: vouchersView,
+  page: vouchersPath,
+  no: (r) => r.number,
+  day: (r) => r.voucher_on,
+  amount: (r) => r.total_paise,
 });
 // The posting engine writes the journal; its paper is on it.
 defineLinks(
