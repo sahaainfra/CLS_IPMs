@@ -14,7 +14,7 @@ import "../postings.css";
 import "./budget.css";
 // What the page Budget and actual shares with its accruals and its alerts.
 // Words that mean something else on other pages.
-const own = { "Seen by": "Seen by|person" };
+const own = { "Seen by": "Seen by|person", Balance: "Balance" };
 export const budgetText = (lang) => {
   const t = finText(lang);
   return (key) => {

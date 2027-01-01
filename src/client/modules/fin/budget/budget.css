@@ -15,6 +15,9 @@
   word-break: normal;
   max-width: none;
 }
+.frame .content .bcaPage td > .accState {
+  display: inline-block;
+}
 .bcaBar {
   display: flex;
   flex-wrap: wrap;
@@ -69,20 +72,22 @@
 .bcaPage .postMoney[data-below] {
   color: var(--error);
 }
+/* A link of a table keeps the height of a small button; only its frame goes. */
 .frame.frame .content :is(.bcaToggle, .bcaFigure, .bcaLink) {
   --target-margin: 0;
   display: inline-flex;
   align-items: center;
   gap: 4px;
   width: auto;
-  height: auto;
-  min-height: var(--row-action, 28px);
   margin: 0;
-  padding: 2px 0;
-  border: 0;
-  background: none;
+  padding-inline: 0;
+  border-inline: 0;
+  border-color: transparent;
+  background-color: transparent;
+  box-shadow: none;
   color: var(--brand-desk-action);
-  font: inherit;
+  font-size: inherit;
+  font-weight: 400;
   text-align: start;
 }
 .frame.frame .content .bcaToggle {
