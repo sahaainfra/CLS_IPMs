@@ -144,7 +144,7 @@ const milestoneTaken = (g, recordId, exceptId) =>
 function deferredStages(g) {
   const out = new Map();
   for (const c of g.s.all(
-    `SELECT c.differences_json,b.reference FROM bill_certifications c JOIN bill_bills b ON b.id=c.bill_id
+    `SELECT c.id,c.differences_json,b.reference FROM bill_certifications c JOIN bill_bills b ON b.id=c.bill_id
      WHERE c.company_id=? AND c.project_id=? AND b.state='SUBMITTED' AND c.state IN ('RECORDED','SUBMITTED') AND c.stage IN ('RECOMMENDED','CERTIFIED') AND c.deleted_at IS NULL ORDER BY c.created_at`,
     g.s.c,
     g.projectId,
@@ -154,7 +154,7 @@ function deferredStages(g) {
       if (item?.stage_id)
         d.certifiedPaise
           ? out.delete(item.stage_id)
-          : out.set(item.stage_id, { no: c.reference, reason: "The client has deferred it in an earlier bill" });
+          : out.set(item.stage_id, { id: c.id, no: c.reference, reason: "The client has deferred it in an earlier bill" });
     }
   return out;
 }
@@ -180,13 +180,25 @@ const photosIn = (e) => parse(e.photo_ids_json);
 // hold that a person placed on the same item in this draft.
 function withGates(g, opt, line, kept) {
   const gates = eligibility(g, opt, line),
-    placed = kept.get(keyOf(line));
+    placed = stillOpen(g, kept.get(keyOf(line)));
   return {
     ...line,
     gates,
     hold: line.hold ?? heldBy(gates) ?? placed ?? line.deferred ?? null,
   };
 }
+// A hold that a person placed for an NCR ends when that NCR is closed.
+const stillOpen = (g, hold) =>
+  hold?.gate === "NCR" &&
+  hold.no &&
+  g.s.one(
+    "SELECT 1 FROM qa_ncrs WHERE company_id=? AND project_id=? AND reference=? AND status IN ('CLOSED','CONCESSION_APPROVED') AND deleted_at IS NULL",
+    g.s.c,
+    g.projectId,
+    hold.no,
+  )
+    ? null
+    : hold;
 const keyOf = (line) =>
   line.fields.stage_id ?? line.fields.milestone_id ?? line.fields.boq_line_id ?? "code:" + line.code;
 // The approved entries of the book. One line for each item, rate and part; what a gate
@@ -290,7 +302,7 @@ function stageLines(g, opt, claims, kept, exceptId) {
         code: stage.code,
         wbsCode: stage.wbs,
         hold: c.hold && readHold(c.hold),
-        deferred: c.deferred && { gate: "CLIENT_DEFERRED", id: null, ...c.deferred },
+        deferred: c.deferred && { gate: "CLIENT_DEFERRED", ...c.deferred },
         fields: {
           item_kind: "STAGE",
           part_id: part?.id ?? null,

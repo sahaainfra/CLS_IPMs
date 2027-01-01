@@ -342,6 +342,17 @@ test("a hold of a person stays when the lines are made again", () => {
   const asked = askOverride(deps, ask("harish.n", { reason }, bill.lines.find((l) => l.held).id), key());
   act("mahesh.r", "BILL_OVERRIDE", asked.id);
   assert.equal(draft().gross_paise, 745015000);
+  // One that names an NCR ends when that NCR is closed.
+  const line = () => one("SELECT * FROM bill_client_bill_items WHERE bill_id=? AND item_code='C-2.05' AND deleted_at IS NULL", draft().id),
+    again = () => saveBill(deps, ask("pavan.r", { ...december, version: draft().version }, draft().id)),
+    ncr = one("SELECT * FROM qa_ncrs WHERE project_id=? LIMIT 1", lake);
+  holdLine(deps, ask("pavan.r", { source: "NCR", no: ncr.reference, reason: "Under this NCR" }, line().id));
+  again();
+  assert.equal(line().held, 1);
+  s.save("qa_ncrs", { status: "CLOSED" }, ncr);
+  again();
+  assert.equal(line().held, 0);
+  s.save("qa_ncrs", { status: ncr.status }, s.find("qa_ncrs", ncr.id));
 });
 test("the bill goes through its chain to the client, is frozen, and is corrected by a revision", () => {
   const draft = () => billOf("LVR-A/RA-19"),

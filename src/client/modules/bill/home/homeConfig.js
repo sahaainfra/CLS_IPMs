@@ -3,6 +3,7 @@ import { fullDate } from "../../../../shared/longDate";
 import { shortMoney } from "../../../platform/workdesk/HomeWidgets";
 import { say } from "../../../../shared/words/say";
 import "../../../../shared/words/billHome";
+import "../../../../shared/words/billRa";
 // The tiles of the two dashboards: the label, the short one of a phone, and the
 // line under the figure. The figures come from the server.
 export const wordsOf = (language) => (key, values) => say(language, key, values);
