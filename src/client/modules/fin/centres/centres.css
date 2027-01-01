@@ -1,7 +1,11 @@
 /* Cost centres, profit centres and the head office cost. Cards, rows and tables
    come from accountSettings.css, the figures from postings.css. */
 .centreFigures {
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+}
+/* Crores in large letters need more room than the counts of the postings. */
+.comfortable .centrePage .centreFigures {
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
 }
 .centreFigures dd {
   white-space: nowrap;
@@ -98,12 +102,19 @@
   }
 }
 @media (min-width: 900px) {
+  .centreTable {
+    overflow-x: auto;
+  }
+  .centreTable :is(th, td) {
+    padding-inline: 5px;
+  }
   .centreTable .num {
     white-space: nowrap;
   }
 }
 @media (max-width: 519px) {
-  .centreFigures {
+  .centreFigures,
+  .comfortable .centrePage .centreFigures {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .centreFigures dd {
