@@ -176,8 +176,9 @@ const forms = {
   approve: DecideForm,
   return: DecideForm,
 };
-export function TestDetail({ actor, d, phone, refresh, openLot, t }) {
-  const [doing, act] = useState(null),
+export function TestDetail({ actor, d, phone, refresh, openLot, scan = null, t }) {
+  const scannedSets = scan ? d.tests.filter((x) => x.canEnter) : [],
+    [doing, act] = useState(scannedSets.some((x) => x.recordId === scan?.testId) ? { k: "cube", list: scannedSets } : null),
     which = (flag) => d.tests.filter((x) => x[flag]),
     // One press decides sets of one stage only.
     approve = which("canApprove").filter((x, _i, all) => x.stage === all[0].stage),
@@ -279,6 +280,7 @@ export function TestDetail({ actor, d, phone, refresh, openLot, t }) {
           x={doing.list[0]}
           tests={doing.list}
           action={doing.k}
+          scan={scan}
           close={() => act(null)}
         />
       )}

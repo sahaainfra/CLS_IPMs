@@ -1,0 +1,169 @@
+/* The additions of Quality: cube labels, weather, curing, look-ahead, element files and
+   audits. Cards, rows and forms come from Site work and requests.css; sizes from
+   src/client/platform/layout.css. */
+.frame .cubeScan {
+  display: grid;
+  gap: 8px;
+  padding: 8px;
+  border-radius: 8px;
+  background: var(--brand-desk-section);
+}
+.frame .cubeScan label {
+  margin: 0;
+}
+.cubeScan label > span {
+  display: flex;
+  gap: 8px;
+}
+.cubeScan label > span > input {
+  flex: 1;
+  min-width: 0;
+}
+.qaCube:disabled > label {
+  opacity: 0.55;
+}
+/* ---------- weather ---------- */
+.frame .content .weatherLine {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 6px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  font-weight: 650;
+  background: var(--brand-desk-section);
+}
+.weatherLine > svg {
+  flex: none;
+  margin-top: 1px;
+}
+.frame .content .weatherLine[data-weather="warning"] {
+  background: color-mix(in srgb, var(--caution) 16%, var(--surface));
+}
+/* ---------- curing ---------- */
+.curingDays {
+  display: flex;
+  gap: 3px;
+  max-width: 260px;
+  padding: 5px 0;
+}
+/* The frame draws every i as a red counter; these are plain bars. */
+.frame.frame .curingDays > i {
+  position: static;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  height: 7px;
+  padding: 0;
+  border-radius: 3px;
+  background: var(--edge);
+}
+.frame.frame .curingDays > i[data-day="RECORDED"] {
+  background: var(--good);
+}
+.frame.frame .curingDays > i[data-day="MISSED"] {
+  background: var(--error);
+}
+.frame.frame .curingDays > i[data-day="TODAY"] {
+  background: var(--brand-desk-action);
+}
+/* ---------- look-ahead ---------- */
+.frame .lookWeeks {
+  align-items: center;
+  justify-content: space-between;
+}
+.lookTable,
+.elementTable {
+  overflow-x: auto;
+}
+.lookTable table,
+.elementTable table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.lookTable :is(th, td),
+.elementTable :is(th, td) {
+  padding: 6px 8px;
+  border-top: 1px solid var(--edge);
+  text-align: start;
+  vertical-align: top;
+}
+.lookTable thead th,
+.elementTable thead th {
+  border-top: 0;
+  color: var(--muted);
+  font-size: var(--detail-size);
+  font-weight: 650;
+}
+.lookTable :is(th, td):not(:first-child) {
+  text-align: end;
+}
+.lookTable small,
+.lookCell small {
+  display: block;
+}
+.lookTable tbody td {
+  height: 44px;
+}
+.frame.frame .lookTable .lookOpen {
+  --target-margin: 0;
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  margin: -6px 0;
+  padding: 6px 0;
+  border: 0;
+  box-shadow: none;
+  background: none;
+  color: var(--brand-desk-action);
+  text-align: end;
+}
+:is(.lookCell, .lookOpen) b[data-tone="bad"] {
+  color: var(--error);
+}
+.lookCell {
+  text-align: end;
+}
+.lookActs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 4px 12px;
+}
+.elementRow + .elementRow {
+  margin-top: 8px;
+  padding-top: 4px;
+  border-top: 2px solid var(--edge);
+}
+/* ---------- audits ---------- */
+.auditMarks {
+  display: grid;
+  gap: 4px 10px;
+  margin: 0;
+  padding: 0 6px;
+  list-style: none;
+}
+.auditMarks > li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 84px;
+  align-items: center;
+  gap: 4px 10px;
+  padding: 7px 0;
+  border-top: 1px solid var(--edge);
+}
+.auditMarks > li:first-child {
+  border-top: 0;
+}
+.frame .auditMarks input {
+  margin: 0;
+}
+.auditMarks > li > .auditRemark {
+  grid-column: 1 / -1;
+}
+.auditMarks > li > b {
+  text-align: end;
+}
+.frame .auditFinding {
+  padding: 8px 6px;
+  border-top: 1px solid var(--edge);
+}

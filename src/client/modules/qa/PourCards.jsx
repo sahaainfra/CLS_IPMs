@@ -1,8 +1,9 @@
 // The pour cards: the list with what holds each one, and one card with the steps before
 // the pour, the concrete at the plant, the loads during the pour and what comes after.
 import { useEffect, useState } from "react";
-import { CalendarCheck, ClipboardCheck, Factory, FileText, History, ListChecks, Lock, Plus, Truck } from "lucide-react";
+import { CalendarCheck, ClipboardCheck, Factory, FileText, History, ListChecks, Lock, Plus, Printer, Truck } from "lucide-react";
 import { cardsPath, requestStates } from "../../../shared/qa";
+import { curingPath } from "../../../shared/qaAdditions";
 import { fullDate } from "../../../shared/longDate";
 import { useServerData } from "../../platform/shell/useNavigation";
 import { ApiState } from "../../platform/workdesk/ApiState";
@@ -27,6 +28,8 @@ import {
 } from "./pourForms";
 import { CardWord, cardsApi, cubic, holdLine, plantSays, PourTabs, slumpRange, Tick } from "./pourParts";
 import { clock, Facts, LinkButton, moment, registerPath, shortDay, StateWord } from "./rfiParts";
+import { LabelForm } from "./cubeScan";
+import { MeasureForm, Weather, WeatherForm } from "./weatherParts";
 import { lineText, qaText } from "./words";
 const lists = { all: "All", waiting: "Before the pour", pouring: "Released and pouring", poured: "Poured" };
 const Wait = ({ error, t }) =>
@@ -261,6 +264,9 @@ const forms = {
   curing: CuringForm,
   request: RequestForm,
   cubes: CubesForm,
+  labels: LabelForm,
+  weather: WeatherForm,
+  measures: MeasureForm,
 };
 function CardPage({ actor, d, phone, go, hasPath, refresh, t }) {
   const [doing, act] = useState(""),
@@ -329,6 +335,7 @@ function CardPage({ actor, d, phone, go, hasPath, refresh, t }) {
           )}
         </section>
         <div className="siteList">
+          {d.weather && <Weather {...{ d, act, t }} />}
           <Before {...{ d, actor, go, hasPath, t }} />
           <section className="siteCard">
             <DeskSection title={t("History")} icon={History} initial={false}>
@@ -347,8 +354,8 @@ function CardPage({ actor, d, phone, go, hasPath, refresh, t }) {
         </div>
         <div className="siteList">
           <Concrete {...{ d, go, hasPath, act, t }} />
-          <During d={d} t={t} />
-          <After d={d} t={t} />
+          <During {...{ d, act, t }} />
+          <After {...{ d, go, hasPath, t }} />
         </div>
       </div>
       {phone && buttons.length > 0 && (
@@ -469,7 +476,7 @@ function Concrete({ d, go, hasPath, act, t }) {
   );
 }
 const mm = (milli) => (milli === null ? null : milli / 1000 + " mm");
-function During({ d, t }) {
+function During({ d, act, t }) {
   const x = d.loads;
   if (!x && !d.pouredFrom) return null;
   return (
@@ -483,8 +490,17 @@ function During({ d, t }) {
             x && x.slumpLeast !== null && [t("Slump"), `${x.slumpLeast / 1000} ${t("to")} ${mm(x.slumpMost)}`],
             x && [t("Loads sent back"), x.rejected],
             [t("Cube sets"), d.cubeSetsTaken + " / " + d.cubeSetsPlanned],
+            d.labels?.labels > 0 && [t("Cube labels"), d.labels.labels + " · " + (d.labels.printedAt ? t("Printed") + " " + moment(d.labels.printedAt) : t("Not printed yet"))],
           ].filter(Boolean)}
         />
+        {(d.labels?.labels > 0 || (d.labels && d.cubeSetsTaken > 0)) && (
+          <div className="siteButtons">
+            <button type="button" data-act="labels" onClick={() => act("labels")}>
+              <Printer size={15} aria-hidden="true" />
+              {t("Print labels")}
+            </button>
+          </div>
+        )}
         {x?.rows.length > 0 && (
           <div className="rfiTable pourLoads">
             <table>
@@ -528,7 +544,7 @@ function During({ d, t }) {
     </section>
   );
 }
-const After = ({ d, t }) => (
+const After = ({ d, go, hasPath, t }) => (
   <section className="siteCard">
     <DeskSection title={t("After the pour")} icon={CalendarCheck}>
       <Facts
@@ -546,8 +562,20 @@ const After = ({ d, t }) => (
               .filter(Boolean)
               .join(" · "),
           ]),
-        ]}
+          d.curing && [
+            t("Curing"),
+            <span key="curing" data-tone={d.curing.missed ? "bad" : undefined}>
+              {`${t("Day")} ${d.curing.now} / ${d.curing.of}`}
+              {d.curing.missed > 0 && ` · ${t("Missed")} ${d.curing.missed}`}
+            </span>,
+          ],
+        ].filter(Boolean)}
       />
+      {d.curing && hasPath(curingPath) && (
+        <div className="siteButtons">
+          <LinkButton onClick={() => go(curingPath, "All", d.id, d.projectId)}>{t("Open the curing days")}</LinkButton>
+        </div>
+      )}
     </DeskSection>
   </section>
 );

@@ -18,7 +18,11 @@ import { textOf } from "../engg/service.js";
 import { pageOf } from "../inv/requisitions.js";
 import { may, nameOf } from "../site/service.js";
 import { offset, store } from "../updates/store.js";
+import { addition } from "./additions.js";
+import { labelsOnCard } from "./cubeLabels.js";
+import { curingOf } from "./curing.js";
 import { optionOf } from "./options.js";
+import { weatherOf } from "./weather.js";
 import { cardPage, cards, isExempt } from "./pourCards.js";
 import { loadRow, loadsOf, requestOf, waitsForRequest } from "./pourLoads.js";
 import { refusedCost } from "./pourPlant.js";
@@ -84,6 +88,8 @@ function testsOf(g, row, ages) {
     ? rows.map((x) => ({ ageDays: x.age_days, dueOn: x.due_on, sets: x.sets, done: x.done, failed: x.failed, missed: x.missed }))
     : ages.map((age) => ({ ageDays: age, dueOn: offset(indiaDay(row.poured_from ?? row.planned_at), age), sets: 0, done: 0, failed: 0, missed: 0 }));
 }
+const curingLine = (x) =>
+  x && { now: x.now, of: x.of, until: x.until, missed: x.missed, recorded: x.recorded, over: x.over, state: x.state };
 export function getCard(deps, r) {
   const { row, ...g } = qaRecord(deps, r.actor, cards, r.params?.id, cardView, pourFlag),
     page = cardPage(g, row),
@@ -116,6 +122,10 @@ export function getCard(deps, r) {
         costMissing: t.state === "REJECTED" && refusedCost(g, t) === null,
       })),
     },
+    weather: weatherOf(g, row),
+    labels: may(g, sampleCreate) ? labelsOnCard(g, row.id) : null,
+    curing: curingLine(curingOf(g, row)),
+    curingAsks: row.state === "POURING" && !!addition(g, "qa.opt.curing_log"),
     tests: testsOf(g, row, optionOf(g.s, g.projectId, "qa.cube_ages")),
     can: {
       submit: row.state === "DRAFT" && maker && may(g, cardCreate),

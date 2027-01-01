@@ -173,6 +173,8 @@ Check `can(actor, key, { projectId })` in `src/server/platform/authz/index.js`. 
 | shut.master.edit | SK, PM | Current |
 | shut.settings.edit | PM, PD | Current |
 | shut.hire_bill.create | SK, SACC | Current |
+| qa.curing.record | SUPERVISOR, SE | Current |
+| qa.audit.create | QCMGR | Current |
 | ctr.subhome.view | QS, PROCIC, PROCMGR, COMMGR, PM, ACCMGR, CFO, PD, DIR, PCMGR, PLAN, SE, SK, PMSUP | Current |
 | ctr.rating.run | COMMGR | Current |
 | ctr.rating.remark | PM | Current |
@@ -335,7 +337,7 @@ Check `can(actor, key, { projectId })` in `src/server/platform/authz/index.js`. 
 | qa.ncr.decide | QCMGR | Current |
 | qa.ncr.cost.view | QCMGR, PM, PD, DIR, QS | Current |
 | qa.cost.view | QCMGR, PM, PD, DIR | Reserved |
-| qa.report.view | QCE, QCMGR, CM, PM, PD, DIR | Reserved |
+| qa.report.view | QCE, QCMGR, CM, PM, PD, DIR | Current |
 | qa.settings.edit | PM, PD | Current |
 | qa.consultant.witness | CONSULTANT | Current |
 | hse.home.view | HSEE, HSEMGR, SE, CM, PM, PD, DIR | Reserved |
@@ -515,6 +517,10 @@ Add each dashboard at `/<module>/home`. Migrate its existing row in `ui_navigati
 | /qa/inspection-requests/inspect (the prompt: /qa/inspection-requests/:id/inspect), the request with `id` | qa | ERP-104 | qa.inspection.create | ff.qa.p2004 |
 | /qa/pour-cards, one card with `id` (the prompt: /qa/pour-cards/:id) | qa | ERP-105 | qa.pour_card.view | ff.qa.p2005 |
 | /qa/hold-points | qa | ERP-105 | qa.pour_card.view | ff.qa.p2005 |
+| /qa/curing, one element with `id` (the id of its pour card) | qa | ERP-111 | qa.pour_card.view | ff.qa.p2011 |
+| /qa/element-files, one element with `id` | qa | ERP-111 | qa.report.view | ff.qa.p2011 |
+| /qa/lookahead | qa | ERP-111 | qa.report.view | ff.qa.p2011 |
+| /qa/audits, one audit with `id` | qa | ERP-111 | qa.report.view | ff.qa.p2011 |
 | /qa/portal | qa | ERP-106 | qa.portal.view | ff.qa.p2006 |
 | /portal/qa/rfis, the one page of the client's consultant, outside the menu and the shell; one request with `id` | qa | ERP-106 | qa.consultant.witness | ff.qa.p2006 |
 | /hse/settings | hse | ERP-115 | hse.settings.edit | ff.hse.p2101 |

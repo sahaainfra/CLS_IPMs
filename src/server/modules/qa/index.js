@@ -5,6 +5,7 @@ import {
   ncrView,
   inspectCreate,
   itpType,
+  reportView,
   requestCreate,
   requestType,
   requestView,
@@ -27,6 +28,11 @@ import { lots } from "./lots.js";
 import { testFiles } from "./testFiles.js";
 import { kinds, testResolvers } from "./testSteps.js";
 import { samples } from "./tests.js";
+import { store } from "../updates/store.js";
+import { auditCreate, curingRecord, labelTable } from "../../../shared/qaAdditions.js";
+import { auditParts, findings } from "./audits.js";
+import { labelFiles } from "./cubeLabels.js";
+import { curingDays } from "./curing.js";
 import "./clearance.js";
 import "./events.js";
 import "./pourPlant.js";
@@ -60,6 +66,14 @@ export function withQa(deps) {
         row.id,
       );
       return next && pageOf("/qa/test-tracker")({ ...row, id: "cube_" + next.id });
+    }),
+    [labelTable]: labelFiles(out),
+    [curingDays]: photoRule(out, curingDays, cardView, [curingRecord]),
+    [auditParts]: photoRule(out, auditParts, reportView, [auditCreate]),
+    // The one who has the action adds the photos of what was done.
+    [findings]: (actor, id) => ({
+      ...photoRule(out, findings, cardView, [auditCreate])(actor, id),
+      ...(store(out, actor).find(findings, id)?.owner_id === actor.userId && { canAttach: true }),
     }),
     ...Object.fromEntries(
       [lots, kinds.cube.table, kinds.material.table].map((t) => [t, testFiles(out, t)]),
@@ -97,6 +111,12 @@ export const qa = {
     "ncr_costs",
     "capa_actions",
     "ncr_comments",
+    "cube_labels",
+    "pour_weather",
+    "curing_days",
+    "audits",
+    "audit_parts",
+    "audit_findings",
   ].map((t) => "qa_" + t),
   mount: (api, deps) => mountRoutes(api, deps, qaRoutes),
 };

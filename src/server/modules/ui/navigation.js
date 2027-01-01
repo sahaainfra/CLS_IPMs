@@ -5,6 +5,7 @@ import {hindrancePath} from "../../../shared/siteHindrance.js";
 import {registerKept} from "../site/options.js";
 import {billPageBuilt} from "../../../shared/billPages.js";
 import {qaPageBuilt} from "../../../shared/qaPages.js";
+import {additionKept} from "../qa/additions.js";
 import {hsePageBuilt} from "../../../shared/hsePages.js";
 import {modelsPath} from "../../../shared/bimPaths.js";
 import {bimProjects} from "../bim/options.js";
@@ -81,6 +82,7 @@ export function workspace(deps, actor, projectId) {
         (p.path!==hindrancePath || registerKept(deps,actor,scope)) &&
         billPageBuilt(p.path) &&
         qaPageBuilt(p.path) &&
+        additionKept(deps,actor,p.path,p.permission,scope) &&
         hsePageBuilt(p.path) &&
         (p.path !== modelsPath || !enabled(p.flag) || bimProjects(deps,actor).some((code) => scope.some((x) => x.code === code) && can(actor, p.permission, {projectId: code}))) &&
         (p.path!=="/admin/backups" || allowed("admin.super.view") || enabled("ff.ops.project_backup")) &&

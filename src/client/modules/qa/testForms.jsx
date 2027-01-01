@@ -1,6 +1,7 @@
 // The forms of the steps of a test and of a lot.
 import { useState } from "react";
 import { failureTypes } from "../../../shared/qaTests";
+import { ScanField } from "./cubeScan";
 import {
   EntryForm,
   FilePick,
@@ -112,13 +113,16 @@ const cubeFields = [
   ["weight", "Weight, kg"],
   ["load", "Maximum load, kN"],
 ];
-export function CubeForm({ d, tests, ...props }) {
+export function CubeForm({ d, tests, scan = null, ...props }) {
   const { t, actor } = props,
-    [id, choose] = useState(tests[0].recordId),
+    [id, choose] = useState(scan?.testId ?? tests[0].recordId),
+    // The label of each cube, in the order of the cubes.
+    [labels, keep] = useState(() => (scan ? [1, 2, 3].map((n) => (n === scan.cubeNo ? scan.code : null)) : [null, null, null])),
     x = tests.find((s) => s.recordId === id),
     [files, setFiles] = useState([]),
     [cubes, setCubes] = useState([{}, {}, {}]),
     away = !!x.sentOn,
+    scans = !away && x.mustScan,
     typed = (i, k, v) => setCubes(cubes.map((c, n) => (n === i ? { ...c, [k]: v } : c))),
     strengthOf = (c) =>
       c.load > 0 && c.lengthMm > 0 && c.widthMm > 0
@@ -130,10 +134,12 @@ export function CubeForm({ d, tests, ...props }) {
       wide
       title={t("Enter results")}
       save={async (v, send) => {
+        if (scans && labels.some((l) => !l)) throw Error("Scan the cube label");
         const [reportFileId] = await uploadAll(actor, files);
         return send(`qa/cubes/${x.sampleId}/results`, {
           version: x.version,
           ageDays: d.ageDays,
+          ...(scans && { labels }),
           testedOn: v.day,
           equipmentId: v.equipmentId || undefined,
           remark: v.remark || null,
@@ -155,7 +161,13 @@ export function CubeForm({ d, tests, ...props }) {
     >
       <label>
         {t("Cube set")}
-        <select value={id} onChange={(e) => choose(e.target.value)}>
+        <select
+          value={id}
+          onChange={(e) => {
+            choose(e.target.value);
+            keep([null, null, null]);
+          }}
+        >
           {tests.map((s) => (
             <option key={s.recordId} value={s.recordId}>
               {s.sampleNo}
@@ -167,6 +179,13 @@ export function CubeForm({ d, tests, ...props }) {
         <DayField name="day" label="Tested on" today={d.today} min={x.dueOn} t={t} />
         {!away && <Machine machines={d.machines} kind="COMPRESSION" t={t} />}
       </div>
+      {scans && (
+        <ScanField
+          testId={id}
+          found={(c) => keep((now) => now.map((l, i) => (i === c.cubeNo - 1 ? c.code : l)))}
+          t={t}
+        />
+      )}
       {away ? (
         <div className="qaThree">
           {[0, 1, 2].map((i) => (
@@ -178,9 +197,10 @@ export function CubeForm({ d, tests, ...props }) {
         </div>
       ) : (
         cubes.map((c, i) => (
-          <fieldset key={i} className="qaCube">
+          <fieldset key={i} className="qaCube" data-cube={i + 1} disabled={scans && !labels[i]}>
             <legend>
               {t("Cube")} {i + 1}
+              {scans && ` · ${t(labels[i] ? "Scanned" : "Not scanned yet")}`}
               {strengthOf(c) !== null && <b>{` · ${strength(strengthOf(c))} MPa`}</b>}
             </legend>
             {cubeFields.map(([k, label]) => (

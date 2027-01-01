@@ -512,5 +512,7 @@
   "fin.bca.view": ["CFO", "ACCMGR", "ACC", "DIR", "PD", "PM", "PCMGR"],
   "fin.accrual.create": ["ACCMGR", "ACC"],
   "fin.accrual.confirm": ["CFO", "ACCMGR"],
-  "fin.budget_release.create": ["PM"]
+  "fin.budget_release.create": ["PM"],
+  "qa.curing.record": ["SUPERVISOR", "SE"],
+  "qa.audit.create": ["QCMGR"]
 }

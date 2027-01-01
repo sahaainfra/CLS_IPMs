@@ -5,6 +5,7 @@ import { today, atomic } from "../updates/store.js";
 import { ctrScope, chooseProject } from "./service.js";
 import { settingOf, ctrOption } from "./values.js";
 import { isEnabled } from "../core/flags.js";
+import { qualityScore } from "../core/qualityAudit.js";
 export const dashboardFlag = "ff.ctr.p1704",
   runRight = "ctr.rating.run";
 export const band = (score) =>
@@ -231,19 +232,27 @@ function rateEntries(deps, actor, b) {
     rows: entries.map((entry) => {
       const id = entry?.subcontractorId;
       firm(s, projectId, id);
+      const old = history(s, projectId, id);
+      const run = (old.find((r) => r.period === period)?.run ?? 0) + 1;
       const automatic =
         entry.progress == null ? evidence(s, projectId, id, period) : null;
       const components = automatic ? { evidence: automatic } : {};
+      // The audit of the month gives the quality part of its first rating, and the
+      // rating keeps its number. A correction with its reason says its own figure.
+      const audit = run === 1 ? qualityScore(s, projectId, id, period) : null;
+      if (audit) components.qualityAudit = audit;
       let points = 0;
       for (const [key, weight] of Object.entries(weights)) {
         const n =
-          key === "progress" && automatic ? automatic.progress : entry[key];
+          key === "progress" && automatic
+            ? automatic.progress
+            : key === "quality" && audit
+              ? audit.score
+              : entry[key];
         check(Number.isFinite(n) && n >= 0 && n <= 100, 422, "Check " + key);
         components[key] = n;
         points += n * weight;
       }
-      const old = history(s, projectId, id);
-      const run = (old.find((r) => r.period === period)?.run ?? 0) + 1;
       check(run === 1 || reason, 422, "Explain the correction");
       s.save("ctr_sub_ratings", {
         project_id: projectId,
