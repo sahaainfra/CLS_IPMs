@@ -5,6 +5,7 @@ import { seedLabour } from "../seeds/demo/subLabour.js";
 import { qaDesk } from "../seeds/demo/qa.js";
 import { openNcr } from "../src/server/modules/qa/ncrs.js";
 import { planRepair } from "../src/server/modules/qa/ncrWork.js";
+import { atomic } from "../src/server/modules/updates/store.js";
 import { say } from "../src/shared/words/say.js";
 import { everySize, noOverflow, bigEnough, noCutText } from "./cls-page-helpers";
 import { designD } from "./design-measures";
@@ -39,6 +40,9 @@ const pictures = "audit-reports/fresh-ui/ERP-107/",
 // The Quality Manager decided on the day before; the site repairs today.
 function weakJoint(w) {
   desk.at("2026-12-17 10:00");
+  return atomic(data, () => weak(w));
+}
+function weak(w) {
   const made = desk.call(openNcr, "sunitha.k", {
     projectId: lake,
     originKind: "OTHER",
