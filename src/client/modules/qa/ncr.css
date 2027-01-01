@@ -27,7 +27,8 @@
 .ncrLine > label.ncrMuch {
   grid-column: 1;
 }
-.frame .ncrLine > button {
+.frame.frame .ncrLine > button {
+  --target-margin: 0;
   grid-column: -2;
   width: 44px;
   margin: 0;
@@ -56,6 +57,13 @@
 /* The tables of one NCR show every column at each width. */
 .frame .ncrFull :is(th, td):is(:nth-child(3), :nth-child(5)) {
   display: table-cell;
+}
+.ncrHeld {
+  flex: none;
+  text-align: end;
+}
+.ncrHeld > * {
+  display: block;
 }
 .ncrSay {
   margin: 0;

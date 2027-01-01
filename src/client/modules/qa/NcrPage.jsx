@@ -289,7 +289,7 @@ const Held = ({ d, go, hasPath, t }) => (
                 </b>
                 <small>{[l.description, l.location].filter(Boolean).join(" · ")}</small>
               </span>
-              <span className="num">
+              <span className="num ncrHeld">
                 <b className="rfiLine">{amount(l.quantityMilli) + " " + l.unit}</b>
                 {"amountPaise" in l && <small className="rfiLine">{rupees(l.amountPaise)}</small>}
               </span>
