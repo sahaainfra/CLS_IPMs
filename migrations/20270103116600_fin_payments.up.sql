@@ -73,6 +73,7 @@ CREATE TABLE IF NOT EXISTS fin_cheque_books (
  CHECK(last_no>=first_no AND next_no BETWEEN first_no AND last_no+1)
 );
 CREATE INDEX IF NOT EXISTS fin_cheque_books_bank_account_id_idx ON fin_cheque_books(bank_account_id);
+CREATE INDEX IF NOT EXISTS fin_cheque_books_account ON fin_cheque_books(company_id,bank_account_id);
 -- A supplier or subcontractor that keeps the site working, up to a day, with its reason.
 CREATE TABLE IF NOT EXISTS fin_pay_critical (
  id TEXT PRIMARY KEY, company_id TEXT NOT NULL REFERENCES core_companies(id), project_id TEXT NOT NULL,
