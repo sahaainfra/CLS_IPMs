@@ -323,7 +323,10 @@ async function visitLayout(page, screen, lang, width, pending) {
   const query =
     module === "auth"
       ? ""
-      : "?project=all" + (state === "designation" ? "&tab=Designations" : "");
+      : "?project=all" +
+        (state === "designation" ? "&tab=Designations" : "") +
+        // A payroll page opens at the month of the clock. The demo was paid up to December.
+        (module === "pay" && !path.endsWith("/home") ? "&month=2026-12" : "");
   const destination =
     screen.suite === "LAY-C"
       ? await addressC(page, screen)
