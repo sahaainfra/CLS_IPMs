@@ -7,7 +7,13 @@ export const msgRoutes = [
 export const msg = {
   code: "msg",
   routePrefix: "/msg",
-  tables: ["msg_receipts", "msg_media"],
+  tables: [
+    "msg_receipts",
+    "msg_media",
+    "msg_conversations",
+    "msg_members",
+    "msg_messages",
+  ],
   mount(api, deps) {
     const service = mediaService(deps);
     for (const [method, path] of msgRoutes)

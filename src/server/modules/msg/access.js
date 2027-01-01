@@ -26,3 +26,22 @@ export function chatAccess(deps, actor, projectId) {
     "Project access denied",
   );
 }
+/** Everybody of the company with the roles of today, by name. With a project only
+ * the roles that count there. */
+export const peopleWithRoles = (db, companyId, projectId = null) =>
+  db
+    .prepare(
+      `SELECT u.id AS userId,u.company_id AS companyId,u.name,u.designation,json_group_array(json_object('code',a.role_code,'projectId',a.project_id)) AS roles
+       FROM iam_users u JOIN iam_assignments a ON a.user_id=u.id AND a.company_id=u.company_id
+       WHERE u.company_id=?1 AND u.deleted_at IS NULL AND a.deleted_at IS NULL AND (?2 IS NULL OR a.project_id=?2 OR a.project_id IS NULL)
+         AND (a.expires_on IS NULL OR a.expires_on>=date('now','+330 minutes')) GROUP BY u.id ORDER BY u.name`,
+    )
+    .all(companyId, projectId)
+    .map((u) => ({ ...u, roles: JSON.parse(u.roles) }));
+/** The people of the chat of a project. */
+export const projectMembers = (db, companyId, projectId) =>
+  peopleWithRoles(db, companyId, projectId).filter(
+    (member) =>
+      can(member, "ui.home.view", { projectId }) &&
+      can(member, "core.file.view", { projectId }),
+  );

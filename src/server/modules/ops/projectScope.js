@@ -242,6 +242,12 @@ export const scope = {
      wf_activations wf_authority_limits wf_delegations wf_policy_changes
      wf_submit_checklists`,
   ),
+  // The groups of the chat and the alerts in them belong to the company.
+  ...list(
+    "company",
+    `msg_conversations msg_members msg_messages ntf_approval_settings ntf_approval_events ntf_approval_routes
+     ntf_approval_posts ntf_approval_mutes ntf_approval_follows ntf_push_queue`,
+  ),
 };
 export function scopeOf(table, columns) {
   if (Object.hasOwn(scope, table)) return scope[table];

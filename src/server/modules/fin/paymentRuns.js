@@ -22,6 +22,7 @@ import {
   defineEvent,
   emit,
   queuePosting,
+  registerFinalAct,
 } from "../../platform/events/index.js";
 import { workflow } from "../../platform/workflow/service.js";
 import { ensureSeries, issueNumber } from "../core/numbering/index.js";
@@ -53,6 +54,10 @@ export const runs = "fin_pay_runs",
 const fields = ["projectId", "docType", "docId", "docNo", "postingDate"];
 for (const name of [releasedEvent, returnedEvent, supplierAdvanceEvent])
   defineEvent(name, { module: name.split(".")[0], fields });
+// The last act of a run is its release: the alert of the run is told then.
+const runReleased = "fin.payment_run.released";
+defineEvent(runReleased, { module: "fin", fields: ["projectId", "docType", "docId", "docNo"] });
+registerFinalAct(runType, runReleased);
 let forecast = null;
 /** The 13-week cash flow (ERP-183) gives the cash limit of a day here. */
 export const registerCashForecast = (read) => {
@@ -653,6 +658,12 @@ export function releaseRun(deps, a, id) {
       { state: "RELEASED", released_by: a.userId, released_on: day },
       s.find(runs, r.id),
     );
+    emit(deps, a, runReleased, {
+      projectId: r.project_id,
+      docType: runType,
+      docId: r.id,
+      docNo: r.number,
+    });
     return readRun(deps, a, r.id);
   });
 }
