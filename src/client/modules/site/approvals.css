@@ -53,16 +53,16 @@
   table-layout: fixed;
 }
 .apprTable thead th:nth-child(1) {
-  width: 17%;
+  width: 15%;
 }
 .apprTable thead th:nth-child(3) {
-  width: 19%;
+  width: 16%;
 }
 .apprTable thead th:nth-child(4) {
   width: 18%;
 }
 .apprTable thead th:nth-child(5) {
-  width: 17%;
+  width: 24%;
 }
 .apprTable :is(td, th) {
   vertical-align: top;
