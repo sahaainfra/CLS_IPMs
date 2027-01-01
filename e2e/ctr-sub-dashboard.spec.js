@@ -41,7 +41,7 @@ everySize(
     else await expect(main).toContainText("Budget comparison");
     if (!phone) {
       await expect(main).toContainText("Shortfall");
-      await expect(main).toContainText("Severity unrecorded · 1 · Beam B14");
+      await expect(main).toContainText("Major · 1 · NCR-0019 (");
       await main.getByText("Rating breakdown", { exact: true }).click();
       await expect(main).toContainText("progress · 72 × 40%");
       await expect(main).toContainText("quality · 85 × 25%");
