@@ -999,3 +999,5 @@ The prompts say vendor invoices of 22.06 and `ap.js` of part 23.03. Here: `fin/a
 | /finance/journals | ff.fin.p2320 | fin.journal.view; to enter a voucher fin.journal.create |
 
 The prompts say `gl.js`. Here: `fin/journals.js` writes every journal, and `fin/books/` reads them: `books.js` (day book, registers; `registerSalesPapers` for the tax invoices), `ledger.js` (`accountLines`, cash book, bank book), `trial.js`. `vouchers.js` keeps the manual voucher (`fin_vouchers`) and writes its journal with the last approval. `typeOfVoucher` and `controlAccounts` in `src/shared/finBooks.js` say what a voucher is and which accounts only a module writes.
+
+Payments: a module brings its own papers with `registerPayable` of `fin/paySources.js` (`account` is the account that the payment takes down). A line on a control account gets its party by a voucher with `placesLine` and `party` (`fin/books/party.js`), POST `/fin/vouchers`; GET `/fin/vouchers/parties/:line` gives the choice. The consultant's concessions: `/portal/qa/concessions/:id` of `qa/consultant.js`.

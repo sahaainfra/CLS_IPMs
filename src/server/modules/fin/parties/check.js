@@ -8,20 +8,40 @@ import { isEnabled } from "../../core/flags.js";
 import { check } from "../../eng/validators.js";
 import { date } from "../../hr/validators.js";
 import { atomic, store, today } from "../../updates/store.js";
+import { can } from "../../../platform/authz/index.js";
+import { vouchersCreate } from "../../../../shared/finBooks.js";
 import { registerSubledger } from "../health.js";
 import { optionValue } from "../options.js";
+import { placedType } from "../books/party.js";
 import { lines, nightScope, partiesOf, partyScope, sums } from "./ledgers.js";
 // Every control account against its parties: the balance of the account, the sum
 // of the parties, and the lines that stand in no party ledger.
 const table = "fin_subledger_checks",
   most = 50;
 const add = (rows) => rows.reduce((n, r) => n + r.net, 0);
+// The vouchers that give a line its party: what is done up to a day is no longer
+// shown, and one that waits stands at its line.
+function placing(s, to) {
+  const done = new Set(),
+    waits = new Map();
+  for (const v of s.all(
+    "SELECT id,number,state,voucher_on,places_line_id line,journal_id FROM fin_vouchers WHERE company_id=? AND places_line_id IS NOT NULL AND state NOT IN ('REJECTED','WITHDRAWN') AND deleted_at IS NULL",
+    s.c,
+  ))
+    if (v.state !== "APPROVED")
+      waits.set(v.line, { id: v.id, number: v.number });
+    else if (v.voucher_on <= to) done.add(v.line).add(v.journal_id);
+  return { done, waits };
+}
 /** One ledger on a day. A sum with a salary in it is hidden from a person who may
  * not see salaries. A difference shows when its own lines hold no salary. */
 export function checkLedger(g, type, to, { detail = true } = {}) {
   const ledger = partyLedgers[type],
     known = partiesOf(g.s, type),
     codes = Object.keys(ledger.accounts),
+    { done, waits } = detail
+      ? placing(g.s, to)
+      : { done: new Set(), waits: new Map() },
     rows = sums(g, ledger, codes, { to }),
     accounts = g.s
       .all(
@@ -48,6 +68,7 @@ export function checkLedger(g, type, to, { detail = true } = {}) {
             detail && difference
               ? [...new Set(stray.map((r) => r.party))]
                   .flatMap((party) => lines(g, ledger, [code], { to }, party))
+                  .filter((l) => !done.has(l.id) && !done.has(l.journalId))
                   .slice(0, most)
                   .map((l) => ({
                     id: l.id,
@@ -59,6 +80,12 @@ export function checkLedger(g, type, to, { detail = true } = {}) {
                     netPaise: l.free ? l.debit - l.credit : null,
                     party: l.party ? (l.partner ?? l.party) : null,
                     reason: l.party ? "WRONG_PARTY" : "NO_PARTY",
+                    voucher: waits.get(l.id) ?? null,
+                    canPlace:
+                      l.free &&
+                      !waits.has(l.id) &&
+                      !!placedType(code) &&
+                      can(g.a, vouchersCreate, { projectId: l.project }),
                   }))
               : [],
         };

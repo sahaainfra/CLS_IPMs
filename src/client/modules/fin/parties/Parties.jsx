@@ -15,6 +15,7 @@ import {
   partyTo,
   strayReasons,
 } from "../../../../shared/finParties";
+import { vouchersPath } from "../../../../shared/finBooks";
 import { cash } from "../../../../shared/rupees";
 import { msmeCategories } from "../../../../shared/partners";
 import { say } from "../../../../shared/words/say";
@@ -23,6 +24,7 @@ import { useServerData } from "../../../platform/shell/useNavigation";
 import { ApiState } from "../../../platform/workdesk/ApiState";
 import { DeskSection, DeskTabs } from "../../../platform/workdesk/DeskParts";
 import { PageHeader } from "../../../platform/workdesk/PageHeader";
+import { useSend } from "../../proc/parts";
 import { fullDate } from "../words";
 import { known, sided, State, partyText } from "./parts";
 import "../accountSettings.css";
@@ -209,7 +211,17 @@ export default function Parties({ actor, go, route, scope, hasPath }) {
       </section>
       {opened && (
         <Overlay title={t(opened.label)} close={() => open(null)} t={t}>
-          <Accounts l={opened} {...{ lang, t }} />
+          <Accounts
+            l={opened}
+            day={check.day}
+            voucher={
+              hasPath(vouchersPath)
+                ? (v, project) =>
+                    go(vouchersPath, "All", v.id, project ?? scope)
+                : null
+            }
+            {...{ lang, t }}
+          />
         </Overlay>
       )}
     </div>
@@ -322,7 +334,8 @@ export const Words = ({ r, lang, t }) => (
   </>
 );
 // The control accounts of one ledger, and the lines that no party has.
-function Accounts({ l, lang, t }) {
+function Accounts({ l, day, voucher, lang, t }) {
+  const [placing, place] = useState("");
   return (
     <div className="accAbout">
       <ul className="accLevels">
@@ -368,6 +381,34 @@ function Accounts({ l, lang, t }) {
                       {t(strayReasons[s.reason])}
                       {s.party && ": " + s.party}
                     </small>
+                    {voucher && s.voucher && (
+                      <button
+                        type="button"
+                        className="partyLink"
+                        onClick={() => voucher(s.voucher, s.project)}
+                      >
+                        {t("Voucher")} {s.voucher.number}
+                        <ChevronRight size={14} aria-hidden="true" />
+                      </button>
+                    )}
+                    {voucher && s.canPlace && placing !== s.id && (
+                      <button
+                        type="button"
+                        className="partyLink"
+                        onClick={() => place(s.id)}
+                      >
+                        {t("Give it its party")}
+                        <ChevronRight size={14} aria-hidden="true" />
+                      </button>
+                    )}
+                    {placing === s.id && (
+                      <Place
+                        line={s.id}
+                        close={() => place("")}
+                        done={(v) => voucher(v, s.project)}
+                        {...{ day, t }}
+                      />
+                    )}
                   </span>
                   <span className="postMoney">{sided(s.netPaise, t)}</span>
                 </li>
@@ -382,5 +423,70 @@ function Accounts({ l, lang, t }) {
         </>
       )}
     </div>
+  );
+}
+// The voucher that gives a line its party. It is a draft: its paper and its
+// approval come on the page of the voucher.
+function Place({ line, day, close, done, t }) {
+  const { busy, send, error: wrong } = useSend("fin/vouchers", t),
+    { data: d, error } = useServerData(true, "fin/vouchers/parties/" + line);
+  if (!d)
+    return error ? (
+      <ApiState error={error} t={t} />
+    ) : (
+      <small role="status">{t("Loading")}</small>
+    );
+  return (
+    <form
+      className="accForm"
+      onSubmit={(e) => {
+        e.preventDefault();
+        const f = new FormData(e.currentTarget);
+        send(
+          "",
+          "POST",
+          {
+            placesLine: line,
+            party: f.get("party"),
+            narration: f.get("narration"),
+            day,
+          },
+          done,
+        );
+      }}
+    >
+      <label>
+        {t("Party")}
+        <select name="party" defaultValue="" required>
+          <option value="" disabled>
+            {t("Choose")}
+          </option>
+          {d.parties.map((p) => (
+            <option key={p.code} value={p.code}>
+              {p.name} · {p.code}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label>
+        {t("Narration")}
+        <textarea
+          name="narration"
+          rows={2}
+          required
+          minLength={20}
+          maxLength={500}
+        />
+      </label>
+      {wrong}
+      <div className="accActs">
+        <button type="button" onClick={close}>
+          {t("Close")}
+        </button>
+        <button className="primary" disabled={busy}>
+          {t("Save draft")}
+        </button>
+      </div>
+    </form>
   );
 }

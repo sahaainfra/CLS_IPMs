@@ -111,6 +111,13 @@ everySize(
       "Posted without a party",
     );
     await review("control", false);
+    // It goes to its party by a voucher with the approval of Accounts.
+    await dialog.getByRole("button", { name: "Give it its party" }).click();
+    await expect(
+      dialog.getByLabel("Party").locator('option[value="E1003"]'),
+    ).toHaveCount(1);
+    await expect(dialog.getByLabel("Narration")).toBeVisible();
+    await review("place", false);
     await page.keyboard.press("Escape");
     await root.getByRole("searchbox").fill("bhav");
     await expect(root.locator("[data-party]")).toHaveCount(1);

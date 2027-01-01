@@ -31,6 +31,9 @@ import "./portal.css";
 const path = "/portal/qa/rfis",
   root = path.slice(1);
 const asked = () => /^#\/portal\/qa\/rfis\?id=([\w-]+)$/.exec(location.hash)?.[1] ?? "";
+// A concession has its own address, so that a link to a request stays as it was.
+const askedConcession = () =>
+  /^#\/portal\/qa\/rfis\?concession=([\w-]+)$/.exec(location.hash)?.[1] ?? "";
 const tone = (r) =>
   ({ SIGNED: "APPROVED", WITNESSED: "REJECTED" })[r.consultantState] ?? r.state;
 function Rows({ rows, heading, icon, open, empty, t }) {
@@ -69,7 +72,90 @@ function Rows({ rows, heading, icon, open, empty, t }) {
     </section>
   );
 }
-function List({ open, t }) {
+// Work of a structural element that stays as it is: the client signs for it.
+function Concessions({ rows, open, t }) {
+  return (
+    <section className="siteCard" data-list="Concessions">
+      <DeskSection title={t("Work that may stay as it is")} icon={Signature} count={rows.filter((r) => r.toSign).length}>
+        <ul className="siteRows">
+          {rows.map((r) => (
+            <li key={r.id}>
+              <button type="button" className="workRow sitePick deskRow" data-concession={r.reference} onClick={() => open(r.id)}>
+                <span>
+                  <small>{[r.reference, r.location].join(" · ")}</small>
+                  <b>{r.title}</b>
+                  {r.signedAt && <small>{[moment(r.signedAt), r.signedBy].filter(Boolean).join(" · ")}</small>}
+                </span>
+                <StateWord state={r.toSign ? "" : "APPROVED"} word={r.toSign ? "Waiting for your signature" : "Signed"} t={t} />
+              </button>
+            </li>
+          ))}
+        </ul>
+      </DeskSection>
+    </section>
+  );
+}
+function Concession({ id, phone, t }) {
+  const [signed, show] = useState(null),
+    [busy, lock] = useState(false),
+    [failed, fail] = useState(""),
+    { data, error } = useServerData(true, "portal/qa/concessions/" + id, "", undefined, "", true),
+    { look, large } = useLargePhoto(t),
+    d = signed ?? data;
+  if (!d) return error ? <ApiState error={error} t={t} /> : <p role="status">{t("Loading")}</p>;
+  async function sign() {
+    lock(true);
+    fail("");
+    try {
+      show(await api("portal/qa/concessions/" + id + "/sign", { method: "POST", body: { version: d.version } }));
+    } catch (x) {
+      fail(x.message);
+    }
+    lock(false);
+  }
+  const photos = Object.fromEntries(Object.entries(d.photos).map(([key, x]) => [key, { ...x, by: t("Photo") }])),
+    button = d.toSign && (
+      <button type="button" className="primary" data-sign disabled={busy} onClick={sign}>
+        {!phone && <Signature size={16} aria-hidden="true" />}
+        {t("Sign")}
+      </button>
+    );
+  return (
+    <>
+      <div className="siteScroll siteList" data-conceded={d.reference}>
+        <section className="siteCard">
+          <DeskSection title={t("Work that may stay as it is")} icon={HardHat} summary={fullDate(d.foundOn)}>
+            <div className="siteHead">
+              <h3>{d.title}</h3>
+              <StateWord state={d.toSign ? "" : "APPROVED"} word={d.toSign ? "Waiting for your signature" : "Signed"} t={t} />
+            </div>
+            <Facts
+              rows={[
+                [t("Project"), d.project],
+                [t("Place"), d.location],
+                [t("Reason of the concession"), d.reason],
+                [t("Name"), d.toSign ? d.me.name : d.signedBy],
+                [t("Time"), d.signedAt && moment(d.signedAt) + " IST"],
+              ]}
+            />
+            {d.toSign && <p className="siteNote">{t("With your signature the work stays as it is, for the reason above")}</p>}
+            {failed && <p role="alert">{t(failed)}</p>}
+            {!phone && button && <div className="siteButtons portalSign">{button}</div>}
+          </DeskSection>
+        </section>
+        <section className="siteCard">
+          <DeskSection title={t("Photos")} icon={Image} count={d.photoIds.length}>
+            <Photos ids={d.photoIds} photos={photos} look={look} t={t} />
+            {!d.photoIds.length && <p className="siteNote">{t("No photo")}</p>}
+          </DeskSection>
+        </section>
+      </div>
+      {phone && button && <PhoneActionBar t={t}>{button}</PhoneActionBar>}
+      {large}
+    </>
+  );
+}
+function List({ open, openConcession, t }) {
   const [page, turn] = useState(1),
     { data, error } = useServerData(true, root, "", { page }, "", true);
   if (!data)
@@ -87,6 +173,9 @@ function List({ open, t }) {
   return (
     <>
       <Rows heading="Waiting for your signature" icon={Signature} rows={waiting} empty="Nothing waits for your signature" {...{ open, t }} />
+      {data.concessions.length > 0 && (
+        <Concessions rows={data.concessions} open={openConcession} t={t} />
+      )}
       {invited.length > 0 && (
         <Rows heading="You are invited" icon={HardHat} rows={invited} empty="" {...{ open, t }} />
       )}
@@ -344,17 +433,24 @@ export default function ConsultantPortal({ actor, signOut }) {
   const t = qaText(actor.language),
     phone = usePhone(),
     [id, pick] = useState(asked),
+    [conceded, concede] = useState(askedConcession),
     [signed, show] = useState(null),
     { data, error } = useServerData(!!id, root + "/" + id, "", undefined, String(signed?.version ?? 0), true),
     d = signed?.id === id && signed.version > (data?.version ?? 0) ? signed : data,
-    open = (next) => {
-      history.pushState(null, "", "#" + path + (next ? "?id=" + next : ""));
-      pick(next);
+    go = (next, name = "id") => {
+      history.pushState(null, "", "#" + path + (next ? "?" + name + "=" + next : ""));
+      pick(asked());
+      concede(askedConcession());
       scrollTo(0, 0);
-    };
+    },
+    open = (next) => go(next),
+    openConcession = (next) => go(next, "concession");
   useEffect(() => {
     if (!location.hash.startsWith("#" + path)) history.replaceState(null, "", "#" + path);
-    const back = () => pick(asked());
+    const back = () => {
+      pick(asked());
+      concede(askedConcession());
+    };
     window.addEventListener("popstate", back);
     return () => window.removeEventListener("popstate", back);
   }, []);
@@ -371,14 +467,16 @@ export default function ConsultantPortal({ actor, signOut }) {
         </header>
         <div className="sitePage portalPage">
           <PageHeader
-            title={id ? (d?.reference ?? t("RFI")) : t("Inspections to witness")}
+            title={id ? (d?.reference ?? t("RFI")) : conceded ? t("Concession") : t("Inspections to witness")}
             parent={t("Quality")}
             glyph={<Signature />}
             t={t}
-            back={id ? () => open("") : null}
+            back={id || conceded ? () => open("") : null}
           />
-          {!id ? (
-            <List {...{ open, t }} />
+          {conceded ? (
+            <Concession key={conceded} id={conceded} {...{ phone, t }} />
+          ) : !id ? (
+            <List {...{ open, openConcession, t }} />
           ) : d ? (
             <One key={d.id + d.version} {...{ d, phone, show, t }} />
           ) : error ? (

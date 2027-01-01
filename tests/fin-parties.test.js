@@ -40,6 +40,17 @@ import {
 } from "../src/server/modules/fin/parties/statement.js";
 import { rulesHealth } from "../src/server/modules/fin/health.js";
 import { partyLedgers } from "../src/shared/finParties.js";
+import {
+  changeVoucher,
+  createVoucher,
+  dropVoucher,
+  readVoucher,
+  submitVoucher,
+  voucherParties,
+} from "../src/server/modules/fin/books/vouchers.js";
+import { withFinance } from "../src/server/modules/fin/index.js";
+import { workflow } from "../src/server/platform/workflow/service.js";
+import { voucherType } from "../src/shared/finBooks.js";
 const refuses = (work, status) => refused(work, status, /./);
 const lakshmi = "lakshmi.v",
   naveen = "naveen.k",
@@ -139,6 +150,125 @@ test("a line without a party is a difference, and a voucher with the name puts i
     );
     reverseJournal(books(), id, { reason: "Entered twice" });
     assert.equal(part("employees", "160003").differencePaise, 240000);
+  }));
+test("a voucher gives a line its party: same account, its own approval, once", () =>
+  inside(() => {
+    const full = withFinance(now),
+      stray = () => part("employees", "160003").stray,
+      [line] = stray(),
+      key = () => "place-" + ++n,
+      give = (party, who = naveen, id = line.id, more = {}) =>
+        createVoucher(
+          now,
+          actor(who),
+          {
+            placesLine: id,
+            party,
+            day: "2026-12-18",
+            narration: "The staff advance of April belongs to Kiran J",
+            ...more,
+          },
+          key(),
+        ),
+      pass = (who, id) => {
+        const f = workflow(full),
+          { taskId } = f.protocol(actor(who), {
+            docType: voucherType,
+            docId: id,
+          });
+        f.transition(
+          actor(who),
+          taskId,
+          "act",
+          { action: "approve", comment: "Checked" },
+          key(),
+        );
+      };
+    assert.deepEqual([line.canPlace, line.voucher], [true, null]);
+    const choice = voucherParties(now, actor(naveen), line.id);
+    assert.deepEqual([choice.type, choice.netPaise], ["employees", 240000]);
+    assert.ok(choice.parties.some((p) => p.code === "E1003"));
+    refused(() => give("NOBODY"), 422, /party of the line/);
+    refused(() => give("E1003", naveen, "no-such-line"), 404, /Line not found/);
+    refused(
+      () => give("E1003", naveen, line.id, { narration: "Kiran" }),
+      422,
+      /20 letters/,
+    );
+    refused(
+      () => give("E1003", naveen, line.id, { day: "2026-12-19" }),
+      422,
+      /up to today/,
+    );
+    // A project manager makes no voucher.
+    refuses(() => give("E1003", "ramesh.p"), 403);
+    // A line that has its party, and an account of no party, are refused.
+    const other = voucher([
+        ["160002", 100, bhavani],
+        ["130001", -100],
+      ]).id,
+      [good, stock] = all(
+        "SELECT id FROM fin_journal_lines WHERE journal_id=? ORDER BY line_no",
+        other,
+      ).map((l) => l.id);
+    refused(() => give("BHC", naveen, good), 409, /stands with its party/);
+    refused(() => give("BHC", naveen, stock), 422, /names no party/);
+    // A draft stands at the line, and a second one is refused. A dropped one frees it.
+    const first = give("E1003");
+    assert.equal(stray()[0].voucher.number, first.number);
+    assert.equal(stray()[0].canPlace, false);
+    refused(() => give("E1003"), 409, /voucher for this line already/);
+    refused(
+      () =>
+        changeVoucher(now, actor(naveen), first.id, { version: first.version }),
+      409,
+      /make a new one/,
+    );
+    dropVoucher(now, actor(naveen), first.id);
+    const v = give("E1003");
+    assert.deepEqual(
+      [v.reason, v.corrects.number, v.party.code, v.can.edit, v.can.submit],
+      ["CORRECTION", line.journal.number, "E1003", false, true],
+    );
+    assert.deepEqual(
+      v.lines.map((l) => [l.account, l.debitPaise, l.creditPaise]),
+      [
+        ["160003", 0, 240000],
+        ["160003", 240000, 0],
+      ],
+    );
+    submitVoucher(full, actor(naveen), v.id, key());
+    refuses(() => pass(naveen, v.id), 403);
+    pass(lakshmi, v.id);
+    // Nothing is in the books before the last approval.
+    assert.equal(part("employees", "160003").differencePaise, 240000);
+    pass("suresh.b", v.id);
+    assert.equal(readVoucher(now, actor(naveen), v.id).state, "APPROVED");
+    const after = part("employees", "160003");
+    assert.deepEqual(
+      [after.state, after.ledgerPaise, after.partiesPaise, after.stray],
+      ["EQUAL", 240000, 240000, []],
+    );
+    assert.equal(
+      list("employees").rows.find((r) => r.id === "E1003").advancePaise,
+      240000,
+    );
+    refused(() => give("E1003"), 409, /voucher for this line already/);
+    // The line that took it back is no line to place.
+    const back = row(
+      "SELECT l.id FROM fin_journal_lines l JOIN fin_vouchers v ON v.journal_id=l.journal_id WHERE v.id=? AND l.employee_code IS NULL",
+      v.id,
+    ).id;
+    refused(() => give("E1003", naveen, back), 409, /taken back already/);
+    // Another line that is still without its party is the only one shown.
+    voucher([
+      ["160003", 7000],
+      ["150002", -7000, { reference: "150002" }],
+    ]);
+    assert.deepEqual(
+      stray().map((l) => l.netPaise),
+      [7000],
+    );
   }));
 test("a party on the account of another kind is a difference with its name", () =>
   inside(() => {

@@ -26,9 +26,11 @@ import { optionValue } from "../options.js";
 import { valuesOn } from "../revisions.js";
 import { salaryFree } from "../salary.js";
 import { bookScope, seen } from "./access.js";
+import { partiesOf } from "../parties/ledgers.js";
+import { placeChoices, placedType, placement } from "./party.js";
 // The manual voucher: the few entries that no module makes. It needs a reason of
 // the list, a narration that reads well and, from an amount on, its paper. It
-// never touches a control account. The Accounts Manager approves it, the CFO
+// never touches a control account, except to give a line there its party. The Accounts Manager approves it, the CFO
 // from the own limit, and only then it is a journal.
 const table = "fin_vouchers",
   linesTable = "fin_voucher_lines",
@@ -144,9 +146,21 @@ function readLine(g, project, on, l, i) {
 }
 /** The whole voucher, checked. The same check runs when it is sent and again
  * when the last approver agrees, because masters and periods can change. */
-function read(g, b) {
+function read(g, b, voucherId = "") {
   const { s, deps } = g,
-    wanted = text(b?.projectId),
+    placed = b?.placesLine
+      ? placement(g, { placesLine: b.placesLine, party: b.party, voucherId })
+      : null;
+  // The line says the project and what is corrected.
+  if (placed)
+    b = {
+      ...b,
+      projectId: placed.line.project_id,
+      reason: "CORRECTION",
+      corrects: placed.line.journal_id,
+      reverseOn: null,
+    };
+  const wanted = text(b?.projectId),
     project = wanted ? g.projects.find((p) => p.code === wanted) : null,
     now = today(deps);
   check(wanted ? project : g.company, 403, "Project access denied");
@@ -192,6 +206,38 @@ function read(g, b) {
     422,
     "An accrual or a provision is taken back on a later day",
   );
+  const head = {
+    project_id: project?.code ?? null,
+    voucher_on: b.day,
+    reason: b.reason,
+    reason_words: words,
+    corrects_id: wrong?.id ?? null,
+    narration,
+    reverse_on: back,
+    places_line_id: placed?.line.id ?? null,
+    party_code: placed?.party.code ?? null,
+  };
+  if (placed) {
+    check(
+      demands(s, placed.line.account, b.day).active,
+      422,
+      placed.line.account + " is not open on this day",
+    );
+    return {
+      head: { ...head, total_paise: placed.amount },
+      placed,
+      lines: placed.lines.map((l) => ({
+        project_id: l.project,
+        account_id: l.accountId,
+        debit_paise: l.debitPaise ?? 0,
+        credit_paise: l.creditPaise ?? 0,
+        wbs_code: l.wbs,
+        cost_code: l.costCode,
+        cost_centre: l.costCentre,
+        department: l.department,
+      })),
+    };
+  }
   check(
     Array.isArray(b.lines) && b.lines.length >= 2 && b.lines.length <= 50,
     422,
@@ -206,16 +252,8 @@ function read(g, b) {
     "Debit and credit of a journal are equal",
   );
   return {
-    head: {
-      project_id: project?.code ?? null,
-      voucher_on: b.day,
-      reason: b.reason,
-      reason_words: words,
-      corrects_id: wrong?.id ?? null,
-      narration,
-      total_paise: total,
-      reverse_on: back,
-    },
+    head: { ...head, total_paise: total },
+    placed,
     lines,
   };
 }
@@ -243,6 +281,8 @@ const bodyOf = (s, v) => ({
   corrects: v.corrects_id,
   narration: v.narration,
   reverseOn: v.reverse_on,
+  placesLine: v.places_line_id,
+  party: v.party_code,
   lines: linesOf(s, v.id).map((l) => ({
     account: l.account,
     debitPaise: l.debit_paise,
@@ -298,9 +338,11 @@ function mine(deps, a, id) {
 export function changeVoucher(deps, a, id, b) {
   const { g, s, v } = mine(deps, a, id);
   check(b?.version === v.version, 409, "Record changed");
+  check(!v.places_line_id, 409, "Drop this voucher and make a new one");
   return atomic(deps.db, () => {
     const { head, lines } = read(g, {
       ...b,
+      placesLine: null,
       // A voucher that the approvers know stays with its project.
       ...(v.state === "RETURNED" && { projectId: v.project_id }),
     });
@@ -345,7 +387,7 @@ export function submitVoucher(deps, a, id, key) {
   const { g, s, v } = mine(deps, a, id);
   needsPaper(s, v);
   return atomic(deps.db, () => {
-    read(g, bodyOf(s, v));
+    read(g, bodyOf(s, v), v.id);
     const row = instanceOf(s, v);
     s.save(table, { state: "SUBMITTED" }, v);
     if (row) workflow(deps).transition(a, row.id, "resubmit", {}, key);
@@ -385,6 +427,10 @@ function brief(s, v) {
     },
   };
 }
+const placedName = (s, v) => {
+  const type = placedType(linesOf(s, v.id)[0].account);
+  return partiesOf(s, type).get(v.party_code)?.name ?? v.party_code;
+};
 export function readVoucher(deps, a, id) {
   const { s, v } = voucherOf(deps, a, id),
     own = v.created_by === a.userId && can(a, vouchersCreate, placeOf(v)),
@@ -408,6 +454,11 @@ export function readVoucher(deps, a, id) {
       ? { id: back.id, number: back.number, day: back.posting_date }
       : null,
     files: filesOf(s, v.id),
+    // A line that gets its party: the account stays as it is.
+    party: v.places_line_id && {
+      code: v.party_code,
+      name: placedName(s, v),
+    },
     needsPaper: v.total_paise > from,
     paperFromPaise: from,
     sent: !!instanceOf(s, v),
@@ -423,10 +474,10 @@ export function readVoucher(deps, a, id) {
       department: l.department,
     })),
     can: {
-      edit: own && open.includes(v.state),
+      edit: own && open.includes(v.state) && !v.places_line_id,
       submit: own && open.includes(v.state),
       drop: own && v.state === "DRAFT",
-      copy: can(a, vouchersCreate, placeOf(v)),
+      copy: !v.places_line_id && can(a, vouchersCreate, placeOf(v)),
     },
   };
 }
@@ -507,6 +558,9 @@ export function voucherChoices(deps, a, q = {}) {
       })),
   };
 }
+/** A line of a control account, and the parties that it can go to. */
+export const voucherParties = (deps, a, id) =>
+  placeChoices(bookScope(deps, a, null, vouchersCreate), id);
 /** The lines of a voucher the other way round, for its correction. */
 export function wrongVoucher(deps, a, q = {}) {
   const g = bookScope(deps, a, null, vouchersCreate),
@@ -558,7 +612,7 @@ function post(deps, s, v) {
       company: true,
       projects: projectRows(deps.db, s.c, () => true),
     },
-    { lines } = read(g, bodyOf(s, v));
+    { lines, placed } = read(g, bodyOf(s, v), v.id);
   return writeJournal(s, {
     projectId: v.project_id,
     voucherType: "JV",
@@ -570,16 +624,18 @@ function post(deps, s, v) {
     sourceNo: v.number,
     sourceKey: voucherType + ":" + v.id,
     narration: v.narration,
-    lines: lines.map((l) => ({
-      accountId: l.account_id,
-      debitPaise: l.debit_paise,
-      creditPaise: l.credit_paise,
-      project: l.project_id,
-      wbs: l.wbs_code,
-      costCode: l.cost_code,
-      costCentre: l.cost_centre,
-      department: l.department,
-    })),
+    lines:
+      placed?.lines ??
+      lines.map((l) => ({
+        accountId: l.account_id,
+        debitPaise: l.debit_paise,
+        creditPaise: l.credit_paise,
+        project: l.project_id,
+        wbs: l.wbs_code,
+        costCode: l.cost_code,
+        costCentre: l.cost_centre,
+        department: l.department,
+      })),
   });
 }
 const link = (v) =>
@@ -629,6 +685,7 @@ export const voucherResolvers = (deps) => ({
           manualReasons[v.reason],
           v.voucher_on,
           v.narration,
+          ...(v.places_line_id ? [v.party_code + " " + placedName(s, v)] : []),
           ...linesOf(s, v.id).map((l) =>
             [l.account, l.account_name, l.debit_paise, l.credit_paise].join(
               " ",

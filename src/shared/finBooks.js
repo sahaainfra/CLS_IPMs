@@ -1,3 +1,4 @@
+import { partyLedgers } from "./finParties.js";
 // The books of Accounts, the ledger and the manual vouchers: the words and the
 // lists, once for the server and the browser.
 export const booksPath = "/finance/books";
@@ -59,36 +60,29 @@ export const typeOfVoucher = (j) =>
     ? j.voucher_type
     : (paperTypes[j.source_type] ?? (j.module === "pay" ? "PAY" : "JV"));
 // A control account holds the total of a register that a module keeps. Only the
-// module writes there, so the register and the account stay equal.
+// module writes there, so the register and the account stay equal. The accounts
+// of the parties are those of the party ledgers. The cost of a machine is no
+// register: a voucher may correct it.
+const keeperOf = {
+  clients: "Client billing",
+  suppliers: "Supplier bills",
+  subcontractors: "Subcontracts",
+  employees: "Payroll",
+  banks: "Payments and receipts",
+};
 /** @type {Record<string,string>} */
 export const controlAccounts = {
+  ...Object.fromEntries(
+    Object.entries(keeperOf).flatMap(([type, keeper]) =>
+      Object.keys(partyLedgers[type].accounts).map((code) => [code, keeper]),
+    ),
+  ),
   130001: "Stores",
   130002: "Stores",
   130004: "Stores",
   130005: "Stores",
-  140001: "Client billing",
-  140002: "Client billing",
-  140004: "Client billing",
-  140005: "Client billing",
-  240001: "Client billing",
-  240014: "Client billing",
   150001: "Payments and receipts",
-  150002: "Payments and receipts",
   150004: "Payments and receipts",
-  220001: "Payments and receipts",
-  160001: "Supplier bills",
-  230001: "Supplier bills",
-  230002: "Supplier bills",
-  230004: "Supplier bills",
-  230006: "Supplier bills",
-  160002: "Subcontracts",
-  230003: "Subcontracts",
-  230005: "Subcontracts",
-  230007: "Subcontracts",
-  230008: "Subcontracts",
-  160003: "Payroll",
-  240002: "Payroll",
-  240003: "Payroll",
   240004: "Payroll",
   240005: "Payroll",
   240006: "Payroll",

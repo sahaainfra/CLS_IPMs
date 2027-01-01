@@ -79,5 +79,13 @@
   "Certified bill": {"en": "Certified bill", "te": "సర్టిఫై అయిన బిల్లు", "hi": "प्रमाणित बिल", "state": "new"},
   "Sent to the client": {"en": "Sent to the client", "te": "క్లయింట్‌కు పంపారు", "hi": "क्लाइंट को भेजा", "state": "new"},
   "Differs|balance": {"en": "Differs", "te": "తేడా ఉంది", "hi": "फ़र्क है", "state": "new"},
-  "Not checked yet|books": {"en": "Not checked yet", "te": "ఇంకా చెక్ చేయలేదు", "hi": "अभी जांचा नहीं", "state": "new"}
+  "Not checked yet|books": {"en": "Not checked yet", "te": "ఇంకా చెక్ చేయలేదు", "hi": "अभी जांचा नहीं", "state": "new"},
+  "Give it its party": {"en": "Give it its party", "te": "సరైన పార్టీకి పెట్టండి", "hi": "सही पार्टी में डालें", "state": "new"},
+  "Party of the line": {"en": "Party of the line", "te": "ఈ లైన్ పార్టీ", "hi": "इस लाइन की पार्टी", "state": "new"},
+  "Choose the party of the line": {"en": "Choose the party of the line", "te": "ఈ లైన్‌కు పార్టీని ఎంచుకోండి", "hi": "इस लाइन की पार्टी चुनें", "state": "new"},
+  "There is a voucher for this line already": {"en": "There is a voucher for this line already", "te": "ఈ లైన్‌కు వోచర్ ఇప్పటికే ఉంది", "hi": "इस लाइन का वाउचर पहले से है", "state": "new"},
+  "This line stands with its party already": {"en": "This line stands with its party already", "te": "ఈ లైన్ సరైన పార్టీతోనే ఉంది", "hi": "यह लाइन सही पार्टी में ही है", "state": "new"},
+  "This line is taken back already": {"en": "This line is taken back already", "te": "ఈ లైన్ ఇప్పటికే రివర్స్ అయింది", "hi": "यह लाइन पहले ही वापस ली जा चुकी है", "state": "new"},
+  "A line of this account names no party": {"en": "A line of this account names no party", "te": "ఈ ఖాతా లైన్లకు పార్టీ ఉండదు", "hi": "इस खाते की लाइन में पार्टी नहीं होती", "state": "new"},
+  "Drop this voucher and make a new one": {"en": "Drop this voucher and make a new one", "te": "ఈ వోచర్ తీసేసి కొత్తది చేయండి", "hi": "यह वाउचर हटाकर नया बनाएं", "state": "new"}
 }
