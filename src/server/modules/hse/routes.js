@@ -1,10 +1,12 @@
 // Method, path, right, answer and the status of a new record. Every part keeps
 // its own list at the end of its file.
+import { routes as checklists } from "./checklistSettings.js";
 import { routes as checks } from "./checks.js";
 import { routes as client } from "./client.js";
 import { routes as gateScans } from "./gate.js";
 import { routes as incidents } from "./incidents.js";
 import { routes as induction } from "./induction.js";
+import { routes as inspections } from "./inspections.js";
 import { routes as labour } from "./labourDocuments.js";
 import { routes as settings } from "./options.js";
 import { routes as gate } from "./permitGate.js";
@@ -30,6 +32,8 @@ export const hseRoutes = [
   ...permits,
   ...gate,
   ...checks,
+  ...checklists,
+  ...inspections,
   ...violations,
   ...incidents,
   ...client,

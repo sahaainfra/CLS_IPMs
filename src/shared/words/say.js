@@ -50,6 +50,7 @@ import qaPortal from "./text/qaPortal.json" with { type: "json" };
 import hse from "./text/hse.json" with { type: "json" };
 import hseWorkers from "./text/hseWorkers.json" with { type: "json" };
 import hsePpe from "./text/hsePpe.json" with { type: "json" };
+import hseChecks from "./text/hseChecks.json" with { type: "json" };
 import finAccounts from "./text/finAccounts.json" with { type: "json" };
 import finCentres from "./text/finCentres.json" with { type: "json" };
 import finBooks from "./text/finBooks.json" with { type: "json" };
@@ -141,6 +142,7 @@ export const texts = new Map(
     ...hse,
     ...hseWorkers,
     ...hsePpe,
+    ...hseChecks,
   })),
 );
 const glossary = new Map(terms.map((term) => [term.id, term]));

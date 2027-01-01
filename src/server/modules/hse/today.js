@@ -29,15 +29,19 @@ import {
   workersPath,
 } from "../../../shared/hseWorkers.js";
 import { dueDays, ppeIssueRight, ppeRegisterPath } from "../../../shared/hsePpe.js";
+import { equipmentPath, inspectionsPath } from "../../../shared/hseChecks.js";
 import { hsePageBuilt } from "../../../shared/hsePages.js";
 import { say } from "../../../shared/words/say.js";
 import { can } from "../../platform/authz/index.js";
 import { isEnabled } from "../core/flags.js";
+import { role } from "../ctr/financeLedger.js";
 import { registerAgenticSource } from "../ui/agentic.js";
 import { registerMyDaySection } from "../ui/myDaySections.js";
 import { instant, offset, store, today } from "../updates/store.js";
-import { scaffoldView } from "./checks.js";
+import { liftingRows } from "./checks.js";
+import { inspectionsDue } from "./inspections.js";
 import { labourAlerts } from "./labourDocuments.js";
+import { option } from "./options.js";
 import { heldWork } from "./permitGate.js";
 import { permitRow } from "./permits.js";
 import { dateWords, indiaDay } from "./service.js";
@@ -147,23 +151,9 @@ registerMyDaySection("hseInductions", (deps, actor, projectId, day) => {
     }
   );
 });
-// Scaffolds without a green tag, and equipment that is over or ends within 7 days.
+// The inspections that are due, and equipment that is over or ends within 7 days.
 export function checksDue(g, day) {
-  const scaffolds = g.s
-      .all(
-        "SELECT * FROM hse_scaffolds WHERE company_id=? AND project_id=? AND removed=0 AND (passed=0 OR green_until<=?) AND deleted_at IS NULL ORDER BY tag LIMIT 100",
-        g.s.c,
-        g.projectId,
-        day,
-      )
-      .map((x) => ({
-        id: x.id,
-        tag: x.tag,
-        location: x.location,
-        due: x.green_until ?? day,
-        why: scaffoldView(g, x).green ? "Inspect today" : "Red tag",
-      })),
-    equipment = g.s
+  const ending = g.s
       .all(
         "SELECT * FROM hse_equipment WHERE company_id=? AND project_id=? AND expires_on<=? AND deleted_at IS NULL ORDER BY expires_on,tag LIMIT 100",
         g.s.c,
@@ -172,12 +162,57 @@ export function checksDue(g, day) {
       )
       .map((x) => ({
         id: x.id,
-        tag: x.tag,
-        location: x.location,
+        name: x.tag + " · " + x.location,
         due: x.expires_on,
         why: x.expires_on < day ? "Its time is over" : "Its time ends soon",
-      }));
-  return [...scaffolds, ...equipment];
+        link: `${equipmentPath}?id=${x.id}&project=${g.projectId}`,
+      })),
+    // The papers of cranes that are over or end within 7 days, a machine a row.
+    lifting = option(g, "lifting_certificates")
+      ? liftingRows(g).flatMap((m) => {
+          const ends = m.papers.flatMap((p) => (p.validTo && p.validTo <= offset(day, 7) ? [p.validTo] : [])).sort();
+          return ends.length
+            ? [
+                {
+                  id: m.id,
+                  name: m.tag + " · " + m.name,
+                  detail: say(g.actor.language, "Papers of cranes"),
+                  due: ends[0],
+                  why: ends[0] < day ? "Its time is over" : "Its time ends soon",
+                  link: `${equipmentPath}?project=${g.projectId}`,
+                },
+              ]
+            : [];
+        })
+      : [],
+    over = new Set(ending.map((x) => x.id)),
+    due = inspectionsDue(g).filter((x) => x.now && !over.has(x.id)),
+    to = (x) => `${inspectionsPath}?project=${g.projectId}&q=${[x.code, x.id].filter(Boolean).map(encodeURIComponent).join("~")}`,
+    // The cranes of one day are one row.
+    machines = due.filter((x) => x.subject === "MACHINE");
+  return [
+    ...due
+      .filter((x) => x.subject !== "MACHINE")
+      .map((x) => ({
+        id: x.id ?? x.code,
+        name: x.tag ? x.tag + " · " + x.location : null,
+        title: x.title,
+        due: x.due,
+        why: x.red ? "Red tag" : x.late ? "Overdue" : "Inspect today",
+        link: to(x),
+      })),
+    ...[...Map.groupBy(machines, (x) => x.code).values()].map(([first, ...more]) => ({
+      id: first.code,
+      name: null,
+      title: first.title,
+      detail: [first, ...more].map((x) => x.tag).join(", "),
+      due: first.due,
+      why: first.late ? "Overdue" : "Inspect today",
+      link: `${inspectionsPath}?project=${g.projectId}`,
+    })),
+    ...ending,
+    ...lifting,
+  ];
 }
 registerMyDaySection("hseChecks", (deps, actor, projectId, day) => {
   if (!on(deps, actor, projectId, checkView, checkFlag)) return null;
@@ -188,10 +223,10 @@ registerMyDaySection("hseChecks", (deps, actor, projectId, day) => {
       permission: checkView,
       rows: rows.map((x) => ({
         id: x.id,
-        title: x.tag + " · " + x.location,
+        title: x.name ?? say(actor.language, x.title),
         project: projectId,
-        detail: say(actor.language, x.why),
-        link: link("/hse/observations", x.id, projectId),
+        detail: words([say(actor.language, x.why), x.detail]),
+        link: x.link,
       })),
     }
   );
@@ -265,10 +300,12 @@ export function workRows(deps, actor, projectId) {
       });
   if (has(observationCreate, checkFlag) || has(observationClose, checkFlag)) {
     const verifies = has(observationClose, checkFlag),
-      now = instant(deps);
+      now = instant(deps),
+      // A day past its time the Construction Manager has it too.
+      escalated = role(g, "CM") ? new Date(Date.parse(now) - 86400000).toISOString() : "";
     for (const o of g.s.all(
       `SELECT * FROM hse_observations WHERE company_id=? AND project_id=? AND deleted_at IS NULL AND kind IS NOT NULL
-         AND ((? AND state='ACTION_DONE' AND action_by<>?) OR (state='OPEN' AND (created_by=? OR (? AND due_at<?)))) ORDER BY due_at LIMIT 50`,
+         AND ((? AND state='ACTION_DONE' AND action_by<>?) OR (state='OPEN' AND (created_by=? OR (? AND due_at<?) OR due_at<=?))) ORDER BY due_at LIMIT 50`,
       g.s.c,
       projectId,
       Number(verifies),
@@ -276,6 +313,7 @@ export function workRows(deps, actor, projectId) {
       actor.userId,
       Number(verifies),
       now,
+      escalated,
     )) {
       const x = observationRow(g, o);
       add("/hse/observations", observationCreate, {
@@ -332,12 +370,14 @@ export function workRows(deps, actor, projectId) {
   }
   if (has(checkCreate, checkFlag))
     for (const x of checksDue(g, g.day))
-      add("/hse/observations", checkCreate, {
+      add(inspectionsPath, checkCreate, {
         id: x.id,
-        title: x.tag + " · " + x.location,
+        title: x.name ?? say(actor.language, x.title),
         word: x.why,
+        detail: x.detail,
         due: x.due,
         stage: "Plan",
+        link: x.link,
       });
   if (has(incidentInvestigate, incidentFlag))
     for (const x of g.s.all(

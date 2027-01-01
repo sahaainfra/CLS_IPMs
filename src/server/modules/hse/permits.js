@@ -36,7 +36,8 @@ import {
 } from "../site/service.js";
 import { openItem } from "../site/workItems.js";
 import { atomic, instant } from "../updates/store.js";
-import { linesFor, machineFaults, machinesOf, scaffoldFaults } from "./checks.js";
+import { linesFor, permitAnswers } from "./checklistSettings.js";
+import { machineFaults, machinesOf, scaffoldFaults } from "./checks.js";
 import { tell } from "./events.js";
 import { option } from "./options.js";
 import { isHighRisk, typeOf } from "./permitTypes.js";
@@ -411,11 +412,12 @@ export function issuePermit(deps, r, key) {
   sameVersion(row, b, () => page(g, row.id));
   const type = g.s.find("hse_permit_types", row.type_id),
     lines = JSON.parse(row.lines_json),
-    answers = Object.fromEntries(lines.map((l) => [l.key, b.answers?.[l.key]])),
     photos = photosOf(g, b.photoIds),
+    { answers, values } = permitAnswers(lines, b.answers, photos.length),
     needed = option(g, "permit_photos").issue,
     next = {
       answers_json: JSON.stringify(answers),
+      line_values_json: JSON.stringify(values),
       gas_tests_json: b.gasTest
         ? JSON.stringify([...JSON.parse(row.gas_tests_json), gasTest(g, b.gasTest)])
         : row.gas_tests_json,
@@ -694,6 +696,7 @@ export const permitPage = (g, row) => ({
   urgentReason: row.urgent_reason,
   lines: JSON.parse(row.lines_json),
   answers: JSON.parse(row.answers_json),
+  lineValues: JSON.parse(row.line_values_json),
   gasTests: JSON.parse(row.gas_tests_json),
   isolations: JSON.parse(row.isolations_json),
   photoIds: JSON.parse(row.photo_ids_json),

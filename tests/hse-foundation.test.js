@@ -14,7 +14,10 @@ import { withQa } from "../src/server/modules/qa/index.js";
 import { withHse } from "../src/server/modules/hse/index.js";
 import { withBudget, budgetScope } from "../src/server/modules/bud/service.js";
 import { safetyBudget } from "../src/server/modules/hse/budget.js";
-import { checklistSettings, decideChange, inspectScaffold, listScaffolds, requestChange } from "../src/server/modules/hse/checks.js";
+import { checklistSettings, decideChange, requestChange } from "../src/server/modules/hse/checklistSettings.js";
+import { listScaffolds } from "../src/server/modules/hse/checks.js";
+import { inspectScaffold } from "../src/server/modules/hse/inspections.js";
+import { scaffoldRows } from "../seeds/demo/hseChecks.js";
 import { closeFinding, decidePassOn, listClientPenalties, listInspections, recordInspection, replyFinding, saveClause } from "../src/server/modules/hse/client.js";
 import { addAction, classify, decideClosure, finishAction, investigate, reportIncident, sendClosure } from "../src/server/modules/hse/incidents.js";
 import { optionOf, putSettings } from "../src/server/modules/hse/options.js";
@@ -598,7 +601,7 @@ test("check lines change through the Safety Manager, locked lines stay, a permit
   undone(() => {
     // An inspection that did not pass turns the tag red at once.
     const { id } = one("SELECT id FROM hse_scaffolds WHERE tag='SCF-L-01'"),
-      go = (ok) => call(inspectScaffold, "anil.r", { place: spot[lake], answers: [{ text: "Ties", ok }] }, { id });
+      go = (ok) => call(inspectScaffold, "anil.r", { place: spot[lake], rows: scaffoldRows().map((r) => (r.key === "TIES" && !ok ? { ...r, answer: "NO" } : r)) }, { id });
     go(false);
     assert.equal(call(listScaffolds, "raju.b", { projectId: lake }).rows[0].why, "The last inspection did not pass");
     go(true);
@@ -626,8 +629,8 @@ test("My day and My work say what Safety needs of each person", () => {
   // A permit that another test asked for is not part of the story.
   assert.deepEqual(today["Permits today"].map(([t, d]) => [t.split(" · ")[0], d]).filter(([t]) => t < "PTW-0313"), [["PTW-0311", "Active · Ends 18:00"], ["PTW-0312", "Waiting for authorisation · Ends 18:00 · Ramya D"]]);
   assert.deepEqual(today["Toolbox talk"].map((r) => r.slice(0, 2)), [["TBT-0418 · Edge protection", "08:00 · Present 118"]]);
-  assert.deepEqual(today["Safety inspections due"].map((r) => r[0].split(" · ")[0]), ["SCF-L-04"]);
-  assert.deepEqual(day("srikanth.m", bridge)["Safety inspections due"].map((r) => r.slice(0, 2)), [["FE-N-07 · Cage yard", "Its time is over"]]);
+  assert.deepEqual(today["Safety inspections due"].map((r) => r[0].split(" · ")[0]), ["SCF-L-04", "Daily site walk"]);
+  assert.deepEqual(day("srikanth.m", bridge)["Safety inspections due"].map((r) => r.slice(0, 2)), [["Daily site walk", "Inspect today"], ["FE-N-07 · Cage yard", "Its time is over"]]);
   const rows = (who, project) => workRows(deps, actor(who), project).map((r) => [r.stage, r.title.split(" · ")[0], r.detail.split(" · ")[0], r.link]);
   const gopal = rows("gopal.k", bridge);
   assert.ok(gopal.some((r) => r.join() === "Plan,WI-0207,Permit to ask for,/my-day"));
@@ -667,7 +670,7 @@ test("every list opens for the Safety Manager, and asks in words for what is mis
       asks.push(path);
     }
   // The options belong to the Project Manager; the others need the work or the type.
-  assert.deepEqual(asks, ["/hse/settings", "/hse/permits/draft", "/hse/permit-gate", "/hse/checklist-settings"]);
+  assert.deepEqual(asks, ["/hse/settings", "/hse/permits/draft", "/hse/permit-gate", "/hse/inspections/form"]);
 });
 
 test("the safety budget and the penalties of December, as in the story", () => {
@@ -694,8 +697,7 @@ test("the sign-off chain, the menu and the migration", () => {
   assert.deepEqual(all("SELECT generated_by_role,approved_by_role,authorised_by_role FROM core_signoff_chains WHERE report_key='safety'"), [["HSEE", "HSEMGR", "PM"]]);
   assert.deepEqual(
     all("SELECT label FROM ui_navigation_entries WHERE group_name='Safety' ORDER BY position").flat(),
-    ["Safety dashboard", "Safety portal", "Permits to work", "Workers and training", "Worker gate", "Safety induction", "Toolbox talks", "Labour documents", "Issue PPE",
-      "PPE register", "Inspections and observations", "Violations and penalties", "Incidents", "Contract and client inspections", "Welfare and drills", "Safety rounds and display", "Subcontractor safety score", "Safety approvals", "Safety reports", "Safety options"],
+    ["Safety dashboard", "Safety portal", "Permits to work", "Workers and training", "Worker gate", "Safety induction", "Toolbox talks", "Labour documents", "Issue PPE", "PPE register", "Safety inspections", "Safety observations", "Scaffolds", "Safety equipment", "Safety checklists", "Violations and penalties", "Incidents", "Contract and client inspections", "Welfare and drills", "Safety rounds and display", "Subcontractor safety score", "Safety approvals", "Safety reports", "Safety options"],
   );
   const folder = mkdtempSync(join(tmpdir(), "hse-"));
   try {

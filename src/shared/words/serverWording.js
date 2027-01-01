@@ -27,6 +27,7 @@ import qaPortal from "./text/qaPortal.json" with { type: "json" };
 import hse from "./text/hse.json" with { type: "json" };
 import hseWorkers from "./text/hseWorkers.json" with { type: "json" };
 import hsePpe from "./text/hsePpe.json" with { type: "json" };
+import hseChecks from "./text/hseChecks.json" with { type: "json" };
 import bill from "./text/bill.json" with { type: "json" };
 import finAccounts from "./text/finAccounts.json" with { type: "json" };
 import finParties from "./text/finParties.json" with { type: "json" };
@@ -67,6 +68,7 @@ const matches = [
     ...Object.keys(hse),
     ...Object.keys(hseWorkers),
     ...Object.keys(hsePpe),
+    ...Object.keys(hseChecks),
     ...Object.keys(bill),
     ...Object.keys(finAccounts),
     ...Object.keys(finParties),

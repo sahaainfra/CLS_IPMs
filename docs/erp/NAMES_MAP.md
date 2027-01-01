@@ -350,7 +350,7 @@ Check `can(actor, key, { projectId })` in `src/server/platform/authz/index.js`. 
 | hse.worker.view | SUPERVISOR, SE, HSEE, HSEMGR, CM, PM | Current |
 | hse.worker.create | HSEE, HSEMGR | Current |
 | hse.medical.view | HSEE, HSEMGR | Current |
-| hse.inspection.view | SUPERVISOR, SE, HSEE, HSEMGR, CM, PM | Current |
+| hse.inspection.view | SUPERVISOR, SE, HSEE, HSEMGR, CM, PM, PD | Current |
 | hse.inspection.create | HSEE | Current |
 | hse.observation.view | SUPERVISOR, SE, HSEE, HSEMGR, CM, PM, PD, DIR | Current |
 | hse.observation.create | SUPERVISOR, SE, HSEE, HSEMGR, CM, PM | Current |

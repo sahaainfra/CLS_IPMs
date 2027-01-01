@@ -167,7 +167,7 @@ export const chains = {
   HSE_PENALTY: [{"code": "HSEMGR", "role": "HSEMGR", "label": "Safety Manager"}, {"code": "PM", "role": "PM", "label": "Project Manager"}, {"code": "PD", "role": "PD", "label": "Project Director", "when": {"field": "amount", "min": 10000000}, "reason": "Below ₹1 lakh"}],
   HSE_CLIENT_PENALTY: [{"code": "PM", "role": "PM", "label": "Project Manager"}],
   HSE_INCIDENT_CLOSURE: [{"code": "HSEMGR", "role": "HSEMGR", "label": "Safety Manager"}, {"code": "PM", "role": "PM", "label": "Project Manager"}, {"code": "PD", "role": "PD", "label": "Project Director", "when": {"field": "serious", "equals": true}, "reason": "No lost-time injury or fatality"}],
-  HSE_CHECKLIST_CHANGE: [{"code": "HSEMGR", "role": "HSEMGR", "label": "Safety Manager"}],
+  HSE_CHECKLIST_CHANGE: [{"code": "HSEMGR", "role": "HSEMGR", "label": "Safety Manager"}, {"code": "PD", "role": "PD", "label": "Project Director", "when": {"field": "companyWide", "equals": true}, "reason": "Only for this project"}],
   SITE_QUANTITIES: [{"code": "QS", "role": "QS", "label": "Quantity Surveyor check", "when": {"field": "makerRole", "except": "QS"}, "reason": "maker is the Quantity Surveyor"}, {"code": "PM", "role": "PM", "label": "Project Manager"}],
   SITE_WORK_ITEM: [{"code": "REVIEWER", "role": "CM,PM,SE,SUPERVISOR,PD,DIR,PLAN,SK", "label": "Reviewer check"}],
   // Client billing, provisional until Step 24. The rows of wf_definitions decide.

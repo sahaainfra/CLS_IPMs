@@ -22,6 +22,7 @@ import { pageOf } from "../inv/requisitions.js";
 import { liveNote } from "../ctr/debitSources.js";
 import { penaltyTable } from "../ctr/debitWorking.js";
 import { act, qaPaper, sendForApproval, waitingWith } from "../qa/papers.js";
+import { photosShown } from "../qa/testFiles.js";
 import {
   may,
   nameOf,
@@ -74,8 +75,13 @@ export function raiseObservation(deps, r, key) {
   // The records of Subcontracts have no kind. They keep their own door until
   // ERP-121 and ERP-122 take them over.
   if (!b?.kind) return raiseForDebit(deps, r, key);
-  const g = hseScope(deps, actor, b.projectId, observationCreate, checkFlag),
-    late = offlineFacts(g, b.offline),
+  const g = hseScope(deps, actor, b.projectId, observationCreate, checkFlag);
+  return observationPage(g, raise(g, b, offlineFacts(g, b.offline), key));
+}
+// One observation inside the save of its caller: from the page, from a line of an
+// inspection that is not in place, or from equipment that is over. `from` names it.
+export function raise(g, b, late, key, from = {}) {
+  const { deps, actor } = g,
     kind = oneOf(b.kind, observationKinds, "Choose what you saw"),
     good = kind === "POSITIVE",
     severity = good ? "LOW" : oneOf(b.severity, severities, "Choose the severity"),
@@ -87,11 +93,13 @@ export function raiseObservation(deps, r, key) {
     photos = photosOf(g, b.photoIds),
     due = new Date(Date.parse(seen) + slaHours[severity] * hour).toISOString(),
     asked = b.dueAt ? momentOf(b.dueAt, "Check the time") : due,
+    tool = b.equipmentId ? g.s.find("hse_equipment", String(b.equipmentId)) : null,
     permit = b.permitId ? g.s.find("hse_permits", String(b.permitId)) : null;
   check(seen <= instant(deps), 422, "Check the time");
   // The party may get less time than the severity gives, never more.
   check(asked > seen && asked <= due, 422, "The time to act is not longer than the severity gives");
   check(!b.permitId || permit?.project_id === g.projectId, 422, "Choose a permit of this project");
+  check(!b.equipmentId || tool?.project_id === g.projectId, 422, "Choose the equipment of this project");
   check(!b.ruleCode || (!good && firm), 422, "A rule is broken by a subcontractor of this project");
   const rule = b.ruleCode ? ruleOf(g, b.ruleCode) : null;
   check(!b.ruleCode || rule, 422, "Choose a rule of the schedule");
@@ -108,24 +116,27 @@ export function raiseObservation(deps, r, key) {
       location: textOf(b.location, "Name the place", { needed: true }),
       finding: textOf(b.finding, "Write what you saw", { needed: true, most: 1000 }),
       severity,
+      action_needed: textOf(b.actionNeeded, "The action is too long", { most: 500 }),
       wbs_code: wbsOf(g, b.wbsCode),
       responsible_type: firm ? "SUBCONTRACTOR" : "OURS",
       responsible_id: firm?.partner_id ?? null,
       subcontractor_id: firm?.id ?? null,
       work_order_id: order?.id ?? null,
       permit_id: permit?.id ?? null,
+      equipment_id: tool?.id ?? null,
       rule_code: rule?.code ?? null,
       instance_no: rule ? instanceNo(g, firm.partner_id, rule.code, day) : null,
       persons_count: persons,
       worker_ids_json: JSON.stringify(workers.map((w) => w.id)),
-      geo_distance_m: nearSite(g, b.place, option(g, "geo_check_m")),
+      geo_distance_m: g.unplaced ? null : nearSite(g, b.place, option(g, "geo_check_m")),
       ...(good && { closed_at: instant(deps), closed_by: actor.userId }),
       ...late,
+      ...from,
     });
     linkPhotos(g, observations, id, photos);
     const row = g.s.find(observations, id);
     tell(g, "observation.raised", row, { id });
-    return observationPage(g, row);
+    return row;
   });
 }
 const mine = (deps, { actor, params }, right, flag = checkFlag) => {
@@ -333,12 +344,38 @@ export function observationRow(g, row) {
     instanceNo: row.instance_no,
   };
 }
+// The photos of what was seen: every photo of the record but those of the action.
+function photosIn(g, row) {
+  const after = JSON.parse(row.action_photo_ids_json);
+  return g.s
+    .all(
+      "SELECT file_id FROM core_record_files WHERE company_id=? AND entity_type=? AND entity_id=? AND kind='PHOTO' AND deleted_at IS NULL ORDER BY created_at,rowid",
+      g.s.c,
+      observations,
+      row.id,
+    )
+    .map((x) => x.file_id)
+    .filter((id) => !after.includes(id));
+}
 export function observationPage(g, row) {
   const money = may(g, penaltyView);
   return {
     ...observationRow(g, row),
     wbsCode: row.wbs_code,
+    workOrder: (row.work_order_id && g.s.find("ctr_work_orders", row.work_order_id)?.reference) || null,
+    rule: row.rule_code ? (ruleOf(g, row.rule_code)?.words ?? null) : null,
+    actionNeeded: row.action_needed,
     permitId: row.permit_id,
+    permit: (row.permit_id && g.s.find("hse_permits", row.permit_id)?.reference) || null,
+    inspectionId: row.inspection_id,
+    equipment: (row.equipment_id && g.s.find("hse_equipment", row.equipment_id)?.tag) || null,
+    metres: row.geo_distance_m,
+    pictures: photosShown(g, photosIn(g, row)),
+    actionPictures: photosShown(g, JSON.parse(row.action_photo_ids_json)),
+    can: {
+      act: row.state === "OPEN" && may(g, observationCreate),
+      close: row.state === "ACTION_DONE" && row.action_by !== g.actor.userId && may(g, observationClose),
+    },
     persons: row.persons_count,
     raisedBy: nameOf(g.s, row.created_by),
     verifyNote: row.verify_note,
@@ -369,22 +406,38 @@ export const getObservation = (deps, r) => {
   const { row, ...g } = mine(deps, r, observationView);
   return observationPage(g, row);
 };
+// The lists of the page. ?5 is the moment of the call.
+const listRules = {
+  open: "(kind IS NOT NULL AND state='OPEN' AND ?5 IS NOT NULL)",
+  verify: "(kind IS NOT NULL AND state='ACTION_DONE' AND ?5 IS NOT NULL)",
+  overdue: "(kind IS NOT NULL AND state='OPEN' AND due_at<?5)",
+  closed: "(kind IN ('UNSAFE_ACT','UNSAFE_CONDITION') AND state='CLOSED' AND ?5 IS NOT NULL)",
+  positive: "(kind='POSITIVE' AND ?5 IS NOT NULL)",
+};
 export function listObservations(deps, { actor, query: q }) {
   const g = hseScope(deps, actor, q?.projectId, observationView, checkFlag),
     // The older clients of this list say limit and offset.
     { size, skip } = q.limit === undefined ? pageOf(q) : { size: +q.limit, skip: +(q.offset ?? 0) },
-    state = q.state || null;
+    state = q.state || null,
+    words = String(q.q ?? "").trim().slice(0, 100),
+    now = instant(deps),
+    list = q.list || null;
+  if (q.severity) oneOf(q.severity, severities, "Choose the severity");
+  check(!list || Object.hasOwn(listRules, list), 422, "Choose a list");
   check(!state || Object.hasOwn(observationStates, state), 422, "Choose a state");
   check([size, skip].every(Number.isSafeInteger) && size > 0 && size <= 200 && skip >= 0, 422, "Check the page");
   const rows = g.s.all(
-    `SELECT *,count(*) OVER() total FROM hse_observations WHERE company_id=? AND project_id=? AND deleted_at IS NULL AND (? IS NULL OR state=?)
-     ORDER BY day DESC,reference DESC LIMIT ? OFFSET ?`,
+    `SELECT *,count(*) OVER() total FROM hse_observations WHERE company_id=?1 AND project_id=?2 AND deleted_at IS NULL AND (?3 IS NULL OR state=?3)
+       AND (?8='' OR severity=?8) AND (?4='' OR instr(lower(reference||' '||finding||' '||location),lower(?4))>0) AND ${list ? listRules[list] : "?5 IS NOT NULL"}
+     ORDER BY ${list === "overdue" ? "due_at," : ""}day DESC,reference DESC LIMIT ?6 OFFSET ?7`,
     g.s.c,
     g.projectId,
     state,
-    state,
+    words,
+    now,
     size,
     skip,
+    q.severity ?? "",
   );
   return {
     rows: rows.map((x) =>
@@ -394,6 +447,15 @@ export function listObservations(deps, { actor, query: q }) {
     ),
     total: rows[0]?.total ?? 0,
     size,
+    counts: g.s.one(
+      `SELECT ${Object.entries(listRules)
+        .map(([k, rule]) => `coalesce(sum(${rule}),0) "${k}"`)
+        .join()} FROM hse_observations WHERE company_id=?1 AND project_id=?2 AND kind IS NOT NULL AND ?5 IS NOT NULL AND deleted_at IS NULL`.replaceAll("?5", "?3"),
+      g.s.c,
+      g.projectId,
+      now,
+    ),
+    can: { raise: may(g, observationCreate) },
   };
 }
 // Penalties of a month: what each party was warned of, and what was approved. The
