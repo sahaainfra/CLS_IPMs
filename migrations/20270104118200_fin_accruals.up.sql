@@ -63,6 +63,7 @@ CREATE TABLE IF NOT EXISTS fin_budget_alerts (
  FOREIGN KEY(company_id,project_id) REFERENCES proj_projects(company_id,code)
 );
 CREATE UNIQUE INDEX IF NOT EXISTS fin_budget_alerts_line_key ON fin_budget_alerts(budget_id,wbs_code,cost_code,item,level_bp) WHERE deleted_at IS NULL;
+CREATE INDEX IF NOT EXISTS fin_budget_alerts_scope ON fin_budget_alerts(company_id,project_id,cause_on);
 CREATE INDEX IF NOT EXISTS fin_budget_alerts_project ON fin_budget_alerts(project_id);
 -- The reason of the Project Manager and the approval of the Project Director for one line above its budget.
 CREATE TABLE IF NOT EXISTS fin_budget_releases (
@@ -84,4 +85,4 @@ CREATE INDEX IF NOT EXISTS fin_budget_releases_alert_id_idx ON fin_budget_releas
 INSERT INTO wf_definitions(id,chain,revision,steps,active,created_at,created_by,updated_at,updated_by) VALUES
 ('FIN_BUDGET_RELEASE:1','FIN_BUDGET_RELEASE',1,'[{"code": "PD", "role": "PD", "label": "Project Director"}]',1,'2027-01-04','migration','2027-01-04','migration') ON CONFLICT DO NOTHING;
 INSERT INTO ui_navigation_entries(id,group_name,group_order,label,permission,icon,flag,menu,position,created_at,updated_at,created_by,updated_by) VALUES
-('/finance/budget-actual','Accounts',11,'Budget and actual','fin.bca.view','folder','ff.fin.p2341',1,41,'2027-01-04','2027-01-04','migration','migration') ON CONFLICT DO NOTHING;
+('/finance/budget-actual','Accounts',11,'Budget and actual','fin.bca.view','folder','ff.fin.p2341',1,28,'2027-01-04','2027-01-04','migration','migration') ON CONFLICT DO NOTHING;

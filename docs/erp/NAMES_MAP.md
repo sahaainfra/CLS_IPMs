@@ -999,3 +999,11 @@ The prompts say vendor invoices of 22.06 and `ap.js` of part 23.03. Here: `fin/a
 | /finance/journals | ff.fin.p2320 | fin.journal.view; to enter a voucher fin.journal.create |
 
 The prompts say `gl.js`. Here: `fin/journals.js` writes every journal, and `fin/books/` reads them: `books.js` (day book, registers; `registerSalesPapers` for the tax invoices), `ledger.js` (`accountLines`, cash book, bank book), `trial.js`. `vouchers.js` keeps the manual voucher (`fin_vouchers`) and writes its journal with the last approval. `typeOfVoucher` and `controlAccounts` in `src/shared/finBooks.js` say what a voucher is and which accounts only a module writes.
+
+## Budget against actual and the accruals of a month (ERP-182)
+
+| Page | Gate | Permission |
+| --- | --- | --- |
+| /finance/budget-actual (tabs accruals and alerts) | ff.fin.p2341 | fin.bca.view; to run the accruals fin.accrual.create; to confirm them fin.accrual.confirm; to ask for a line above its budget fin.budget_release.create |
+
+`costFacts(g, day)` in `fin/budgetActual.js` gives every budget line, commitment and cost of a project once, each from one source: the cost ledger of the budget (`entries(g, until)` in `bud/ledger.js`), the measured work without a bill (`unbilledWork` in `site/measures.js`), and from the books only what `bookedSources` in `src/shared/budgetActual.js` names. A new event whose cost is in the books and not in the cost ledger gets its line there. `collect` in `fin/accrualSources.js` reads what a month has used without a bill. The gate of the budget asks `registerRelease`, and `onCost` tells of each cost the moment it stands in the ledger.

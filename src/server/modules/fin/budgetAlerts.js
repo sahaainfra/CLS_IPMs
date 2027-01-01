@@ -37,10 +37,16 @@ const link = (x, more = {}) =>
   bcaPath +
   "?" +
   new URLSearchParams({ project: x.project_id, q: "alerts", ...more });
-function told(g, alert, role, title, permission = bcaView) {
+// The person of a role who may open the page, or nobody.
+function hearer(g, role) {
   const who = g.s.role(role, g.projectId);
-  if (!who || !can(g.s.person(who.id), permission, { projectId: g.projectId }))
-    return null;
+  return who && can(g.s.person(who.id), bcaView, { projectId: g.projectId })
+    ? who
+    : null;
+}
+function tell(g, alert, role, title) {
+  const who = hearer(g, role);
+  if (!who) return;
   g.s.assign(
     "budget-alert-" + role + "-" + alert.id,
     who.id,
@@ -50,9 +56,8 @@ function told(g, alert, role, title, permission = bcaView) {
     alert.cause_no,
     today(g.deps),
     link(alert, { id: alert.id }),
-    permission,
+    bcaView,
   );
-  return who;
 }
 export function watch(g, { wbsCode, costCode, item, docNo }) {
   if (!on(g.deps, g.actor)) return null;
@@ -86,6 +91,7 @@ export function watch(g, { wbsCode, costCode, item, docNo }) {
       actual_paise: line.actual,
       cause_no: docNo,
       cause_on: instant(g.deps),
+      told_to: hearer(g, "PM")?.id ?? null,
     }),
     alert = s.find(alerts, id),
     title =
@@ -94,14 +100,13 @@ export function watch(g, { wbsCode, costCode, item, docNo }) {
       (item ? " " + item : "") +
       " at " +
       percent(usedBp) +
-      " %",
-    pm = told(g, alert, "PM", title);
+      " %";
+  tell(g, alert, "PM", title);
   // Above the budget the owner sees it on the card of the morning too.
   if (level === levelsOf(s, projectId)[0]) {
-    told(g, alert, "PD", title);
-    told(g, alert, "DIR", title);
+    tell(g, alert, "PD", title);
+    tell(g, alert, "DIR", title);
   }
-  if (pm) s.save(alerts, { told_to: pm.id }, alert);
   return id;
 }
 const percent = (bp) => String(bp / 100);
