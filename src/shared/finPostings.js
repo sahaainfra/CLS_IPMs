@@ -120,6 +120,14 @@ export const figureLabels = {
   settled: "Settled by the payment",
   recovered: "Taken back from an advance",
   bank: "Out of our bank",
+  diesel: "Diesel of our store that the owner bears",
+  provision: "Set aside for gratuity, leave and bonus",
+  pf: "Employer PF",
+  esi: "Employer ESI",
+  other: "Other employer cost",
+  gratuity: "Gratuity",
+  leave: "Leave",
+  bonus: "Bonus",
 };
 /** The lines of a rule. A rule without lines is a debit and a credit of the
  * whole amount.

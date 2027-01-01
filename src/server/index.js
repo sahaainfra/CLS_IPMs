@@ -19,6 +19,7 @@ import {scheduledPostings} from "./modules/fin/engine.js";
 import {completeLinks} from "./modules/fin/documents.js";
 import {scheduledPartyCheck} from "./modules/fin/parties/check.js";
 import {scheduledPartyLetters} from "./modules/fin/parties/letters.js";
+import {scheduledPayrollPlant} from "./modules/fin/payrollPlant.js";
 import {scheduledCharges} from "./modules/fin/centres/machines.js";
 import { mkdtempDisposableSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -56,6 +57,7 @@ try {
     ["Requests that wait too long failed", () => escalate({db,config})],
     ["Calendar update failed", () => scheduledCalendar({db,config})],
     ["Monthly charge of own machines failed", () => scheduledCharges({db,config})],
+    ["Employer share and concrete charge failed", () => scheduledPayrollPlant({db,config})],
     ["Accruals to take back failed", () => scheduledTakeBack({db,config})],
     ["Postings failed", () => scheduledPostings({db,config})],
     ["Check of the party ledgers failed", () => scheduledPartyCheck({db,config})],

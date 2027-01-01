@@ -7,7 +7,9 @@ import {
 import { defineEvent, emit } from "../../../platform/events/index.js";
 import { atomic, store, today } from "../../updates/store.js";
 import { valueOf } from "../../inv/posting.js";
+import { shareOut } from "../../../../shared/shareOut.js";
 import { optionValue } from "../options.js";
+import { senderOf } from "../sender.js";
 // Own machines are charged to their project once a month: the hours of the
 // approved cost sheet of Machinery at the rate of the last month before it. So
 // the machine earns by a rate that was known, and its own cost of the month
@@ -58,6 +60,25 @@ export const chargesOf = (s, { machineId = null, from = "", to = "9999" } = {}) 
     from,
     to,
   );
+// The works of the approved shifts of the month take the charge by their hours.
+// The part of shifts that name no work stays with the project.
+function worksOfMonth(s, r, amount) {
+  const rows = s.all(
+      `SELECT d.wbs_code wbs,sum(coalesce(d.working_milli,e.closing_milli-e.opening_milli)) weight FROM plant_entries e LEFT JOIN plant_shift_details d ON d.id=e.id AND d.deleted_at IS NULL
+       JOIN wf_instances w ON w.company_id=e.company_id AND w.doc_type IN ('PLANT_LOG','PLANT_ENTRY') AND w.doc_id=e.id AND w.status='APPROVED' AND w.deleted_at IS NULL
+       WHERE e.company_id=? AND e.project_id=? AND e.machine_id=? AND e.kind='logs' AND substr(e.day,1,7)=? AND e.deleted_at IS NULL GROUP BY 1 HAVING weight>0 ORDER BY d.wbs_code IS NULL,d.wbs_code`,
+      s.c,
+      r.project_id,
+      r.machine_id,
+      r.month,
+    ),
+    list = rows.length ? rows : [{ wbs: null, weight: 1 }],
+    paise = shareOut(
+      amount,
+      list.map((x) => x.weight),
+    );
+  return list.map((x, i) => ({ wbs: x.wbs, paise: paise[i] }));
+}
 /** Charges every month that has ended and has its approved sheet, once. The
  * server calls it with the postings. A month without a rate before it waits. */
 export function chargeMachines(deps, companyId) {
@@ -78,7 +99,7 @@ export function chargeMachines(deps, companyId) {
         (x) => x.machine_id === r.machine_id && x.month < r.month && rateOf(x) > 0,
       ),
       // The person who approved the sheet approved the hours.
-      person = s.person(r.decided_by);
+      person = senderOf(s, r.decided_by, r.project_id);
     if (!before || !person) continue;
     const rate = rateOf(before),
       amount = valueOf(r.hours_milli, rate);
@@ -97,6 +118,7 @@ export function chargeMachines(deps, companyId) {
             quantity_milli: r.hours_milli,
             rate_paise: rate,
             amount_paise: amount,
+            works_json: JSON.stringify(worksOfMonth(s, r, amount)),
           });
         emit(deps, person, machineEvent, {
           projectId: r.project_id,

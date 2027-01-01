@@ -21,6 +21,10 @@ export const creditChoices = {
   ELIGIBLE: "Eligible",
   BLOCKED: "Blocked",
 };
+export const provisionMethods = {
+  SIMPLE: "Simple: a share of the pay each month",
+  ACTUARIAL: "By the report of the actuary",
+};
 // The fields that an option can hold. A share is in basis points, money in paise.
 export const optionFields = {
   on: { type: "SWITCH", label: "Switched on" },
@@ -32,6 +36,11 @@ export const optionFields = {
   // Supplier bills (ERP-164)
   fromPaise: { type: "MONEY", label: "From this amount (₹)" },
   days: { type: "DAYS", label: "Days" },
+  // What is set aside with the payroll (ERP-177)
+  provision: { type: "CHOICE", label: "Gratuity and leave", choices: provisionMethods },
+  gratuityBp: { type: "SHARE", label: "Gratuity, share of the gross pay (%)" },
+  leaveBp: { type: "SHARE", label: "Leave, share of the gross pay (%)" },
+  bonusBp: { type: "SHARE", label: "Bonus, share of the gross pay (%)" },
   ...Object.fromEntries(
     Object.entries(expenseHeads).map(([key, { label }]) => [
       "itc" + key,

@@ -5,6 +5,7 @@ import { check, valid } from "../eng/validators.js";
 import { taxBook } from "../mdm/tax.js";
 import { splitGst } from "../../../shared/gst.js";
 import { rateSettings } from "./rates.js";
+import { issuedFuel } from "../inv/machines.js";
 
 export function datedRates(s, r) {
   const list = s.all(
@@ -140,6 +141,7 @@ export function quote(s, ag, month, logs, own = null) {
       units,
       certifier: cert?.actor_name,
       ratePaise: rateOn(rates, log.day),
+      ...(log.wbs_code && { wbs: log.wbs_code }),
     });
   }
   // Daily hires pay once per attendance day. Monthly hires prorate up to one month.
@@ -171,7 +173,13 @@ export function quote(s, ag, month, logs, own = null) {
     422,
     "Check GST code on the billing date",
   );
-  const totalPaise = splitGst(taxable, gst?.rate ?? 0, false).total;
+  const gross = splitGst(taxable, gst?.rate ?? 0, false).total,
+    // The owner gives the diesel by these terms: what our store gave is taken back.
+    fuel =
+      !own && terms?.fuel_included
+        ? sum(issuedFuel(s, ag.machine_id, day, through), "paise")
+        : 0,
+    totalPaise = gross - fuel;
   const plannedDays = s.one(
     "SELECT rental_days FROM plant_records WHERE company_id=? AND machine_id=? AND kind='rent' AND due_on BETWEEN ? AND ? AND deleted_at IS NULL ORDER BY due_on DESC LIMIT 1",
     s.c,
@@ -210,8 +218,11 @@ export function quote(s, ag, month, logs, own = null) {
     mobilisationPaise,
     deductionsPaise,
     gst: gst?.rate ?? 0,
-    gstPaise: totalPaise - taxable,
+    gstPaise: gross - taxable,
+    ...(fuel && { dieselPaise: fuel }),
     totalPaise,
+    // Hours or days whose shift names no work: the bill names it.
+    unplaced: !certified.length || certified.some((r) => r.units && !r.wbs),
   };
 }
 export function previewRent(deps, a, b) {

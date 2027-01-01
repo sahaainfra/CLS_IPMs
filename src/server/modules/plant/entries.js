@@ -71,7 +71,7 @@ export function writeScope(deps, a, kind, body) {
 }
 export function entries(s, p) {
   return s.all(
-    `SELECT e.*,COALESCE(w.status,'DRAFT') AS state, w.id AS instance,w.doc_type,sd.working_milli,sd.idle_milli,sd.diesel_milli,sd.idle_diesel_milli,mu.meter,
+    `SELECT e.*,COALESCE(w.status,'DRAFT') AS state, w.id AS instance,w.doc_type,sd.working_milli,sd.idle_milli,sd.diesel_milli,sd.idle_diesel_milli,sd.wbs_code,mu.meter,
  m.site_tag AS tag,m.name AS machine, t.name AS depot, u.name AS maker, r.number AS requisition
  FROM plant_entries e LEFT JOIN wf_instances w ON w.company_id=e.company_id AND w.project_id=e.project_id AND w.doc_type IN ('PLANT_ENTRY','PLANT_LOG') AND w.doc_id=e.id AND w.deleted_at IS NULL
  LEFT JOIN plant_shift_details sd ON sd.id=e.id LEFT JOIN plant_machine_units mu ON mu.id=e.machine_id

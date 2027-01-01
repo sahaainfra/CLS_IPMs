@@ -3,6 +3,7 @@ import { machineUnits, meterPhotos, detailFields } from "./shifts.js";
 import { fleetPage } from "../../../shared/fleet.js";
 import { fleetData } from "./fleet.js";
 import { warning } from "./documents.js";
+import { worksOf } from "./works.js";
 import { forms, operation, formKind } from "../../../shared/plantPages.js";
 import { check, valid } from "../eng/validators.js";
 import { date } from "../hr/validators.js";
@@ -137,6 +138,7 @@ function projectPage(deps, s, p, key, q) {
         machines,
         stores: kind.startsWith("fuel-") ? stores : [],
         requests,
+        works: kind === "logs" ? worksOf(s, projectId) : [],
         hoursPerDay:
           kind === "logs"
             ? s.one(
