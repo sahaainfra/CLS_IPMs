@@ -642,6 +642,7 @@ import { readFileSync } from "node:fs";
 import { scheduledRates } from "../src/server/modules/plant/rates.js";
 import { linkStoreIssue } from "../src/server/modules/plant/diesel.js";
 import { store } from "../src/server/modules/updates/store.js";
+import { todayIST } from "../src/shared/today.js";
 const meter = (a, p) =>
   files(deps).upload(
     a,
@@ -833,6 +834,10 @@ test("Library derives closed costs, keeps a single source per machine per month 
   const projectId = "NH44-B",
     month = "2026-11",
     q = "?month=" + month + "&projectId=" + projectId + "&withDiesel=false";
+  // The hired machine is still hired on the day of the test.
+  db.prepare(
+    "UPDATE plant_actions SET through_on=max(through_on,?) WHERE kind='hire-agreements' AND project_id=? AND day='2026-12-01'",
+  ).run(todayIST(), projectId);
   for (const path of [
     "plant/fleet/snapshots",
     "plant/fleet/costs",
