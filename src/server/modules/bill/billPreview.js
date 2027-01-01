@@ -4,9 +4,10 @@
 // the bills of a project.
 import { billFlag as flag, billPrepare, billStates, homeView } from "../../../shared/bill.js";
 import { check } from "../eng/validators.js";
+import { own } from "../proj/provision.js";
 import { periodOf, planLines, seriesOf, seriesPart } from "./billLines.js";
 import { lineView, partViews } from "./billView.js";
-import { kindOf, lastBill, nextReference, openDraft, placedHolds, registersDue } from "./bills.js";
+import { kindOf, lastBill, nextReference, openDraft, partOfDraft, placedHolds, registersDue } from "./bills.js";
 import { priced, sum } from "./calc.js";
 import { checklist, missingOf, withOwners } from "./checklist.js";
 import { fillDeductions } from "./deductions.js";
@@ -23,12 +24,21 @@ const nextMonth = (g, last) => {
   d.setUTCMonth(d.getUTCMonth() + 1, 0);
   return { periodFrom: from, periodTo: d.toISOString().slice(0, 10) };
 };
+function draftNamed(g, id) {
+  const bill = own(g, "bill_bills", id);
+  check(bill.state === "DRAFT" && bill.bill_kind_detail !== "ESCALATION", 409, "A bill that was sent does not change");
+  return bill;
+}
 export function previewBill(deps, { actor, body: b = {} }) {
   const g = billScope(deps, actor, b.projectId, billPrepare, flag),
     rules = contractRules(g),
     series = seriesOf(g, rules.terms),
-    part = seriesPart(g, rules.terms, series.length ? (b.partId ?? series[0].id) : b.partId),
-    draft = openDraft(g, part?.id),
+    named = b.billId ? draftNamed(g, b.billId) : null,
+    part = named
+      ? partOfDraft(g, rules, named)
+      : seriesPart(g, rules.terms, series.length ? (b.partId ?? series[0].id) : b.partId),
+    // The draft that the page names, such as a revision, or the one that is open.
+    draft = named ?? openDraft(g, part?.id),
     period =
       b.periodFrom || b.periodTo
         ? periodOf(g, b)
@@ -85,7 +95,7 @@ export function previewBill(deps, { actor, body: b = {} }) {
     client: rules.terms.client,
     series: series.map(({ id, name }) => ({ id, name })),
     partId: part?.id ?? null,
-    draft: draft && { id: draft.id, version: draft.version, reference: draft.reference },
+    draft: draft && { id: draft.id, version: draft.version, reference: draft.reference, revision: draft.revision },
     reference: draft?.reference ?? nextReference(g, rules.contract, part),
     periodFrom: period.period_from,
     periodTo: period.period_to,

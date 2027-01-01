@@ -119,5 +119,6 @@
   "A guarantee has ended": {"en": "A guarantee has ended", "te": "ఒక గ్యారంటీ గడువు ముగిసింది", "hi": "एक गारंटी ख़त्म हो गई", "state": "new"},
   "A locked line stays": {"en": "A locked line stays", "te": "లాక్ చేసిన లైన్ అలాగే ఉంటుంది", "hi": "लॉक लाइन वैसी ही रहती है", "state": "new"},
   "A change of this line waits for approval already": {"en": "A change of this line waits for approval already", "te": "ఈ లైన్ మార్పు ఇప్పటికే అప్రూవల్‌లో ఉంది", "hi": "इस लाइन का बदलाव पहले से अप्रूवल में है", "state": "new"},
-  "A change goes to the Project Manager and counts from the next bill.": {"en": "A change goes to the Project Manager and counts from the next bill.", "te": "మార్పు ప్రాజెక్ట్ మేనేజర్ దగ్గరికి వెళ్తుంది, తర్వాతి బిల్లు నుంచి వర్తిస్తుంది.", "hi": "बदलाव प्रोजेक्ट मैनेजर के पास जाता है और अगले बिल से लागू होता है।", "state": "new"}
+  "A change goes to the Project Manager and counts from the next bill.": {"en": "A change goes to the Project Manager and counts from the next bill.", "te": "మార్పు ప్రాజెక్ట్ మేనేజర్ దగ్గరికి వెళ్తుంది, తర్వాతి బిల్లు నుంచి వర్తిస్తుంది.", "hi": "बदलाव प्रोजेक्ट मैनेजर के पास जाता है और अगले बिल से लागू होता है।", "state": "new"},
+  "This measurement is after the period of the bill": {"en": "This measurement is after the period of the bill", "te": "ఈ కొలత బిల్లు కాలం తర్వాతిది", "hi": "यह माप बिल के समय के बाद का है", "state": "new"}
 }

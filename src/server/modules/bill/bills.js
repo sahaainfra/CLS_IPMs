@@ -132,7 +132,8 @@ export const placedHolds = (g, billId) =>
 // The client may have certified an earlier bill at less since the draft was
 // made: what was billed before is read again when the bill leaves.
 function refreshPrevious(g, billId) {
-  const seen = new Map();
+  const seen = new Map(),
+    { period_to: to, reference } = g.s.find(table, billId);
   for (const i of itemsOf(g, billId)) {
     if (i.item_kind === "MILESTONE") continue;
     if (i.stage_id) {
@@ -155,7 +156,7 @@ function refreshPrevious(g, billId) {
     }
     // A second line of the same item goes on where the first one ends.
     const item = i.boq_line_id ?? "code:" + i.item_code,
-      before = seen.get(item) ?? earlierOf(g, { boqLineId: i.boq_line_id, code: i.item_code }, billId);
+      before = seen.get(item) ?? earlierOf(g, { boqLineId: i.boq_line_id, code: i.item_code }, { id: billId, to, reference });
     if (!i.held)
       seen.set(item, { milli: before.milli + i.this_milli, paise: before.paise + i.amount_paise });
     if (before.milli === i.previous_milli && before.paise === i.previous_paise)
@@ -254,7 +255,7 @@ export function saveBill(deps, r) {
     g = old ?? billScope(deps, actor, b.projectId, billPrepare, flag),
     rules = contractRules(g),
     period = periodOf(g, b),
-    part = seriesPart(g, rules.terms, old ? seriesOfBill(g, rules, old.row) : b.partId);
+    part = old ? partOfDraft(g, rules, old.row) : seriesPart(g, rules.terms, b.partId);
   if (old) {
     check(old.row.state === "DRAFT", 409, "A bill that was sent does not change");
     check(b.version === old.row.version, 409, "Record changed");
@@ -289,10 +290,10 @@ export function saveBill(deps, r) {
     return readBill(g, id);
   });
 }
-// The part of a bill that has its own series. Another bill names a part only to say that
-// all its lines are of it.
-const seriesOfBill = (g, rules, bill) =>
-  seriesOf(g, rules.terms).length ? bill.billing_part_id : null;
+// The part of a draft that has its own series. Another bill names a part only to say that
+// all its lines are of it, and one from before the series keeps all its parts.
+export const partOfDraft = (g, rules, bill) =>
+  seriesOf(g, rules.terms).find((p) => p.id === bill.billing_part_id && bill.reference.includes("-" + p.prefix + "-")) ?? null;
 function fillLines(g, rules, id, b, { part, kept }) {
   const bill = g.s.find(table, id),
     { lines } = planLines(g, rules, b, { to: bill.period_to, part, exceptId: id, kept });

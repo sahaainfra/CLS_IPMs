@@ -242,7 +242,7 @@ function Bill({ actor, id, go, t }) {
         </button>
       ),
       d.can.change && (
-        <button key="lines" type="button" onClick={() => go(billNewPath, "All", "", d.projectId)}>
+        <button key="lines" type="button" onClick={() => go(billNewPath, "All", d.id, d.projectId)}>
           {t("Change the lines")}
         </button>
       ),

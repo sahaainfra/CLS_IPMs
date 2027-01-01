@@ -13,15 +13,15 @@ import { PhoneActionBar } from "../../platform/workdesk/PhoneActionBar";
 import { LinkButton } from "../qa/rfiParts";
 import { useSend } from "../qa/testParts";
 import { money, much } from "./bookParts";
-import { CheckRows, Deductions, Held, MissingLines, Parts, Tiles } from "./raParts";
+import { CheckRows, Deductions, Held, MissingLines, Parts, revisionOf, Tiles } from "./raParts";
 import { raText } from "./raWords";
-export default function BillNew({ actor, go, scope }) {
+export default function BillNew({ actor, go, route, scope }) {
   const t = raText(actor.language),
     project = scope && scope !== "all" ? scope : "";
   return (
     <div className="sitePage bookPage raPage">
       {project ? (
-        <Plan key={project} {...{ go, project, t }} />
+        <Plan key={project + (route.id ?? "")} {...{ go, project, t }} bill={route.id} />
       ) : (
         <>
           <PageHeader title={t("New bill")} parent={t("Client billing")} glyph={<ReceiptIndianRupee />} t={t} back={() => go(billsPath, "All", "", scope)} />
@@ -33,9 +33,9 @@ export default function BillNew({ actor, go, scope }) {
     </div>
   );
 }
-function Plan({ go, project, t }) {
+function Plan({ go, project, bill: named, t }) {
   const phone = usePhone(),
-    [ask, set] = useState(/** @type {any} */ ({ projectId: project, leaveOut: [], claims: [] })),
+    [ask, set] = useState(/** @type {any} */ ({ projectId: project, billId: named || undefined, leaveOut: [], claims: [] })),
     [{ view, error, asked }, show] = useState({ view: null, error: null, asked: null }),
     { busy, run, error: refused } = useSend(t),
     waits = asked !== ask;
@@ -52,7 +52,7 @@ function Plan({ go, project, t }) {
     days = (more) => change({ periodFrom: view.periodFrom, periodTo: view.periodTo, ...more }),
     head = (
       <PageHeader
-        title={view ? t(view.draft ? "Draft bill" : "New bill") + " · " + view.reference : t("New bill")}
+        title={view ? t(view.draft ? "Draft bill" : "New bill") + " · " + revisionOf({ ...view, revision: view.draft?.revision }) : t("New bill")}
         parent={t("Bills (RA and stage)")}
         glyph={<ReceiptIndianRupee />}
         t={t}
@@ -125,7 +125,7 @@ function Plan({ go, project, t }) {
           {[view.contractNo, t(billKinds[view.kind]), view.draft && t("This is the draft that is open")].filter(Boolean).join(" · ")}
         </p>
         <form className="siteForm raDays" onSubmit={(e) => e.preventDefault()}>
-          {view.series.length > 0 && (
+          {view.series.length > 0 && !named && (
             <label>
               {t("Part of the contract")}
               <select value={view.partId} onChange={(e) => set({ projectId: project, partId: e.target.value, leaveOut: [], claims: [] })}>

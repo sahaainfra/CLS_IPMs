@@ -98,16 +98,22 @@ export const entriesOf = (g, itemId) =>
     itemId,
   );
 // What earlier bills took of an item, as certified where the client decided.
-// The key is the item of the BOQ, or its code for a bill from before the ERP.
-export function earlierOf(g, { boqLineId, code }, exceptId) {
+// The key is the item of the BOQ, or its code for a bill from before the ERP. A bill of a
+// later period never counts: a revision of November does not read the draft of December.
+export function earlierOf(g, { boqLineId, code }, { id, to, reference }) {
   return g.s.one(
     `SELECT coalesce(sum(coalesce(i.certified_milli,i.this_milli)),0) milli,coalesce(sum(coalesce(i.certified_paise,i.amount_paise)),0) paise
      FROM bill_client_bill_items i JOIN bill_bills b ON b.id=i.bill_id
      WHERE i.company_id=? AND i.project_id=? AND i.held=0 AND i.deleted_at IS NULL AND b.deleted_at IS NULL AND b.id<>? AND b.state IN ${taken}
+      AND (b.period_to<? OR b.period_to=? AND (? IS NULL OR b.reference<?))
       AND CASE WHEN ? IS NOT NULL THEN i.boq_line_id=? ELSE i.boq_line_id IS NULL AND i.item_kind='BOQ' AND i.item_code=? END`,
     g.s.c,
     g.projectId,
-    exceptId ?? "",
+    id ?? "",
+    to,
+    to,
+    reference ?? null,
+    reference ?? null,
     boqLineId ?? null,
     boqLineId ?? null,
     code ?? null,
@@ -203,7 +209,7 @@ const keyOf = (line) =>
   line.fields.stage_id ?? line.fields.milestone_id ?? line.fields.boq_line_id ?? "code:" + line.code;
 // The approved entries of the book. One line for each item, rate and part; what a gate
 // holds stands in a line of its own, so the rest of the item is not held with it.
-function measuredLines(g, opt, entries, kept, exceptId) {
+function measuredLines(g, opt, entries, kept, at) {
   const each = entries.map((e) => {
     const extra = e.extra_item_id && g.s.find("bill_extra_items", e.extra_item_id),
       line = { entries: [e], code: e.item_code, wbsCode: e.wbs_code, extra, fields: { boq_line_id: e.boq_line_id } };
@@ -221,7 +227,7 @@ function measuredLines(g, opt, entries, kept, exceptId) {
         milli = sum(list, "quantity_milli"),
         id = e.boq_line_id ?? "code:" + e.item_code,
         // A second line of the same item goes on where the first one ends.
-        before = seen.get(id) ?? earlierOf(g, { boqLineId: e.boq_line_id, code: e.item_code }, exceptId),
+        before = seen.get(id) ?? earlierOf(g, { boqLineId: e.boq_line_id, code: e.item_code }, at),
         amount = priced(milli, e.rate_paise);
       if (!hold) seen.set(id, { milli: before.milli + milli, paise: before.paise + amount });
       return {
@@ -431,13 +437,14 @@ function collect(g, rules, b, { to, part, exceptId }) {
   return { entries, claims, milestones: milestones.map((m) => m.id), left };
 }
 // The entries that a person chose by hand.
-const chosenEntries = (g, ids) => {
+const chosenEntries = (g, ids, to) => {
   const chosen = listOf(ids, "Choose the measurements", 500);
   check(!twice(chosen), 409, "This measurement is in a bill already");
   return chosen.map((id) => {
     const e = own(g, "bill_mb_entries", id);
     check(!e.stage_id, 422, "A stage is claimed as a stage");
     check(e.state === "APPROVED", 422, "Only an approved measurement is billed");
+    check(e.measured_on <= to, 422, "This measurement is after the period of the bill");
     check(!e.item_id, 409, "This measurement is in a bill already");
     check(e.rate_paise, 422, "This item has no rate in the contract");
     return e;
@@ -452,16 +459,17 @@ export function planLines(g, rules, b, { to, part = null, exceptId, kept = new M
   const byHand = chosenByHand(b),
     x = byHand
       ? {
-          entries: chosenEntries(g, b.mbEntryIds),
+          entries: chosenEntries(g, b.mbEntryIds, to),
           claims: listOf(b.stages, "Choose the stages", 200).map((c) => ({ stageId: c?.stageId, claimedBp: c?.claimedBp, hold: c?.hold })),
           milestones: listOf(b.milestoneIds, "Choose the milestones", 100),
           left: [],
         }
       : collect(g, rules, b, { to, part, exceptId }),
     ways = byHand ? partWays(g, exceptId) : null,
+    at = { id: exceptId, to, reference: exceptId && g.s.find("bill_bills", exceptId)?.reference },
     lines = [
       ...stageLines(g, rules.opt, x.claims, kept, exceptId),
-      ...measuredLines(g, rules.opt, x.entries, kept, exceptId),
+      ...measuredLines(g, rules.opt, x.entries, kept, at),
       ...milestoneLines(g, rules, x.milestones, kept, exceptId),
     ];
   for (const { fields: f } of byHand ? lines : []) {

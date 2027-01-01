@@ -392,6 +392,10 @@ test("the bill goes through its chain to the client, is frozen, and is corrected
     () => submitBill(deps, ask("pavan.r", {}, id), key()),
   ])
     fails(change, 409);
+  // January has measured more of the same item, in a draft of its own.
+  const later = entry(lake, { boq_line_id: null, item_code: "C-3.03", unit: "m³", rate_paise: 960000, quantity_milli: 5000, part_id: shown.parts[0].partId, place: "Slab 15", measured_on: "2026-12-18" }),
+    january = saveBill(deps, ask("pavan.r", { projectId: lake, periodFrom: "2027-01-01", periodTo: "2027-01-31" }));
+  assert.deepEqual([january.reference, january.lines[0].previousMilli, january.registersDue], ["LVR-A/RA-20", 597750, false]);
   // A revision before the certification. The old one stays with its reason.
   fails(() => reviseBill(deps, ask("harish.n", { reason }, id)), 403);
   const next = reviseBill(deps, ask("ramesh.p", { reason: "The client returned it: wrong page of the book" }, id));
@@ -402,6 +406,13 @@ test("the bill goes through its chain to the client, is frozen, and is corrected
   // Its figures before, and its registers, are those of the first one.
   assert.equal(next.lines.find((l) => l.code === "C-3.03").previousMilli, 398500);
   assert.equal(word(sheet("pavan.r", next.id), "REGISTERS"), "DONE");
+  // The lines of the revision are its own, not those of the January draft.
+  const again = preview("pavan.r", lake, { billId: next.id });
+  assert.deepEqual([again.draft.id, again.draft.revision, again.periodTo, again.grossPaise], [next.id, 1, "2026-12-31", 745015000]);
+  assert.equal(preview("pavan.r", lake).draft.id, january.id);
+  fails(() => preview("pavan.r", lake, { billId: id }), 409, "A bill that was sent does not change");
+  s.save("bill_bills", { deleted_at: "2026-12-18" }, s.find("bill_bills", january.id));
+  s.save("bill_mb_entries", { deleted_at: "2026-12-18", item_id: null }, s.find("bill_mb_entries", later));
   assert.deepEqual(getBill(deps, ask("pavan.r", {}, next.id)).revisions.map((r) => [r.revision, r.state]), [[0, "SUPERSEDED"]]);
   fails(() => reviseBill(deps, ask("ramesh.p", { reason }, id)), 409);
 });
