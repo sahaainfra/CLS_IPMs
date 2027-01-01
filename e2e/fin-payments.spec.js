@@ -24,7 +24,7 @@ everySize(
         (await (await page.request.get("/api/v1/fin/payments/" + path)).json()).data,
       open = async (q = "") => {
         await page.goto("about:blank");
-        await page.goto("/#/finance/payments" + (q && "?" + q));
+        await page.goto("/#/finance/payment-runs" + (q && "?" + q));
         await expect(root).toBeVisible();
       },
       paper = (no) => root.locator('[data-paper="' + no + '"]').first();

@@ -14,7 +14,7 @@ import {
   runTones,
 } from "../../../shared/payments";
 import { cash } from "../../../shared/rupees";
-import { say } from "../../../shared/words/say";
+import { say, texts } from "../../../shared/words/say";
 import { Overlay } from "../../platform/shell/ShellParts";
 import { useServerData } from "../../platform/shell/useNavigation";
 import { ApiState } from "../../platform/workdesk/ApiState";
@@ -335,9 +335,19 @@ function Propose({ data, scope, t, close, done }) {
   );
 }
 // ---------- what is to pay ----------
-export const payWords = (r, t) =>
+// The reasons and headings that the server sends are words of ours; what a person wrote stays as it was written.
+export const ownWords = (lang, text) =>
+  (text || "")
+    .split(" · ")
+    .map((part) => {
+      const [, head, n] = /^(.+) by ([\d.,]+)$/.exec(part) ?? [];
+      if (texts.has(head + " by {n}")) return say(lang, head + " by {n}", { n });
+      return texts.has(part) ? say(lang, part) : part;
+    })
+    .join(" · ");
+export const payWords = (r, lang, t) =>
   [
-    r.holds.map((h) => h.words).filter(Boolean).map(t).join(" · "),
+    r.holds.map((h) => ownWords(lang, h.words)).filter(Boolean).join(" · "),
     r.openPaise > 0 && t("In proposal"),
     !r.holds.length && r.keptPaise > 0 && r.leftPaise > r.readyPaise && t("GST kept back: not in GSTR-2B"),
   ]
@@ -406,13 +416,13 @@ function ToPay({ go, scope, lang, t, frame }) {
                       </td>
                       <td>
                         {r.no}
-                        <small>{r.about}</small>
+                        <small>{ownWords(lang, r.about)}</small>
                       </td>
                       <td className="num postMoney">{cash(r.leftPaise)}</td>
                       <td className="num postMoney">{r.holds.length ? "—" : cash(r.readyPaise)}</td>
                       <td>
                         <DueWord {...{ row: r, lang, t }} />
-                        {payWords(r, t) && <small>{payWords(r, t)}</small>}
+                        {payWords(r, lang, t) && <small>{payWords(r, lang, t)}</small>}
                         <span className="prunActs">
                           {act(r)}
                           {critical(r)}
@@ -433,7 +443,7 @@ function ToPay({ go, scope, lang, t, frame }) {
                     <small>
                       {r.no} · {r.project}
                     </small>
-                    {payWords(r, t) && <small>{payWords(r, t)}</small>}
+                    {payWords(r, lang, t) && <small>{payWords(r, lang, t)}</small>}
                     <span className="prunActs">
                       <DueWord {...{ row: r, lang, t }} />
                       {act(r)}

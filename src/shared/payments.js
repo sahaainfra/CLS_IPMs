@@ -1,6 +1,6 @@
 // Payments and the limits on cash: the page, the rights and the words, once for
 // the server and the browser. No limit, band or rate stands here.
-export const paymentsPath = "/finance/payments",
+export const paymentsPath = "/finance/payment-runs",
   paymentsFlag = "ff.fin.p2325",
   // The project ledger has a right fin.payment.view that quantity surveyors
   // hold too. Who is paid, and how much, is for Accounts only.
