@@ -123,11 +123,12 @@ export const Parts = ({ view, tool = undefined, t }) => (
     {view.parts.map((p) => (
       <section className="siteCard" key={p.partId ?? "none"} data-part={p.name ?? ""} data-sum={p.amountPaise}>
         <DeskSection
-          title={(p.name ? t(p.name) : t("Without a part")) + " · " + p.kinds.map((k) => t(lineKinds[k])).join(", ")}
+          title={t(p.name ?? "Without a part")}
           icon={Layers}
           count={p.count}
           initial={p.count < 40}
         >
+          <p className="siteNote">{p.kinds.map((k) => t(lineKinds[k])).join(", ")}</p>
           <Lines {...{ tool, t }} lines={view.lines.filter((l) => !l.held && l.partId === p.partId)} />
         </DeskSection>
         <p className="bookSum">
