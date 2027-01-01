@@ -24,6 +24,7 @@ import qaChecklists from "./text/qaChecklists.json" with { type: "json" };
 import qaInspect from "./text/qaInspect.json" with { type: "json" };
 import qaPour from "./text/qaPour.json" with { type: "json" };
 import qaPortal from "./text/qaPortal.json" with { type: "json" };
+import qaNcr from "./text/qaNcr.json" with { type: "json" };
 import hse from "./text/hse.json" with { type: "json" };
 import hseWorkers from "./text/hseWorkers.json" with { type: "json" };
 import hsePpe from "./text/hsePpe.json" with { type: "json" };
@@ -65,6 +66,7 @@ const matches = [
     ...Object.keys(qaInspect),
     ...Object.keys(qaPour),
     ...Object.keys(qaPortal),
+    ...Object.keys(qaNcr),
     ...Object.keys(hse),
     ...Object.keys(hseWorkers),
     ...Object.keys(hsePpe),

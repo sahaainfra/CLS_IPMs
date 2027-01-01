@@ -392,6 +392,7 @@ export function ncrOrder(g, n) {
   const item =
     n.ctr_wo_item_id && g.s.find("ctr_work_order_items", n.ctr_wo_item_id);
   if (item) return g.s.find("ctr_work_orders", item.work_order_id);
+  if (n.work_order_id) return g.s.find("ctr_work_orders", n.work_order_id);
   return n.responsible_type === "WORK_ORDER"
     ? g.s.find("ctr_work_orders", n.responsible_id)
     : partnerOrder(g, n.responsible_id);

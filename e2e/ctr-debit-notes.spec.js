@@ -90,7 +90,8 @@ everySize(
     await tab("Evidence");
     await expect(root).toContainText("NCR-0019");
     await expect(root).toContainText("60 mm");
-    await expect(root.locator(".notePhotos img")).toHaveCount(1);
+    // Its own photo, and the two of the repaired beam from the NCR.
+    await expect(root.locator(".notePhotos img")).toHaveCount(3);
     await review("evidence");
     await tab("Approvals");
     await expect(root.locator(".protocol")).toContainText("Ramesh P");

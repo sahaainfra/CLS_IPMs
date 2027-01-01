@@ -583,32 +583,42 @@ test("An NCR and a safety record bring their cost back by themselves", async () 
     "POST",
     {
       projectId: "LVR-A",
-      reference: "NCR-9",
+      originKind: "OTHER",
+      kind: "WORKMANSHIP",
       location: "Slab 13",
       defect: "Cold joint",
       severity: "MAJOR",
-      itemId: item,
-      rectificationPaise: 420000,
-      fileIds: [photo("deepa.s")],
+      workOrderItemId: item,
+      photoIds: [photo("deepa.s")],
     },
     201,
   );
-  assert.equal(ncr.backcharge_status, "PENDING");
+  // The cost comes from the lines of the repair, at the approved rates.
+  const mason = one("SELECT daily_paise d FROM hr_wages WHERE project_id='LVR-A' AND trade='Mason'").d,
+    cost = (days, status) =>
+      qce(
+        "qa/ncrs/" + ncr.id + "/cost",
+        "PUT",
+        {
+          version: one("SELECT version v FROM qa_ncrs WHERE id=?", ncr.id).v,
+          labour: [{ trade: "Mason", daysMilli: days * 1000 }],
+        },
+        status,
+      );
+  await cost(4);
+  assert.equal(one("SELECT backcharge_status b FROM qa_ncrs WHERE id=?", ncr.id).b, "PENDING");
   const open = () =>
       qce("qa/ncrs/backcharges?projectId=LVR-A&status=PENDING"),
     reference = (await open()).rows.find((n) => n.id === ncr.id).debitNote;
   let note = await qs(root + "/" + reference);
   assert.deepEqual(
     [note.status, note.kind, note.amount, note.maker, note.photos.length],
-    ["Draft", "NCR_REWORK", 420000, "Pavan R", 1],
+    ["Draft", "NCR_REWORK", 4 * mason, "Pavan R", 1],
   );
   // The cost of the NCR is the cost of the draft.
-  await qce("qa/ncrs/" + ncr.id, "POST", {
-    projectId: "LVR-A",
-    backchargePaise: 300000,
-  });
+  await cost(3);
   note = await qs(root + "/" + reference);
-  assert.equal(note.amount, 300000);
+  assert.equal(note.amount, 3 * mason);
   await se(
     root,
     "POST",
@@ -621,12 +631,7 @@ test("An NCR and a safety record bring their cost back by themselves", async () 
   );
   advance(61000);
   await qs(root + "/" + note.id + "/send", "POST", {});
-  await qce(
-    "qa/ncrs/" + ncr.id,
-    "POST",
-    { projectId: "LVR-A", backchargePaise: 1 },
-    409,
-  );
+  await cost(1, 409);
   await qs(root + "/" + note.id + "/dispute", "POST", { remark: "Not ours" });
   await decide(pm, note.id, { action: "reject", comment: "Pump broke down" });
   const back = one("SELECT * FROM qa_ncrs WHERE id=?", ncr.id);

@@ -23,6 +23,7 @@ import { photosOf, sameVersion, wholeOf } from "../site/service.js";
 import { atomic, instant, today } from "../updates/store.js";
 import { equipmentOf } from "./labEquipment.js";
 import { stopLot } from "./lots.js";
+import { testFields } from "./ncrFields.js";
 import { raiseNcr } from "./ncrWork.js";
 import { optionOf } from "./options.js";
 import { act, qaPaper, sendForApproval } from "./papers.js";
@@ -225,8 +226,7 @@ export function materialResult(deps, r, key) {
               x,
               {
                 defect: `${row.reference} · ${row.title}: ${limits.map((l) => `${l.label} ${(values[l.key] / 1000).toFixed(2)} ${l.unit}`).join(", ") || "failed"}`,
-                location: row.reference,
-                cost_owner: "SUPPLIER",
+                ...testFields.qa_tests(g, row),
               },
               key,
             ),
@@ -309,17 +309,13 @@ export function cubeResult(deps, r, key) {
         remark: textOf(b.remark, "The text is too long", { most: 500 }),
         state: "TESTED",
         paper: "SENT",
-        // For concrete of our plant the cost is of the plant until the cores say more.
         ncr_id:
           passed === false
             ? failedNcr(
                 x,
                 {
                   defect: `28-day cube set ${sample.reference}: ${(mean / 1000).toFixed(2)} MPa, limit ${(limit / 1000).toFixed(2)} MPa`,
-                  location: sample.location,
-                  wbs_code: sample.wbs_code,
-                  cost_owner: sample.plant_id ? "PLANT" : "SUPPLIER",
-                  responsible_plant_id: sample.plant_id,
+                  ...testFields.qa_cube_tests(g, row),
                 },
                 key,
               )

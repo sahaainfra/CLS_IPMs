@@ -11,7 +11,26 @@ export function groupNcrs(items) {
     ([severity, group]) => ({
       severity,
       references: group.map((item) => item.reference ?? item),
+      ...(group.some((item) => item.days !== undefined) && {
+        days: group.map((item) => item.days),
+      }),
     }),
+  );
+}
+
+// The open NCRs of a subcontractor on a day from the register of Quality, the longest open
+// first, with their severity and the days that they are open. The person who gives the
+// quality score of the month reads them here.
+function openInRegister(s, projectId, id, day) {
+  return s.all(
+    `SELECT n.reference,upper(n.severity) severity,CAST(julianday(?4)-julianday(coalesce(n.found_on,date(n.created_at,'+330 minutes'))) AS INTEGER) days
+     FROM qa_ncrs n JOIN ctr_subcontractors f ON f.id=?3 AND f.partner_id=n.responsible_id
+     WHERE n.company_id=?1 AND n.project_id=?2 AND n.responsible_type='SUBCONTRACTOR' AND n.deleted_at IS NULL AND coalesce(n.found_on,date(n.created_at,'+330 minutes'))<=?4
+       AND (n.status NOT IN ('CLOSED','CONCESSION_APPROVED') OR date(n.closed_at,'+330 minutes')>?4) ORDER BY days DESC,n.reference`,
+    s.c,
+    projectId,
+    id,
+    day,
   );
 }
 
@@ -95,7 +114,9 @@ export function siteRecords(s, projectId, id, day) {
     (x) =>
       x.day.slice(0, 7) === day.slice(0, 7) && x.safety_observations !== null,
   );
-  const ncrs = last ? JSON.parse(last.open_ncrs) : null;
+  // The register of Quality goes before the older day totals.
+  const open = openInRegister(s, projectId, id, day),
+    ncrs = open.length ? open : last ? JSON.parse(last.open_ncrs) : null;
   // The register of the site goes before the older day totals.
   const show = ctrOption(s, projectId, "ctr.opt.hindrance_days"),
     register = show ? hindrancesOf(s, projectId, id, day) : null;

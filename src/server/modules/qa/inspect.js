@@ -142,7 +142,7 @@ function afterReject(g, b) {
   return false;
 }
 // The place of the NCR names the elements while they fit; the request has them all.
-const ncrOf = (row, elements, { severity, remark, refs }) => ({
+export const ncrOf = (row, elements, { severity, remark, refs }) => ({
   origin_kind: "INSPECTION",
   origin_id: row.id,
   kind: "WORKMANSHIP",

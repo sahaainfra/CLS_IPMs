@@ -66,7 +66,7 @@ function fromNcr(p, actor, deps) {
   const working = { ncrId: n.id },
     old = liveNote(g.s, "NCR", n.id);
   if (!old) {
-    draft(
+    const debit_note_id = draft(
       g,
       {
         kind: "NCR_REWORK",
@@ -76,6 +76,7 @@ function fromNcr(p, actor, deps) {
       },
       "ncr-" + n.id + "-" + count(g.s, n.id),
     );
+    g.s.save(tables.NCR, { debit_note_id }, g.s.find(tables.NCR, n.id));
     return;
   }
   if (old.state !== "DRAFT") return;

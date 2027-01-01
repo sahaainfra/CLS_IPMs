@@ -114,7 +114,9 @@ test("site records, remarks and consecutive D reviews", async () => {
   const {
     rows: [row],
   } = await call(path + "?projectId=LVR-A");
-  assert.equal(row.site.openNcrs[0], "Beam B14");
+  // The register of Quality (ERP-107) names the NCR of beam B14 with its severity and days.
+  assert.deepEqual(row.site.ncrsBySeverity, [{ severity: "MAJOR", references: ["NCR-0019"], days: [row.site.ncrsBySeverity[0].days[0]] }]);
+  assert.ok(row.site.ncrsBySeverity[0].days[0] >= 9);
   const pm = await login("ramesh.p");
   const url = "ctr/sub-ratings/" + row.ratings[0].id + "/remarks";
   await pm(url, "POST", { projectId: "LVR-A", remark: "Reviewed" }, 201);

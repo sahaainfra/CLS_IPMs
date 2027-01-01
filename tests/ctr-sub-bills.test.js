@@ -155,22 +155,18 @@ test("RA certification, invoice checks, holds and commitment consumption", async
     "POST",
     {
       projectId: "LVR-A",
-      itemId: m.itemId,
-      reference: "SRA-NCR",
+      originKind: "OTHER",
+      kind: "WORKMANSHIP",
+      workOrderItemId: m.itemId,
       location: m.location,
       defect: "Rework",
-      severity: "Minor",
+      severity: "MINOR",
     },
     201,
   );
   await preview({}, 422);
-  for (const status of ["RECTIFIED", "CLOSED"])
-    await qc("qa/ncrs/" + issue.id, "POST", {
-      projectId: "LVR-A",
-      status,
-      reinspectionPassed: true,
-      reason: "Repaired",
-    });
+  // The steps of an NCR are in tests/qa-ncr.test.js. Here only its end counts.
+  set("UPDATE qa_ncrs SET status='CLOSED' WHERE id=?", issue.id);
   const original = await preview();
   assert.equal(original.gross, 420000);
   assert.equal(original.items[0].previousAmount, 603897000);

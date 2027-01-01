@@ -261,6 +261,8 @@ test("a work order, its measurement, its bill and a debit note, with the lines o
       "WO-T160",
     );
     // An NCR, its debit note, and the bill that took it.
+    // NCR-0019 of the demo has its own note already (ERP-107): this is another one.
+    db.prepare("UPDATE ctr_debit_notes SET state='CANCELLED' WHERE source_type='NCR'").run();
     const ncr = row(
         "SELECT * FROM qa_ncrs WHERE project_id=?",
         order.project_id,

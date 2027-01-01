@@ -1,3 +1,4 @@
+import { severities } from "../../../shared/qa";
 import { DeskSection } from "../../platform/workdesk/DeskParts";
 import { Calculator as SectionCalculator, Star as SectionStar } from "lucide-react";
 import {ClientBills} from "./BillComparison";
@@ -243,10 +244,12 @@ function Project({ r, t, go, hasPath, reload }) {
             ))}
             <div>
               {t("Open NCRs")} · {r.site.openNcrs?.length ?? "—"}{" "}
-              {r.site.ncrsBySeverity.map(({ severity, references }) => (
+              {r.site.ncrsBySeverity.map(({ severity, references, days }) => (
                 <div key={severity ?? ""}>
-                  {severity ?? t("Severity unrecorded")} · {references.length} ·{" "}
-                  {references.join(", ")}
+                  {t(severities[severity] ?? severity ?? "Severity unrecorded")} · {references.length} ·{" "}
+                  {references
+                    .map((x, i) => x + (days?.[i] == null ? "" : ` (${days[i]} ${t(days[i] === 1 ? "day" : "days")})`))
+                    .join(", ")}
                 </div>
               ))}
             </div>

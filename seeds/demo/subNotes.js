@@ -99,8 +99,8 @@ function crane(deps, base) {
   }
   return id;
 }
-// The NCR of the honeycombing that SDN-0003 takes back. Quality raised it; its
-// cost waits here for the debit note.
+// The NCR of the honeycombing that SDN-0003 takes back. Quality raised it with its
+// cost, which waits for the debit note.
 function honeycomb(deps, base) {
   const ncr = base.one(
     "SELECT * FROM qa_ncrs WHERE company_id=? AND reference='NCR-0019'",
@@ -156,6 +156,7 @@ export function seedNotes(deps) {
     },
     {
       reference: "SDN-0003",
+      maker: "CLS:kiran.j",
       kind: "NCR_REWORK",
       day: 16,
       made: 17,
@@ -171,8 +172,10 @@ export function seedNotes(deps) {
       base.c,
       x.reference,
     );
-    if (!old || old.detail) continue;
-    const maker = base.person(old.created_by),
+    // The draft that the NCR made goes the same way as an older paper.
+    if (!old || (old.detail && old.state !== "DRAFT")) continue;
+    // In the scenario the Site Engineer takes the draft of the NCR to the subcontractor.
+    const maker = base.person(x.maker ?? old.created_by),
       on = (day, time) =>
         withCtr({ ...deps, clock: () => Date.parse(at(day, time)) }),
       order = base.find("ctr_work_orders", old.work_order_id),
@@ -190,6 +193,7 @@ export function seedNotes(deps) {
       notes,
       {
         kind: x.kind,
+        created_by: maker.userId,
         day,
         words: x.words,
         cost_code: x.costCode,

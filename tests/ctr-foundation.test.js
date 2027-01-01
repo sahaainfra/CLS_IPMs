@@ -421,7 +421,8 @@ test("the numbers of Subcontracts start where the demo documents start", () => {
       ["SAD", "pavan.r", "SAD-0001"],
       ["RTR", "pavan.r", "RTR-0001"],
       ["SMR", "naresh.p", "SMR-0001"],
-      ["SDN", "kiran.j", "SDN-0001"],
+      // SDN-0003 is the draft of NCR-0019 (ERP-107).
+      ["SDN", "kiran.j", "SDN-0004"],
       ["NDC", "pavan.r", "NDC-0001"],
       ["SCC", "pavan.r", "SCC-0001"],
     ])

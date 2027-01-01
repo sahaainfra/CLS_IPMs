@@ -52,10 +52,13 @@ export const homeView = "qa.home.view",
 export const itpType = "QA_ITP",
   requestType = "QA_INSPECTION_REQUEST",
   cardType = "QA_POUR_CARD",
-  closureType = "QA_NCR_CLOSURE";
+  closureType = "QA_NCR_CLOSURE",
+  // The work stays as it is: a concession.
+  concessionType = "QA_NCR_CONCESSION";
 export const settingsPath = "/qa/settings",
   cardsPath = "/qa/pour-cards",
-  holdsPath = "/qa/hold-points";
+  holdsPath = "/qa/hold-points",
+  ncrsPath = "/qa/ncrs";
 export const reportChain = "quality";
 
 export const pointTypes = {
@@ -210,6 +213,39 @@ export const costOwners = {
   SUPPLIER: "Supplier",
   PLANT: "Our batching plant",
 };
+// The lists of the NCR register.
+export const ncrLists = {
+  all: "All",
+  open: "Open",
+  rectified: "Rectified",
+  review: "Closure review",
+  closed: "Closed",
+  mine: "Mine",
+};
+export const ncrOriginWords = {
+  INSPECTION: "From an inspection",
+  TEST: "From a test",
+  AUDIT: "From an audit",
+  CLIENT: "From the client",
+  OTHER: "Seen at the site",
+};
+// What a repair costs, line by line. The rate of a line is always one that the company
+// has approved already, and its source stands beside it.
+export const costKinds = {
+  LABOUR: "Labour",
+  MATERIAL: "Material",
+  MACHINE: "Machines",
+  TEST: "Tests",
+};
+export const costSources = {
+  WAGE_RATE: "Approved wage rate",
+  STORE_AVERAGE: "Average rate of the store",
+  LAST_ORDER: "Rate of the last order",
+  HIRE: "Hire agreement",
+  RATE_LIBRARY: "Rate library",
+  LAB_ORDER: "Order of the laboratory",
+};
+export const actionKinds = { CORRECTIVE: "Corrective action", PREVENTIVE: "Preventive action" };
 // The quality budget is a part of the budget (Step 12): one cost code, and a
 // line for each of these heads.
 export const qualityCode = "SOH-QC";
