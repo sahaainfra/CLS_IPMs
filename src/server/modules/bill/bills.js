@@ -30,10 +30,10 @@ import {
   seriesOf,
   seriesPart,
 } from "./billLines.js";
-import { copyPaper, keepPaper } from "./billPapers.js";
+import { keepPaper } from "./billPapers.js";
 import { readBill } from "./billView.js";
 import { shareOf, sum } from "./calc.js";
-import { checklist, papersOf, refuseMissing, releasedLines } from "./checklist.js";
+import { checklist, refuseMissing, releasedLines } from "./checklist.js";
 import { fillDeductions } from "./deductions.js";
 import { postMoney, tell } from "./events.js";
 import { openStep } from "./followups.js";
@@ -550,8 +550,6 @@ export function reviseBill(deps, r) {
       note: old.note,
     });
     fillLines(g, rules, id, chosen, { part: null, kept });
-    // The registers and the other papers of the period go with the new revision.
-    for (const p of papersOf(g, old.id)) if (p.kind !== "COVERING_LETTER") copyPaper(g, p, id);
     if (old.state === "SUBMITTED") memo(g, old, rules.terms, g.day, -old.gross_paise);
     tell(g, "client_bill.revised", { docId: id, docNo: old.reference, revision: old.revision + 1, reason });
     return readBill(g, id);

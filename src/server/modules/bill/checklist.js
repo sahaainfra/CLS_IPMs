@@ -27,14 +27,22 @@ const entriesIn = (g, bill) =>
     g.s.c,
     bill.id,
   ));
-export const papersOf = (g, billId) =>
-  billId
-    ? g.s.all(
-        "SELECT * FROM bill_papers WHERE company_id=? AND bill_id=? AND deleted_at IS NULL ORDER BY created_at",
-        g.s.c,
-        billId,
-      )
-    : [];
+// The papers of a bill. A revision goes on with the registers of the one that it replaces,
+// until a newer one is attached; the covering letter is written again.
+export function papersOf(g, billId) {
+  if (!billId) return [];
+  const found = new Map();
+  for (const p of g.s.all(
+    `WITH RECURSIVE line(id,depth) AS (SELECT ?,0 UNION ALL SELECT b.supersedes_id,line.depth+1 FROM line JOIN bill_bills b ON b.id=line.id WHERE b.supersedes_id IS NOT NULL)
+     SELECT p.*,line.depth FROM line JOIN bill_papers p ON p.bill_id=line.id WHERE p.company_id=? AND p.deleted_at IS NULL AND (line.depth=0 OR p.kind<>'COVERING_LETTER') ORDER BY line.depth,p.created_at`,
+    billId,
+    g.s.c,
+  )) {
+    const key = p.kind + "|" + p.line_key;
+    if (!found.has(key)) found.set(key, p);
+  }
+  return [...found.values()];
+}
 // The lines that the Project Director released for this bill, by the key of the line.
 export const releasedLines = (g, billId) =>
   new Map(
@@ -136,7 +144,8 @@ const answers = {
   REGISTERS: (g, { opt }, bill) => outside(g, "REGISTERS", bill, registersAsked(opt, bill)),
   MATERIAL_BILLS: (g, { opt, terms }, bill) =>
     outside(g, "MATERIAL_BILLS", bill, registersAsked(opt, bill) && namesMaterialBills(g, terms.contractId)),
-  DEVIATION: (g, _, bill) => outside(g, "DEVIATION", bill, true),
+  DEVIATION: (g, _, bill, { live }) =>
+    outside(g, "DEVIATION", bill, live.some((i) => ["BOQ", "EXTRA"].includes(i.item_kind))),
   CONSUMPTION: (g, { opt }, bill) => outside(g, "CONSUMPTION", bill, opt("consumption_check")),
   PRICE_VARIATION: (g, { opt }, bill) => outside(g, "PRICE_VARIATION", bill, opt("price_variation")),
   GUARANTEES: (g, _, bill) => outside(g, "GUARANTEES", bill, true),

@@ -28,7 +28,7 @@ const table = "bill_papers",
   changes = "bill_checklist_changes";
 // One paper of a kind for a bill. A newer one takes the place of the one before.
 export function keepPaper(g, bill, { kind, lineKey = "", fileId, number, note }, key) {
-  const old = papersOf(g, bill.id).find((p) => p.kind === kind && p.line_key === lineKey),
+  const old = papersOf(g, bill.id).find((p) => p.bill_id === bill.id && p.kind === kind && p.line_key === lineKey),
     file = fileId ? clientPaper(g, fileId, "Attach the paper") : null,
     words = textOf(note, "The note is too long", { most: 300 });
   check(file || (kind === "LINE" && words), 422, kind === "LINE" ? "Say what proves this line, or attach it" : "Attach the paper");
@@ -45,24 +45,13 @@ export function keepPaper(g, bill, { kind, lineKey = "", fileId, number, note },
   if (file) linkPaper(g, table, id, file, bill.reference, key);
   return id;
 }
-// The same file with the next revision of its bill.
-export function copyPaper(g, p, billId) {
-  const id = g.s.save(table, {
-    project_id: g.projectId,
-    bill_id: billId,
-    kind: p.kind,
-    line_key: p.line_key,
-    number: p.number,
-    note: p.note,
-    file_id: p.file_id,
-  });
-  if (p.file_id) linkPaper(g, table, id, p.file_id, null, "bill-paper-" + id);
-}
 export const papersShown = (g, billId) => {
   const list = papersOf(g, billId);
   return list.map((p) => ({
     id: p.id,
     version: p.version,
+    // Of the revision before: a newer one replaces it, it is not taken away there.
+    earlier: p.bill_id !== billId,
     kind: p.kind,
     lineKey: p.line_key || null,
     number: p.number,

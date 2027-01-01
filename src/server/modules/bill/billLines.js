@@ -21,16 +21,21 @@ export function periodOf(g, b) {
   return { period_from: from, period_to: to };
 }
 // ---------- the parts of the contract ----------
+// In the order in which the contract names them. The number of a part never changes, also
+// when another one goes: it stands in the numbers of its bills.
 export const partsOf = (g) =>
-  rows(g.s, "proj_payment_parts", g.projectId).sort((a, b) => a.created_at.localeCompare(b.created_at));
+  g.s
+    .all("SELECT * FROM proj_payment_parts WHERE company_id=? AND project_id=? ORDER BY rowid", g.s.c, g.projectId)
+    .map((p, i) => ({ ...p, prefix: "P" + (i + 1) }))
+    .filter((p) => !p.deleted_at);
 // A composite contract whose parts are certified by different engineers has one series
 // of bills for each part (NIT 20.1.10). Otherwise one bill carries all parts.
 export function seriesOf(g, terms) {
   const ids = [...new Set(terms.certifyingChain.map((s) => s.partId).filter(Boolean))];
   return ids.length > 1
     ? partsOf(g)
-        .map((p, i) => ({ id: p.id, name: p.name, prefix: "P" + (i + 1) }))
         .filter((p) => ids.includes(p.id))
+        .map(({ id, name, prefix }) => ({ id, name, prefix }))
     : [];
 }
 export function seriesPart(g, terms, partId) {
