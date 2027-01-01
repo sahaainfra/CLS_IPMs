@@ -34,4 +34,4 @@ INSERT INTO wf_definitions(id,chain,revision,steps,active,created_at,created_by,
 ('FIN_PERIOD_REOPEN:1','FIN_PERIOD_REOPEN',1,'[{"code": "CFO", "role": "CFO", "label": "CFO"}, {"code": "DIR", "role": "DIR", "label": "Director"}]',1,'2027-01-04','migration','2027-01-04','migration'),
 ('FIN_BANK_LETTER:1','FIN_BANK_LETTER',1,'[{"code": "CFO", "role": "CFO", "label": "CFO"}]',1,'2027-01-04','migration','2027-01-04','migration') ON CONFLICT DO NOTHING;
 INSERT INTO ui_navigation_entries(id,group_name,group_order,label,permission,icon,flag,menu,position,created_at,updated_at,created_by,updated_by) VALUES
-('/finance/settings/protocol','Accounts',11,'Approval protocol of Accounts','fin.protocol.view','settings','ff.fin.p2348',1,61,'2027-01-04','2027-01-04','migration','migration') ON CONFLICT DO NOTHING;
+('/finance/settings/protocol','Accounts',11,'Accounts protocol','fin.protocol.view','settings','ff.fin.p2348',1,61,'2027-01-04','2027-01-04','migration','migration') ON CONFLICT DO NOTHING;

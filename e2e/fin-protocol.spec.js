@@ -22,7 +22,7 @@ usePersonalServer(
   },
 );
 everySize(
-  "Approval protocol of Accounts",
+  "Accounts protocol",
   async (page, w) => {
     const root = page.locator(".protoPage"),
       dialog = page.getByRole("dialog"),
@@ -117,7 +117,7 @@ everySize(
       for (const q of ["", "q=duties"]) {
         await open(q);
         await expect(page.locator("html")).toHaveAttribute("lang", language);
-        await expect(page.locator("h1")).toHaveText(say(language, "Approval protocol of Accounts"));
+        await expect(page.locator("h1")).toHaveText(say(language, "Accounts protocol"));
         await review(language === "te" ? (q ? "telugu-duties" : "telugu-chains") : null);
       }
     }

@@ -32,13 +32,13 @@ export default function Protocol({ actor, go, route, scope, hasPath }) {
   return (
     <div className="accPage payPage prunPage protoPage">
       <PageHeader
-        title={t("Approval protocol of Accounts")}
+        title={t("Accounts protocol")}
         parent={t("Accounts")}
         t={t}
         glyph={<ShieldCheck />}
         back={() => go(hasPath("/home") ? "/home" : "/", "All", "", scope)}
       />
-      <DeskTabs label={t("Approval protocol of Accounts")}>
+      <DeskTabs label={t("Accounts protocol")}>
         {protocolTabs.map(([q, label]) => (
           <button
             key={q}
@@ -328,7 +328,7 @@ function Duties({ lang, t, phone }) {
       <section className="accCard">
         <DeskSection title={t("People who hold both duties")} icon={Users} count={data.people.length}>
           {!data.people.length && <p className="accNote">{t("Nobody holds two duties that conflict")}</p>}
-          <ul className="accLevels payReceipts prunRows">
+          <ul className="accLevels payReceipts prunRows protoConflicts">
             {data.people.map((r) => (
               <li key={r.userId + r.pair} data-conflict={r.pair} data-person={r.userId}>
                 <span>

@@ -1,7 +1,7 @@
 {
   "Accept in writing": {"en": "Accept in writing", "te": "రాతపూర్వకంగా అంగీకరించండి", "hi": "लिखकर मंज़ूर करें", "state": "new"},
   "Accepted by {name}, {date}": {"en": "Accepted by {name}, {date}", "te": "{name} అంగీకరించారు, {date}", "hi": "{name} ने मंज़ूर किया, {date}", "state": "new"},
-  "Approval protocol of Accounts": {"en": "Approval protocol of Accounts", "te": "అకౌంట్స్ అప్రూవల్ ప్రోటోకాల్", "hi": "अकाउंट्स की मंज़ूरी के नियम", "state": "new"},
+  "Accounts protocol": {"en": "Accounts protocol", "te": "అకౌంట్స్ ప్రోటోకాల్", "hi": "अकाउंट्स प्रोटोकॉल", "state": "new"},
   "Approval steps and limits": {"en": "Approval steps and limits", "te": "అప్రూవల్ స్టెప్‌లు, లిమిట్లు", "hi": "मंज़ूरी के चरण और सीमाएं", "state": "new"},
   "Approver": {"en": "Approver", "te": "అప్రూవ్ చేసేవారు", "hi": "मंज़ूरी देने वाले", "state": "new"},
   "Approves a payment run": {"en": "Approves a payment run", "te": "పేమెంట్ రన్ అప్రూవ్ చేస్తారు", "hi": "भुगतान रन मंज़ूर करते हैं", "state": "new"},

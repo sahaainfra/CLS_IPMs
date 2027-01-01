@@ -180,7 +180,7 @@ export const finPages = [
   },
   {
     path: protocolPath,
-    label: "Approval protocol of Accounts",
+    label: "Accounts protocol",
     permission: protocolView,
     flag: protocolFlag,
     icon: "settings",

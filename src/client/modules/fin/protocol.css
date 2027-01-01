@@ -43,3 +43,12 @@
     flex: 1 1 0;
   }
 }
+/* The word of a conflict is long: on a phone it stands under the person. */
+@media (max-width: 699px) {
+  .frame .content .protoConflicts > li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+    gap: 6px;
+  }
+}
