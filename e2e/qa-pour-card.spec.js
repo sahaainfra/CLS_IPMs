@@ -86,8 +86,8 @@ everySize(
       // On a phone the second button may stand behind the three dots.
       press = async (key) => {
         const b = bar.locator('[data-act="' + key + '"]');
-        if (!(await b.count())) await bar.getByRole("button").last().click();
-        await page.locator('[data-act="' + key + '"]').first().click();
+        if (phone && !(await b.first().isVisible())) await bar.locator(".sheetToggle").click();
+        await b.first().click();
       };
     await page.clock.setFixedTime(clock);
     // The Site Engineer reads what holds each pour.
