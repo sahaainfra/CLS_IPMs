@@ -81,16 +81,11 @@ function Plan({ go, project, bill: named, t }) {
       ),
     buttons = [
       <button key="make" type="button" className="primary" disabled={busy || waits || nothing} onClick={make}>
-        {t(view.draft ? "Make the draft again" : "Make the draft")}
+        {t(view.draft ? "Update the draft" : "Make the draft")}
       </button>,
       view.draft && (
         <button key="open" type="button" onClick={() => go(billsPath, "All", view.draft.id, project)}>
           {t("Open the draft")}
-        </button>
-      ),
-      view.draft && (
-        <button key="list" type="button" onClick={() => go(checklistPath(view.draft.id), "All", "", project)}>
-          {t("Checklist")}
         </button>
       ),
     ].filter(Boolean),
@@ -182,6 +177,11 @@ function Plan({ go, project, bill: named, t }) {
           <DeskSection title={t("Bill checklist")} icon={ListChecks} count={view.checklist.length - view.missing + " / " + view.checklist.length} initial={view.missing > 0}>
             <MissingLines lines={view.checklist} t={t} />
             <CheckRows lines={view.checklist} t={t} />
+            {view.draft && (
+              <div className="siteButtons">
+                <LinkButton onClick={() => go(checklistPath(view.draft.id), "All", "", project)}>{t("Open the checklist")}</LinkButton>
+              </div>
+            )}
           </DeskSection>
         </section>
         {!phone && <div className="siteButtons">{buttons}</div>}

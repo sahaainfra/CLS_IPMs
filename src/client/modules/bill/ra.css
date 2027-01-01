@@ -54,6 +54,9 @@
 .raPage small[data-tone="bad"] {
   color: var(--error);
 }
+.raTable th .siteView {
+  margin-top: 4px;
+}
 .raLines .siteView,
 .raHeld .siteView {
   justify-self: start;
@@ -143,4 +146,12 @@
     display: table-cell;
     padding-inline: 5px;
   }
+  /* The list of the bills: what is certified stands on the bill itself. */
+  .rfiTable.raBills tr > :is(th, td):nth-child(5) {
+    display: none;
+  }
+}
+/* The subtotal stays at the right, also when it takes a line of its own. */
+.raPage .bookSum > span:last-child {
+  margin-inline-start: auto;
 }
