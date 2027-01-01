@@ -1,0 +1,105 @@
+/* The QC portal and the page of the client's consultant. Cards, rows and states come from
+   Site work and requests.css, the tiles from qaTests.css; sizes from
+   src/client/platform/layout.css. */
+.frame.frame .content .qaCounts > button small {
+  color: var(--muted);
+  font-size: var(--detail-size);
+}
+/* ---------- a row of the day: the time, the work, the state and its button ---------- */
+.portalRow {
+  display: grid;
+  grid-template-columns: 74px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 8px;
+  padding: 4px 6px 4px 8px;
+}
+.portalTime {
+  font-weight: 700;
+  color: var(--brand-desk-heading);
+}
+.portalTime small {
+  font-weight: 400;
+}
+.frame.frame .content .portalRow > .sitePick {
+  padding-inline: 2px;
+}
+.frame.frame .content .portalRow > .sitePick:disabled {
+  opacity: 1;
+  color: var(--ink);
+}
+.portalEnd {
+  display: grid;
+  justify-items: end;
+  gap: 6px;
+}
+.frame.frame .portalEnd button {
+  margin: 0;
+}
+.portalMove {
+  display: flex;
+  gap: 8px;
+}
+.portalActivity {
+  padding: 8px 6px 4px;
+}
+.portalActivity + .portalActivity {
+  border-top: 1px solid var(--edge);
+}
+.portalActivity .rfiCounts {
+  padding: 4px 0 0;
+}
+.portalActivity .siteButtons {
+  padding-inline: 0;
+}
+.frame.frame .portalProject {
+  max-width: 190px;
+  margin: 0;
+}
+@media (max-width: 767px) {
+  /* The time and the state stand above the work, as on the picture. */
+  .portalRow {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    padding-block: 8px;
+  }
+  .portalTime {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 8px;
+    align-items: baseline;
+    padding-inline-start: 2px;
+  }
+  .portalEnd {
+    max-width: 130px;
+  }
+  .portalEnd .siteState {
+    white-space: normal;
+    text-align: end;
+  }
+}
+/* ---------- outside the ERP ---------- */
+.portalOutside {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 10px 12px 24px;
+}
+.portalTop {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.portalTop > span:last-of-type {
+  flex: 1;
+  text-align: end;
+  color: var(--muted);
+}
+.portalSheet {
+  width: 100%;
+  height: min(70vh, 720px);
+  border: 1px solid var(--edge);
+}

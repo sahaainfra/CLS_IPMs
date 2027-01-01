@@ -1,8 +1,8 @@
 // What the page of a request and the page of its inspection share: every decision with
 // its evidence, and giving the request to another inspector.
 import { useState } from "react";
-import { ClipboardCheck, UserCheck } from "lucide-react";
-import { rejectReasons, requestStates } from "../../../shared/qa";
+import { ClipboardCheck, Signature, UserCheck } from "lucide-react";
+import { consultantStates, rejectReasons, requestStates } from "../../../shared/qa";
 import { api } from "../../platform/api/client";
 import { DeskSection } from "../../platform/workdesk/DeskParts";
 import { Checklist, Facts, moment, Photos, registerPath, StateWord, timeLeft } from "./rfiParts";
@@ -91,6 +91,71 @@ export function HandOver({ d, refresh, t }) {
             <button disabled={busy || !who}>{t("Give")}</button>
           </div>
         </form>
+      </DeskSection>
+    </section>
+  );
+}
+// The client's consultant: invited, signed, not satisfied, or nobody came. That last word
+// is the Project Manager's, when the time that the contract gives is over.
+export function ClientWitness({ d, refresh, t }) {
+  const [note, write] = useState(""),
+    [busy, lock] = useState(false),
+    [error, fail] = useState("");
+  if (!d.consultantState || d.consultantState === "NOT_NEEDED") return null;
+  const early = d.noShowFrom && new Date().toISOString() < d.noShowFrom,
+    nobody = async (e) => {
+      e.preventDefault();
+      lock(true);
+      fail("");
+      try {
+        await api(registerPath.slice(1) + "/" + d.id + "/witness", {
+          method: "POST",
+          body: { version: d.version, result: "DECLINED", note },
+        });
+        refresh();
+      } catch (x) {
+        fail(x.message);
+      }
+      lock(false);
+    };
+  return (
+    <section className="siteCard" data-consultant={d.consultantState}>
+      <DeskSection title={t("The client's consultant")} icon={Signature}>
+        <div className="siteHead">
+          <h3>{d.consultantState === "DECLINED" ? t("Invited, not attended") : (d.consultantBy ?? t("Invited"))}</h3>
+          <StateWord
+            state={{ SIGNED: "APPROVED", WITNESSED: "REJECTED" }[d.consultantState] ?? ""}
+            word={consultantStates[d.consultantState]}
+            t={t}
+          />
+        </div>
+        <Facts
+          rows={[
+            [t("Designation"), d.consultantDesignation],
+            [t("Organisation"), d.consultantOrganisation],
+            [t(d.consultantState === "DECLINED" ? "Recorded" : "Signed at"), d.consultantAt && moment(d.consultantAt) + " IST"],
+            [t("Recorded by"), d.consultantState === "DECLINED" ? d.consultantBy : null],
+            [t("Distance from the site"), d.consultantDistanceM === null ? null : kilometres(d.consultantDistanceM)],
+            [t("Remark"), d.consultantNote],
+          ]}
+        />
+        {d.can.noShow &&
+          (early ? (
+            <p className="siteNote">
+              {t("You may record that nobody came from")} {moment(d.noShowFrom)}
+            </p>
+          ) : (
+            <form className="siteForm" onSubmit={nobody} data-no-show>
+              <label>
+                {t("Reason")}
+                <textarea rows={2} required minLength={10} maxLength={500} value={note} onChange={(e) => write(e.target.value)} />
+              </label>
+              {error && <p role="alert">{t(error)}</p>}
+              <div className="siteActs">
+                <button disabled={busy}>{t("Invited, not attended")}</button>
+              </div>
+            </form>
+          ))}
       </DeskSection>
     </section>
   );

@@ -39,7 +39,7 @@ const tiles = [
   ["cubes", "Cubes to test", null],
   ["ncrs", "NCRs to verify", "NCR"],
 ];
-const buttons = { Inspect: "Inspect", Check: "Check|work", Test: "Test", Cubes: "Cubes" };
+const buttons = { Inspect: "Inspect", Check: "Check", Test: "Test", Cubes: "Cubes" };
 const testWords = (r, t) =>
   [r.ageDays ? `${t("Cubes")} ${r.ageDays} ${t("days")}` : t(r.title ?? "Test"), r.grade].filter(Boolean).join(" · ");
 const titleOf = (r, t) =>
@@ -89,10 +89,10 @@ function Row({ r, go, project, move, first, last, t }) {
         {wordOf(r) && <StateWord state={r.state} late={toneOf(r) === "bad"} word={wordOf(r)} t={t} />}
         {move ? (
           <span className="portalMove">
-            <button type="button" aria-label={t("Earlier") + " " + (r.reference ?? titleOf(r, t))} disabled={first} onClick={() => move(-1)}>
+            <button type="button" aria-label={t("Move up") + " " + (r.reference ?? titleOf(r, t))} disabled={first} onClick={() => move(-1)}>
               <ArrowUp size={16} aria-hidden="true" />
             </button>
-            <button type="button" aria-label={t("Later") + " " + (r.reference ?? titleOf(r, t))} disabled={last} onClick={() => move(1)}>
+            <button type="button" aria-label={t("Move down") + " " + (r.reference ?? titleOf(r, t))} disabled={last} onClick={() => move(1)}>
               <ArrowDown size={16} aria-hidden="true" />
             </button>
           </span>
@@ -456,7 +456,7 @@ export default function Portal({ actor, go, scope, hasPath }) {
     scan = hasPath(scanPath) && (
       <button key="scan" type="button" onClick={() => go(scanPath)}>
         <ScanLine size={16} aria-hidden="true" />
-        {t("Scan|code")}
+        {t("Scan")}
       </button>
     ),
     inspect = next && (
@@ -606,6 +606,7 @@ export default function Portal({ actor, go, scope, hasPath }) {
                           word={e.word}
                           late={e.word === "Calibration ran out"}
                           link={null}
+                          project={d.projectId}
                           {...{ go, t }}
                         />
                       ))}

@@ -12,7 +12,7 @@ import { DrawingRefChips } from "../../platform/workdesk/DrawingRefPicker";
 import { PhoneActionBar } from "../../platform/workdesk/PhoneActionBar";
 import { StepBar } from "../../platform/workdesk/StepBar";
 import { useEntry } from "../site/deskParts";
-import { Decisions, HandOver, inspectPath, kilometres } from "./lookParts";
+import { ClientWitness, Decisions, HandOver, inspectPath, kilometres } from "./lookParts";
 import {
   Checklist,
   Facts,
@@ -252,6 +252,7 @@ export function RequestPage({ actor, d, phone, go, hasPath, refresh, t }) {
             t={t}
           />}
           <HandOver {...{ d, refresh, t }} />
+          <ClientWitness {...{ d, refresh, t }} />
           <Quantities rows={d.quantities} t={t} />
           {!draft && (
             <section className="siteCard">

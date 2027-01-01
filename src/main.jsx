@@ -26,6 +26,9 @@ const AnswerBalance = lazy(
   () => import("./client/modules/ctr/AnswerBalance"),
 );
 const letterLink = location.hash.match(/^#statement\?([a-f0-9]{64})$/)?.[1];
+const ConsultantPortal = lazy(() => import("./client/modules/qa/ConsultantPortal"));
+const onlyWitness = (actor) =>
+  actor.permissions?.includes("qa.consultant.witness") && !actor.permissions.includes("ui.home.view");
 function App() {
   const [device, setDevice] = useState({});
   const [actor, setActor] = useState(undefined);
@@ -94,6 +97,15 @@ function App() {
     leave("signedOut");
   }
   if (actor === undefined) return null;
+  // A person of the client has one page of their own and nothing of the ERP around it.
+  if (actor && !account && onlyWitness(actor))
+    return (
+      <LanguageProvider actor={actor} setActor={setActor}>
+        <Suspense fallback={null}>
+          <ConsultantPortal actor={actor} signOut={logout} />
+        </Suspense>
+      </LanguageProvider>
+    );
   if (actor && !account)
     return (
       <LanguageProvider actor={actor} setActor={setActor}>
