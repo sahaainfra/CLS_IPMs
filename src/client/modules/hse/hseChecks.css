@@ -1,22 +1,6 @@
 /* The inspections, observations, scaffolds, equipment and check lines of Safety. Cards,
    rows and forms come from Site work, the switches from Quality; sizes from
    src/client/platform/layout.css. */
-.checkTag {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  white-space: nowrap;
-}
-.checkTag > i {
-  flex: none;
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--error);
-}
-.checkTag[data-green="true"] > i {
-  background: var(--good);
-}
 .checkItem + .checkItem {
   border-top: 1px solid var(--edge);
 }
@@ -116,11 +100,6 @@
   margin: 0;
   padding: 0;
   color: var(--brand-desk-action);
-}
-.checkLines {
-  margin: 0;
-  padding: 0;
-  list-style: none;
 }
 .checkLines [aria-current="step"] {
   box-shadow: inset 3px 0 0 var(--brand-desk-action);
