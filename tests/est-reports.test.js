@@ -5,6 +5,7 @@ import { estimateReport } from "../src/server/modules/est/reports.js";
 import { catalog } from "../src/server/modules/est/reportCatalog.js";
 import { SIGN_OFF_CHAINS } from "../src/client/platform/print/printStandard.js";
 import { inWords } from "../src/shared/rupees.js";
+import { todayIST } from "../src/shared/today.js";
 const base = "est/reports",
   p = "LVR-A",
   q = "?projectId=" + p;
@@ -39,7 +40,10 @@ test("All 20 reports use scoped rows, version and date filters, WBS, material ta
       );
       continue;
     }
-    const report = await get(path);
+    // A take-off sheet stands under the day of its last change: here the day of the seed.
+    const report = await get(
+      path + (entry.key === "takeoff-bbs" ? "?from=2026-12-01&to=" + todayIST() : ""),
+    );
     assert.ok(report.rows.length, entry.key);
     assert.ok(report.columns.length && report.digest && report.totals);
     assert.deepEqual(
