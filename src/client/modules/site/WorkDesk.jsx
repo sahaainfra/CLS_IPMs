@@ -1,7 +1,7 @@
 // My work desk: the queue of the work that is assigned, with its counts and
 // filters, and the item beside it. On a phone the item is a page of its own.
 import { useEffect, useState } from "react";
-import { CalendarDays, ClipboardList, Plus } from "lucide-react";
+import { CalendarDays, ClipboardList, MessagesSquare, Plus } from "lucide-react";
 import {
   deskFilters,
   deskPath,
@@ -9,6 +9,7 @@ import {
   deskTabs,
   planningPath,
 } from "../../../shared/siteDesk";
+import { approvalsPath } from "../../../shared/siteApprovals";
 import { requestsPath } from "../../../shared/siteRequisitions";
 import { useServerData } from "../../platform/shell/useNavigation";
 import { DeskTabs } from "../../platform/workdesk/DeskParts";
@@ -254,6 +255,17 @@ export default function WorkDesk({
               version={String(version)}
               open={(r) => go(deskPath, "All", r.item.id, r.projectId)}
             />
+          )}
+          {tab === "chat" && hasPath(approvalsPath) && (
+            <div className="siteButtons">
+              <button
+                type="button"
+                onClick={() => go(approvalsPath, "All", "", project, { q: "group" })}
+              >
+                <MessagesSquare size={15} aria-hidden="true" />
+                {t("Site work group")}
+              </button>
+            </div>
           )}
           <div className={"siteSplit" + (beside ? "" : " siteLone")}>
             <section className="siteCard">

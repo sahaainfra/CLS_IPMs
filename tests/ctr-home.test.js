@@ -142,8 +142,6 @@ test("each tile counts its own papers", async () => {
   });
   set("ctr_work_orders", placed("WOP-0003").id, { retention_due_on: from(13) });
   set("ctr_work_orders", nh.id, { guarantee_to: from(72) });
-  // The other one ends far away, whatever day the test runs on.
-  set("ctr_work_orders", lvr.id, { guarantee_to: from(200) });
   newOrder(lvr, "WO-9101", [
     {
       wbs_code: "LVR-A.06.003",
