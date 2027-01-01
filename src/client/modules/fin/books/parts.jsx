@@ -90,7 +90,16 @@ export function Days({ from, to, set, t, children = null }) {
             type="date"
             required
             value={value ?? ""}
-            onChange={(e) => e.target.value && set({ [key]: e.target.value })}
+            onChange={(e) => {
+              const day = e.target.value;
+              if (!day) return;
+              // The other day moves with the one that passes it.
+              set({
+                [key]: day,
+                ...(key === "from" && to < day && { to: day }),
+                ...(key === "to" && from > day && { from: day }),
+              });
+            }}
           />
         </label>
       ))}
