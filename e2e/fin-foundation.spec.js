@@ -213,6 +213,7 @@ everySize(
       "/finance/parties",
       "/finance/balance-confirmations",
       "/finance/settings/accounts",
+      "/finance/settings/protocol",
     ]);
     expect(paths("Finance")).toContain("/finance/setup");
     expect(paths("Finance")).not.toContain("/finance/settings/accounts");

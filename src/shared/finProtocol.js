@@ -11,11 +11,6 @@ export const protocolTabs = [
   ["", "Approval steps and limits"],
   ["duties", "Separate duties"],
 ];
-export const dutyWords = {
-  FIRST: "First duty",
-  SECOND: "Second duty",
-  CONFLICT: "Conflict",
-};
 export const conflictStates = {
   OPEN: "Conflict",
   ACCEPTED: "Conflict, accepted by the Director",

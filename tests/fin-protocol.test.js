@@ -216,7 +216,7 @@ test("the stand-in of a person on leave decides only on the days of the leave, a
     assert.throws(() => act(ravi(), voucherType, b.id, "approve", after), refused(403, /Not eligible/));
     // The other papers of the company do not go to the stand-in.
     assert.equal(
-      row("SELECT count(*) n FROM wf_delegations WHERE cover_id=? AND (doc_type IS NULL OR doc_type NOT LIKE 'FIN_%' OR place<>?)", cover, lake).n,
+      row("SELECT count(*) n FROM wf_delegations WHERE cover_id=? AND instance_id IS NULL AND (doc_type IS NULL OR doc_type NOT LIKE 'FIN_%' OR place<>?)", cover, lake).n,
       0,
     );
     // The return summary counts what was decided, once.

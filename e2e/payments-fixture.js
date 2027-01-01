@@ -59,7 +59,7 @@ export function people(mail) {
     },
   };
 }
-export function reviewer(page, w) {
+export function reviewer(page, w, prompt = "ERP-166") {
   return async (name = null, full = true) => {
     for (const large of [true, false]) {
       await page
@@ -77,7 +77,7 @@ export function reviewer(page, w) {
     if (full) await page.evaluate(() => scrollTo(0, 0));
     if (name)
       await page.screenshot({
-        path: "audit-reports/fresh-ui/ERP-166/" + name + "-" + w + ".png",
+        path: "audit-reports/fresh-ui/" + prompt + "/" + name + "-" + w + ".png",
         ...(full && {
           fullPage: true,
           style: "nav[aria-label=Main],.phoneAction{position:static!important}",
