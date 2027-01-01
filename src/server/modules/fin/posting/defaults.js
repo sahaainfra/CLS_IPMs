@@ -34,6 +34,10 @@ export const defaultAccounts = [
   ["560019", "Recovery of the concrete plant", "5600"],
   ["160012", "Differences to recover from suppliers", "1600"],
   ["560020", "Price differences and GST without credit", "5600"],
+  ["530005", "Gratuity, leave and bonus set aside", "5300"],
+  ["240019", "Provision for gratuity", "2400"],
+  ["240020", "Provision for leave", "2400"],
+  ["240021", "Provision for bonus", "2400"],
 ].map(([code, name, group]) => ({ code, name, group }));
 // A line is written "DR 130001 value". "party" after it: the party must be in
 // the partner master. "COST_CODE", "STOCK" and "PROVISION" say where the account
@@ -222,6 +226,8 @@ export const defaultRules = [
     "Plant hire bill approved",
     "DR 560002 value",
     "CR 230004 value party",
+    "DR 230004 diesel party",
+    "CR 560003 diesel COST_CODE",
   ),
   rule(
     "plant.service_bill.approved",
@@ -236,7 +242,7 @@ export const defaultRules = [
   rule(
     "plant.internal_hire.month",
     "Own machines charged to the works",
-    "DR 560012 amount",
+    "DR 560012 works",
     "CR 560013 amount",
   ),
   // Head office cost and cost that moves between projects (ERP-163)
@@ -258,7 +264,7 @@ export const defaultRules = [
   rule(
     "rmc.delivery.accepted",
     "Concrete delivered to the works",
-    "DR 510001 amount",
+    "DR 510001 works COST_CODE",
     "CR 560019 amount",
   ),
   // Payroll
@@ -268,6 +274,23 @@ export const defaultRules = [
     "DR 530001 gross",
     "CR 240002 net",
     "CR 240016 deductions",
+    // The days on another project: that project owes them to this one.
+    "DR 160011 sent",
+    "CR 160011 received",
+  ),
+  rule(
+    "pay.post.employer_share",
+    "Employer share of PF and ESI, and what is set aside",
+    "DR 530003 share",
+    "DR 530005 provision",
+    "CR 240004 pf",
+    "CR 240005 esi",
+    "CR 240013 other",
+    "CR 240019 gratuity",
+    "CR 240020 leave",
+    "CR 240021 bonus",
+    "DR 160011 sent",
+    "CR 160011 received",
   ),
   rule(
     "pay.wages.approved",

@@ -431,6 +431,8 @@ function seedOperations(deps, a, p, ids, person) {
         breakdown: "1",
         idleReason: "Awaiting crew",
         shift: "Day",
+        // The books take the hire by the work of the shift.
+        wbsCode: p + ".01",
         note: lake ? "Hired equipment" : "Pile foundations",
       },
       day === "2026-12-17",

@@ -1004,3 +1004,11 @@ The prompts say vendor invoices of 22.06 and `ap.js` of part 23.03. Here: `fin/a
 The prompts say `gl.js`. Here: `fin/journals.js` writes every journal, and `fin/books/` reads them: `books.js` (day book, registers; `registerSalesPapers` for the tax invoices), `ledger.js` (`accountLines`, cash book, bank book), `trial.js`. `vouchers.js` keeps the manual voucher (`fin_vouchers`) and writes its journal with the last approval. `typeOfVoucher` and `controlAccounts` in `src/shared/finBooks.js` say what a voucher is and which accounts only a module writes.
 
 Payments: a module brings its own papers with `registerPayable` of `fin/paySources.js` (`account` is the account that the payment takes down). A line on a control account gets its party by a voucher with `placesLine` and `party` (`fin/books/party.js`), POST `/fin/vouchers`; GET `/fin/vouchers/parties/:line` gives the choice. The consultant's concessions: `/portal/qa/concessions/:id` of `qa/consultant.js`.
+
+### Payroll, machinery and the concrete plant in the books (ERP-177)
+
+| Page | Gate | Permission |
+| --- | --- | --- |
+| /finance/payroll-plant | ff.fin.p2336 | fin.ledger.view; salary figures only with pay.salary.view in that project |
+
+`fin/payrollPlant.js` sends two events each minute, before the postings: `pay.post.employer_share` (`sendShares`, one for each approved register of a month that has ended) and `rmc.delivery.accepted` (`chargeConcrete`, one for each received load, at the cost of 1 m³ of the last closed month of its plant). `deployedOn` in `pay/deployment.js` answers the days of a person by project. `hireParts` in `plant/works.js` splits a hire bill by the works of its shifts. `dieselChecks` gives the diesel of the store against the machine log; ERP-191 reads it. `senderOf` in `fin/sender.js` picks the person who sends a paper of the server. `shareOut` in `src/shared/shareOut.js` divides paise by weights to the paisa.

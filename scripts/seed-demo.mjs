@@ -11,6 +11,7 @@ import { seedPostings } from "../seeds/demo/postings.js";
 import { seedPayables } from "../seeds/demo/payables.js";
 import { seedParties } from "../seeds/demo/parties.js";
 import { seedBooks } from "../seeds/demo/books.js";
+import { seedPayrollPlant } from "../seeds/demo/payrollPlant.js";
 import { seedPayments } from "../seeds/demo/payments.js";
 const config = loadConfig();
 if (!config.demo)
@@ -34,7 +35,9 @@ try {
       // The centres read the books, so they come after them.
       seedCentres(db, config) +
       // The books come last of all.
-      seedBooks(db, config),
+      seedBooks(db, config) +
+      // The employer share of the payroll and the concrete of the plant.
+      seedPayrollPlant(db, config),
   );
   if (process.argv.includes("--subcontractor-dashboard"))
     console.log(

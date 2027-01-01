@@ -3,6 +3,7 @@ import { createMachine, readMaster } from "./master.js";
 import { jobFile, submitPlan } from "./maintenance.js";
 import { plantReport, reportMenu } from "./reports.js";
 import { previewRent } from "./rent.js";
+import { nameWork } from "./works.js";
 import { attachMeter, logHistory } from "./shifts.js";
 import { fuelRead, reviewFuel } from "./diesel.js";
 import { rateRead, sendRates, rateAccess } from "./rates.js";
@@ -43,6 +44,7 @@ export const plantRoutes = [
   ["get", "/plant/reports", "catalog"],
   ["get", "/plant/reports/:key", "report"],
   ["post", "/plant/hire-bills/preview", "rent"],
+  ["post", "/plant/hire-bills/:id/work", "work"],
   ["get", "/plant/logs/:id/history", "chain"],
   ["post", "/plant/logs/:id/files", "logs"],
   ["post", "/plant/fuel/dips/:id/file", "fuel-dip"],
@@ -165,6 +167,13 @@ function mountOperations(api, deps) {
                   ? submitPlan(deps, a, req.body, key)
                   : jobFile(deps, a, s, req.params.id, req.body, key),
           },
+        }));
+        return res.status(result.status).json(result.body);
+      }
+      if (action === "work") {
+        const result = replay(deps, req, () => ({
+          status: 200,
+          body: { data: nameWork(deps, a, req.params.id, req.body) },
         }));
         return res.status(result.status).json(result.body);
       }

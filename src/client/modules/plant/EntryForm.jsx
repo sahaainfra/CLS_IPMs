@@ -120,9 +120,10 @@ export default function EntryForm({
             <option value="">
               {t(
                 optional
-                  ? key === "meter"
-                    ? "Use machine setting"
-                    : "No linked request"
+                  ? ({
+                      meter: "Use machine setting",
+                      wbsCode: "Without a work",
+                    }[key] ?? "No linked request")
                   : "Choose",
               )}
             </option>
@@ -439,6 +440,7 @@ export default function EntryForm({
             {kind === "logs" && (
               <>
                 {input("operator", "Operator")}
+                {input("wbsCode", "Work (WBS)", "text", opts.works ?? [], true)}
                 {input("available", "Available hours", "number")}
                 {input(
                   "opening",

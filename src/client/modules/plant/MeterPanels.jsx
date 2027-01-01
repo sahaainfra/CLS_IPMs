@@ -60,6 +60,7 @@ export function ShiftHistory({ row, t, actor, refresh }) {
             ["Working hours", d.working],
             ["Idle hours", d.idle],
             ["Idle reason", d.idleReason || "—"],
+            ["Work (WBS)", d.wbsCode || "—"],
             ["Breakdown hours", d.breakdown],
             ["Diesel (L)", d.diesel],
             ["Of which idle (L)", d.idleDiesel],

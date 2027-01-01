@@ -9,6 +9,7 @@ import { mountBooks } from "./books/routes.js";
 import { voucherFiles, voucherResolvers } from "./books/vouchers.js";
 import { exceptionResolver } from "./cashLimit.js";
 import { paymentResolver } from "./paymentRuns.js";
+import { mountPayrollPlant } from "./payrollPlant.js";
 import { mountPayments } from "./paymentRoutes.js";
 import { exceptionType, runType } from "../../../shared/payments.js";
 // The papers of Accounts beside the change request of its masters.
@@ -65,6 +66,8 @@ export const fin = {
     "fin_cheque_books",
     "fin_pay_critical",
     "fin_cash_entries",
+    "fin_concrete_charges",
+    "fin_payroll_shares",
   ],
   mount(api, deps) {
     mount(api, deps);
@@ -72,5 +75,6 @@ export const fin = {
     mountCentres(api, deps);
     mountBooks(api, deps);
     mountPayments(api, deps);
+    mountPayrollPlant(api, deps);
   },
 };

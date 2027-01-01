@@ -1,0 +1,75 @@
+/* Payroll, machinery and the concrete plant in the books. Cards, rows and tables
+   come from accountSettings.css, the figures and facts from centres.css. */
+.payPlant .deskTabs button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.payRow {
+  display: flex;
+  padding: 8px 6px;
+}
+.payRow > span {
+  flex: 1;
+}
+.payCards {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--card-gap);
+  padding-top: 7px;
+}
+.payCards > article {
+  border: 1px solid var(--edge);
+  border-radius: var(--card-corner);
+  padding: 7px 8px;
+}
+.payCards header {
+  padding: 2px 6px 4px;
+}
+.payPlant .centreFacts dd {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px 8px;
+  text-align: end;
+}
+/* A word keeps its dot beside it: the pill takes the line that it needs. */
+.payPlant .centreFacts .accState,
+.payWord .accState {
+  flex: 0 0 auto;
+  max-width: 100%;
+}
+.payWorks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-weight: 400;
+}
+.payWorks > li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 2px 10px;
+}
+.frame .content .payWord {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  margin: 8px 6px 2px;
+}
+.payPlant .centreFigures {
+  margin-top: 7px;
+}
+@media (min-width: 900px) {
+  .payCards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1280px) {
+  .payCards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
