@@ -25,7 +25,7 @@ const hourly = { mode: "HOURLY" },
   step = (n, rows) => rows.map((r) => ({ step: n, ...r }));
 const own = [
   ...step(15, [
-    row("PROC_INDENT", "Purchase request", "PURCHASE", ["P", "PURCHASE"]),
+    row("PROC_INDENT", "Indent", "PURCHASE", ["P", "PURCHASE"]),
     row("PROC_COMPARISON", "Comparison of quotes", "PURCHASE", ["PURCHASE"]),
     row("PROC_RELEASE", "Purchase order", "PURCHASE", ["P", "PURCHASE", "STORES"]),
     row("PROC_ORDER", "Purchase order", "PURCHASE", ["P", "PURCHASE", "STORES"]),

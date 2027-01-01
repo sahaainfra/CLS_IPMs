@@ -65,7 +65,7 @@ export function readEvents(deps, a) {
   const { s } = alertScope(deps, a, alertsAdmin),
     settings = settingsOf(s),
     events = s.all(`SELECT * FROM ntf_approval_events WHERE ${live} ORDER BY step IS NULL,step,module,title,doc_type`, s.c),
-    routes = s.all(`SELECT * FROM ntf_approval_routes WHERE ${live} ORDER BY project_id IS NOT NULL,project_id,group_kind='PROJECT' DESC,created_at,id`, s.c),
+    routes = s.all(`SELECT * FROM ntf_approval_routes WHERE ${live} ORDER BY project_id IS NOT NULL,project_id,group_kind='PROJECT' DESC,created_at,rowid`, s.c),
     log = new Map(
       s
         .all(

@@ -12,6 +12,7 @@ import { usePhotoQueue } from "../workdesk/RecordFiles";
 import { sendPhoto, sendScan } from "./media";
 import { Thread, useThread } from "./Thread";
 import { chatText } from "./labels";
+import { AlertChoice, alertWords, GroupTabs, groupTitle, useGroup, useGroups } from "./Groups";
 import { useEffect, useRef, useState } from "react";
 import {
   MessageSquare,
@@ -81,8 +82,20 @@ export function Chat({
   projectName,
   actor,
   follow,
+  group = "",
 }) {
   const t = chatText(actor?.language);
+  const everyGroup = useGroups(actor);
+  // The chat of the project on top of the page, then the groups without a project.
+  const groups = (everyGroup ?? []).filter(
+    (g) => g.kind !== "PROJECT" || g.project === project,
+  );
+  const own = groups.find((g) => g.kind === "PROJECT");
+  const shown = groups.find((g) => g.id === group) ?? own;
+  const apart = !!shown && shown.kind !== "PROJECT";
+  const cards = useGroup(shown?.id);
+  const alerts = cards.group?.alerts;
+  const [choosing, chooseAlerts] = useState(false);
   const readable =
     actor?.flags.includes("ff.core.files") &&
     actor.permissions.includes("core.file.view") &&
@@ -94,7 +107,7 @@ export function Chat({
     (item) => item.kind === "CHAT",
   );
   const [error, setError] = useState("");
-  const latest = data?.messages?.at(-1)?.id;
+  const latest = data?.messages?.at(-1)?.id + (cards.messages.at(-1)?.id ?? "");
   function capture(image) {
     if (!actor) return send(image);
     setError("");
@@ -127,10 +140,21 @@ export function Chat({
         t={t}
         back={() => go("/home")}
         glyph={<MessageSquare size={20} />}
-        title={actor
+        secondary={alerts && (
+          <button type="button" className="chatAlerts" onClick={() => chooseAlerts(true)}>
+            {t("Approval alerts")}
+          </button>
+        )}
+        title={apart ? groupTitle(shown, t) : actor
           ? projectName + " · " + t("Project team")
           : (project === "NH44-B" ? "NH-44" : "Lakeview") + " · " + t("Stores team")}
-        detail={actor ? (
+        detail={apart ? (
+            <span className="muted">
+              {cards.group && cards.group.members + " " + t("people") + " · " + cards.group.names.join(", ") +
+                (cards.group.members > cards.group.names.length ? " +" + (cards.group.members - cards.group.names.length) : "")}
+              {alerts && " · " + alertWords(alerts, (k, v) => say(actor.language, k, v))}
+            </span>
+          ) : actor ? (
             <>
               {data?.covering?.map((r, i) => (
                 <small key={i}>
@@ -146,6 +170,7 @@ export function Chat({
                   {data.members.length > 2
                     ? " +" + (data.members.length - 2)
                     : ""}
+                  {alerts && " · " + alertWords(alerts, (k, v) => say(actor.language, k, v))}
                 </span>
               )}
             </>
@@ -155,7 +180,23 @@ export function Chat({
               </span>
           )}
       />
+      {groups.length > 1 && (
+        <GroupTabs
+          groups={groups}
+          chosen={shown?.id}
+          t={t}
+          choose={(g) => go("/collab/messages", "All", "", project, g.kind === "PROJECT" ? {} : { q: g.id })}
+        />
+      )}
+      {choosing && alerts && (
+        <AlertChoice group={cards.group} language={actor.language} close={() => chooseAlerts(false)} />
+      )}
       <div className="thread">
+        {cards.before && (
+          <button type="button" className="chatOlder" onClick={cards.showOlder}>
+            {t("Older messages")}
+          </button>
+        )}
         {!actor && (
           <>
             <div className="muted">{t("Today")}</div>
@@ -184,7 +225,7 @@ export function Chat({
             </div>
           </>
         )}
-        {messages.map((message, i) => (
+        {!apart && messages.map((message, i) => (
           <div className="bubble mine" key={i}>
             {message.photo && (
               <>
@@ -211,12 +252,21 @@ export function Chat({
           </div>
         ))}
         {actor && (
-          <Thread {...{ data, queue, follow, t }} language={actor.language} />
+          <Thread
+            {...{ follow, t, go, project }}
+            data={apart ? null : data}
+            queue={apart ? [] : queue}
+            cards={cards}
+            language={actor.language}
+          />
         )}
         {error && <p role="alert">{t(error)}</p>}
         {scan && <CodeScanner t={t} receive={resolve} />}
         <div ref={end} />
       </div>
+      {apart ? (
+        <p className="chatReadOnly">{t("Only approval alerts are posted in this group for now.")}</p>
+      ) : (
       <div className="composer">
         {writable && (
           <>
@@ -251,6 +301,7 @@ export function Chat({
           <Voice t={t} send={send} />
         )}
       </div>
+      )}
     </div>
   );
 }

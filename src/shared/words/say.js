@@ -59,6 +59,7 @@ import finPostings from "./text/finPostings.json" with { type: "json" };
 import finTrace from "./text/finTrace.json" with { type: "json" };
 import payables from "./text/payables.json" with { type: "json" };
 import finParties from "./text/finParties.json" with { type: "json" };
+import approvalAlerts from "./text/approvalAlerts.json" with { type: "json" };
 import payments from "./text/payments.json" with { type: "json" };
 import bimMenu from "./text/bimMenu.json" with { type: "json" };
 import workflow from "./text/workflow.json" with { type: "json" };
@@ -132,6 +133,7 @@ export const texts = new Map(
     ...payables,
     ...finParties,
     ...payments,
+    ...approvalAlerts,
     ...bimMenu,
     ...qa,
     ...qaRfi,
