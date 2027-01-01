@@ -1025,3 +1025,11 @@ Use `src/server/modules/fin/protocol.js`. The list `documents` holds the money p
 | /settings/approval-alerts | ff.fin.p2357 | ntf.approval.admin: a Director all papers, the head of a department those of the department |
 
 Server: `src/server/platform/notify/approval-alerts/` and `src/server/modules/msg/conversations.js`. The prompts name `ntf_approval_posts` and the routes; here they are the tables of the migration 20270104119800. A new kind of paper gets its groups with one row in `seeds/base/approval-alert-catalogue-23.js`; what it is about and its linked records with `describeApproval(types, { about, links })` in `links.js`; who sees its money stands in `moneyRights` of `cards.js`, and a kind that is not there shows no amount. `onFinalAct(fn)` of `platform/events` tells every final act.
+
+## Budget against actual and the accruals of a month (ERP-182)
+
+| Page | Gate | Permission |
+| --- | --- | --- |
+| /finance/budget-actual (tabs accruals and alerts) | ff.fin.p2341 | fin.bca.view; to run the accruals fin.accrual.create; to confirm them fin.accrual.confirm; to ask for a line above its budget fin.budget_release.create |
+
+`costFacts(g, day)` in `fin/budgetActual.js` gives every budget line, commitment and cost of a project once, each from one source: the cost ledger of the budget (`entries(g, until)` in `bud/ledger.js`), the measured work without a bill (`unbilledWork` in `site/measures.js`), and from the books only what `bookedSources` in `src/shared/budgetActual.js` names. A new event whose cost is in the books and not in the cost ledger gets its line there. `collect` in `fin/accrualSources.js` reads what a month has used without a bill. The gate of the budget asks `registerRelease`, and `onCost` tells of each cost the moment it stands in the ledger.

@@ -1166,16 +1166,17 @@ function openOf(s, r) {
     all = adds(parts, "milli") + pending;
   return r.took_milli >= all ? 0 : kept - share(kept, r.took_milli, all);
 }
+// A bill that was approved after the day had not taken its receipt yet.
 export function grniRows(s, codes, day) {
   return s
     .all(
       `SELECT l.*,d.reference,d.received_on,d.posted_on,d.kind,coalesce(p.name,d.supplier_name,'') supplier,i.name item,
-       coalesce((SELECT sum(x.received_paise) FROM fin_ap_bill_lines x JOIN fin_ap_bills b ON b.id=x.bill_id WHERE x.grn_line_id=l.id AND b.state='APPROVED' AND x.deleted_at IS NULL AND b.deleted_at IS NULL),0) took,
-       coalesce((SELECT sum(x.quantity_milli) FROM fin_ap_bill_lines x JOIN fin_ap_bills b ON b.id=x.bill_id WHERE x.grn_line_id=l.id AND b.state='APPROVED' AND x.deleted_at IS NULL AND b.deleted_at IS NULL),0) took_milli,
+       coalesce((SELECT sum(x.received_paise) FROM fin_ap_bill_lines x JOIN fin_ap_bills b ON b.id=x.bill_id WHERE x.grn_line_id=l.id AND b.state='APPROVED' AND b.approved_on<=?3 AND x.deleted_at IS NULL AND b.deleted_at IS NULL),0) took,
+       coalesce((SELECT sum(x.quantity_milli) FROM fin_ap_bill_lines x JOIN fin_ap_bills b ON b.id=x.bill_id WHERE x.grn_line_id=l.id AND b.state='APPROVED' AND b.approved_on<=?3 AND x.deleted_at IS NULL AND b.deleted_at IS NULL),0) took_milli,
        (SELECT group_concat(DISTINCT b.invoice_no) FROM fin_ap_bill_lines x JOIN fin_ap_bills b ON b.id=x.bill_id WHERE x.grn_line_id=l.id AND b.state IN ('DRAFT','SUBMITTED','RETURNED') AND x.deleted_at IS NULL AND b.deleted_at IS NULL) waiting,
        (SELECT o.reference FROM proc_order_lines ol JOIN proc_orders o ON o.id=ol.order_id WHERE ol.id=l.order_line_id) order_no
        FROM inv_grn_lines l JOIN inv_grns d ON d.id=l.grn_id JOIN mdm_items i ON i.id=l.item_id LEFT JOIN mdm_catalog p ON p.id=d.vendor_id
-       WHERE l.company_id=? AND d.state='POSTED' AND d.project_id IN (SELECT value FROM json_each(?)) AND d.posted_on<=? AND l.accepted_milli>0 AND l.deleted_at IS NULL AND d.deleted_at IS NULL ORDER BY d.posted_on,d.reference,l.position`,
+       WHERE l.company_id=?1 AND d.state='POSTED' AND d.project_id IN (SELECT value FROM json_each(?2)) AND d.posted_on<=?3 AND l.accepted_milli>0 AND l.deleted_at IS NULL AND d.deleted_at IS NULL ORDER BY d.posted_on,d.reference,l.position`,
       s.c,
       JSON.stringify(codes),
       day,

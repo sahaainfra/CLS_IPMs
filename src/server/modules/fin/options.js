@@ -117,6 +117,12 @@ export const accountsOption = {
       422,
       "Live opens when the connection of the portal is set up",
     );
+    check(
+      v.overBp === undefined ||
+        (0 < v.watchBp && v.watchBp < v.warnBp && v.warnBp < v.overBp),
+      422,
+      "Each level is above the one before",
+    );
     s.save(
       "fin_options",
       {

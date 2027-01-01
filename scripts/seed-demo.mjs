@@ -13,6 +13,7 @@ import { seedParties } from "../seeds/demo/parties.js";
 import { seedBooks } from "../seeds/demo/books.js";
 import { seedPayrollPlant } from "../seeds/demo/payrollPlant.js";
 import { seedApprovalAlerts } from "../seeds/demo/approvalAlerts.js";
+import { seedAccruals } from "../seeds/demo/accruals.js";
 import { seedPayments } from "../seeds/demo/payments.js";
 import { seedProtocol } from "../seeds/demo/protocol.js";
 const config = loadConfig();
@@ -41,7 +42,9 @@ try {
       // The employer share of the payroll and the concrete of the plant.
       seedPayrollPlant(db, config) +
       // The limits of the approval protocol, after the papers of every step.
-      seedProtocol(db, config),
+      seedProtocol(db, config) +
+      // The accruals read the bills and the books.
+      seedAccruals(db, config),
   );
   if (process.argv.includes("--subcontractor-dashboard"))
     console.log(

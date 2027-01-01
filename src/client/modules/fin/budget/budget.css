@@ -1,0 +1,231 @@
+/* Budget and actual, the accruals and the alerts. Cards, rows and tables come
+   from accountSettings.css, the figures from postings.css. */
+.bcaPage .bcaFigures {
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+}
+.bcaPage .bcaFigures dd {
+  white-space: nowrap;
+}
+.accState[data-tone="wait"] {
+  color: var(--desk-warning);
+  background: color-mix(in srgb, var(--desk-warning) 11%, var(--surface));
+}
+.frame .content .bcaPage .accState {
+  overflow-wrap: normal;
+  word-break: normal;
+  max-width: none;
+}
+.frame .content .bcaPage td > .accState {
+  display: inline-block;
+}
+.bcaBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 8px;
+}
+.bcaBar > label {
+  display: grid;
+  gap: 3px;
+  color: var(--muted);
+  font-size: var(--detail-size);
+}
+.frame.frame .content .bcaBar :is(input, select) {
+  width: auto;
+  max-width: 100%;
+  margin: 0;
+}
+.bcaBar > .accState {
+  align-self: center;
+}
+.frame .content .bcaBar > .accNote {
+  flex: 1 1 240px;
+  margin: 4px 2px;
+}
+.frame .content .bcaNote {
+  margin-block: 0;
+}
+/* ---------- the table ---------- */
+.bcaTable {
+  overflow-x: auto;
+}
+.bcaTable :is(th, td) {
+  padding-inline: 5px;
+}
+.bcaTable .num {
+  white-space: nowrap;
+}
+.bcaTable tbody th {
+  font-weight: 400;
+}
+.bcaTable :is(.bcaGroup, .bcaSum) > * {
+  background: var(--brand-desk-section);
+  font-weight: 700;
+}
+.bcaTable .bcaSum .postMoney {
+  font-weight: 700;
+}
+.bcaTable .postMoney {
+  font-weight: 400;
+}
+.bcaPage .postMoney[data-below] {
+  color: var(--error);
+}
+/* A link of a table keeps the height of a small button; only its frame goes. */
+.frame.frame .content :is(.bcaToggle, .bcaFigure, .bcaLink) {
+  --target-margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  width: auto;
+  margin: 0;
+  padding-inline: 0;
+  border-inline: 0;
+  border-color: transparent;
+  background-color: transparent;
+  box-shadow: none;
+  color: var(--brand-desk-action);
+  font-size: inherit;
+  font-weight: 400;
+  text-align: start;
+}
+.frame.frame .content .bcaToggle {
+  color: var(--ink);
+  font-weight: 650;
+}
+.bcaToggle svg {
+  flex: none;
+  color: var(--brand-desk-action);
+}
+.frame.frame .content .bcaFigure {
+  justify-content: flex-end;
+  white-space: nowrap;
+}
+.frame.frame .content .bcaFigure:hover,
+.frame.frame .content .bcaLink:hover {
+  text-decoration: underline;
+}
+.bcaLeaf {
+  padding-inline-start: 20px;
+}
+.bcaTable tr[data-level="1"] > th {
+  padding-inline-start: 22px;
+}
+.bcaTable tr[data-level="2"] > th {
+  padding-inline-start: 38px;
+}
+.bcaTable tr:is([data-level="1"], [data-level="2"]) > * {
+  background: var(--brand-desk-record);
+}
+/* ---------- the rows of a phone ---------- */
+.bcaLine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px 8px;
+}
+.bcaPage .accLevels > li {
+  align-items: flex-start;
+}
+.bcaEnd {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 5px;
+  margin-inline-start: auto;
+}
+.bcaLines > li[data-state="DROPPED"] .postMoney {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+/* ---------- facts, forms and the alert ---------- */
+.bcaFacts {
+  margin: 0;
+  padding: 2px 6px;
+}
+.bcaFacts > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 12px;
+  padding: 6px 0;
+}
+.bcaFacts > div + div {
+  border-top: 1px solid var(--edge);
+}
+.bcaFacts dt {
+  color: var(--muted);
+}
+.bcaFacts dd {
+  margin: 0;
+  font-weight: 600;
+  overflow-wrap: break-word;
+}
+.bcaRow h3 {
+  margin: 12px 6px 4px;
+  font-size: 14px;
+}
+.bcaPair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: end;
+  gap: 10px;
+}
+.bcaMore {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px 6px;
+}
+.frame.frame .content .bcaMore > button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: auto;
+  margin: 0;
+}
+.bcaAlert {
+  display: grid;
+  gap: var(--card-gap);
+}
+.frame .content .bcaAlert > .accNote {
+  margin: 0 6px;
+}
+.frame .content .bcaAlert > h2 {
+  margin: 0 6px;
+  font-size: 20px;
+}
+.frame .content .bcaStop {
+  display: flex;
+  gap: 8px;
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--card-corner);
+  color: var(--desk-warning);
+  background: color-mix(in srgb, var(--desk-warning) 11%, var(--surface));
+  font-weight: 650;
+}
+.frame .content .bcaStop[data-over] {
+  color: var(--error);
+  background: color-mix(in srgb, var(--error) 9%, var(--surface));
+}
+.bcaStop svg {
+  flex: none;
+}
+@media (max-width: 519px) {
+  .bcaPage .bcaFigures,
+  .comfortable .bcaPage .bcaFigures {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .bcaPage .bcaFigures dd {
+    font-size: 14px;
+  }
+  .bcaPage .bcaFigures > div:nth-child(odd) {
+    border-inline-start: 0;
+  }
+  .bcaPage .bcaFigures > div:nth-child(n + 3) {
+    border-top: 1px solid var(--edge);
+  }
+}

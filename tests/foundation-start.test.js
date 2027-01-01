@@ -345,6 +345,7 @@ test("seed refusal, audit and repeatability", (t) => {
       19 + // ERP-160: the links between the papers of the demo: orders with receipts, measurements, client bills, certificates, receipts, hire bills
       5 + // ERP-133 with ERP-160: five more entries of the measurement book in client bills, each with its link
       1 + // ERP-163: the CFO approves how the head office cost is shared
+      8 + // ERP-182: three alerts of budget lines, and who is told of them
       66 + // ERP-159: every posted issue slip waits in the posting queue
       numberSeries.length +
       flags.length + 1 + 2 + // IT and Super Admin users

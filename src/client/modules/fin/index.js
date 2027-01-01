@@ -58,6 +58,7 @@ import {
   protocolPath,
   protocolView,
 } from "../../../shared/finProtocol.js";
+import { bcaFlag, bcaPath, bcaView } from "../../../shared/budgetActual.js";
 const Master = lazy(() => import("./MasterPage"));
 const WbsMapping = lazy(() => import("./WbsMapping"));
 const [accounts] = financePages;
@@ -149,6 +150,14 @@ export const finPages = [
     flag: paymentsFlag,
     icon: "folder",
     Page: lazy(() => import("./Payments")),
+  },
+  {
+    path: bcaPath,
+    label: "Budget and actual",
+    permission: bcaView,
+    flag: bcaFlag,
+    icon: "folder",
+    Page: lazy(() => import("./budget/BudgetActual")),
   },
   {
     path: postingsPath,

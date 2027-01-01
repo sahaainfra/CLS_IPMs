@@ -508,5 +508,9 @@
   "fin.protocol.view": ["CFO", "ACCMGR", "ACC", "DIR"],
   "fin.sod.accept": ["DIR"],
   "ntf.approval.view": ["BILLMGR", "DOCCTRL", "DESIGN", "SUPERVISOR", "PLANTOP", "FOREMAN", "DIR", "CFO", "ACCMGR", "PROCMGR", "COMMGR", "HRMGR", "QCMGR", "PCMGR", "PD", "PM", "CM", "SE", "PMSUP", "SK", "SACC", "QCE", "HSEE", "ACC", "PCE", "PLAN", "PAY", "QS", "FINEX", "PROCIC", "MDSTEW", "SYSADM", "ITADM", "BPIC", "PLANTMGR", "EST", "ITADMIN", "SUPERADMIN", "ESTMGR", "TDRMGR", "TDREX", "MD", "BIMCO", "LABTECH", "HSEMGR"],
-  "ntf.approval.admin": ["DIR", "CFO", "ACCMGR", "PROCMGR", "COMMGR", "HRMGR", "QCMGR", "HSEMGR", "PLANTMGR", "BILLMGR", "ESTMGR"]
+  "ntf.approval.admin": ["DIR", "CFO", "ACCMGR", "PROCMGR", "COMMGR", "HRMGR", "QCMGR", "HSEMGR", "PLANTMGR", "BILLMGR", "ESTMGR"],
+  "fin.bca.view": ["CFO", "ACCMGR", "ACC", "DIR", "PD", "PM", "PCMGR"],
+  "fin.accrual.create": ["ACCMGR", "ACC"],
+  "fin.accrual.confirm": ["CFO", "ACCMGR"],
+  "fin.budget_release.create": ["PM"]
 }
