@@ -27,7 +27,7 @@ import { labourEdit, labourView, talkCreate } from "../../../shared/hseWorkers.j
 import { can } from "../../platform/authz/index.js";
 import { mountRoutes } from "../core/mountRoutes.js";
 import { mountEnergy } from "../rmc/powerRoutes.js";
-import { checklistResolver } from "./checks.js";
+import { checklistResolver } from "./checklistSettings.js";
 import { clientPenaltyResolver } from "./client.js";
 import { incidentResolver, incidents } from "./incidents.js";
 import { bookings, contents } from "./induction.js";
@@ -109,6 +109,7 @@ export const hse = {
     "scaffolds",
     "equipment",
     "inspections",
+    "inspection_schedules",
     "penalty_rules",
     "client_inspections",
     "client_findings",

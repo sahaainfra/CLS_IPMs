@@ -17,7 +17,11 @@ export const hsePages = {
   // ERP-120
   "/hse/ppe-register": false,
   // ERP-121
-  "/hse/observations": false,
+  "/hse/observations": true,
+  "/hse/inspection-schedules": true,
+  "/hse/scaffolds": true,
+  "/hse/equipment": true,
+  "/hse/checklist-settings": true,
   // ERP-122
   "/hse/penalties": false,
   // ERP-123

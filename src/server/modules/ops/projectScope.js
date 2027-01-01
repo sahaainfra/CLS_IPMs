@@ -100,6 +100,7 @@ export const scope = {
   hse_scaffolds: project(),
   hse_equipment: project(),
   hse_inspections: project(),
+  hse_inspection_schedules: project(),
   hse_client_inspections: project(),
   hse_client_findings: project(),
   hse_contract_clauses: project(),

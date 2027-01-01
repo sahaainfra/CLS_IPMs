@@ -450,7 +450,7 @@
   "hse.worker.view": ["SUPERVISOR", "SE", "HSEE", "HSEMGR", "CM", "PM"],
   "hse.worker.create": ["HSEE", "HSEMGR"],
   "hse.medical.view": ["HSEE", "HSEMGR"],
-  "hse.inspection.view": ["SUPERVISOR", "SE", "HSEE", "HSEMGR", "CM", "PM"],
+  "hse.inspection.view": ["SUPERVISOR", "SE", "HSEE", "HSEMGR", "CM", "PM", "PD"],
   "hse.inspection.create": ["HSEE"],
   "hse.observation.view": ["SUPERVISOR", "SE", "HSEE", "HSEMGR", "CM", "PM", "PD", "DIR"],
   "hse.observation.create": ["SUPERVISOR", "SE", "HSEE", "HSEMGR", "CM", "PM"],

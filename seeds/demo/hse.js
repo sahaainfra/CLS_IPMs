@@ -6,7 +6,6 @@
 // they would change the pages of the budget and of Subcontracts.
 import { withCtr } from "../../src/server/modules/ctr/index.js";
 import {
-  inspectScaffold,
   saveEquipment,
   saveScaffold,
 } from "../../src/server/modules/hse/checks.js";
@@ -50,6 +49,7 @@ import {
   sendJsa,
   sendPlan,
 } from "../../src/server/modules/hse/risk.js";
+import { inspectScaffold } from "../../src/server/modules/hse/inspections.js";
 import { series } from "../../src/server/modules/hse/service.js";
 import {
   actionDone,
@@ -67,6 +67,7 @@ import { withQa } from "../../src/server/modules/qa/index.js";
 import { series as siteSeries } from "../../src/server/modules/site/service.js";
 import { actOnItem, createItem } from "../../src/server/modules/site/workItems.js";
 import { atomic } from "../../src/server/modules/updates/store.js";
+import { scaffoldRows, seedCheckLists, seedInspections } from "./hseChecks.js";
 import { siteDesk } from "./site.js";
 const lake = "LVR-A",
   bridge = "NH44-B",
@@ -301,6 +302,7 @@ export function seedHseRows(db, config) {
         ],
       };
     // ---------- scaffolds and equipment ----------
+    seedCheckLists({ call, at });
     const scaffold = (projectId, tag, location, kind, days) => {
       const login = engineer[projectId];
       at("2026-11-11 10:00");
@@ -309,9 +311,7 @@ export function seedHseRows(db, config) {
         at(day + " 09:30");
         call(inspectScaffold, login, {
           place: place[projectId],
-          answers: ["Base plates and sole boards", "Ties and braces", "Platform with rails and toe boards", "Way up and down"].map(
-            (text) => ({ text, ok: true }),
-          ),
+          rows: scaffoldRows(),
         }, { id });
       }
     };
@@ -341,6 +341,9 @@ export function seedHseRows(db, config) {
         expiresOn,
         subcontractorId: workOrderId && firmOf(workOrderId),
       });
+    const tool = (projectId, tag) =>
+      s.one("SELECT id FROM hse_equipment WHERE company_id=? AND project_id=? AND tag=?", s.c, projectId, tag).id;
+    seedInspections({ deps: d.deps, who: d.who, call, at, photo: d.photo, equipment: tool, place });
     at("2026-12-05 16:30");
     for (const [projectId, onSite, seconds] of [
       [lake, 121, 262],
@@ -676,6 +679,7 @@ export function seedHseRows(db, config) {
       workOrderId: krishna,
       ruleCode: "R-05",
       permitId: refused,
+      equipmentId: tool(bridge, "FE-N-07"),
     });
     at("2026-12-18 08:40");
     call(refusePermit, "farhan.s", {
