@@ -1,0 +1,15 @@
+DELETE FROM ui_navigation_entries WHERE id IN ('/qa/external-samples','/qa/method-statements','/qa/tpqa','/qa/contract-rules') AND created_by='migration';
+DELETE FROM wf_definitions WHERE id='QA_CONTRACT_RULES:1' AND created_by='migration' AND NOT EXISTS (SELECT 1 FROM wf_instances i WHERE i.definition_id=wf_definitions.id);
+DELETE FROM wf_definitions WHERE id='QA_METHOD_STATEMENT:1' AND created_by='migration' AND NOT EXISTS (SELECT 1 FROM wf_instances i WHERE i.definition_id=wf_definitions.id);
+DELETE FROM wf_definitions WHERE id='QA_EXTERNAL_SAMPLE:1' AND created_by='migration' AND NOT EXISTS (SELECT 1 FROM wf_instances i WHERE i.definition_id=wf_definitions.id);
+DROP INDEX IF EXISTS qa_tests_point_id_idx;
+ALTER TABLE qa_tests DROP COLUMN point_id;
+DROP TABLE IF EXISTS qa_method_statements;
+DROP TABLE IF EXISTS qa_tpqa_findings;
+DROP TABLE IF EXISTS qa_tpqa_visits;
+DROP TABLE IF EXISTS qa_external_tests;
+DROP TABLE IF EXISTS qa_external_samples;
+DROP TABLE IF EXISTS qa_witnesses;
+DROP TABLE IF EXISTS qa_witness_notices;
+DROP TABLE IF EXISTS qa_register_copies;
+DROP TABLE IF EXISTS qa_contract_rules;

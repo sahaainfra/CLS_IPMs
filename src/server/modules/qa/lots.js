@@ -18,6 +18,7 @@ import { receiptHooks, setWord, settleLine } from "../inv/holds.js";
 import { leftOf, usedBy } from "../inv/uses.js";
 import { may, nameOf, sameVersion } from "../site/service.js";
 import { atomic, instant, offset, store, today } from "../updates/store.js";
+import { contractAsks } from "./contractRules.js";
 import { post } from "./events.js";
 import { raiseNcr } from "./ncrWork.js";
 import { optionOf } from "./options.js";
@@ -59,7 +60,8 @@ function addTest(g, plan, line, fields) {
     title: line.title,
     standard: line.standard,
     place: line.place,
-    contract: Number(line.contract),
+    // Of the plan, or of the contract rules of the project (ERP-109).
+    contract: Number(line.contract || !!contractAsks(g, plan.material, line.key)),
     later: Number(line.later),
     limits_json: JSON.stringify(line.values),
     last_on: offset(fields.due_on, plan.window_days),

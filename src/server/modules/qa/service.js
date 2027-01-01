@@ -38,6 +38,13 @@ export const series = {
   CLC: itpCreate,
   // The monthly audit.
   AUD: auditCreate,
+  // ERP-109: contract rules, samples for a laboratory, the agency and its findings, and
+  // method statements. Who may make one is checked before its number is taken.
+  CQR: itpCreate,
+  TPS: testCreate,
+  TPV: itpCreate,
+  TPF: itpCreate,
+  MS: itpCreate,
 };
 // byServer: the server makes the record itself, whoever posts the receipt that asks
 // for it, or at night when nobody is there.

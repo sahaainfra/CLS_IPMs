@@ -11,8 +11,10 @@ export const checkWords = {
   NOT_NEEDED: "Not needed",
   OVERRIDDEN: "Overridden",
   NOT_CHECKED: "Not checked",
+  // It does not stop the bill: the client may hold its payment (ERP-109).
+  AT_RISK: "Payment may be held",
 };
-export const checkTones = { DONE: "good", MISSING: "bad", OVERRIDDEN: "warn" };
+export const checkTones = { DONE: "good", MISSING: "bad", OVERRIDDEN: "warn", AT_RISK: "bad" };
 // The papers of a bill. The first four answer a line of its checklist.
 export const billPapers = {
   TEST_REGISTER: "Test register",
@@ -41,6 +43,7 @@ export const checkLines = [
   { key: "MIN_INTERIM_BILL", label: "Minimum interim bill", owner: "BILLMGR" },
   { key: "LABOUR_DOCUMENTS", label: "Labour documents with the client", owner: "BILLMGR", locked: true, never: true },
   { key: "REGISTERS", label: "Test, MAS and hindrance registers attached", owner: "QS" },
+  { key: "AGENCY", label: "Serious findings of the quality agency closed", owner: "QC" },
   { key: "MATERIAL_BILLS", label: "Tax-paid bills for the MAS register", owner: "QS" },
   { key: "DEVIATION", label: "Deviation in the limit or stated to the client", owner: "QS" },
   { key: "CONSUMPTION", label: "Material consumption check", owner: "QS" },

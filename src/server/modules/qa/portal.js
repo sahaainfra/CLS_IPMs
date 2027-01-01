@@ -4,7 +4,7 @@
 // of their own parts. Nothing is decided on this page.
 import {
   cardCheck,
-  cardKinds,
+  noRequestKinds,
   cardRelease,
   cardView,
   closureType,
@@ -456,7 +456,7 @@ function comingPoints(g, day, all) {
       g.projectId,
       day,
       last,
-      ids(cardKinds),
+      ids(noRequestKinds),
     ),
     lines = linesAt(g, planned.map((p) => p.id)),
     signs = optionOf(g.s, g.projectId, "qa.opt.consultant_witness");

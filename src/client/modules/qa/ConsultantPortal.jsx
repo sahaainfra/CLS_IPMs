@@ -24,6 +24,7 @@ import { ApiState } from "../../platform/workdesk/ApiState";
 import { DeskSection } from "../../platform/workdesk/DeskParts";
 import { PageHeader, usePhone } from "../../platform/workdesk/PageHeader";
 import { PhoneActionBar } from "../../platform/workdesk/PhoneActionBar";
+import { ClientTests } from "./ClientTests";
 import { kilometres } from "./lookParts";
 import { Checklist, Facts, moment, Photos, purposeNames, purposeWords, StateWord, useLargePhoto } from "./rfiParts";
 import { qaText } from "./words";
@@ -476,7 +477,10 @@ export default function ConsultantPortal({ actor, signOut }) {
           {conceded ? (
             <Concession key={conceded} id={conceded} {...{ phone, t }} />
           ) : !id ? (
-            <List {...{ open, openConcession, t }} />
+            <>
+              <List {...{ open, openConcession, t }} />
+              <ClientTests t={t} />
+            </>
           ) : d ? (
             <One key={d.id + d.version} {...{ d, phone, show, t }} />
           ) : error ? (

@@ -20,7 +20,10 @@ export const qaPages = {
   // ERP-108
   "/qa/test-tracker": true,
   // ERP-109
-  "/qa/external-tests": false,
+  "/qa/external-samples": true,
+  "/qa/contract-rules": true,
+  "/qa/tpqa": true,
+  "/qa/method-statements": true,
   // ERP-110
   "/qa/checklists": true,
   // ERP-111

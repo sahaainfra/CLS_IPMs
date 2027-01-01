@@ -10,6 +10,7 @@ import {
   testTabs,
   testsPath,
 } from "../../../shared/qaTests";
+import { externalPath } from "../../../shared/qaContract";
 import { useServerData } from "../../platform/shell/useNavigation";
 import { ApiState } from "../../platform/workdesk/ApiState";
 import { DeskSection, DeskTabs } from "../../platform/workdesk/DeskParts";
@@ -443,7 +444,13 @@ export default function QaTests({ actor, go, route, scope, hasPath }) {
       ) : kind === "lot" ? (
         <LotDetail key={id} {...props} openTest={(x) => open(x)} />
       ) : (
-        <TestDetail key={id} {...props} scan={scan?.testId === id ? scan : null} openLot={(x) => move("lots", "lot_" + x)} />
+        <TestDetail
+          key={id}
+          {...props}
+          scan={scan?.testId === id ? scan : null}
+          openLot={(x) => move("lots", "lot_" + x)}
+          openSample={hasPath(externalPath) ? (x) => go(externalPath, "All", x, scope) : null}
+        />
       )),
     lone = phone && id,
     list = { actor, project, version, id: route.id, phone, open, found, refresh, t, detail: !phone && detail };

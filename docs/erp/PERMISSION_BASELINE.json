@@ -514,5 +514,8 @@
   "fin.accrual.confirm": ["CFO", "ACCMGR"],
   "fin.budget_release.create": ["PM"],
   "qa.curing.record": ["SUPERVISOR", "SE"],
-  "qa.audit.create": ["QCMGR"]
+  "qa.audit.create": ["QCMGR"],
+  "qa.contract_rules.edit": ["QCMGR", "PM"],
+  "qa.external_sample.view": ["QCE", "QCMGR", "LABTECH", "SE", "CM", "PM", "PD"],
+  "qa.tpqa.record": ["QCE", "QCMGR"]
 }

@@ -3,7 +3,7 @@
 // rows serves the page, its totals, Excel and PDF.
 import { createHash } from "node:crypto";
 import {
-  cardKinds,
+  noRequestKinds,
   clearedStates,
   dateBases,
   pointTypes,
@@ -34,7 +34,7 @@ import { requestRow, zone } from "./requests.js";
 import { elementsOf, midnight, qaProjects } from "./service.js";
 const json = JSON.stringify,
   done = json(clearedStates),
-  cards = json(cardKinds);
+  cards = json(noRequestKinds);
 // ---------- the filters ----------
 const basisSql = {
   ISSUED: "r.issued_at",

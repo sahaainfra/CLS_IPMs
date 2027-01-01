@@ -461,6 +461,7 @@ import {seedBimRows} from "./bim.js";
 import {seedQaRows} from "./qa.js";
 import { seedQaTestRows } from "./qaTests.js";
 import { seedQaAdditionRows } from "./qaAdditions.js";
+import { seedQaContractRows } from "./qaContract.js";
 import {seedHseRows} from "./hse.js";
 import {seedHseWorkerRows} from "./hseWorkers.js";
 import {seedMdmRows} from "./mdm.js";
@@ -511,6 +512,7 @@ export const moduleRows = [
   seedSiteMeasureRows,
   seedQaTestRows,
   seedQaAdditionRows,
+  seedQaContractRows,
   seedHseRows,
   seedHseWorkerRows,
   seedClientBook,

@@ -37,6 +37,7 @@ import { shareOf, sum } from "./calc.js";
 import { checklist, refuseMissing, releasedLines } from "./checklist.js";
 import { fillDeductions } from "./deductions.js";
 import { postMoney, tell } from "./events.js";
+import { registersEvery } from "../qa/contractRules.js";
 import { openStep } from "./followups.js";
 import { eligibility } from "./gates.js";
 import { contractRules } from "./options.js";
@@ -227,12 +228,24 @@ export const lastBill = (g, exceptId = "", partId = null) =>
     partId,
     partId,
   );
+// The billing terms say every or each alternate bill; the quality rules of the contract
+// (ERP-109) may say every third one. The one that asks more often counts.
 export function registersDue(g, terms, partId = null) {
-  if (terms.registersRule === "EVERY") return 1;
-  return terms.registersRule === "ALTERNATE" &&
-    lastBill(g, "", partId)?.alternate_registers_due === 0
-    ? 1
-    : 0;
+  const every = Math.min(
+    ...[{ EVERY: 1, ALTERNATE: 2 }[terms.registersRule], registersEvery(g)].filter(Boolean),
+  );
+  if (!Number.isFinite(every)) return 0;
+  // The bills since the last one that brought its registers.
+  const before = g.s.all(
+      "SELECT alternate_registers_due due FROM bill_bills WHERE company_id=? AND project_id=? AND (? IS NULL OR billing_part_id=?) AND bill_kind_detail<>'ESCALATION' AND state NOT IN ('WITHDRAWN','SUPERSEDED') AND deleted_at IS NULL ORDER BY period_to DESC,reference DESC LIMIT ?",
+      g.s.c,
+      g.projectId,
+      partId,
+      partId,
+      every,
+    ),
+    last = before.findIndex((b) => b.due);
+  return Number((last < 0 ? before.length : last) >= every - 1);
 }
 // The draft of work of this contract, or of one part that has its own bills.
 export const openDraft = (g, partId = null) =>

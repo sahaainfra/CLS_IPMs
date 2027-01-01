@@ -55,6 +55,7 @@ export default function QualityHold({ actor, go, scope }) {
               name,
               hold: !r.hold,
               held: r.heldLines ?? data.heldLines,
+              contract: r.contract ?? [],
             })
           }
         >
@@ -340,6 +341,11 @@ function Ask({ asking, data, close, done, t }) {
         }}
       >
         <p>{t("Keep it On for cement and steel, and for government work")}</p>
+        {asking.contract.length > 0 && (
+          <p data-contract>
+            {t("The contract asks for these tests also without the hold")}: {asking.contract.join("; ")}
+          </p>
+        )}
         {!asking.hold && asking.held > 0 && (
           <label className="storesTick">
             <input

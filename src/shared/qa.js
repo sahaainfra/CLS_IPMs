@@ -85,6 +85,10 @@ export const pointKinds = {
   STRIKING: "De-shuttering and finish",
   BORE_DEPTH: "Boring depth",
   BORE_CLEANING: "Bore cleaning",
+  // ERP-109: pipes, conduits and sewers.
+  SERVICES: "Laying of services",
+  COVERING_TEST: "Test before covering",
+  COVERING: "Covering of services",
 };
 // The three choices of an inspection form. A step of the ITP names its purpose.
 export const purposes = {
@@ -94,6 +98,9 @@ export const purposes = {
 };
 // These steps are answered by the pour card itself and never by a request.
 export const cardKinds = ["PRE_POUR", "POUR"];
+// A test before covering is answered by its test, so it has no request either.
+export const coveringTest = "COVERING_TEST",
+  noRequestKinds = [...cardKinds, coveringTest];
 // A hold point of these can never be waived.
 export const neverWaived = ["REINFORCEMENT", "BORE_CLEANING"];
 export const requestStates = {
@@ -270,7 +277,7 @@ const requests = "/qa/inspection-requests",
   ncrs = "/qa/ncrs",
   tests = "/qa/test-tracker",
   checklists = "/qa/checklists",
-  labs = "/qa/external-tests";
+  labs = "/qa/external-samples";
 export const qaOptions = [
   {
     key: "qa.opt.rfi_from_desk",

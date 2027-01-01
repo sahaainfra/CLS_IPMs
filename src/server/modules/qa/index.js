@@ -10,8 +10,20 @@ import {
   requestType,
   requestView,
   sampleCreate,
+  testEnter,
   testView,
+  itpView,
 } from "../../../shared/qa.js";
+import {
+  contractRulesEdit,
+  contractRulesType,
+  externalPath,
+  externalType,
+  externalView,
+  methodType,
+  tpqaRecord,
+} from "../../../shared/qaContract.js";
+import { lotApprove } from "../../../shared/qaTests.js";
 import { changeType } from "../../../shared/qaChecklists.js";
 import { qaPageBuilt } from "../../../shared/qaPages.js";
 import { mountRoutes } from "../core/mountRoutes.js";
@@ -25,7 +37,7 @@ import { requestResolver, requests } from "./requests.js";
 import { qaRoutes } from "./routes.js";
 import { photoRule } from "./service.js";
 import { lots } from "./lots.js";
-import { testFiles } from "./testFiles.js";
+import { testFiles, paperFiles } from "./testFiles.js";
 import { kinds, testResolvers } from "./testSteps.js";
 import { samples } from "./tests.js";
 import { store } from "../updates/store.js";
@@ -34,6 +46,12 @@ import { auditParts, findings } from "./audits.js";
 import { labelFiles } from "./cubeLabels.js";
 import { curingDays } from "./curing.js";
 import "./clearance.js";
+import { copies, rulesResolver } from "./contractRules.js";
+import { external, externalResolver } from "./externalSamples.js";
+import { methodResolver, methods } from "./methodStatements.js";
+import { findings as tpqaFindings } from "./tpqa.js";
+import { witnesses } from "./witness.js";
+import "./beforeCovering.js";
 import "./events.js";
 import "./pourPlant.js";
 import "./today.js";
@@ -51,6 +69,9 @@ export function withQa(deps) {
     ...ncrResolvers(out),
     ...testResolvers(out),
     [changeType]: changeResolver(out),
+    [contractRulesType]: rulesResolver(out),
+    [methodType]: methodResolver(out),
+    [externalType]: externalResolver(out),
   };
   out.fileResolvers = {
     ...deps.fileResolvers,
@@ -75,6 +96,12 @@ export function withQa(deps) {
       ...photoRule(out, findings, cardView, [auditCreate])(actor, id),
       ...(store(out, actor).find(findings, id)?.owner_id === actor.userId && { canAttach: true }),
     }),
+    // ERP-109: samples of an outside laboratory, and the signed pages of the client.
+    [external]: paperFiles(out, external, externalView, [testEnter], pageOf(externalPath)),
+    [tpqaFindings]: paperFiles(out, tpqaFindings, externalView, [tpqaRecord]),
+    [witnesses]: paperFiles(out, witnesses, externalView, [testEnter]),
+    [copies]: paperFiles(out, copies, externalView, [contractRulesEdit]),
+    [methods]: paperFiles(out, methods, itpView, [lotApprove]),
     ...Object.fromEntries(
       [lots, kinds.cube.table, kinds.material.table].map((t) => [t, testFiles(out, t)]),
     ),
@@ -117,6 +144,15 @@ export const qa = {
     "audits",
     "audit_parts",
     "audit_findings",
+    "contract_rules",
+    "register_copies",
+    "witness_notices",
+    "witnesses",
+    "external_samples",
+    "external_tests",
+    "tpqa_visits",
+    "tpqa_findings",
+    "method_statements",
   ].map((t) => "qa_" + t),
   mount: (api, deps) => mountRoutes(api, deps, qaRoutes),
 };
