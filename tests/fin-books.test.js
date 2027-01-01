@@ -146,9 +146,7 @@ test("the day book of a day is every voucher of the day, in the order of the num
         to: "2026-12-31",
         page: "2",
       });
-      assert.ok(
-        !next.rows.some((r) => month.rows.some((x) => x.id === r.id)),
-      );
+      assert.ok(!next.rows.some((r) => month.rows.some((x) => x.id === r.id)));
     }
     // One project, and a day without a voucher.
     const one = readBook(deps, lakshmi(), "day", {
@@ -168,10 +166,14 @@ test("the day book of a day is every voucher of the day, in the order of the num
 test("the cash book and the bank book end with the balance of the ledger", () =>
   inside(() => {
     const cash = db
-        .prepare("SELECT id FROM fin_accounts WHERE company_id='CLS' AND code=?")
+        .prepare(
+          "SELECT id FROM fin_accounts WHERE company_id='CLS' AND code=?",
+        )
         .get("150001").id,
       bank = db
-        .prepare("SELECT id FROM fin_accounts WHERE company_id='CLS' AND code=?")
+        .prepare(
+          "SELECT id FROM fin_accounts WHERE company_id='CLS' AND code=?",
+        )
         .get("150002").id,
       move = (day, lines, more = {}) =>
         atomic(db, () =>
@@ -377,9 +379,9 @@ test("a manual voucher needs its reason, its narration, equal sides and its pape
     refuses(lines({ debitPaise: 101 }), 422, /equal/);
     refuses(lines({ debitPaise: 1.5 }), 422, /debit or a credit/);
     refuses(lines({ creditPaise: 100 }), 422, /debit or a credit/);
-    refuses(lines({ wbs: "" }), 422, /WBS is required on 560004/);
+    refuses(lines({ wbs: "" }), 422, /560004 needs its work/);
     refuses(lines({ wbs: "NH44-B.01" }), 422, /WBS item of the project/);
-    refuses(lines({ costCode: "" }), 422, /Cost code is required/);
+    refuses(lines({ costCode: "" }), 422, /needs its cost code/);
     refuses(lines({ costCode: "NOPE" }), 422, /cost code/);
     refuses(lines({ account: "1500" }), 422, /account of each line/);
     refuses(make({ projectId: road }), 403, /Project access denied/);
@@ -398,7 +400,7 @@ test("a manual voucher needs its reason, its narration, equal sides and its pape
         }),
         key(),
       );
-    refuses(office(""), 422, /Department is required on 560005/);
+    refuses(office(""), 422, /560005 needs its department/);
     assert.equal(office("Administration")().project, null);
     // Above the amount of the option the paper must be there.
     const big = createVoucher(deps, ramya(), electricity(), key());
@@ -414,7 +416,9 @@ test("a manual voucher needs its reason, its narration, equal sides and its pape
       electricity({
         lines: electricity().lines.map((l) => ({
           ...l,
-          ...(l.debitPaise ? { debitPaise: 5000000 } : { creditPaise: 5000000 }),
+          ...(l.debitPaise
+            ? { debitPaise: 5000000 }
+            : { creditPaise: 5000000 }),
         })),
       }),
       key(),
@@ -487,8 +491,7 @@ test("a voucher that was sent back is corrected and sent again", () =>
       /Only the maker/,
     );
     refuses(
-      () =>
-        changeVoucher(deps, ramya(), v.id, electricity({ version: 1 })),
+      () => changeVoucher(deps, ramya(), v.id, electricity({ version: 1 })),
       409,
       /Record changed/,
     );
@@ -527,7 +530,10 @@ test("an accrual is taken back on its day, once", () =>
     assert.equal(takeBack(later, "CLS"), 0);
     const x = readVoucher(deps, lakshmi(), v.id);
     assert.equal(x.reversedBy.day, "2027-01-01");
-    assert.equal(balanceOf(s, "240013", { to: "2026-12-31" }), before - 18642000);
+    assert.equal(
+      balanceOf(s, "240013", { to: "2026-12-31" }),
+      before - 18642000,
+    );
     assert.equal(balanceOf(s, "240013", { to: "2027-01-01" }), before);
     const words = readBook(deps, lakshmi(), "journal", {
       from: "2026-12-16",
@@ -542,7 +548,12 @@ test("a correction names the wrong voucher and starts from its other side", () =
     const first = posted(electricity()),
       wrong = wrongVoucher(deps, ramya(), { number: first.journal.number });
     assert.deepEqual(
-      wrong.lines.map((l) => [l.account, l.debitPaise, l.creditPaise, l.keeper]),
+      wrong.lines.map((l) => [
+        l.account,
+        l.debitPaise,
+        l.creditPaise,
+        l.keeper,
+      ]),
       [
         ["560004", 0, 18642000, null],
         ["240013", 18642000, 0, null],
@@ -615,10 +626,7 @@ test("the purchase register is the approved bills, and the sales register waits 
         "SELECT * FROM fin_ap_bills WHERE company_id='CLS' AND state='APPROVED' AND approved_on BETWEEN '2026-12-01' AND '2026-12-31' AND deleted_at IS NULL",
       ),
       book = readBook(deps, lakshmi(), "purchase", period);
-    assert.equal(
-      book.rows.filter((r) => r.type === "PI").length,
-      bills.length,
-    );
+    assert.equal(book.rows.filter((r) => r.type === "PI").length, bills.length);
     refuses(
       () => readBook(deps, lakshmi(), "purchase", { gstin: "X" }),
       422,
@@ -646,10 +654,7 @@ test("salaries stay hidden, also in the sums", () =>
     const t = trialBalance(deps, naveen(), {});
     assert.equal(t.totals, null);
     assert.equal(t.balanced, true);
-    assert.equal(
-      t.rows.find((r) => r.account === pay.code).closingPaise,
-      null,
-    );
+    assert.equal(t.rows.find((r) => r.account === pay.code).closingPaise, null);
     refuses(
       () => bookSheet(deps, naveen(), "fin-trial-balance", {}),
       403,
@@ -700,7 +705,12 @@ test("the routes keep their rights, their project and their key", async () => {
   await office("fin/vouchers/" + one.id + "/submit", "POST", {}, 422);
   await office("fin/vouchers/" + one.id + "/drop", "POST", {});
   await clerk("fin/books/none", "GET", undefined, 404);
-  await clerk("fin/books/day?from=2026-12-18&to=2026-12-01", "GET", undefined, 422);
+  await clerk(
+    "fin/books/day?from=2026-12-18&to=2026-12-01",
+    "GET",
+    undefined,
+    422,
+  );
   // The files are the same figures, in the report standard.
   for (const path of [
     "fin/books/day?from=2026-12-16&to=2026-12-16",

@@ -22,17 +22,81 @@ import {
 // The routes of the books. The third column is the right of the route. A route
 // with a report key gives its Excel and PDF with `format`.
 export const bookRoutes = [
-  ["get", "/fin/books/:book", ledgerView, (d, a, r) => readBook(d, a, r.params.book, r.query), 200, "fin-book"],
-  ["get", "/fin/ledger", ledgerView, (d, a, r) => ledger(d, a, r.query), 200, "fin-ledger"],
-  ["get", "/fin/trial-balance", ledgerView, (d, a, r) => trialBalance(d, a, r.query), 200, "fin-trial-balance"],
-  ["get", "/fin/vouchers", vouchersView, (d, a, r) => listVouchers(d, a, r.query), 200, "fin-manual-vouchers"],
-  ["get", "/fin/vouchers/choices", vouchersCreate, (d, a, r) => voucherChoices(d, a, r.query)],
-  ["get", "/fin/vouchers/wrong", vouchersCreate, (d, a, r) => wrongVoucher(d, a, r.query)],
-  ["get", "/fin/vouchers/:id", vouchersView, (d, a, r) => readVoucher(d, a, r.params.id)],
-  ["post", "/fin/journals", vouchersCreate, (d, a, r, key) => createVoucher(d, a, r.body, key), 201],
-  ["put", "/fin/vouchers/:id", vouchersCreate, (d, a, r) => changeVoucher(d, a, r.params.id, r.body)],
-  ["post", "/fin/vouchers/:id/submit", vouchersCreate, (d, a, r, key) => submitVoucher(d, a, r.params.id, key)],
-  ["post", "/fin/vouchers/:id/drop", vouchersCreate, (d, a, r) => dropVoucher(d, a, r.params.id)],
+  [
+    "get",
+    "/fin/books/:book",
+    ledgerView,
+    (d, a, r) => readBook(d, a, r.params.book, r.query),
+    200,
+    "fin-book",
+  ],
+  [
+    "get",
+    "/fin/ledger",
+    ledgerView,
+    (d, a, r) => ledger(d, a, r.query),
+    200,
+    "fin-ledger",
+  ],
+  [
+    "get",
+    "/fin/trial-balance",
+    ledgerView,
+    (d, a, r) => trialBalance(d, a, r.query),
+    200,
+    "fin-trial-balance",
+  ],
+  [
+    "get",
+    "/fin/vouchers",
+    vouchersView,
+    (d, a, r) => listVouchers(d, a, r.query),
+    200,
+    "fin-manual-vouchers",
+  ],
+  [
+    "get",
+    "/fin/vouchers/choices",
+    vouchersCreate,
+    (d, a, r) => voucherChoices(d, a, r.query),
+  ],
+  [
+    "get",
+    "/fin/vouchers/wrong",
+    vouchersCreate,
+    (d, a, r) => wrongVoucher(d, a, r.query),
+  ],
+  [
+    "get",
+    "/fin/vouchers/:id",
+    vouchersView,
+    (d, a, r) => readVoucher(d, a, r.params.id),
+  ],
+  [
+    "post",
+    "/fin/journals",
+    vouchersCreate,
+    (d, a, r, key) => createVoucher(d, a, r.body, key),
+    201,
+  ],
+  [
+    "put",
+    "/fin/vouchers/:id",
+    vouchersCreate,
+    (d, a, r) => changeVoucher(d, a, r.params.id, r.body),
+  ],
+  [
+    "post",
+    "/fin/vouchers/:id/submit",
+    vouchersCreate,
+    (d, a, r, key) => submitVoucher(d, a, r.params.id, key),
+  ],
+  [
+    "post",
+    "/fin/vouchers/:id/drop",
+    vouchersCreate,
+    (d, a, r) => dropVoucher(d, a, r.params.id),
+  ],
 ];
 export function mountBooks(api, deps) {
   for (const [method, path, , run, status = 200, report] of bookRoutes)

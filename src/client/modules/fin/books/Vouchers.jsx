@@ -169,9 +169,7 @@ function List({ lang, t, go, scope, q }) {
                       <li key={v.id} data-voucher={v.number}>
                         <span>
                           <Link
-                            onClick={() =>
-                              go(vouchersPath, "All", v.id, scope)
-                            }
+                            onClick={() => go(vouchersPath, "All", v.id, scope)}
                           >
                             {v.journal?.number ?? v.number}
                           </Link>
@@ -266,9 +264,7 @@ function Voucher({ actor, id, back, go, scope, hasPath, lang, t }) {
         t={t}
         glyph={<FilePen />}
         back={() => back()}
-        primary={
-          phone ? null : buttons.find((x) => x.props.className) || null
-        }
+        primary={phone ? null : buttons.find((x) => x.props.className) || null}
         secondary={
           phone ? null : <>{buttons.filter((x) => !x.props.className)}</>
         }
@@ -331,11 +327,9 @@ function Voucher({ actor, id, back, go, scope, hasPath, lang, t }) {
                     />
                     {x.can.edit && x.needsPaper && !x.files && (
                       <p className="accNote">
-                        {say(
-                          lang,
-                          "Above {amount} a voucher needs its paper",
-                          { amount: cash(x.paperFromPaise) },
-                        )}
+                        {say(lang, "Above {amount} a voucher needs its paper", {
+                          amount: cash(x.paperFromPaise),
+                        })}
                       </p>
                     )}
                   </DeskSection>

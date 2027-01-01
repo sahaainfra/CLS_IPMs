@@ -15,8 +15,10 @@ const earlier = {
 export function trialBalance(deps, a, q = {}) {
   const g = bookScope(deps, a, q.projectId),
     { s } = g,
-    { from, to } = days(deps, q.date ? { from: q.from, to: q.date } : q, (to) =>
-      date(to) ? yearStart(to) : to,
+    { from, to } = days(
+      deps,
+      q.date ? { from: q.from, to: q.date } : q,
+      (to) => (date(to) ? yearStart(to) : to),
     ),
     start = oneYear(from, to),
     mine = seen(g, "l"),

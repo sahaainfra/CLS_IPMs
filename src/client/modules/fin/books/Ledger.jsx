@@ -231,7 +231,11 @@ function TrialTable({ x, open, t }) {
   }
   return (
     <section className="accCard">
-      <DeskSection title={t("Trial balance")} icon={Scale} count={x.rows.length}>
+      <DeskSection
+        title={t("Trial balance")}
+        icon={Scale}
+        count={x.rows.length}
+      >
         <p className="bookTold" data-balance>
           <State tone={x.balanced ? "good" : "bad"}>
             {x.balanced
@@ -250,9 +254,7 @@ function TrialTable({ x, open, t }) {
           )}
         </p>
         {!x.rows.length ? (
-          <p className="accNote bookEmpty">
-            {t("Nothing is posted here yet")}
-          </p>
+          <p className="accNote bookEmpty">{t("Nothing is posted here yet")}</p>
         ) : (
           <div className="accTable bookTable bookTrial">
             <table>

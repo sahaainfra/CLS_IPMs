@@ -47,9 +47,7 @@ const start = (v, copy, scope) => ({
   corrects: (!copy && v?.corrects?.number) || "",
   narration: v?.narration ?? "",
   reverseOn: (!copy && v?.reverseOn) || "",
-  lines: v
-    ? v.lines.map(lineOf)
-    : [{ ...blank }, { ...blank, side: "CR" }],
+  lines: v ? v.lines.map(lineOf) : [{ ...blank }, { ...blank, side: "CR" }],
 });
 export function VoucherForm({ actor, lang, scope, id, copy, close }) {
   const t = bookText(lang),
@@ -86,7 +84,8 @@ function Entry({ old, first, c, actor, lang, t, close }) {
   const [f, put] = useState({
       ...first,
       projectId:
-        first.projectId ?? (c.projects.length === 1 ? c.projects[0].code : null),
+        first.projectId ??
+        (c.projects.length === 1 ? c.projects[0].code : null),
     }),
     [photos, attach] = useState([]),
     [busy, lock] = useState(false),
@@ -114,9 +113,7 @@ function Entry({ old, first, c, actor, lang, t, close }) {
       set({
         corrects: w.number,
         projectId: w.project ?? "",
-        lines: w.lines.map((l) =>
-          lineOf(l.keeper ? { ...l, account: "" } : l),
-        ),
+        lines: w.lines.map((l) => lineOf(l.keeper ? { ...l, account: "" } : l)),
       });
     } catch (x) {
       tell(x.message);

@@ -3,6 +3,7 @@ import { useState } from "react";
 import { sideOf } from "../../../../shared/finBooks";
 import { tracePath, traceTo } from "../../../../shared/finTrace";
 import { cash } from "../../../../shared/rupees";
+import { displayError } from "../../../../shared/words/serverWording";
 import { paperFile, saveBlob } from "../../../platform/print/paperFiles";
 import { PrintSheet } from "../../../platform/print/PrintSheet";
 import { ApiState } from "../../../platform/workdesk/ApiState";
@@ -13,14 +14,17 @@ import "./books.css";
 // What the books, the ledger and the vouchers share.
 // Words that mean something else on other pages.
 const own = {
-  Journal: "Journal|voucher",
   Opening: "Opening|voucher",
-  Sales: "Sales|voucher",
-  Purchase: "Purchase|voucher",
+  "Head office": "Head office|place",
 };
 export const bookText = (lang) => {
   const t = finText(lang);
-  return (key) => (lang === "en" ? key : t(own[key] ?? key));
+  return (key) => {
+    if (lang === "en" || typeof key !== "string") return key;
+    const words = t(own[key] ?? key);
+    // A refusal of the server with a number or a day in it.
+    return words === key ? displayError({ message: key }, lang) : words;
+  };
 };
 /** An amount with the word of its side. */
 export const sided = (paise, t) =>
@@ -37,9 +41,7 @@ export const State = ({ tone = undefined, children }) => (
 export const narration = (words, t) =>
   words
     .split(" · ")
-    .map((x) =>
-      x.startsWith("gross ") ? t("Gross") + " " + x.slice(6) : t(x),
-    )
+    .map((x) => (x.startsWith("gross ") ? t("Gross") + " " + x.slice(6) : t(x)))
     .join(" · ");
 export const Link = ({ children, label = undefined, onClick }) => (
   <button
@@ -137,7 +139,11 @@ export function Files({ path, name, query, lang, t }) {
 export const Pages = ({ page, more, turn, t }) =>
   (page > 1 || more) && (
     <div className="bookPages">
-      <button type="button" disabled={page === 1} onClick={() => turn(page - 1)}>
+      <button
+        type="button"
+        disabled={page === 1}
+        onClick={() => turn(page - 1)}
+      >
         {t("Previous page")}
       </button>
       <span>{page}</span>
@@ -175,7 +181,12 @@ export function AccountTable({ x, from, to, open, tools, last = true }) {
         </thead>
         <tbody>
           {x.page === 1 && (
-            <End label="Opening balance" day={from} paise={x.openingPaise} t={t} />
+            <End
+              label="Opening balance"
+              day={from}
+              paise={x.openingPaise}
+              t={t}
+            />
           )}
           {x.lines.map((l) => (
             <tr key={l.id} data-line={l.journal.number}>
@@ -212,7 +223,12 @@ export function AccountTable({ x, from, to, open, tools, last = true }) {
             </tr>
           ))}
           {last && !x.more && (
-            <End label="Closing balance" day={to} paise={x.closingPaise} t={t} />
+            <End
+              label="Closing balance"
+              day={to}
+              paise={x.closingPaise}
+              t={t}
+            />
           )}
         </tbody>
       </table>

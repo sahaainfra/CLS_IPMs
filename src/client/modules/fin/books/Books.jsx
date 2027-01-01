@@ -230,7 +230,9 @@ function Vouchers({ x, open, tools, turn }) {
                       </span>
                     </td>
                     <td className="num" data-name={t("Dr and Cr")}>
-                      {r.amountPaise == null ? t("Hidden") : cash(r.amountPaise)}
+                      {r.amountPaise == null
+                        ? t("Hidden")
+                        : cash(r.amountPaise)}
                     </td>
                     <td data-name={t("Status")}>
                       <State tone={voucherStates[r.state][1]}>

@@ -265,7 +265,8 @@ const sheets = {
         )
         .map((v) => ({
           reason:
-            manualReasons[v.reason] + (v.reasonWords ? ": " + v.reasonWords : ""),
+            manualReasons[v.reason] +
+            (v.reasonWords ? ": " + v.reasonWords : ""),
           maker: v.maker ?? "",
           number: v.number,
           voucher: v.journal?.number ?? "",

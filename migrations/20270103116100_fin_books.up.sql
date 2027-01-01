@@ -26,7 +26,7 @@ CREATE TABLE IF NOT EXISTS fin_vouchers (
 CREATE UNIQUE INDEX IF NOT EXISTS fin_vouchers_number_key ON fin_vouchers(company_id,number);
 CREATE INDEX IF NOT EXISTS fin_vouchers_day ON fin_vouchers(company_id,voucher_on,state);
 CREATE INDEX IF NOT EXISTS fin_vouchers_project_id_idx ON fin_vouchers(project_id);
-CREATE INDEX IF NOT EXISTS fin_vouchers_filed_under_idx ON fin_vouchers(company_id,filed_under);
+CREATE INDEX IF NOT EXISTS fin_vouchers_filed_under_idx ON fin_vouchers(filed_under);
 CREATE INDEX IF NOT EXISTS fin_vouchers_corrects_id_idx ON fin_vouchers(corrects_id);
 CREATE INDEX IF NOT EXISTS fin_vouchers_journal_id_idx ON fin_vouchers(journal_id);
 CREATE INDEX IF NOT EXISTS fin_vouchers_back ON fin_vouchers(reverse_on) WHERE reverse_on IS NOT NULL;
@@ -44,7 +44,8 @@ CREATE TABLE IF NOT EXISTS fin_voucher_lines (
 );
 CREATE UNIQUE INDEX IF NOT EXISTS fin_voucher_lines_position_key ON fin_voucher_lines(voucher_id,position) WHERE deleted_at IS NULL;
 CREATE INDEX IF NOT EXISTS fin_voucher_lines_account_id_idx ON fin_voucher_lines(account_id);
-CREATE INDEX IF NOT EXISTS fin_voucher_lines_project_idx ON fin_voucher_lines(company_id,project_id);
+CREATE INDEX IF NOT EXISTS fin_voucher_lines_scope_idx ON fin_voucher_lines(company_id,project_id);
+CREATE INDEX IF NOT EXISTS fin_voucher_lines_project_id_idx ON fin_voucher_lines(project_id);
 -- The maker never approves. The Accounts Manager checks, and the CFO from the limit of the option fin.journal.cfo_limit.
 INSERT INTO wf_definitions(id,chain,revision,steps,active,created_at,created_by,updated_at,updated_by) VALUES
 ('FIN_VOUCHER:1','FIN_VOUCHER',1,'[{"code": "ACCMGR", "role": "ACCMGR", "label": "Accounts Manager", "when": {"field": "makerRole", "except": "ACCMGR"}, "reason": "The Accounts Manager made the voucher"}, {"code": "CFO", "role": "CFO", "label": "CFO", "when": {"any": [{"field": "cfo", "equals": true}, {"field": "makerRole", "equals": "ACCMGR"}]}, "reason": "Below the limit of the CFO"}]',1,'2027-01-03','migration','2027-01-03','migration') ON CONFLICT DO NOTHING;

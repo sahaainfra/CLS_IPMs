@@ -43,8 +43,7 @@ export function readBook(deps, a, book, q = {}) {
   );
   const more = {
     day: () => vouchers(g, { ...period, gstin, page, take, q }),
-    journal: () =>
-      vouchers(g, { ...period, gstin, page, take, q, type: "JV" }),
+    journal: () => vouchers(g, { ...period, gstin, page, take, q, type: "JV" }),
     cash: () => ({ accounts: cashBook(g, { ...period, gstin, page }, take) }),
     bank: () => ({ accounts: bankBook(g, { ...period, gstin, page }, take) }),
     purchase: () => register(purchases(g, period), gstin),
@@ -134,7 +133,14 @@ function vouchers(g, { from, to, gstin, page, take, q, type = null }) {
     }),
   };
 }
-const taxes = ["taxablePaise", "cgstPaise", "sgstPaise", "igstPaise", "totalPaise", "creditPaise"];
+const taxes = [
+  "taxablePaise",
+  "cgstPaise",
+  "sgstPaise",
+  "igstPaise",
+  "totalPaise",
+  "creditPaise",
+];
 function register(all, gstin) {
   const rows = gstin ? all.filter((r) => r.ourGstin === gstin) : all,
     sum = (list) =>
@@ -145,12 +151,10 @@ function register(all, gstin) {
     count: rows.length,
     rows,
     totals: sum(rows),
-    byGstin: [...new Set(rows.map((r) => r.ourGstin))]
-      .sort()
-      .map((x) => ({
-        gstin: x,
-        ...sum(rows.filter((r) => r.ourGstin === x)),
-      })),
+    byGstin: [...new Set(rows.map((r) => r.ourGstin))].sort().map((x) => ({
+      gstin: x,
+      ...sum(rows.filter((r) => r.ourGstin === x)),
+    })),
   };
 }
 /** The approved bills of suppliers and the debit notes to them, by the day they

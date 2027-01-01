@@ -1,4 +1,3 @@
-import { dimensions } from "../../../../shared/finance.js";
 import {
   attachOption,
   booksFlag,
@@ -37,11 +36,10 @@ const enabled = (deps, a) =>
 const text = (v) => (typeof v === "string" ? v.trim() : "");
 // The dimensions that a line of a manual voucher can name, with its field.
 const fields = {
-  WBS: "wbs",
-  COST_CENTRE: "costCentre",
-  DEPARTMENT: "department",
+  WBS: ["wbs", "its work"],
+  COST_CENTRE: ["costCentre", "its cost centre"],
+  DEPARTMENT: ["department", "its department"],
 };
-const names = new Map(dimensions.map(([key, name]) => [key, name]));
 /** What an account asks of a manual line on a day, or why it takes none. */
 function demands(s, code, on) {
   const { values, startsOn } = valuesOn(s, "ACCOUNT", code, on),
@@ -76,7 +74,10 @@ function readLine(g, project, on, l, i) {
   check(
     !keeper,
     422,
-    "Line " + no + account.code + " is a control account. Only " + keeper + " writes there",
+    "Line " +
+      no +
+      account.code +
+      " is a control account. Only its module writes there",
   );
   check(active, 422, "Line " + no + account.code + " is not open on this day");
   const debit = l.debitPaise ?? 0,
@@ -96,15 +97,15 @@ function readLine(g, project, on, l, i) {
     costCentre: text(l.costCentre) || null,
     department: text(l.department) || null,
   };
-  const need = (ok, name) =>
-    check(ok, 422, "Line " + no + name + " is required on " + account.code);
-  need(rules.PROJECT !== "MANDATORY" || project, names.get("PROJECT"));
-  for (const [key, field] of Object.entries(fields)) {
-    need(rules[key] !== "MANDATORY" || given[field], names.get(key));
+  const need = (ok, what) =>
+    check(ok, 422, "Line " + no + account.code + " needs " + what);
+  need(rules.PROJECT !== "MANDATORY" || project, "a project");
+  for (const [key, [field, what]] of Object.entries(fields)) {
+    need(rules[key] !== "MANDATORY" || given[field], what);
     if (rules[key] === "NOT_ALLOWED") given[field] = null;
   }
   // A cost that needs its work needs its cost code, or no budget line meets it.
-  need(rules.WBS !== "MANDATORY" || given.costCode, "Cost code");
+  need(rules.WBS !== "MANDATORY" || given.costCode, "its cost code");
   check(
     !given.wbs || project?.wbs.some((x) => x.code === given.wbs),
     422,
@@ -128,7 +129,8 @@ function readLine(g, project, on, l, i) {
     "Enter the department",
   );
   return {
-    project_id: rules.PROJECT === "NOT_ALLOWED" ? null : (project?.code ?? null),
+    project_id:
+      rules.PROJECT === "NOT_ALLOWED" ? null : (project?.code ?? null),
     account_id: account.id,
     debit_paise: debit,
     credit_paise: credit,
@@ -188,8 +190,7 @@ function read(g, b) {
   );
   const back = text(b.reverseOn) || null;
   check(
-    !back ||
-      (takenBack.includes(b.reason) && date(back) && back > b.day),
+    !back || (takenBack.includes(b.reason) && date(back) && back > b.day),
     422,
     "An accrual or a provision is taken back on a later day",
   );
@@ -405,7 +406,9 @@ export function readVoucher(deps, a, id) {
       number: numberOf(s, v.corrects_id),
     },
     reverseOn: v.reverse_on,
-    reversedBy: back ? { id: back.id, number: back.number, day: back.posting_date } : null,
+    reversedBy: back
+      ? { id: back.id, number: back.number, day: back.posting_date }
+      : null,
     files: filesOf(s, v.id),
     needsPaper: v.total_paise > from,
     paperFromPaise: from,
@@ -627,7 +630,9 @@ export const voucherResolvers = (deps) => ({
           v.voucher_on,
           v.narration,
           ...linesOf(s, v.id).map((l) =>
-            [l.account, l.account_name, l.debit_paise, l.credit_paise].join(" "),
+            [l.account, l.account_name, l.debit_paise, l.credit_paise].join(
+              " ",
+            ),
           ),
         ],
       };
