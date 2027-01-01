@@ -9,7 +9,7 @@ import { settingsPath } from "../../../shared/hse";
 import { shortMoney } from "../../../shared/words/format";
 import { useServerData } from "../../platform/shell/useNavigation";
 import { DeskSection } from "../../platform/workdesk/DeskParts";
-import { PageHeader, Toolbar, usePhone } from "../../platform/workdesk/PageHeader";
+import { PageHeader, usePhone } from "../../platform/workdesk/PageHeader";
 import { rupees, shortDay } from "../site/deskParts";
 import { backWords, NoteWord, PenaltiesOff, PenaltyWord, ruleWords, timeWord, workingWords } from "./penaltyParts";
 import { indiaDay, Wait } from "./workerParts";
@@ -17,6 +17,7 @@ import { hseText } from "./words";
 export default function Penalties({ actor, go, route, scope }) {
   const t = hseText(actor.language),
     phone = usePhone(1023),
+    small = usePhone(),
     [month, pick] = useState(""),
     every = !scope || scope === "all",
     { data: d, error } = useServerData(!route.id, "hse/penalties", "", { projectId: every ? "all" : scope, ...(month && { month }) }, "", true),
@@ -36,24 +37,22 @@ export default function Penalties({ actor, go, route, scope }) {
         t={t}
         back={() => go("/home", "All", "", scope)}
         secondary={
-          <button type="button" className="siteView" onClick={() => go(schedulePath, "All", "", scope)}>
-            {t("Penalty schedule")}
-          </button>
+          // On a phone the title needs the room; the schedule has its own place in the menu.
+          !small && (
+            <button type="button" className="siteView" onClick={() => go(schedulePath, "All", "", scope)}>
+              {t("Penalty schedule")}
+            </button>
+          )
         }
       />
       {!d ? (
         <Wait error={error} t={t} />
       ) : (
         <div className="siteScroll hseStack">
-          <Toolbar
-            t={t}
-            search={
-              <label className="penaltyMonth">
-                <span>{t("Month")}</span>
-                <input type="month" value={d.month} onChange={(e) => e.target.value && pick(e.target.value)} />
-              </label>
-            }
-          />
+          <label className="penaltyMonth">
+            <span>{t("Month")}</span>
+            <input type="month" value={d.month} onChange={(e) => e.target.value && pick(e.target.value)} />
+          </label>
           {off.length === d.projects.length ? (
             <PenaltiesOff t={t} />
           ) : (

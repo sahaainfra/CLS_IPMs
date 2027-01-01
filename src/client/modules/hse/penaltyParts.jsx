@@ -39,7 +39,7 @@ export const PenaltyWord = ({ x, t }) => {
     NONE: x.letterId ? t("Warning letter") + " " + warningFormat.split("/").at(-1) : t("Not proposed yet"),
   };
   return (
-    <span className="siteState" data-penalty={x.penaltyState} data-tone={x.penaltyState === "APPROVED" ? "good" : undefined}>
+    <span className="siteState" data-step={x.penaltyState} data-tone={x.penaltyState === "APPROVED" ? "good" : undefined}>
       {words[x.penaltyState]}
     </span>
   );

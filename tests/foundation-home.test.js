@@ -87,11 +87,11 @@ test("home contract, descending due dates, project totals, chart and spend of th
   assert.equal(data.tiles.at(-1).reason, undefined);
   assert.deepEqual(
     data.chips.map((c) => c.count),
-    [3, 1, 2, 0],
+    [4, 2, 2, 0],
   );
   assert.equal(data.chart.series.length, 2);
   assert.ok(data.work[0].due > data.work[1].due);
-  assert.equal(home(pd, "NH44-B").totals.lateItems, 1);
+  assert.equal(home(pd, "NH44-B").totals.lateItems, 2);
   assert.equal(home(pd, "LVR-A").totals.lateItems, 0);
   assert.equal(home(pd, "LVR-A").totals.needsYou, 2);
   assert.throws(() => home({ ...pm, roles: [] }), { status: 403 });

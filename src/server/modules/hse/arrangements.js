@@ -10,7 +10,7 @@ import { check, valid } from "../eng/validators.js";
 import { act, qaPaper, sendForApproval, waitingWith } from "../qa/papers.js";
 import { may, sameVersion, wholeOf } from "../site/service.js";
 import { atomic, instant } from "../updates/store.js";
-import { option } from "./options.js";
+import { option, penaltiesOn, whilePenaltiesOn } from "./options.js";
 import { hseRecord, hseScope, indiaDay, money, oneOf, onlineOnly } from "./service.js";
 import { observations, recover, recoveryRecord } from "./violations.js";
 const arrangements = "hse_arrangements";
@@ -80,7 +80,7 @@ export function arrange(deps, r, key) {
     b = r.body ?? {},
     old = ofObservation(g, row.id);
   onlineOnly(b);
-  check(option(g, "penalties"), 409, "Penalties are off for this project");
+  penaltiesOn(g);
   check(!old || old.state === "SENT_BACK", 409, "The cost of this arrangement is asked for already");
   if (old) sameVersion(old, b, () => arrangementView(g, old));
   check(old || overdue(g, row), 409, "The party still has time to act");
@@ -163,6 +163,11 @@ export const arrangementResolver = (deps) => ({
     right: penaltyView,
     flag: penaltyFlag,
     waiting: "WAITING",
+    before(g, x, step) {
+      whilePenaltiesOn(g, x, step);
+      // A labour record may have been taken back while the cost waited.
+      check(step.action !== "approve" || JSON.parse(x.lines_json).every((l) => !l.sourceId || sourceOf(g, l.kind, l.sourceId)), 409, "A record of this cost was taken back. Send it back for a new one");
+    },
     link: (x) => {
       const row = deps.db.prepare("SELECT observation_id FROM hse_arrangements WHERE id=?").get(x.doc_id);
       return `/hse/observations?id=${row?.observation_id ?? ""}&project=${x.project_id}`;

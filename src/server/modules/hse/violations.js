@@ -38,7 +38,7 @@ import {
 import { atomic, instant, offset } from "../updates/store.js";
 import { post, tell } from "./events.js";
 import { raiseObservation as raiseForDebit } from "./observations.js";
-import { option } from "./options.js";
+import { option, penaltiesOn, whilePenaltiesOn } from "./options.js";
 import { ruleAt, ruleOf } from "./penaltyRules.js";
 import {
   firmName,
@@ -269,7 +269,7 @@ export function proposePenalty(deps, r, key) {
   const { row, ...g } = mine(deps, r, penaltyPropose, penaltyFlag),
     b = r.body ?? {};
   onlineOnly(b);
-  check(option(g, "penalties"), 409, "Penalties are off for this project");
+  penaltiesOn(g);
   check(row.rule_code && row.responsible_id, 422, "Only a rule that a subcontractor broke has a penalty");
   check(!["PROPOSED", "APPROVED"].includes(row.penalty_state), 409, "This penalty is proposed already");
   // Sent again from My approvals: the count and the amount stay as they were.
@@ -368,6 +368,7 @@ export const penaltyResolver = (deps) => ({
     right: penaltyView,
     flag: penaltyFlag,
     waiting: "PROPOSED",
+    before: whilePenaltiesOn,
     link: (x) => `/hse/observations?id=${x.doc_id}&project=${x.project_id}`,
     approved(g, row) {
       const w = JSON.parse(row.penalty_working_json);

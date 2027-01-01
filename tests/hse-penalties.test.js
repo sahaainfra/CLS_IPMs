@@ -114,6 +114,11 @@ test("with the option off a violation is recorded and warned, and nothing else i
     fails(() => call(proposePenalty, "anil.r", {}, { id: made[1].id }), 409, "Penalties are off for this project");
     fails(() => call(arrange, "anil.r", { words: "Rail fixed", lines: [] }, { id: made[1].id }), 409, "Penalties are off for this project");
     assert.deepEqual([all("SELECT count(*) FROM ctr_debit_notes"), all("SELECT count(*) FROM core_posting_queue")], before);
+    // Nor for a penalty of the client, also when it waited while the option was switched off.
+    const { id } = one("SELECT id FROM hse_client_penalties");
+    fails(() => call(decidePassOn, "ramesh.p", { result: "FULL" }, { id }), 409, "Penalties are off for this project");
+    fails(() => call(recordPenalty, "naveen.t", { projectId: lake, noticeOn: "2026-12-18", firm: "Client", words: "Net", location: "Roof", amountPaise: 100 }), 409, "Penalties are off for this project");
+    undone(() => assert.equal(call(decidePassOn, "ramesh.p", { result: "OURS", reason: "It was our own work" }, { id }).backState, "OURS"));
     // A letter of a project without penalties names no amount.
     assert.deepEqual(all("SELECT DISTINCT next_paise FROM hse_warning_letters WHERE project_id=?", lake), [[null]]);
     assert.equal(call(listPenalties, "ramesh.p", { projectId: lake }).on, false);
@@ -284,6 +289,10 @@ test("a safety arrangement at the cost of the party: our own records, once, and 
     call(decideArrangement, "ramesh.p", { action: "return", comment: "One carpenter was there half a day" }, { id: x.id });
     const again = send({ version: 2, lines: [{ ...lines[0], quantityMilli: 500 }, lines[1]] });
     fails(() => yes(decideArrangement, x.id, "naveen.t"), 403);
+    undone(() => {
+      db.exec("UPDATE site_daily_labour SET reversed_at='2026-12-18' WHERE reference='DLR-0032'");
+      fails(() => yes(decideArrangement, x.id, "ramesh.p"), 409, "A record of this cost was taken back. Send it back for a new one");
+    });
     const done = yes(decideArrangement, again.id, "ramesh.p"),
       record = one("SELECT record_id id FROM hse_arrangements WHERE id=?", x.id).id;
     assert.deepEqual([done.state, done.amountPaise, !!done.debitNote, notes(record), posted(record)], ["APPROVED", 295000, true, [["SAFETY_PENALTY", "DRAFT", 295000]], [["hse.post.safety_arrangement_recovery", 295000]]]);

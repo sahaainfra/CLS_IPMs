@@ -4,6 +4,7 @@
   "3rd and after": {"en": "3rd and after", "te": "3వ సారి, ఆ తర్వాత", "hi": "तीसरी बार और आगे", "state": "new"},
   "3rd time: removal list": {"en": "3rd time: removal list", "te": "3వ సారి: సైట్ నుంచి పంపేస్తారు", "hi": "तीसरी बार: साइट से हटाया जाएगा", "state": "new"},
   "A change of this rule waits for approval already": {"en": "A change of this rule waits for approval already", "te": "ఈ రూల్ మార్పు ఇప్పటికే అప్రూవల్ కోసం ఉంది", "hi": "इस नियम का बदलाव पहले से मंज़ूरी के लिए रुका है", "state": "new"},
+  "A record of this cost was taken back. Send it back for a new one": {"en": "A record of this cost was taken back. Send it back for a new one", "te": "ఈ ఖర్చులో ఒక రికార్డ్ వెనక్కి తీసుకున్నారు. కొత్తది వేయడానికి వెనక్కి పంపండి", "hi": "इस खर्च का एक रिकॉर्ड वापस ले लिया गया. नए के लिए वापस भेजें", "state": "new"},
   "Add a notice": {"en": "Add a notice", "te": "నోటీసు చేర్చండి", "hi": "नोटिस जोड़ें", "state": "new"},
   "Add the notice of the client": {"en": "Add the notice of the client", "te": "క్లయింట్ నోటీసు చేర్చండి", "hi": "क्लाइंट का नोटिस जोड़ें", "state": "new"},
   "Add what it cost": {"en": "Add what it cost", "te": "ఖర్చు చేర్చండి", "hi": "खर्च जोड़ें", "state": "new"},

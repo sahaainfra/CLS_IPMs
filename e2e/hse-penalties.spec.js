@@ -190,7 +190,8 @@ test("Ramesh P passes the client's penalty on in full, and Subcontracts has its 
     .map((x) => Object.values(x));
   expect(notes).toEqual([["SDN-0006", "DRAFT", "SAFETY_PENALTY", 1000000, 1]]);
   await button(page, "Open the debit note").click();
-  await expect(page.locator("h1")).toContainText("SDN-0006");
+  await expect(page.locator(".notePage")).toContainText("SDN-0006");
+  await expect(page.locator(".notePage")).toContainText("Toe boards missing at the slab 13 edge");
   await open(page, "/hse/penalties?project=LVR-A", "Violations and penalties");
   await expect(page.locator('[data-csp="CSP-0001"]')).toContainText("Recovery pending");
   await expect(page.locator('[data-tile="client"] dd')).toHaveText("₹10,000.00");

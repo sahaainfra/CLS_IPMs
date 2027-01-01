@@ -68,10 +68,12 @@ everySize(
     const rows = root.locator(".noteTable tbody tr");
     // On a phone the notes of the bills before stay below the disputed one.
     if (w !== 390) {
-      await expect(rows).toHaveCount(2);
-      await expect(rows.first()).toContainText("₹18,600.00");
-      await expect(rows.first()).toContainText("Disputed");
-      await expect(rows.nth(1)).toContainText("On SRA-0001");
+      // First SDN-0004, the draft of a safety penalty (ERP-122).
+      await expect(rows).toHaveCount(3);
+      await expect(rows.first()).toContainText("Draft");
+      await expect(rows.nth(1)).toContainText("₹18,600.00");
+      await expect(rows.nth(1)).toContainText("Disputed");
+      await expect(rows.nth(2)).toContainText("On SRA-0001");
     }
     await review("list", false);
     // On a phone the note that was entered at 360 px waits here as well.

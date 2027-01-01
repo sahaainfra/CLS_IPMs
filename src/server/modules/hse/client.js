@@ -31,7 +31,7 @@ import { may, photosOf, sameVersion, wbsOf, wholeOf } from "../site/service.js";
 import { atomic, instant, offset } from "../updates/store.js";
 import { notesOf } from "../ctr/debitNotes.js";
 import { post } from "./events.js";
-import { option } from "./options.js";
+import { option, penaltiesOn, whilePenaltiesOn } from "./options.js";
 import {
   firmName,
   hseRecord,
@@ -249,6 +249,7 @@ export function recordPenalty(deps, { actor, body: b }, key) {
     seen = b.observationId ? g.s.find(observations, String(b.observationId)) : null,
     found = b.findingId ? g.s.find(findings, String(b.findingId)) : null,
     fileId = paperFileOf(g, b.fileId, "Add the notice of the client", { needed: false });
+  penaltiesOn(g);
   check(amount > 0, 422, "Check the amount");
   check(!b.observationId || (seen?.project_id === g.projectId && seen.kind), 422, "Choose an observation of this project");
   check(!b.findingId || found?.project_id === g.projectId, 422, "Choose a finding of this project");
@@ -287,6 +288,7 @@ export function setPenaltyState(deps, r) {
     taken = b.state === "DEDUCTED" ? dayOf(b.on, "Check the date", { needed: true, latest: g.day }) : null;
   onlineOnly(b);
   sameVersion(row, b, () => penaltyNow(g, row.id));
+  if (b.state === "ACCEPTED") penaltiesOn(g);
   check(next.includes(b.state), 409, "This is not possible in the present state");
   check(b.state !== "WAIVED" || !["WAITING", "RECOVERED"].includes(row.back_state), 409, "This penalty is passed on already");
   return atomic(deps.db, () => {
@@ -311,6 +313,7 @@ export function passOn(deps, r, key) {
     { firm, order } = partyOf(g, b),
     amount = money(b.amountPaise) ?? row.amount_paise;
   onlineOnly(b);
+  penaltiesOn(g);
   check(option(g, "client_penalty_back_to_back"), 409, "Passing on the client's penalties is switched off");
   sameVersion(row, { version: b.version ?? row.version }, () => penaltyNow(g, row.id));
   check(row.back_state === "OPEN", 409, "This penalty is passed on already");
@@ -403,6 +406,7 @@ export const clientPenaltyResolver = (deps) => ({
     right: penaltyView,
     flag: penaltyFlag,
     waiting: "WAITING",
+    before: whilePenaltiesOn,
     link: (x) => `${clientPenaltiesPath}?id=${x.doc_id}&project=${x.project_id}`,
     approved: (g, row) => passedOn({ ...g, day: indiaDay(instant(deps)) }, row),
     // Sent back means: we bear it ourselves.
@@ -417,7 +421,7 @@ function penaltyPage(g, row) {
     seen = row.source_observation_id ? g.s.find(observations, row.source_observation_id) : null,
     found = row.finding_id ? g.s.find(findings, row.finding_id) : null,
     note = row.observation_id ? notesOf(g.s, [row.observation_id], instant(g.deps)).get(row.observation_id) : null,
-    passes = !!option(g, "client_penalty_back_to_back") && may(g, clientPenaltyRecord) && row.back_state === "OPEN" && row.state !== "WAIVED";
+    passes = !!option(g, "penalties") && !!option(g, "client_penalty_back_to_back") && may(g, clientPenaltyRecord) && row.back_state === "OPEN" && row.state !== "WAIVED";
   return {
     id: row.id,
     version: row.version,
@@ -472,7 +476,7 @@ export function listClientPenalties(deps, { actor, query: q }) {
     on: !!option(g, "penalties"),
     passOn: !!option(g, "client_penalty_back_to_back"),
     rows: clientPenaltiesOf(g),
-    can: { record: records },
+    can: { record: records && !!option(g, "penalties") },
     // For the form: the clauses of the contract, what we or the client saw, the parties.
     form: records
       ? {

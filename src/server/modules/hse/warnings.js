@@ -11,7 +11,7 @@ import { longDay } from "../proc/print.js";
 import { act, qaPaper, sendForApproval, waitingWith } from "../qa/papers.js";
 import { hasRole, may, nameOf } from "../site/service.js";
 import { atomic, instant, offset } from "../updates/store.js";
-import { option } from "./options.js";
+import { option, whilePenaltiesOn } from "./options.js";
 import { firmName, hseRecord, hseScope, indiaDay, onlineOnly } from "./service.js";
 const letters = "hse_warning_letters",
   removals = "hse_worker_removals";
@@ -149,6 +149,7 @@ export const removalResolver = (deps) =>
     right: observationView,
     flag: penaltyFlag,
     waiting: "WAITING",
+    before: whilePenaltiesOn,
     link: (x) => {
       const row = deps.db.prepare("SELECT observation_id FROM hse_worker_removals WHERE id=?").get(x.doc_id);
       return `/hse/observations?id=${row?.observation_id ?? ""}&project=${x.project_id}`;
