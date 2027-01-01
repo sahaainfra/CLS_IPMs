@@ -127,6 +127,8 @@ export const paperTables = {
   bill_mb_checks: "file_id",
   bill_papers: "file_id",
   bill_advance_receipts: "advice_file_id",
+  // The paper that an index was read from (ERP-136).
+  ctr_pv_indices: "name",
 };
 // Who sees the measurement book sees the sheet that the client signed.
 const paperRights = { bill_mb_checks: measureView };

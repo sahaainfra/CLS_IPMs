@@ -109,7 +109,7 @@ everySize("Billing settings", async (page, w) => {
     ).data,
     paths = (title) =>
       nav.groups.find((g) => g.title === title)?.pages.map((p) => p.path);
-  expect(paths("Client billing")).toEqual(["/bill/home", "/bill/qs", "/bill/terms", "/bill/mb-entries", "/bill/client-bills", "/bill/deductions", "/bill/settings"]);
+  expect(paths("Client billing")).toEqual(["/bill/home", "/bill/qs", "/bill/terms", "/bill/mb-entries", "/bill/client-bills", "/bill/deductions", "/bill/price-variation", "/bill/settings"]);
   expect(paths("More billing pages")).toEqual(["/bill/advances", "/bill/retention"]);
   // The Project Manager gives the client contract a value of its own.
   await projectSession(page, "ramesh.p", () => code);

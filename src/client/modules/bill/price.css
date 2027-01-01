@@ -1,0 +1,47 @@
+/* Price variation and consumption (ERP-136). Cards, tables and rows come from the bill (ra.css)
+   and the deductions; sizes from src/client/platform/layout.css. */
+.pvPage .pvPick {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--brand-desk-action);
+  font: inherit;
+  font-weight: 650;
+  text-align: start;
+}
+.pvPage .pvPick[aria-pressed="true"] {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.pvPage .pvWaits {
+  display: grid;
+  gap: 4px;
+  padding-inline-start: 12px;
+  list-style: none;
+}
+.pvWaits li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 8px;
+}
+.pvBeyond {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--edge);
+}
+.pvBeyond h4 {
+  margin: 0;
+}
+.pvBehind {
+  margin-top: 8px;
+}
+.pvBehind > summary {
+  display: flex;
+  align-items: center;
+  min-height: max(var(--small-control), var(--touch));
+  cursor: pointer;
+  font-weight: 600;
+}

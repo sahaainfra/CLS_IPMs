@@ -8,6 +8,7 @@ import { routes as billView } from "./billView.js";
 import { routes as billPapers } from "./billPapers.js";
 import { routes as certifications } from "./certifications.js";
 import { routes as clientDeductions } from "./clientDeductions.js";
+import { routes as consumption } from "./consumption.js";
 import { routes as dashboard } from "./dashboard.js";
 import { routes as deductions } from "./deductionPages.js";
 import { routes as measurements } from "./measurements.js";
@@ -15,6 +16,7 @@ import { routes as siteBook } from "./siteBook.js";
 import { routes as clientChecks } from "./clientChecks.js";
 import { routes as bookPages } from "./bookPages.js";
 import "./siteGates.js";
+import { routes as priceVariation } from "./priceVariation.js";
 import { routes as settings } from "./options.js";
 import { routes as qs } from "./qsDashboard.js";
 import { routes as receipts } from "./receipts.js";
@@ -37,6 +39,8 @@ export const billRoutes = [
   ...withheld,
   ...clientDeductions,
   ...receipts,
+  ...priceVariation,
+  ...consumption,
   ...comparison,
   ...dashboard,
   ...qs,

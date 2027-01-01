@@ -40,6 +40,7 @@ import { postMoney, tell } from "./events.js";
 import { openStep } from "./followups.js";
 import { eligibility } from "./gates.js";
 import { contractRules } from "./options.js";
+import { fillStatement } from "./priceVariation.js";
 import {
   billNumber,
   billScope,
@@ -567,7 +568,9 @@ export function reviseBill(deps, r) {
       alternate_registers_due: old.alternate_registers_due,
       note: old.note,
     });
-    fillLines(g, rules, id, chosen, { part: null, kept });
+    // A price variation bill has its statement in place of measured lines.
+    if (old.bill_kind_detail === "ESCALATION") fillStatement(g, rules, id);
+    else fillLines(g, rules, id, chosen, { part: null, kept });
     if (old.state === "SUBMITTED") memo(g, old, rules.terms, g.day, -old.gross_paise);
     tell(g, "client_bill.revised", { docId: id, docNo: old.reference, revision: old.revision + 1, reason });
     return readBill(g, id);

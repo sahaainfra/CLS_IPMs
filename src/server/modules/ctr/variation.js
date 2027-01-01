@@ -3,15 +3,14 @@ import { settingsEdit, moneyView } from "../../../shared/subcontracts.js";
 import { isEnabled } from "../core/flags.js";
 import { check, valid } from "../eng/validators.js";
 import { date } from "../hr/validators.js";
-import { instant } from "../updates/store.js";
+import { componentPaise } from "./priceFormula.js";
+import { checkIndex, enterIndex, indicesOf, validMonth } from "./priceIndices.js";
 import { ctrOption } from "./values.js";
 import { orderScope, evaluated } from "./workOrders.js";
 import { whole, price } from "./workBudget.js";
 
 const qs = "ctr.subbill.create",
   flag = "ff.ctr.p1707";
-const validMonth = (m) =>
-  typeof m === "string" && /^\d{4}-(0[1-9]|1[0-2])$/.test(m);
 export const indexKey = "ctr.pv.indices";
 export function clause(g, b) {
   check(
@@ -110,54 +109,11 @@ function access(deps, a, id, right) {
   check(pv, 409, "No price variation clause");
   return { ...g, pv };
 }
-const indices = (g) =>
-  g.s.all(
-    "SELECT id,name,month,value_milli valueMilli,source,checked_at checkedAt FROM ctr_pv_indices WHERE company_id=? AND project_id=? AND deleted_at IS NULL ORDER BY month,name",
-    g.s.c,
-    g.projectId,
-  );
+const indices = (g) => indicesOf(g).map(({ sourceFileId: _, enteredBy: __, ...i }) => i);
 export function saveIndex(deps, a, id, b) {
-  const verify = !!b.indexId;
-  const g = access(deps, a, id, verify ? settingsEdit : qs),
-    { s, projectId } = g;
-  if (verify) {
-    const v = s.find("ctr_pv_indices", b.indexId);
-    check(
-      v?.project_id === projectId && !v.checked_at && v.created_by !== s.me,
-      409,
-      "Choose an unchecked index entered by another person",
-    );
-    s.save(
-      "ctr_pv_indices",
-      { checked_at: instant(deps), checked_by: s.me },
-      v,
-    );
-  } else {
-    check(
-      valid(b.name) && validMonth(b.month) && valid(b.source),
-      422,
-      "Enter the index, month and source document",
-    );
-    const prev = s.one(
-      "SELECT * FROM ctr_pv_indices WHERE company_id=? AND project_id=? AND name=? AND month=?",
-      s.c,
-      projectId,
-      b.name.trim(),
-      b.month,
-    );
-    check(!prev?.checked_at, 409, "Index already checked");
-    s.save(
-      "ctr_pv_indices",
-      {
-        project_id: projectId,
-        name: b.name.trim(),
-        month: b.month,
-        source: b.source.trim(),
-        value_milli: whole(b.valueMilli, Number.MAX_SAFE_INTEGER, 1),
-      },
-      prev,
-    );
-  }
+  const g = access(deps, a, id, b.indexId ? settingsEdit : qs);
+  if (b.indexId) checkIndex(g, b.indexId);
+  else enterIndex(g, b);
   return indices(g);
 }
 export function working(policy, value, month, list) {
@@ -171,13 +127,7 @@ export function working(policy, value, month, list) {
     if (c.excluded) return { ...c, amountPaise: 0 };
     const base = index(c.index, c.baseMonth),
       current = index(c.index, month);
-    const numerator =
-        BigInt(value) * BigInt(c.shareBp) * BigInt(current - base),
-      denominator = BigInt(base) * 10000n;
-    const abs = numerator < 0n ? -numerator : numerator;
-    const amountPaise =
-      whole(Number((abs + denominator / 2n) / denominator)) *
-      (numerator < 0n ? -1 : 1);
+    const amountPaise = whole(componentPaise(value, c.shareBp, base, [current]), Number.MAX_SAFE_INTEGER, -Number.MAX_SAFE_INTEGER);
     return { ...c, base, current, value, amountPaise };
   });
   const raw = components.reduce((n, c) => n + c.amountPaise, 0);
