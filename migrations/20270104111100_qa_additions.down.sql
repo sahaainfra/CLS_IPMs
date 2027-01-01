@@ -1,0 +1,10 @@
+DELETE FROM ui_navigation_entries WHERE id IN ('/qa/curing','/qa/lookahead','/qa/element-files','/qa/audits');
+DROP TABLE IF EXISTS qa_audit_findings;
+DROP TABLE IF EXISTS qa_audit_parts;
+DROP TABLE IF EXISTS qa_audits;
+ALTER TABLE qa_planned_points DROP COLUMN moved_reason;
+DROP TABLE IF EXISTS qa_curing_days;
+ALTER TABLE qa_pour_cards DROP COLUMN curing_days;
+ALTER TABLE qa_pour_cards DROP COLUMN curing_cement;
+DROP TABLE IF EXISTS qa_pour_weather;
+DROP TABLE IF EXISTS qa_cube_labels;

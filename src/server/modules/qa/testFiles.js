@@ -65,3 +65,14 @@ export function filesOf(g, entityType, entityId, current, name) {
   return { [name]: current ? shown(g, current) : null, earlierFiles: earlier };
 }
 export const photosShown = (g, ids) => ids.map((id) => shown(g, id)).filter(Boolean);
+// A photo as it is printed, or null where this person may not open it.
+export function photoBytes(g, id) {
+  const f = shown(g, id);
+  if (!f?.preview) return null;
+  const { bytes } = files(g.deps).download(
+    g.actor,
+    id,
+    Object.fromEntries(new URL(f.preview, "http://erp").searchParams),
+  );
+  return new Uint8Array(bytes);
+}

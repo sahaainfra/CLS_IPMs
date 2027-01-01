@@ -27,7 +27,9 @@ import {
   wholeOf,
 } from "../site/service.js";
 import { atomic, instant } from "../updates/store.js";
+import { weatherDone, weatherGate } from "./weather.js";
 import { randomUUID } from "node:crypto";
+import { curingFields } from "./curing.js";
 import { tell } from "./events.js";
 import { pointsAt } from "./itps.js";
 import { loadsOf, waitsForRequest } from "./pourLoads.js";
@@ -347,7 +349,7 @@ export function finishPour(deps, r) {
   return atomic(deps.db, () => {
     g.s.save(
       cards,
-      { state: "POURED", poured_to: at, actual_milli: volume, curing_from: curingAt(g, b.curingAt, row) },
+      { state: "POURED", poured_to: at, actual_milli: volume, curing_from: curingAt(g, b.curingAt, row), ...curingFields(g, b.cement) },
       row,
     );
     settle(g, row, "POUR");
@@ -459,7 +461,7 @@ export const cardResolver = (deps) =>
     flag: pourFlag,
     waiting: "SUBMITTED",
     link: (x) => "/qa/pour-cards?id=" + x.doc_id + "&project=" + x.project_id,
-    before(g, row, { step, action }) {
+    before(g, row, { step, action, body }) {
       if (action !== "approve") return;
       if (step === "QCE")
         check(
@@ -469,6 +471,7 @@ export const cardResolver = (deps) =>
           "Tick every check before the pour",
         );
       clear(g, row);
+      if (step === "PM") weatherGate(g, row, body?.comment);
     },
     approved(g, row) {
       g.s.save(
@@ -477,6 +480,7 @@ export const cardResolver = (deps) =>
         row,
       );
       settle(g, row, "PRE_POUR");
+      weatherDone(g, row);
       tell(g, "pourcard.released", row, { requisitionId: row.rmc_requisition_id });
     },
     // The checks are ticked again when the card comes back.

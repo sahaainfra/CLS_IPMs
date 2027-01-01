@@ -9,6 +9,7 @@ import {
   sampleCreate,
   testCreate,
 } from "../../../shared/qa.js";
+import { auditCreate } from "../../../shared/qaAdditions.js";
 import { metresTo } from "../../../shared/distance.js";
 import { files } from "../core/files/service.js";
 import { moduleScope } from "../core/moduleScope.js";
@@ -35,6 +36,8 @@ export const series = {
   PT: testCreate,
   // A change of a checklist or a test plan. The people of the site ask for it too.
   CLC: itpCreate,
+  // The monthly audit.
+  AUD: auditCreate,
 };
 // byServer: the server makes the record itself, whoever posts the receipt that asks
 // for it, or at night when nobody is there.

@@ -22,7 +22,7 @@ const across = 3,
   sheet = across * down,
   most = 20 * sheet,
   ink = "#000000";
-const matrix = (text) => {
+export const matrix = (text) => {
   const m = new QRCodeWriter().encode(
     text,
     BarcodeFormat.QR_CODE,

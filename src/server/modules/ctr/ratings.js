@@ -5,6 +5,7 @@ import { today, atomic } from "../updates/store.js";
 import { ctrScope, chooseProject } from "./service.js";
 import { settingOf, ctrOption } from "./values.js";
 import { isEnabled } from "../core/flags.js";
+import { qualityScore } from "../core/qualityAudit.js";
 export const dashboardFlag = "ff.ctr.p1704",
   runRight = "ctr.rating.run";
 export const band = (score) =>
@@ -234,10 +235,17 @@ function rateEntries(deps, actor, b) {
       const automatic =
         entry.progress == null ? evidence(s, projectId, id, period) : null;
       const components = automatic ? { evidence: automatic } : {};
+      // The audit of the month gives the quality part, and the paper keeps its number.
+      const audit = qualityScore(s, projectId, id, period);
+      if (audit) components.qualityAudit = audit;
       let points = 0;
       for (const [key, weight] of Object.entries(weights)) {
         const n =
-          key === "progress" && automatic ? automatic.progress : entry[key];
+          key === "progress" && automatic
+            ? automatic.progress
+            : key === "quality" && audit
+              ? audit.score
+              : entry[key];
         check(Number.isFinite(n) && n >= 0 && n <= 100, 422, "Check " + key);
         components[key] = n;
         points += n * weight;

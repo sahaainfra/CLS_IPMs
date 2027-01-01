@@ -121,7 +121,7 @@ export const dateBases = {
   FINALIZED: "Finalized date",
 };
 export const registerReport = "qa-rfi-register",
-  qaReportKeys = { [registerReport]: reportView };
+  qaReportKeys = { [registerReport]: reportView, "qa-element-file": reportView, "qa-audit": reportView };
 export const openStates = ["DRAFT", "SUBMITTED", "INSPECTING", "WITNESS"];
 export const clearedStates = ["APPROVED", "APPROVED_WITH_COMMENTS"];
 export const requestResults = ["APPROVED", "APPROVED_WITH_COMMENTS", "REJECTED"];
@@ -270,7 +270,6 @@ const requests = "/qa/inspection-requests",
   ncrs = "/qa/ncrs",
   tests = "/qa/test-tracker",
   checklists = "/qa/checklists",
-  additions = "/qa/audits",
   labs = "/qa/external-tests";
 export const qaOptions = [
   {
@@ -352,7 +351,7 @@ export const qaOptions = [
     ],
     words: (v, t) => (v.on ? v.perDay + " " + t("a day") : t("Off")),
     standard: { on: true, perDay: 6 },
-    page: additions,
+    page: "/qa/lookahead",
   },
   {
     key: "qa.opt.measure_needs_rfi",
@@ -438,7 +437,7 @@ export const qaOptions = [
     help: "Each cube set gets a QR label when it is cast. The result is entered only by scanning it.",
     unit: "SWITCH",
     standard: true,
-    page: additions,
+    page: tests,
   },
   {
     key: "qa.opt.pour_weather",
@@ -454,7 +453,7 @@ export const qaOptions = [
     words: (v, t) =>
       v.on ? `${v.rain} % · ${v.hot} °C · ${v.cold} °C` : t("Off"),
     standard: { on: true, rain: 60, hot: 35, cold: 5 },
-    page: additions,
+    page: pours,
   },
   {
     key: "qa.opt.curing_log",
@@ -468,7 +467,7 @@ export const qaOptions = [
     ],
     words: (v, t) => (v.on ? `${v.opc} / ${v.ppc} ${t("days")}` : t("Off")),
     standard: { on: true, opc: 7, ppc: 10 },
-    page: additions,
+    page: "/qa/curing",
   },
   {
     key: "qa.opt.ncr_on_reject",
@@ -524,7 +523,7 @@ export const qaOptions = [
     help: "One PDF for each element with its RFIs, drawings, pour card, tickets, cubes, curing and NCRs, and one set for each handover zone.",
     unit: "SWITCH",
     standard: true,
-    page: additions,
+    page: "/qa/element-files",
   },
   {
     key: "qa.opt.monthly_audit",
@@ -533,7 +532,7 @@ export const qaOptions = [
     help: "A score for each site and subcontractor every month. It goes into the rating of the subcontractor.",
     unit: "SWITCH",
     standard: true,
-    page: additions,
+    page: "/qa/audits",
   },
   {
     key: "qa.test_overdue_days",

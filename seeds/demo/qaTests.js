@@ -11,7 +11,7 @@ import {
   sendSample,
 } from "../../src/server/modules/qa/testSteps.js";
 import { atomic } from "../../src/server/modules/updates/store.js";
-import { qaDesk } from "./qa.js";
+import { cubeLabels, qaDesk } from "./qa.js";
 const lake = "LVR-A",
   bridge = "NH44-B",
   india = (time) =>
@@ -72,7 +72,7 @@ export function seedQaTestRows(db, config) {
         call(
           enterCubeResult,
           login,
-          { version: test(id).version, strengthsMilli, testedOn: day, equipmentId },
+          { version: test(id).version, strengthsMilli, testedOn: day, equipmentId, labels: cubeLabels(s, id) },
           { id },
           "demo-set-result-" + id,
         );

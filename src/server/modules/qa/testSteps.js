@@ -21,6 +21,7 @@ import { check } from "../eng/validators.js";
 import { dayOf, listOf, partnerOf, textOf } from "../engg/service.js";
 import { photosOf, sameVersion, wholeOf } from "../site/service.js";
 import { atomic, instant, today } from "../updates/store.js";
+import { keepScans, scanned, scanNeeded } from "./cubeLabels.js";
 import { equipmentOf } from "./labEquipment.js";
 import { stopLot } from "./lots.js";
 import { testFields } from "./ncrFields.js";
@@ -293,7 +294,8 @@ export function cubeResult(deps, r, key) {
     fck = gradeStrength(sample.grade),
     limit = fck === null ? null : fck - cubeRule(g).dropMilli,
     // The earlier ages only show the way; the set is judged at 28 days.
-    passed = row.age_days === 28 && limit !== null ? mean >= limit : null;
+    passed = row.age_days === 28 && limit !== null ? mean >= limit : null,
+    scans = scanNeeded(g, row) ? scanned(g, row, b.labels) : [];
   return atomic(deps.db, () => {
     g.s.save(
       x.table,
@@ -324,6 +326,7 @@ export function cubeResult(deps, r, key) {
       row,
     );
     if (b.reportFileId) linkFile(g, x.table, row.id, report, "REPORT");
+    keepScans(g, scans);
     submit(x, key + "-send");
     return page(x);
   });

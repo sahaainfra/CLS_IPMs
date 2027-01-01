@@ -24,7 +24,19 @@ import { routes as plans } from "./testPlans.js";
 import { routes as checklists } from "./checklists.js";
 import { routes as steps } from "./testSteps.js";
 import { routes as tracker } from "./testTracker.js";
+import { routes as labels } from "./cubeLabels.js";
+import { routes as weather } from "./weather.js";
+import { routes as curing } from "./curing.js";
+import { routes as elementFiles } from "./elementFile.js";
+import { routes as lookahead } from "./lookahead.js";
+import { routes as audits } from "./audits.js";
 export const qaRoutes = [
+  ...labels,
+  ...weather,
+  ...curing,
+  ...elementFiles,
+  ...lookahead,
+  ...audits,
   ...settings,
   ...itps,
   ...requestList,
