@@ -785,6 +785,7 @@ const nameOf = (s, id) => (id && s.find("iam_users", id)?.name) || null;
 const lineShow = (l) => ({
   id: l.id,
   position: l.position,
+  number: l.number,
   source: l.source,
   sourceId: l.source_id,
   no: l.source_no,

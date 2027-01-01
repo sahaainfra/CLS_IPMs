@@ -27,6 +27,7 @@ import finAccounts from "./text/finAccounts.json" with { type: "json" };
 import finPostings from "./text/finPostings.json" with { type: "json" };
 import finTrace from "./text/finTrace.json" with { type: "json" };
 import payables from "./text/payables.json" with { type: "json" };
+import payments from "./text/payments.json" with { type: "json" };
 import tenders from "./text/tenders.json" with { type: "json" };
 
 const matches = [
@@ -58,6 +59,7 @@ const matches = [
     ...Object.keys(finPostings),
     ...Object.keys(finTrace),
     ...Object.keys(payables),
+    ...Object.keys(payments),
     ...Object.keys(tenders),
   ]),
 ];

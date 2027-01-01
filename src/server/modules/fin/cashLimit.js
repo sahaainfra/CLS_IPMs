@@ -348,7 +348,7 @@ export function payByBank(deps, a, id) {
       "Pay by bank in place of cash",
       e.payee + " · " + e.purpose,
       today(deps),
-      payablesPath + "?" + new URLSearchParams({ project: e.project_id, new: "1" }),
+      payablesPath + "?" + new URLSearchParams({ project: e.project_id, id: "new" }),
       "fin.ap.create",
     );
     return show(s, a, s.find(table, e.id));
