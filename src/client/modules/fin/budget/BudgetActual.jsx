@@ -293,11 +293,12 @@ function Cells({ r, t, open = null }) {
   );
 }
 const deeper = ["costcode", "wbs"];
+const unused = (r) => !r.budgetPaise && !r.committedPaise && !r.actualPaise;
 // A head opens to its cost codes, and a cost code to its works.
 function Branch({ r, level, query, tools, open, opened, flip }) {
   const { t } = tools,
     key = JSON.stringify(query),
-    empty = !r.budgetPaise && !r.committedPaise && !r.actualPaise,
+    empty = unused(r),
     shown = opened.has(key),
     title = nameOf(r, t);
   return (
@@ -381,16 +382,22 @@ function Cards({ g, d, tools, open }) {
                 <b>{nameOf(r, t)}</b>
                 <Word r={r} t={t} />
               </span>
-                <small>
-                  {t("Budget")} {money(r.budgetPaise)}
-                </small>
-                <small>
-                  {t("Committed and actual")}{" "}
-                  {money(r.committedPaise + r.actualPaise)}
-                </small>
-                <small>
-                  {t("Balance")} {money(r.balancePaise)}
-                </small>
+              {unused(r) ? (
+                <small>{t("No budget and no cost")}</small>
+              ) : (
+                <>
+                  <small>
+                    {t("Budget")} {money(r.budgetPaise)}
+                  </small>
+                  <small>
+                    {t("Committed and actual")}{" "}
+                    {money(r.committedPaise + r.actualPaise)}
+                  </small>
+                  <small>
+                    {t("Balance")} {money(r.balancePaise)}
+                  </small>
+                </>
+              )}
             </span>
             <ChevronRight size={16} aria-hidden="true" />
           </button>

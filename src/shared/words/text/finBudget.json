@@ -135,5 +135,6 @@
   "Over from (%)": {"en": "Over from (%)", "te": "ఎక్కువైంది: ఎంత నుంచి (%)", "hi": "ज़्यादा: कितने से (%)", "state": "new"},
   "Accruals of the month": {"en": "Accruals of the month", "te": "ఈ నెల అక్రూవల్స్", "hi": "महीने के एक्रुअल", "state": "new"},
   "Accruals not confirmed": {"en": "Accruals not confirmed", "te": "అక్రూవల్స్ ఖాయం చేయలేదు", "hi": "एक्रुअल पक्के नहीं हुए", "state": "new"},
-  "Accruals not run": {"en": "Accruals not run", "te": "అక్రూవల్స్ తయారు చేయలేదు", "hi": "एक्रुअल नहीं बनाए", "state": "new"}
+  "Accruals not run": {"en": "Accruals not run", "te": "అక్రూవల్స్ తయారు చేయలేదు", "hi": "एक्रुअल नहीं बनाए", "state": "new"},
+  "No budget and no cost": {"en": "No budget and no cost", "te": "బడ్జెట్ లేదు, ఖర్చు లేదు", "hi": "बजट नहीं, खर्च नहीं", "state": "new"}
 }
