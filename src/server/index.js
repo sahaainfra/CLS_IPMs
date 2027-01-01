@@ -20,6 +20,7 @@ import {completeLinks} from "./modules/fin/documents.js";
 import {scheduledPartyCheck} from "./modules/fin/parties/check.js";
 import {scheduledPartyLetters} from "./modules/fin/parties/letters.js";
 import {scheduledPayrollPlant} from "./modules/fin/payrollPlant.js";
+import {completeAlerts,scheduledAlerts} from "./platform/notify/approval-alerts/queue.js";
 import {scheduledCharges} from "./modules/fin/centres/machines.js";
 import { mkdtempDisposableSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -62,12 +63,19 @@ try {
     ["Postings failed", () => scheduledPostings({db,config})],
     ["Check of the party ledgers failed", () => scheduledPartyCheck({db,config})],
     ["Balance letters of Accounts failed", () => scheduledPartyLetters({db,config})],
+    ["Approval alerts failed", () => scheduledAlerts({db,config})],
   ];
   // The papers that were saved before the chain was kept take their links once.
   try {
     completeLinks({ db, config });
   } catch (error) {
     console.error("Links of papers failed", error.message);
+  }
+  // The groups of the chat, and the papers whose approval is told in them.
+  try {
+    completeAlerts({ db, config });
+  } catch (error) {
+    console.error("Groups of the approval alerts failed", error.message);
   }
   if (config.mode !== "test") {
     const tick = () => {

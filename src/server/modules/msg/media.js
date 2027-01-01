@@ -4,8 +4,7 @@ import { writeAudit } from "../../platform/audit/index.js";
 import { check, valid } from "../eng/validators.js";
 import { files } from "../core/files/service.js";
 import { permissions } from "../core/files/access.js";
-import { chatAccess } from "./access.js";
-import { can } from "../../platform/authz/index.js";
+import { chatAccess, projectMembers } from "./access.js";
 
 export function mediaService(deps) {
   const { db, clock = Date.now } = deps,
@@ -72,18 +71,9 @@ export function mediaService(deps) {
   // With `after`, the id of the last message on the screen, only newer ones.
   function list(actor, projectId, after) {
     guard(actor, projectId);
-    const members = db
-      .prepare(
-        "SELECT u.id AS userId,u.company_id AS companyId,u.name,json_group_array(json_object('code',a.role_code,'projectId',a.project_id)) AS roles FROM iam_users u JOIN iam_assignments a ON a.user_id=u.id AND a.company_id=u.company_id WHERE u.company_id=? AND u.deleted_at IS NULL AND a.deleted_at IS NULL AND (a.project_id=? OR a.project_id IS NULL) AND (a.expires_on IS NULL OR a.expires_on>=date('now','+330 minutes')) GROUP BY u.id ORDER BY u.name",
-      )
-      .all(actor.companyId, projectId)
-      .map((u) => ({ ...u, roles: JSON.parse(u.roles) }))
-      .filter(
-        (member) =>
-          can(member, "ui.home.view", { projectId }) &&
-          can(member, "core.file.view", { projectId }),
-      )
-      .map((u) => u.name);
+    const members = projectMembers(db, actor.companyId, projectId).map(
+      (u) => u.name,
+    );
     check(after === undefined || valid(after), 422, "Invalid message");
     const last =
       after &&

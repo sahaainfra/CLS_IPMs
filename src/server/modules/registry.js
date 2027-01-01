@@ -32,6 +32,7 @@ import { mountCoreHome } from "./core/home.js";
 import { mountSetup } from "./core/setup.js";
 import {proj} from "./proj/index.js";
 import { msg } from "./msg/index.js";
+import { ntf } from "../platform/notify/approval-alerts/routes.js";
 import { ui } from "./ui/index.js";
 import { mountNumbering } from "./core/numbering/index.js";
 import { mountFiles } from "./core/files/index.js";
@@ -60,6 +61,7 @@ export const registry = [
   pay,
   hr,
   msg,
+  ntf,
   eng,
   ui,
   {

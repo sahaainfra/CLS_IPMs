@@ -1,0 +1,11 @@
+DELETE FROM ui_navigation_entries WHERE id IN ('/settings/approval-alerts','/approvals');
+DROP TABLE IF EXISTS ntf_push_queue;
+DROP TABLE IF EXISTS ntf_approval_follows;
+DROP TABLE IF EXISTS ntf_approval_mutes;
+DROP TABLE IF EXISTS ntf_approval_posts;
+DROP TABLE IF EXISTS ntf_approval_routes;
+DROP TABLE IF EXISTS ntf_approval_events;
+DROP TABLE IF EXISTS ntf_approval_settings;
+DROP TABLE IF EXISTS msg_messages;
+DROP TABLE IF EXISTS msg_members;
+DROP TABLE IF EXISTS msg_conversations;

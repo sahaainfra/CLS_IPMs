@@ -19,6 +19,7 @@ import {pageBuilt} from "../../../shared/enggPages";
 import {bdPages} from "../../modules/bd";
 import {billPages} from "../../modules/bill";
 import {shutPages} from "../../modules/shut";
+import {ntfPages} from "../../modules/ntf";
 import {plantPages} from "../../modules/plant";
 import {mdmPages} from "../../modules/mdm";
 import {masterPath} from "../../../shared/payComponents";
@@ -160,6 +161,9 @@ function current() {
   // One party of the party ledgers: /finance/parties/<kind>/<code>.
   const party = route.path.match(/^\/finance\/parties\/([a-z]+)\/([^/]+)$/);
   if(party){route.path=partyPage;route.partyType=party[1];route.id=decodeURIComponent(party[2]);}
+  // The approval of one paper: /approvals/<kind of paper>/<id>.
+  const approved = route.path.match(/^\/approvals\/([^/]+)\/([^/]+)$/);
+  if(approved){route.path="/approvals";route.docType=decodeURIComponent(approved[1]);route.id=decodeURIComponent(approved[2]);}
   const params = new URLSearchParams(location.hash.split("?")[1]);
   return {
     ...route,
@@ -242,6 +246,7 @@ const modulePages=[
   ...bdPages,
   ...billPages,
   ...shutPages,
+  ...ntfPages,
 ];
 function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
   useFileSync(actor);
@@ -852,6 +857,7 @@ function Workspace({ context, actor, accountAction, role, setRole, signOut }) {
       return (
         <Chat
           key={channel}
+          group={route.q}
           project={channel}
           projectName={available.find((p) => p.code === channel)?.name}
           {...{ send, rows, go, actor, follow }}

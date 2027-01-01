@@ -12,6 +12,7 @@ import { seedPayables } from "../seeds/demo/payables.js";
 import { seedParties } from "../seeds/demo/parties.js";
 import { seedBooks } from "../seeds/demo/books.js";
 import { seedPayrollPlant } from "../seeds/demo/payrollPlant.js";
+import { seedApprovalAlerts } from "../seeds/demo/approvalAlerts.js";
 import { seedPayments } from "../seeds/demo/payments.js";
 import { seedProtocol } from "../seeds/demo/protocol.js";
 const config = loadConfig();
@@ -62,6 +63,11 @@ try {
   console.log(
     "Daily progress report rows including audit:",
     seedSiteDprRows(db, config),
+  );
+  // The groups of the chat tell the approvals of every step before, so they come last.
+  console.log(
+    "Approval alerts, rows including audit:",
+    seedApprovalAlerts(db, config),
   );
 } finally {
   db.close();

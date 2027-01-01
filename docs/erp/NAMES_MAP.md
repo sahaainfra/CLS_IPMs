@@ -565,7 +565,7 @@ Add each dashboard at `/<module>/home`. Migrate its existing row in `ui_navigati
 | Punch | GET and POST /api/v1/hr/punch, att.* permissions, /att/punch |
 | Payroll | GET /api/v1/pay/register reads pay_periods and pay_items. /pay/pages and /pay/my-payslips use pay_documents. /pay/no-bank and /pay/runs/:id/warnings check HR profiles |
 | Pay components | /admin/master-data/common/pay-components uses pay.payroll.view. /api/v1/pay/components uses pay_components and pay_run_components. Changes require pay.payroll.create via pay.component and HR_PAY. |
-| Chat | msg_media and msg_receipts, one thread per project. Groups and members are future work. |
+| Chat | msg_media and msg_receipts for the photos and codes of a project. msg_conversations, msg_members and msg_messages for the groups (ERP-198); ERP-202 extends them. |
 
 ## Shared pieces added by 051D
 
@@ -1016,3 +1016,12 @@ Payments: a module brings its own papers with `registerPayable` of `fin/paySourc
 ## Accounts protocol (ERP-189)
 
 Use `src/server/modules/fin/protocol.js`. The list `documents` holds the money papers of Accounts. Their steps come from the approval engine (`definitionOf(s, chain)`), their limits from dated masters (`protocolLimits.js` with the kind `PROTOCOL_LIMIT`, and the bands of `payLimits.js`), their makers from the rights. `cfoDecides(s, chain, amountPaise, optionKey, projectId)` is the one answer to whether the CFO approves. A later prompt that builds a paper uses its chain, which stands already: `FIN_IMPREST`, `FIN_CLIENT_CREDIT`, `FIN_WRITE_OFF`, `FIN_REVENUE`, `FIN_PERIOD_CLOSE`, `FIN_PERIOD_REOPEN`, `FIN_BANK_LETTER`. It registers its resolver under the same name with `stepUp: true`, adds the right that opens it to `papers`, and puts `make` in place of `makers`. `registerCoverStart` of `updates/cover.js` tells a module that a leave with its cover was approved. `sod.js` holds the pairs of duties. `seeds/demo/approve.js` approves in the demo and gives the code where the paper asks for it; `tests/helpers/code.js` does the same in a test.
+
+### Approval alerts in the group chats (ERP-198)
+
+| Page | Gate | Permission |
+| --- | --- | --- |
+| /approvals/TYPE/ID | ff.fin.p2357 | ntf.approval.view, and the view right of the paper and of each linked record |
+| /settings/approval-alerts | ff.fin.p2357 | ntf.approval.admin: a Director all papers, the head of a department those of the department |
+
+Server: `src/server/platform/notify/approval-alerts/` and `src/server/modules/msg/conversations.js`. The prompts name `ntf_approval_posts` and the routes; here they are the tables of the migration 20270104119800. A new kind of paper gets its groups with one row in `seeds/base/approval-alert-catalogue-23.js`; what it is about and its linked records with `describeApproval(types, { about, links })` in `links.js`; who sees its money stands in `moneyRights` of `cards.js`, and a kind that is not there shows no amount. `onFinalAct(fn)` of `platform/events` tells every final act.
