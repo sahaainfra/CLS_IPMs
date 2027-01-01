@@ -122,6 +122,7 @@ import {visitRoutes} from "../src/server/modules/plant/visitRoutes.js";
 import {billRoutes} from "../src/server/modules/plant/billRoutes.js";
 import { payableRoutes } from "../src/server/modules/fin/apRoutes.js";
 import { bookRoutes } from "../src/server/modules/fin/books/routes.js";
+import { paymentFiles, paymentRoutes } from "../src/server/modules/fin/paymentRoutes.js";
 import {procRoutes} from "../src/server/modules/proc/routes.js";
 import {vendorRoutes} from "../src/server/modules/proc/index.js";
 // The page of a vendor has no login: its secret address is the only key.
@@ -145,6 +146,8 @@ const moduleRoutes=[
   payableRoutes,
   centreRoutes,
   bookRoutes,
+  paymentRoutes,
+  paymentFiles,
   procRoutes,
   invRoutes,
   ctrRoutes,

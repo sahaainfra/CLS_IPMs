@@ -11,6 +11,7 @@ import { seedPostings } from "../seeds/demo/postings.js";
 import { seedPayables } from "../seeds/demo/payables.js";
 import { seedParties } from "../seeds/demo/parties.js";
 import { seedBooks } from "../seeds/demo/books.js";
+import { seedPayments } from "../seeds/demo/payments.js";
 const config = loadConfig();
 if (!config.demo)
   throw Error(
@@ -26,6 +27,8 @@ try {
       seedPostings(db, config) +
       // Supplier bills, on the receipts and the books of the steps before.
       seedPayables(db, config) +
+      // Payment runs and the limits on cash, on the bills before.
+      seedPayments(db, config) +
       // Balances from before the ERP, in a number series of their own.
       seedParties(db, config) +
       // The centres read the books, so they come after them.

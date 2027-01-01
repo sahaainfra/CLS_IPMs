@@ -1,0 +1,71 @@
+/* Payment runs and cash. Cards, rows, tables and figures come from
+   accountSettings.css, postings.css and payables.css. */
+.frame .content .prunFigures {
+  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+}
+.prunFigures small {
+  color: var(--muted);
+}
+.prunActs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+}
+.frame.frame .content :is(.prunSmall, .prunFile) {
+  display: inline-flex;
+  align-items: center;
+  width: auto;
+  margin: 0;
+  padding: 3px 10px;
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: var(--detail-size);
+  font-weight: 600;
+  text-decoration: none;
+}
+.frame .content .prunKind {
+  display: block;
+  color: var(--muted);
+  font-weight: 650;
+}
+.frame .content .prunRows > li > :first-child {
+  min-width: 0;
+}
+.frame .content .prunStop {
+  border-color: color-mix(in srgb, var(--error) 35%, var(--edge));
+  color: var(--error);
+}
+.prunStop svg {
+  vertical-align: -3px;
+}
+.frame .content .prunNote {
+  margin: 0;
+  padding: 7px 6px;
+}
+.prunDo {
+  padding: 0 6px 8px;
+}
+@media (max-width: 1099px) {
+  .frame.frame .content :is(.prunSmall, .prunFile) {
+    min-height: 44px;
+  }
+}
+@media (max-width: 520px) {
+  .frame .content .prunFigures {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .payPage .prunFigures > div:nth-child(2n + 1) {
+    border-inline-start: 0;
+  }
+  .payPage .prunFigures > div:nth-child(n + 3) {
+    border-top: 1px solid var(--edge);
+  }
+  .prunFigures dd {
+    font-size: 15px;
+    overflow-wrap: anywhere;
+  }
+}

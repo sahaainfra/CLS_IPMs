@@ -69,8 +69,8 @@ export function book(deps, actor, projectId, { firmId, orderId, from, to }) {
         ...l,
         paise: l.amount_paise,
       })),
-      // The day a payment was made comes with the book of Finance (Step 23).
-      paid_on: b.due_on ?? b.approved_on,
+      // A payment from before the payment runs of Accounts has no day of its own.
+      paid_on: b.paid_on ?? b.due_on ?? b.approved_on,
     }));
   return {
     deps,

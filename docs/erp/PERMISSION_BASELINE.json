@@ -498,5 +498,10 @@
   "fin.pl.view_overheads": ["CFO", "ACCMGR", "ACC", "DIR"],
   "fin.ledger.view": ["CFO", "ACCMGR", "ACC", "DIR"],
   "fin.journal.view": ["CFO", "ACCMGR", "ACC", "DIR", "SACC"],
-  "fin.journal.create": ["ACCMGR", "ACC", "SACC"]
+  "fin.journal.create": ["ACCMGR", "ACC", "SACC"],
+  "fin.payrun.view": ["CFO", "ACCMGR", "ACC", "DIR"],
+  "fin.payrun.create": ["ACCMGR", "ACC"],
+  "fin.payrun.release": ["CFO", "ACCMGR"],
+  "fin.cashpay.view": ["CFO", "ACCMGR", "ACC", "DIR", "SACC"],
+  "fin.cashpay.create": ["ACCMGR", "ACC", "SACC"]
 }

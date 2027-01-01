@@ -199,6 +199,18 @@ export function stateOf(b, x) {
   if (b.state === "DRAFT") return x.holds.length ? "HELD" : "DRAFT";
   return b.state;
 }
+// What became of an approved bill: in a proposal, or paid in full.
+function payState(s, b, x) {
+  const state = stateOf(b, x);
+  if (state !== "APPROVED") return state;
+  const r = s.one(
+    "SELECT coalesce(sum(state='OPEN'),0) open,coalesce(sum(CASE state WHEN 'PAID' THEN settled_paise END),0) paid FROM fin_pay_lines WHERE company_id=? AND source=? AND source_id=? AND deleted_at IS NULL",
+    s.c,
+    billType,
+    b.id,
+  );
+  return r.open ? "PROPOSED" : r.paid >= netOf(b, x) ? "PAID" : state;
+}
 // The same amount on the same day with another number: shown, never refused.
 const twinOf = (s, b) =>
   s.one(
@@ -248,7 +260,7 @@ export function summary(s, b, x, lines) {
     dueOn: b.due_on,
     lateDays: b.due_on && b.due_on < day ? apart(b.due_on, day) : 0,
     msme: msmeOf(facts),
-    state: stateOf(b, x),
+    state: payState(s, b, x),
     word: worst(x),
     holds: x.holds.map(({ key, by, reason }) => ({ key, by, reason })),
     twin: twinOf(s, b),

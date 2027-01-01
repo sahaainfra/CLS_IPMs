@@ -60,6 +60,7 @@ export const accountSources = {
   STOCK: "Stock account of the item category",
   PROVISION: "Value reduction account of the item category",
   PARTY: "Account of the kind of supplier",
+  BANK: "Account of our bank",
 };
 export const sides = { DR: "Dr", CR: "Cr" };
 // The figures that an event gives to its rule.
@@ -114,6 +115,9 @@ export const figureLabels = {
   claim: "To recover from the supplier",
   payable: "To pay to the supplier",
   reverse_cost: "Reverse charge that is no credit",
+  settled: "Settled by the payment",
+  recovered: "Taken back from an advance",
+  bank: "Out of our bank",
 };
 /** The lines of a rule. A rule without lines is a debit and a credit of the
  * whole amount.

@@ -178,7 +178,7 @@ The API checks the IAM flag on sign-in and on authenticated IAM requests. Root a
 | ff.fin.p2322 | Cost centres, profit centres, the head office cost shared with the projects, own machines charged each month (ERP-163) | OFF | ON | ON | ON | OFF | OFF |
 | ff.fin.p2323 | Supplier bills and the three-way match | OFF | ON | ON | ON | OFF | OFF |
 | ff.fin.p2324 | Subcontractor bills in Accounts | OFF | ON | ON | ON | OFF | OFF |
-| ff.fin.p2325 | Payments and the limits on cash | OFF | ON | ON | ON | OFF | OFF |
+| ff.fin.p2325 | Payment runs by priority with approval and release, and the limits on cash (ERP-166) | OFF | ON | ON | ON | OFF | OFF |
 | ff.fin.p2326 | MSME payment tracking | OFF | ON | ON | ON | OFF | OFF |
 | ff.fin.p2327 | Accounts, the step of ERP-168 | OFF | ON | ON | ON | OFF | OFF |
 | ff.fin.p2328 | Retention and security deposits | OFF | ON | ON | ON | OFF | OFF |

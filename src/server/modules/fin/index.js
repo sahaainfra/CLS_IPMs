@@ -7,6 +7,10 @@ import { centreResolvers } from "./centres/transfers.js";
 import { mountCentres } from "./centres/routes.js";
 import { mountBooks } from "./books/routes.js";
 import { voucherFiles, voucherResolvers } from "./books/vouchers.js";
+import { exceptionResolver } from "./cashLimit.js";
+import { paymentResolver } from "./paymentRuns.js";
+import { mountPayments } from "./paymentRoutes.js";
+import { exceptionType, runType } from "../../../shared/payments.js";
 // The papers of Accounts beside the change request of its masters.
 export const withFinance = (input) => {
   const deps = withMasters(input);
@@ -18,6 +22,8 @@ export const withFinance = (input) => {
       ...payableResolvers(deps),
       ...centreResolvers(deps),
       ...voucherResolvers(deps),
+      [runType]: paymentResolver(deps),
+      [exceptionType]: exceptionResolver(deps),
     },
   };
 };
@@ -52,11 +58,19 @@ export const fin = {
     "fin_centre_transfers",
     "fin_vouchers",
     "fin_voucher_lines",
+    "fin_pay_limits",
+    "fin_cash_cases",
+    "fin_pay_runs",
+    "fin_pay_lines",
+    "fin_cheque_books",
+    "fin_pay_critical",
+    "fin_cash_entries",
   ],
   mount(api, deps) {
     mount(api, deps);
     mountPayables(api, deps);
     mountCentres(api, deps);
     mountBooks(api, deps);
+    mountPayments(api, deps);
   },
 };

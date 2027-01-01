@@ -1,7 +1,6 @@
 // The events of Subcontracts that enter the books. A bill sends one event for
 // each of its steps; together they make the one journal of the bill.
 import {
-  awaitPostingEvent,
   definePostingCheck,
   definePostingEvent,
 } from "../fin/posting/registry.js";
@@ -128,12 +127,7 @@ for (const [name, label] of [
   ["security_deposit_released", "Security deposit of a subcontractor released"],
 ])
   definePostingEvent("ctr.post." + name, { module, step, label, read: simple });
-awaitPostingEvent("ctr.post.advance_paid", {
-  module,
-  step,
-  label: "Advance paid to a subcontractor",
-  act: "Accounts pays the approved advance",
-});
+// The advance that Accounts pays: fin/payment-events.js.
 definePostingCheck({
   module,
   label: "Subcontractor bills approved",

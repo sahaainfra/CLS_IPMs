@@ -42,7 +42,14 @@ for (const [type, label, table, right, page, more] of [
       steps: { SUBCONTRACT: "BILL", DEBIT: "BILL", RECOVERY: "BILL" },
       day: (r) => r.billed_on,
       amount: (r) => r.net_paise,
-      settled: (r) => r.paid_paise ?? 0,
+      // A payment of a run is a paper of its own; the rest was paid before.
+      settled: (r, s) =>
+        (r.paid_paise ?? 0) -
+        s.one(
+          "SELECT coalesce(sum(settled_paise),0) n FROM fin_pay_lines WHERE company_id=? AND source='CTR_SUB_BILL' AND source_id=? AND state='PAID' AND deleted_at IS NULL",
+          s.c,
+          r.id,
+        ).n,
       due: (r) => r.due_on,
     },
   ],

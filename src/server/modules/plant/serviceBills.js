@@ -36,6 +36,7 @@ import { ensureSeries, issueNumber } from "../core/numbering/service.js";
 import { check, valid } from "../eng/validators.js";
 import { date } from "../hr/validators.js";
 import { atomic, instant, offset, store, today } from "../updates/store.js";
+import { guardCash } from "../fin/cashLimit.js";
 import { field } from "./entries.js";
 import { plantScope } from "./service.js";
 import {
@@ -834,6 +835,18 @@ export function submitBill(deps, a, id, body, key) {
   check(b.created_by === s.me, 403, "Only the maker can submit");
   check([null, "RETURNED"].includes(b.approval), 409, "Already sent");
   refuseHeld(s, b);
+  if (b.kind === "CASH")
+    guardCash(deps, a, {
+      projectId: b.project_id,
+      kind: "MACHINE",
+      payee: b.firm_name ?? b.spent_by,
+      purpose: b.purpose,
+      amountPaise: b.total_paise,
+      day: b.invoice_date,
+      sourceType: billType,
+      sourceId: id,
+      sourceNo: b.number,
+    });
   s.save(table, { budget_word: budgetWord(deps, a, s, b) }, s.find(table, id));
   const flow = workflow(deps);
   if (b.instance) flow.transition(a, b.instance, "resubmit", {}, key);
@@ -890,6 +903,18 @@ export function payOutside(deps, a, id, body) {
     "amountPaise",
     "Enter the amount paid",
   );
+  if (body.mode === "CASH")
+    guardCash(deps, a, {
+      projectId: b.project_id,
+      kind: "MACHINE",
+      payee: b.firm_name ?? b.spent_by,
+      purpose: "Service bill " + b.number,
+      amountPaise: body.amountPaise,
+      day: body.paidOn,
+      sourceType: billType,
+      sourceId: id,
+      sourceNo: b.number,
+    });
   s.save(
     table,
     {

@@ -1,5 +1,5 @@
 import { runComponents } from "./components.js";
-import { payable, paymentCheck } from "./bank.js";
+import { bankPerson, payable, paymentCheck } from "./bank.js";
 import { randomUUID } from "node:crypto";
 import { pages, fields, formatField } from "../../../shared/payPages.js";
 import { check, valid } from "../eng/validators.js";
@@ -13,6 +13,7 @@ import { can } from "../../platform/authz/index.js";
 import { authorize, payView, payFlag } from "./index.js";
 import { issueNumber } from "../core/numbering/index.js";
 import { store } from "../updates/store.js";
+import { guardCash } from "../fin/cashLimit.js";
 import { workflow } from "../../platform/workflow/service.js";
 import { defineEvent, emit } from "../../platform/events/index.js";
 import { isEnabled } from "../core/flags.js";
@@ -208,6 +209,25 @@ function validate(s, k, p, day, input, submit, id) {
   }
   check(amount === null || positive(amount), 422, "Check net amount");
   return { source_id, details: JSON.stringify(d), amount_paise: amount };
+}
+// Salary and wages in cash count against the limit of one person in a day.
+function cashWithinLimit(deps, a, s, r) {
+  const details = JSON.parse(r.details),
+    source = s.find(table, r.source_id);
+  if (details.method !== "Cash against receipt" || !source) return;
+  const d = JSON.parse(source.details),
+    code = d.employee || d.worker;
+  guardCash(deps, a, {
+    projectId: r.project_id,
+    kind: "WAGES",
+    payee: (bankPerson(s, r.project_id, code)?.name ?? "") + " " + code,
+    purpose: "Salary or wages",
+    amountPaise: r.amount_paise,
+    day: r.effective_on,
+    sourceType: "PAY_POSTING",
+    sourceId: r.id,
+    sourceNo: r.doc_no,
+  });
 }
 function documentAccess(a, kind, projectId) {
   const scope = { projectId };
@@ -474,6 +494,8 @@ export function documentResolvers(deps) {
                 s.find(table, r.source_id),
                 JSON.parse(r.details).method,
               );
+            if (k === "posting" && d.status === "SUBMITTED")
+              cashWithinLimit(deps, a, s, r);
             if (r.state === "DRAFT" && d.status === "SUBMITTED")
               for (const component of runComponents(s, r))
                 s.save("pay_run_components", {

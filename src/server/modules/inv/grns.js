@@ -50,6 +50,7 @@ import { mustBeDecided } from "./protocol.js";
 import { categoryOf, receiptHooks, wordOnArrival } from "./holds.js";
 import { awaitedOf, linkOnArrival, linksOf, tellOnArrival } from "./noPo.js";
 import { averageRate, post, stockOf, valueOf } from "./posting.js";
+import { guardCash } from "../fin/cashLimit.js";
 import { chooseProject, invScope, nextNumber, quantity } from "./service.js";
 import { storesOf } from "./stores.js";
 import { leftOf, stopWord, usedBy } from "./uses.js";
@@ -969,6 +970,21 @@ export function postGrn(deps, actor, id, key) {
   const reason = notYet(g, grn, linesOf(s, grn.id));
   check(!reason, 422, reason);
   return atomic(deps.db, () => {
+    if (grn.kind === "CASH") {
+      const vendor = grn.vendor_id && s.find("mdm_catalog", grn.vendor_id);
+      guardCash(deps, actor, {
+        projectId: grn.project_id,
+        kind: "STORE",
+        payee: vendor?.name ?? grn.supplier_name,
+        phone: grn.supplier_phone,
+        purpose: grn.reason ?? "Cash purchase",
+        amountPaise: worth(linesOf(s, grn.id)),
+        day: grn.received_on,
+        sourceType: grnType,
+        sourceId: grn.id,
+        sourceNo: grn.reference,
+      });
+    }
     go(g, grn.id, key);
     return oneGrn(deps, actor, grn.id);
   });

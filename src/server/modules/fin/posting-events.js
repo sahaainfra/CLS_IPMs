@@ -6,7 +6,7 @@ const module = "fin",
 const partnerOfBill = (b) => ({ code: b.partner_code, name: b.partner_name });
 // The account of the party: a supplier, a supplier that is an MSME, or the
 // owner of a hired machine.
-const creditor = (s, b) => {
+export const creditor = (s, b) => {
   const msme = s
     .all(
       "SELECT details FROM mdm_catalog WHERE company_id=? AND page='partners' AND code=? AND state='APPROVED' AND deleted_at IS NULL",

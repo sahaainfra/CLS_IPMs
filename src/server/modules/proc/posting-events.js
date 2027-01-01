@@ -1,9 +1,2 @@
-// The event of Procurement that the books wait for. Supplier bills are in
-// fin/posting-events.js.
-import { awaitPostingEvent } from "../fin/posting/registry.js";
-awaitPostingEvent("proc.advance.paid", {
-  module: "proc",
-  step: 15,
-  label: "Advance paid to a supplier",
-  act: "Accounts pays the advance of the order",
-});
+// Procurement sends no event of its own to the books. Supplier bills are in
+// fin/posting-events.js, the advance on an order in fin/payment-events.js.

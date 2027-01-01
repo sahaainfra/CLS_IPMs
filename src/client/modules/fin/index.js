@@ -44,6 +44,11 @@ import {
   vouchersPath,
   vouchersView,
 } from "../../../shared/finBooks.js";
+import {
+  cashView,
+  paymentsFlag,
+  paymentsPath,
+} from "../../../shared/payments.js";
 const Master = lazy(() => import("./MasterPage"));
 const WbsMapping = lazy(() => import("./WbsMapping"));
 const [accounts] = financePages;
@@ -119,6 +124,14 @@ export const finPages = [
     flag: payablesFlag,
     icon: "folder",
     Page: lazy(() => import("./Payables")),
+  },
+  {
+    path: paymentsPath,
+    label: "Payments",
+    permission: cashView,
+    flag: paymentsFlag,
+    icon: "folder",
+    Page: lazy(() => import("./Payments")),
   },
   {
     path: postingsPath,
