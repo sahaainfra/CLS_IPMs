@@ -7,10 +7,13 @@ import "./pour.css";
 import "./ncr.css";
 export const ncrsApi = ncrsPath.slice(1);
 export { rupees };
+// "Open" is also the word of a button. Here it is a state.
+export const openWord = "Open|state";
+export const ncrWord = (word) => (word === "Open" ? openWord : word);
 const tones = { CLOSED: "good", CONCESSION_APPROVED: "good", OPEN: "bad" };
 export const NcrWord = ({ d, t, big = false }) => (
   <span className={"siteState" + (big ? " pourWord" : "")} data-state={d.status} data-tone={tones[d.status]}>
-    {t(d.stateWord)}
+    {t(ncrWord(d.stateWord))}
   </span>
 );
 export const Severity = ({ value, t }) => (

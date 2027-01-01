@@ -181,7 +181,7 @@ everySize(
       await as("mounika.s");
       data.prepare("UPDATE ctr_measurements SET state='APPROVED' WHERE reference='JMS-0003'").run();
       await page.goto("/#/ctr/ncr-holds?project=" + bridge);
-      await expect(page.locator("main")).toContainText("NCR-0022");
+      await expect(page.locator(".jmsPage")).toContainText("NCR-0022");
       await as("venkat.s");
       await open("NCR-0022");
       await press("approve");
@@ -192,9 +192,9 @@ everySize(
       // Subcontracts may bill the lines now.
       await as("mounika.s");
       await page.goto("/#/ctr/ncr-holds?project=" + bridge);
-      await expect(page.locator("main")).not.toContainText("JMS-0003");
+      await expect(page.locator(".jmsPage")).not.toContainText("JMS-0003");
       await page.goto("/#/ctr/ready-to-bill?project=" + bridge);
-      await expect(page.locator("main")).toContainText("JMS-0003");
+      await expect(page.locator(".jmsPage")).toContainText("JMS-0003");
     }
     // Telugu and Hindi.
     await as("murali.d");

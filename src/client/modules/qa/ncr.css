@@ -58,6 +58,9 @@
 .frame .ncrFull :is(th, td):is(:nth-child(3), :nth-child(5)) {
   display: table-cell;
 }
+.ncrChecks {
+  margin-top: 12px;
+}
 .ncrHeld {
   flex: none;
   text-align: end;
