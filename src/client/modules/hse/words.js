@@ -5,7 +5,8 @@ import checks from "../../../shared/words/text/hseChecks.json" with { type: "jso
 import { qaText } from "../qa/words.js";
 const sentence = sentences({ ...hse, ...workers, ...checks });
 // A worker who may enter is another word than a quantity that may be taken.
-const meanings = { Allowed: "Allowed|gate" };
+// A critical danger is another word than a critical activity of the plan.
+const meanings = { Allowed: "Allowed|gate", Critical: "Critical|severity" };
 export const hseText = (lang) => {
   const common = qaText(lang);
   return Object.assign(
