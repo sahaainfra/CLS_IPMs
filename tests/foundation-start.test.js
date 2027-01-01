@@ -273,7 +273,9 @@ test("seed refusal, audit and repeatability", (t) => {
     311 + // Two batching users, numbered pours, approval actions, batches and tickets
     11 + // Approved warranty and two plans
     22 + // Planning revision snapshots, decisions and submission calculations
-    1584 + // Planning activities, reviews, files and demo actors
+    1582 + // Planning activities, reviews, files and demo actors
+      // The planner is told of a target on a day off until that day has passed.
+      db.prepare("SELECT count(*) n FROM core_audit WHERE entity='ui_work_items' AND record_id LIKE 'day-off:%'").get().n +
     74 + // The work desk (ERP-092): two older items with ten steps and two photos, seven photos that belong to their items, six columns, a sheet of nine quantities with its approval, and three numbers
     6 + // The hindrance register (ERP-096): the work of three hindrances, the step of the Project Manager on the one of the client, and the closing of two in two saves
     151 + // Twelve site work items with 26 steps, five photos and three drawings, three hindrances with their approvals, their numbers, counters and series
