@@ -19402,9 +19402,9 @@
  },
  {
   "no": 1148,
-  "id": "critical.danger_severity",
+  "id": "critical.severity",
   "en": "Critical",
-  "context": "the highest severity of a danger or an observation of safety",
+  "context": "the highest severity of a danger at the site",
   "group": "Safety",
   "te": "చాలా ప్రమాదం",
   "hi": "बहुत गंभीर",
