@@ -1,7 +1,7 @@
 {
   "State|bill": {"en": "State", "te": "స్టేటస్", "hi": "स्टेटस", "state": "new"},
-  "Working|bill": {"en": "Working", "te": "లెక్క ఎలా వచ్చింది", "hi": "हिसाब", "state": "new"},
-  "Instalment|bill": {"en": "Instalment", "te": "వాయిదా", "hi": "किस्त", "state": "new"},
+  "Working|bill": {"en": "Working of a line", "te": "లెక్క ఎలా వచ్చింది", "hi": "हिसाब", "state": "new"},
+  "Instalment|bill": {"en": "Instalment of the advance", "te": "వాయిదా", "hi": "किस्त", "state": "new"},
   "Not yet|bill": {"en": "Not yet", "te": "ఇంకా కాలేదు", "hi": "अभी नहीं", "state": "new"},
   "Expected|bill": {"en": "Expected", "te": "రావచ్చు", "hi": "आने वाली", "state": "new"},
   "Up to|bill": {"en": "Up to", "te": "ఈ తేదీ వరకు", "hi": "इस तारीख तक", "state": "new"},

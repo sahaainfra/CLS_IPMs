@@ -27,13 +27,17 @@ const sources = { "": "advances-summary", retention: "advances-summary", withhel
 export default function DeductionsPage({ actor, go, route, scope }) {
   const t = raText(actor.language),
     project = scope && scope !== "all" ? scope : "",
-    tab = Object.hasOwn(deductionTabs, route.q ?? "") ? (route.q ?? "") : "",
+    // The tab, and under all projects the project that is looked at: withheld.NH44-B
+    [named, picked = ""] = (route.q ?? "").split("."),
+    tab = Object.hasOwn(deductionTabs, named) ? named : "",
     [version, bump] = useState(0),
-    [picked, pick] = useState(""),
     { data, error } = useServerData(true, "bill/" + sources[tab], "", { projectId: project || "all" }, tab + version, true),
     p = data?.projects.find((x) => x.projectId === picked) ?? data?.projects[0],
     View = { "": Advances, retention: Retention, withheld: Withheld, client: ClientDeductions }[tab],
-    open_ = (q) => go(deductionsPath, "All", "", scope, q ? { q } : {});
+    look = (next, of = picked) => {
+      const q = next + (of ? "." + of : "");
+      go(deductionsPath, "All", "", scope, q ? { q } : {});
+    };
   return (
     <div className="sitePage bookPage cbPage">
       <PageHeader
@@ -44,7 +48,7 @@ export default function DeductionsPage({ actor, go, route, scope }) {
         back={() => go("/home", "All", "", scope)}
         project={
           !project && data?.projects.length > 1 ? (
-            <select aria-label={t("Project")} value={p?.projectId} onChange={(e) => pick(e.target.value)}>
+            <select aria-label={t("Project")} value={p?.projectId} onChange={(e) => look(tab, e.target.value)}>
               {data.projects.map((x) => (
                 <option key={x.projectId} value={x.projectId}>
                   {x.projectName}
@@ -56,7 +60,7 @@ export default function DeductionsPage({ actor, go, route, scope }) {
       />
       <DeskTabs label={t("Deductions and advances")}>
         {Object.entries(deductionTabs).map(([k, label]) => (
-          <button key={k} type="button" aria-pressed={tab === k} data-tab={k || "advances"} onClick={() => open_(k)}>
+          <button key={k} type="button" aria-pressed={tab === k} data-tab={k || "advances"} onClick={() => look(k)}>
             {t(label)}
           </button>
         ))}
