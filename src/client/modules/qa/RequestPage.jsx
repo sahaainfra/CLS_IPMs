@@ -3,7 +3,7 @@
 // the approval and what people wrote. A decision is never made in the messages.
 import { useState } from "react";
 import { ClipboardCheck, FileText, HardHat, History, Image, MessageSquare, RotateCcw } from "lucide-react";
-import { rejectReasons, requestType } from "../../../shared/qa";
+import { ncrsPath, rejectReasons, requestType } from "../../../shared/qa";
 import { deskPath } from "../../../shared/siteDesk";
 import { fullDate } from "../../../shared/longDate";
 import { ApprovalProtocol } from "../../platform/workdesk/ApprovalProtocol";
@@ -165,6 +165,17 @@ export function RequestPage({ actor, d, phone, go, hasPath, refresh, t }) {
                 </p>
               )}
               <div className="siteButtons">
+                {hasPath(ncrsPath) &&
+                  d.decisions
+                    .filter((x) => x.ncr)
+                    .map((x) => (
+                      <LinkButton key={x.id} onClick={() => go(ncrsPath, "All", x.ncr.id, d.projectId)}>
+                        {x.ncr.reference}
+                      </LinkButton>
+                    ))}
+                {hasPath(ncrsPath) && d.can.raiseNcr && (
+                  <LinkButton onClick={() => go(ncrsPath, "All", "", d.projectId, { q: "from.INSPECTION." + d.id })}>{t("Raise NCR")}</LinkButton>
+                )}
                 {d.before && (
                   <LinkButton onClick={() => go(registerPath, "All", d.before.id, d.projectId)}>
                     {t("Re-inspection of")} {d.before.reference}

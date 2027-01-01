@@ -361,11 +361,10 @@ export function getNcr(deps, r) {
       ...actions.flatMap((a) => a.photoIds),
     ]),
     comments: comments.map((c) => ({ id: c.id, by: c.name, at: c.created_at, words: c.words })),
-    people: may(g, ncrCreate) && !ncrDone.includes(row.status) ? peopleOf(g) : [],
     costCodes: decides && changing ? codesOf(g) : [],
     can: {
       decide: decides && changing,
-      rectify: row.status === "OPEN" && !!row.disposition && may(g, ncrCreate),
+      rectify: ["OPEN", "RECTIFIED"].includes(row.status) && !!row.disposition && may(g, ncrCreate),
       reinspect: row.status === "RECTIFIED" && may(g, requestView),
       verify,
       approve: !!protocol?.canAct.length,
@@ -375,16 +374,6 @@ export function getNcr(deps, r) {
     },
   };
 }
-const peopleOf = (g) =>
-  g.s
-    .all(
-      "SELECT DISTINCT u.id,u.name FROM iam_users u WHERE u.company_id=? AND u.deleted_at IS NULL ORDER BY u.name",
-      g.s.c,
-    )
-    .filter((u) => {
-      const person = g.s.person(u.id);
-      return person && may({ actor: person, projectId: g.projectId }, ncrView);
-    });
 const codesOf = (g) =>
   g.s.all(
     "SELECT code,name FROM fin_cost_codes WHERE company_id=? AND state='ACTIVE' AND deleted_at IS NULL ORDER BY code",

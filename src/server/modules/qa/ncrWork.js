@@ -102,20 +102,31 @@ export function planRepair(deps, r, key) {
       plan_by: textOf(b.planBy, "Check the name", { most: 120 }) ?? row.plan_by,
       plan_due_on: dayOf(b.dueOn, "Check the date") ?? row.plan_due_on,
       sent_back: null,
-      ...(asItIs && {
-        concession_reason: reason,
-        structural: Number(b.structural === true),
-        reduced_rate_paise: rate,
-        consultant_state: null,
-      }),
+      concession_reason: asItIs ? reason : null,
+      structural: Number(asItIs && b.structural === true),
+      reduced_rate_paise: rate,
+      consultant_state: null,
     });
     g.s.save(ncrs, fields, row);
     tellCharge(g, row, g.s.find(ncrs, row.id));
     return asItIs ? askConcession(g, row.id, key) : page(g, row.id);
   });
 }
+// Before the last decisions: every line has its rate, and our own cost has its place in
+// the budget.
+function costReady(g, found) {
+  const row = priceOpen(g, found);
+  check(
+    row.cost_owner !== "OURS" ||
+      !row.rectification_paise ||
+      (row.wbs_code && codeOf(g, row)),
+    422,
+    "Choose the WBS code and the cost code of the repair",
+  );
+  return row;
+}
 function askConcession(g, id, key) {
-  const row = g.s.find(ncrs, id);
+  const row = costReady(g, g.s.find(ncrs, id));
   g.s.save(ncrs, { status: "CONCESSION_REVIEW", sent_back: null }, row);
   sendForApproval(g, { type: concessionType, id, number: row.reference }, key + "-concession");
   return page(g, id);
@@ -135,7 +146,9 @@ export function rectify(deps, r) {
   const { row, ...g } = mine(deps, r, ncrCreate),
     b = r.body;
   sameVersion(row, b, () => page(g, row.id));
-  check(row.status === "OPEN", 409, "This NCR is repaired already");
+  // Where the check of the repair failed the site repairs again. Only a request that is
+  // approved after the last repair counts for the closure.
+  check(["OPEN", "RECTIFIED"].includes(row.status), 409, "This NCR is being closed");
   check(row.disposition, 409, "The Quality Manager first decides what is done");
   const words = textOf(b.words, "Write what was done", { needed: true, most: 1000 }),
     photos = photosOf(g, b.photoIds);
@@ -148,7 +161,8 @@ export function rectify(deps, r) {
         status: "RECTIFIED",
         rectified_at: instant(deps),
         resolution: words,
-        repair_photo_ids_json: JSON.stringify(photos),
+        repair_photo_ids_json: JSON.stringify([...JSON.parse(row.repair_photo_ids_json), ...photos]),
+        reinspection_id: null,
       },
       row,
     );
@@ -187,15 +201,7 @@ export function sendClosure(deps, r, key) {
   );
   nothingOpen(g, found);
   return atomic(deps.db, () => {
-    const row = priceOpen(g, found);
-    // Our own cost goes to the budget with the closure, so it needs its place there.
-    check(
-      row.cost_owner !== "OURS" ||
-        !row.rectification_paise ||
-        (row.wbs_code && codeOf(g, row)),
-      422,
-      "Choose the WBS code and the cost code of the repair",
-    );
+    const row = costReady(g, found);
     g.s.save(
       ncrs,
       { status: "CLOSURE_REVIEW", reinspection_id: id, sent_back: null },

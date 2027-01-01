@@ -10,6 +10,7 @@ import {
   ncrView,
   serious,
 } from "../../../shared/qa.js";
+import { can } from "../../platform/authz/index.js";
 import { check } from "../eng/validators.js";
 import { dayOf, textOf } from "../engg/service.js";
 import { may, nameOf, personOf, photosOf, sameVersion } from "../site/service.js";
@@ -51,6 +52,16 @@ export const actionView = (g, a) => ({
   canEnd: mayEnd(g, a),
 });
 const list = (g, id) => ({ actions: actionsOf(g, id).map((a) => actionView(g, a)) });
+// GET qa/ncrs/:id/people : who can be given an action of this NCR.
+export function actionPeople(deps, { actor, params }) {
+  const { row: _row, ...g } = qaRecord(deps, actor, ncrs, params?.id, ncrCreate, ncrFlag);
+  return g.s
+    .all("SELECT id,name FROM iam_users WHERE company_id=? AND deleted_at IS NULL ORDER BY name", g.s.c)
+    .filter(({ id }) => {
+      const person = g.s.person(id);
+      return person && can(person, ncrView, { projectId: g.projectId });
+    });
+}
 export function addAction(deps, { actor, params, body: b = {} }) {
   const { row, ...g } = qaRecord(deps, actor, ncrs, params?.id, ncrCreate, ncrFlag);
   check(!ncrDone.includes(row.status), 409, "This NCR is closed");
@@ -92,6 +103,7 @@ export function endAction(deps, { actor, params, body: b = {} }) {
   });
 }
 export const routes = [
+  ["get", "/qa/ncrs/:id/people", ncrCreate, actionPeople],
   ["post", "/qa/ncrs/:id/actions", ncrCreate, addAction, 201],
   ["post", "/qa/ncr-actions/:id/done", ncrView, endAction],
 ];

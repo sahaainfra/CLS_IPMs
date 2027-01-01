@@ -1,7 +1,7 @@
 // One request as its page reads it: the work, the drawings, the checklist with what
 // the inspector found, the photos, the requests before and after it, and what people
 // wrote. Nothing is decided on this page's messages.
-import { requestCreate, requestFlag, requestView } from "../../../shared/qa.js";
+import { ncrCreate, ncrView, requestCreate, requestFlag, requestView } from "../../../shared/qa.js";
 import { check } from "../eng/validators.js";
 import { textOf } from "../engg/service.js";
 import { photosOf as shownPhotos } from "../site/desk.js";
@@ -122,6 +122,12 @@ function fullPage(g, row) {
       // Elements that were asked for again already are not asked for twice.
       reinspect:
         row.state === "REJECTED" && creator && page.lines.some((l) => l.state === "REJECTED"),
+      // A rejection that has no NCR may still get one.
+      raiseNcr:
+        may(g, ncrCreate) &&
+        may(g, ncrView) &&
+        row.state !== "CLOSED" &&
+        decisions.some((x) => x.result === "REJECTED" && !x.ncr),
       comment: row.state !== "DRAFT",
       inspect: look.canInspect,
       handOver: look.canHandOver,

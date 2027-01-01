@@ -499,6 +499,7 @@ Add each dashboard at `/<module>/home`. Migrate its existing row in `ui_navigati
 | /site/settings | site | ERP-090 | site.settings.edit | ff.site.p1901 |
 | /qa/settings | qa | ERP-101 | qa.settings.edit | ff.qa.p2001 |
 | /qa/test-tracker (the prompt: /qa/tests, /qa/lots/:id) | qa | ERP-108 | qa.test.view | ff.qa.p2008 |
+| /qa/ncrs, one NCR with `id`, the form with `q` (the prompt: /qa/ncrs/new, /qa/ncrs/:id) | qa | ERP-107 | qa.ncr.view | ff.qa.p2007 |
 | /qa/checklists | qa | ERP-110 | qa.template.view | ff.qa.p2010 |
 | /qa/inspection-requests/inspect (the prompt: /qa/inspection-requests/:id/inspect), the request with `id` | qa | ERP-104 | qa.inspection.create | ff.qa.p2004 |
 | /qa/pour-cards, one card with `id` (the prompt: /qa/pour-cards/:id) | qa | ERP-105 | qa.pour_card.view | ff.qa.p2005 |

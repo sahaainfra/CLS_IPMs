@@ -296,7 +296,8 @@ export function ReturnForm({ d, ...props }) {
 }
 // ---------- the actions ----------
 export function ActionForm({ d, ...props }) {
-  const { t } = props;
+  const { t } = props,
+    people = useServerData(true, path(d) + "/people", "", undefined, "").data ?? [];
   return (
     <EntryForm
       {...props}
@@ -317,7 +318,7 @@ export function ActionForm({ d, ...props }) {
         {t("Who does it")}
         <select name="owner" required defaultValue="">
           <option value="">{t("Choose")}</option>
-          {d.people.map((p) => (
+          {people.map((p) => (
             <option key={p.id} value={p.id}>
               {p.name}
             </option>

@@ -281,6 +281,14 @@ test("the steps: decision, repair with photos, re-inspection, actions, Quality M
     fails(() => call(rectify, "kiran.j", { version: 1, words: "Done" }, { id }), 409);
     step(rectify, "kiran.j", id, { words: "Joint cut and cast again", photoIds: photos("kiran.j", lake, 2) });
     advance(60000);
+    // The first check fails: the site repairs again, and the older approval would not count.
+    const early = ask(lake, "ITP-RCC-01", 7, "Tower B, slab 31 east", { plan: { wbsCode: lake + ".03.004" } });
+    look("sunitha.k", early.id);
+    advance(60000);
+    step(rectify, "kiran.j", id, { words: "Cut deeper and cast again", photoIds: photos("kiran.j", lake) });
+    assert.equal(JSON.parse(byId(id).repair_photo_ids_json).length, 3);
+    fails(() => step(sendClosure, "sunitha.k", id, { reinspectionId: early.id }), 422, "Choose the approved request that checked the repair");
+    advance(60000);
     const again = ask(lake, "ITP-RCC-01", 7, "Tower B, slab 31", { plan: { wbsCode: lake + ".03.004" } });
     fails(() => step(sendClosure, "sunitha.k", id, { reinspectionId: again.id }), 422, "Choose the approved request that checked the repair");
     look("sunitha.k", again.id);
@@ -378,6 +386,17 @@ test("use as it is: the Project Manager agrees, and the client's consultant sign
     const row = byId(id), page = call(getNcr, "ramesh.p", {}, { id });
     assert.deepEqual([row.status, row.reduced_rate_paise, page.steps, page.at], ["CONCESSION_APPROVED", 40000, ["NCR raised", "Decision", "Concession", "Closed"], 4]);
     assert.ok(all("SELECT 1 FROM wf_outbox WHERE event='qa.ncr.concession_approved' AND payload LIKE ?", "%" + row.reference + "%").length === 1);
+  });
+  // Our own cost needs its place in the budget here too, and posts once with the last word.
+  inside(() => {
+    const id = open({ workOrderItemId: undefined, wbsCode: undefined });
+    step(planRepair, "murali.d", id, { disposition: "REPAIR" });
+    step(saveCost, "kiran.j", id, { labour: [{ trade: "Mason", daysMilli: 1000 }] });
+    fails(() => ask(id), 422, "Choose the WBS code and the cost code of the repair");
+    step(saveCost, "kiran.j", id, {});
+    ask(id);
+    end("ramesh.p", id);
+    assert.deepEqual([byId(id).status, all("SELECT 1 FROM core_posting_queue WHERE doc_no=?", byId(id).reference).length], ["CONCESSION_APPROVED", 0]);
   });
   inside(() => {
     assert.equal(optionOf(desk.s, bridge, "qa.opt.consultant_witness"), true);

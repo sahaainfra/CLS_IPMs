@@ -28,7 +28,7 @@ export function NcrPage({ actor, d, phone, go, hasPath, refresh, t }) {
     buttons = [
       d.can.approve && press("approve", concession || !d.lastStep ? "Agree" : "Close NCR"),
       d.can.verify && press("verify", "Verify"),
-      d.can.rectify && press("rectify", "Rectified"),
+      d.can.rectify && press("rectify", d.repaired ? "Repaired again" : "Rectified", !d.repaired),
       d.can.decide && press("plan", d.disposition ? "Change the decision" : "Decide", !d.disposition),
       d.can.approve && press("return", "Send back", false),
     ].filter(Boolean),
