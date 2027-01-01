@@ -22,6 +22,7 @@ export const aboutPaper = (s, docType, id) =>
 export const linksOf = (s, docType, id) =>
   papers.get(docType)?.links?.(s, id) ?? {};
 const ids = (rows) => rows.map((r) => r.id).filter(Boolean);
+const count = (n) => ({ n, count: n });
 const refs = (docType, rows) => ids(rows).map((id) => ({ docType, id }));
 const quantity = (milli) =>
   (milli / 1000).toLocaleString("en-IN", {
@@ -124,7 +125,7 @@ const runLines = (s, id) =>
 describeApproval("FIN_PAYMENT", {
   about: (s, id) => ({
     text: "{n} bills",
-    values: { n: runLines(s, id).length },
+    values: count(runLines(s, id).length),
   }),
   links(s, id) {
     const lines = runLines(s, id);

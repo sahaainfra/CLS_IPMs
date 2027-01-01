@@ -289,7 +289,7 @@ test("a payment run is told at its release, without its amount in the projects",
   const [inProject] = await cardsOf("naveen.k", group("PROJECT", lake), d.doc_no);
   assert.equal(inProject.amountPaise, null);
   assert.equal(inProject.hidesAmount, true);
-  assert.deepEqual(inProject.about, { text: "{n} bills", values: { n: 1 } });
+  assert.deepEqual(inProject.about, { text: "{n} bills", values: { n: 1, count: 1 } });
   const site = (await cardsOf("ramesh.p", group("PROJECT", lake))).find((x) => x.title === "Payment run");
   assert.equal(site.noAccess, true);
   // The card of one group follows the route of that group, also when it is asked alone.

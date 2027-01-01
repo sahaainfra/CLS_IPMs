@@ -210,7 +210,7 @@ The API checks the IAM flag on sign-in and on authenticated IAM requests. Root a
 | ff.fin.p2354 | Our own e-way bills | OFF | ON | ON | ON | OFF | OFF |
 | ff.fin.p2355 | Connection to the government portals | OFF | ON | ON | ON | OFF | OFF |
 | ff.fin.p2356 | Labour licences and registers | OFF | ON | ON | ON | OFF | OFF |
-| ff.fin.p2357 | Alerts when a paper is approved | OFF | ON | ON | ON | OFF | OFF |
+| ff.fin.p2357 | Alerts of final approvals in the group chats, and the approval of a paper with its links (ERP-198) | OFF | ON | ON | ON | OFF | OFF |
 | ff.fin.p2358 | Page of an approved paper | OFF | ON | ON | ON | OFF | OFF |
 | ff.fin.p2359 | Check of the whole Accounts step | OFF | ON | ON | ON | OFF | OFF |
 | ff.mdm.p0606 | Schedule editions, analysis list and record, rate impact | OFF | ON | ON | ON | OFF | OFF |

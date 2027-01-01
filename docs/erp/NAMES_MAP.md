@@ -564,7 +564,7 @@ Add each dashboard at `/<module>/home`. Migrate its existing row in `ui_navigati
 | Punch | GET and POST /api/v1/hr/punch, att.* permissions, /att/punch |
 | Payroll | GET /api/v1/pay/register reads pay_periods and pay_items. /pay/pages and /pay/my-payslips use pay_documents. /pay/no-bank and /pay/runs/:id/warnings check HR profiles |
 | Pay components | /admin/master-data/common/pay-components uses pay.payroll.view. /api/v1/pay/components uses pay_components and pay_run_components. Changes require pay.payroll.create via pay.component and HR_PAY. |
-| Chat | msg_media and msg_receipts, one thread per project. Groups and members are future work. |
+| Chat | msg_media and msg_receipts for the photos and codes of a project. msg_conversations, msg_members and msg_messages for the groups (ERP-198); ERP-202 extends them. |
 
 ## Shared pieces added by 051D
 
@@ -999,3 +999,12 @@ The prompts say vendor invoices of 22.06 and `ap.js` of part 23.03. Here: `fin/a
 | /finance/journals | ff.fin.p2320 | fin.journal.view; to enter a voucher fin.journal.create |
 
 The prompts say `gl.js`. Here: `fin/journals.js` writes every journal, and `fin/books/` reads them: `books.js` (day book, registers; `registerSalesPapers` for the tax invoices), `ledger.js` (`accountLines`, cash book, bank book), `trial.js`. `vouchers.js` keeps the manual voucher (`fin_vouchers`) and writes its journal with the last approval. `typeOfVoucher` and `controlAccounts` in `src/shared/finBooks.js` say what a voucher is and which accounts only a module writes.
+
+### Approval alerts in the group chats (ERP-198)
+
+| Page | Gate | Permission |
+| --- | --- | --- |
+| /approvals/TYPE/ID | ff.fin.p2357 | ntf.approval.view, and the view right of the paper and of each linked record |
+| /settings/approval-alerts | ff.fin.p2357 | ntf.approval.admin: a Director all papers, the head of a department those of the department |
+
+Server: `src/server/platform/notify/approval-alerts/` and `src/server/modules/msg/conversations.js`. The prompts name `ntf_approval_posts` and the routes; here they are the tables of the migration 20270104119800. A new kind of paper gets its groups with one row in `seeds/base/approval-alert-catalogue-23.js`; what it is about and its linked records with `describeApproval(types, { about, links })` in `links.js`; who sees its money stands in `moneyRights` of `cards.js`, and a kind that is not there shows no amount. `onFinalAct(fn)` of `platform/events` tells every final act.

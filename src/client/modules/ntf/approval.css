@@ -35,6 +35,7 @@
 }
 /* ---------- the chain: left to right on a desk, a list on a phone ---------- */
 .apChain {
+  overflow: hidden;
   list-style: none;
   display: grid;
   margin: 0;
@@ -184,6 +185,11 @@
 .apGroup {
   padding: 7px 6px;
 }
+/* A group with its facts underneath, whether it can be opened or not. */
+.frame.frame .content [data-group] > .accPick > span {
+  display: grid;
+  gap: 1px;
+}
 /* ---------- the settings ---------- */
 .alSummary {
   display: flex;
@@ -270,9 +276,11 @@
 .frame.frame .alHow select {
   margin: 0;
 }
-.alPeople {
-  max-height: 280px;
-  overflow: auto;
+/* A state in the table keeps its word whole. */
+.frame .content .alSummary .accState {
+  max-width: none;
+  overflow-wrap: normal;
+  white-space: nowrap;
 }
 .alFailed {
   color: var(--error);

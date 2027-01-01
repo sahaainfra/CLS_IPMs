@@ -98,7 +98,7 @@ export function GroupMessage({ m, t, language, go, project }) {
       {m.cards?.map((card) => (
         <ApprovalCard key={card.id} {...{ card, language, go, project }} />
       ))}
-      <small className="apTime">{time(m.createdAt)}</small>
+      {m.kind !== "CARD" && <small className="apTime">{time(m.createdAt)}</small>}
     </div>
   );
 }
@@ -154,9 +154,11 @@ export function AlertChoice({ group, close, language }) {
           {t("Save")}
         </button>
       </form>
+      <div className="alertFollow">
       <DeskSection title={t("Follow in my own chat")} icon={BellRing} initial={false}>
         <Follows t={t} />
       </DeskSection>
+      </div>
     </Overlay>
   );
 }

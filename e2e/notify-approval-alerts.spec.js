@@ -91,10 +91,9 @@ everySize(
     await expect(chat.locator(".apCard[data-closed]").first()).toContainText("Purchase order");
     await expect(chat.locator(".composer")).toHaveCount(0);
     await review("chat-stores", false);
-    await open("/approvals/PROC_RELEASE/" + order.docId + "?project=LVR-A");
-    await expect(root).toBeVisible();
-    await expect(root).not.toContainText("PO-0412");
-    await expect(root.locator(".apChain")).toHaveCount(0);
+    const refused = await page.request.get("/api/v1/approvals/PROC_RELEASE/" + order.docId);
+    expect(refused.status()).toBe(403);
+    expect(await refused.text()).not.toContain("PO-0412");
 
     // Accounts sees the released run with its amount, its bills and its journal.
     await who.as(page, "naveen.k");

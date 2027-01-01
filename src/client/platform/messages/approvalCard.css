@@ -134,8 +134,19 @@
 .frame.frame .conversation .chatTitle .chatAlerts {
   width: auto;
   padding-inline: 12px;
-  border: 1px solid var(--edge);
   white-space: nowrap;
+}
+@media (min-width: 1024px) and (pointer: fine) {
+  .frame.frame .conversation .chatTitle .chatAlerts {
+    border: 1px solid var(--edge);
+  }
+}
+.frame .conversation > .deskDetail {
+  padding-inline: var(--panel-inset);
+}
+.alertFollow {
+  flex: none;
+  margin-top: 14px;
 }
 .frame.frame .conversation .chatOlder {
   display: block;

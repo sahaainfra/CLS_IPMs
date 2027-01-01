@@ -108,7 +108,7 @@
   "You may not open this page": {"en": "You may not open this page", "te": "ఈ పేజీ మీకు తెరవదు", "hi": "यह पेज आपके लिए नहीं खुलता", "state": "new"},
   "{first} and {n} more": {"en": "{first} and {n} more", "te": "{first}, ఇంకా {n}", "hi": "{first} और {n}", "state": "new"},
   "{n} approved so far": {"en": "{n} approved so far", "te": "ఇప్పటివరకు అప్రూవ్ అయినవి: {n}", "hi": "अब तक मंज़ूर: {n}", "state": "new"},
-  "{n} bills": {"en": "{n} bills", "te": "బిల్లులు: {n}", "hi": "बिल: {n}", "state": "new"},
+  "{n} bills": {"en": {"one": "{n} bill", "other": "{n} bills"}, "te": "బిల్లులు: {n}", "hi": "बिल: {n}", "state": "new"},
   "{n} failed": {"en": "{n} failed", "te": "పంపలేకపోయినవి: {n}", "hi": "नहीं भेजे गए: {n}", "state": "new"},
   "{n} for one project": {"en": "{n} for one project", "te": "ఒక్క ప్రాజెక్ట్‌కే పెట్టినవి: {n}", "hi": "सिर्फ़ एक प्रोजेक्ट के लिए: {n}", "state": "new"},
   "{posted} posted, {failed} failed, {queued} waiting, {muted} muted readers": {"en": "{posted} posted, {failed} failed, {queued} waiting, {muted} muted readers", "te": "పంపినవి {posted}, ఆగిపోయినవి {failed}, పంపాల్సినవి {queued}, చూపకుండా ఆపినవారు {muted}", "hi": "भेजे {posted}, नहीं गए {failed}, बाकी {queued}, अलर्ट बंद रखने वाले {muted}", "state": "new"}
