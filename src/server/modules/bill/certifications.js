@@ -23,7 +23,7 @@ import { fillDeductions, lateMilestones } from "./deductions.js";
 import { postMoney, tell } from "./events.js";
 import { openStep } from "./followups.js";
 import { contractRules } from "./options.js";
-import { enterWithheld } from "./registers.js";
+import { enterRefund, enterWithheld } from "./withheld.js";
 import {
   billScope,
   clientPaper,
@@ -294,6 +294,8 @@ function accept(deps, x, row) {
     if (kept.size)
       for (const m of lateMilestones(g, bill.period_to).filter((m) => kept.has(m.id)))
         enterWithheld(g, contract, bill, m, on, "withheld-" + row.id + "-" + m.code);
+    for (const l of lines.filter((l) => l.kind === "WITHHELD_REFUND"))
+      enterRefund(g, terms, bill, l.sourceId, on);
   }
   // What the client took nothing of, such as a line that is paid on testing, can
   // be claimed again with the same measurement.
@@ -328,12 +330,13 @@ function accept(deps, x, row) {
       party: terms.client,
       taxSplit: {
         ...Object.fromEntries(
-          [...new Set(lines.map((l) => l.kind))].map((kind) => [
+          [...new Set(lines.map((l) => l.kind).filter((k) => k !== "WITHHELD_REFUND"))].map((kind) => [
             kind.toLowerCase(),
             of(kind),
           ]),
         ),
-        receivable: row.net_paise,
+        // Refunded milestone money is a posting of its own (enterRefund).
+        receivable: row.net_paise - of("WITHHELD_REFUND"),
         // What the client's own net differs from ours. Accounts sees it.
         difference: row.net_paise - row.worked_net_paise,
       },

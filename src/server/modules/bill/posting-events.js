@@ -18,6 +18,7 @@ const deductions = [
   "gst_tds",
   "cess",
   "withheld",
+  "advance_interest",
 ];
 const certified = ({ s, row }) => {
   const split = JSON.parse(row.tax_split);
@@ -42,6 +43,33 @@ definePostingEvent("bill.post.escalation_certified", {
   step,
   label: "Escalation bill certified",
   read: certified,
+});
+// The party of these is the client; the figures are the whole amount, or for a deduction
+// the kind of cost that it is (ERP-135).
+const whole = ({ s, row }) => ({ common: { partner: partnerOf(s, row.party), reference: row.doc_no }, parts: [] });
+definePostingEvent("bill.post.advance_received", {
+  module,
+  step,
+  label: "Advance received from the client",
+  read: whole,
+});
+definePostingEvent("bill.post.withheld_refund", {
+  module,
+  step,
+  label: "Withheld money refunded by the client",
+  read: whole,
+});
+definePostingEvent("bill.post.client_deduction", {
+  module,
+  step,
+  label: "Deduction of the client",
+  read: ({ s, row }) => ({
+    common: { partner: partnerOf(s, row.party), reference: row.doc_no },
+    parts: [
+      { figure: "value", amountPaise: row.amount_paise },
+      ...Object.entries(JSON.parse(row.tax_split)).map(([figure, amountPaise]) => ({ figure, amountPaise })),
+    ],
+  }),
 });
 const memo = "Accounts enters the receipt from the bank";
 definePostingEvent("bill.post.receipt_memo", {
@@ -68,16 +96,6 @@ for (const [name, label, act] of [
     "Client billing cancels the tax invoice",
   ],
   [
-    "bill.post.client_deduction",
-    "Deduction of the client",
-    "The client deducts after the certification",
-  ],
-  [
-    "bill.post.advance_received",
-    "Advance received from the client",
-    "Client billing enters the advance",
-  ],
-  [
     "bill.post.retention_release",
     "Retention released by the client",
     "The client releases the retention",
@@ -86,11 +104,6 @@ for (const [name, label, act] of [
     "bill.post.sd_release",
     "Security deposit released by the client",
     "The client releases the deposit",
-  ],
-  [
-    "bill.post.withheld_refund",
-    "Withheld money refunded by the client",
-    "The client refunds the withheld money",
   ],
   [
     "bill.post.credit_note",
@@ -113,4 +126,12 @@ definePostingCheck({
   events: ["bill.post.client_bill_certified", "bill.post.escalation_certified"],
   figures: ["value"],
   side: "CR",
+});
+definePostingCheck({
+  module,
+  label: "Advances received from clients",
+  sql: `SELECT id,reference no,project_id project,amount_paise amount FROM bill_advance_receipts WHERE company_id=?1 AND state='APPROVED' AND received_on BETWEEN ?2 AND ?3 AND deleted_at IS NULL`,
+  events: ["bill.post.advance_received"],
+  figures: ["amount"],
+  side: "DR",
 });

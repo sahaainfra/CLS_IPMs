@@ -1,6 +1,5 @@
 // The arithmetic of a client bill. Whole paise only, half a paisa goes up. The
-// one place: deductions.js fills the figures in from their sources, and ERP-135
-// extends this file. Nothing here reads a record or knows a rate.
+// one place: deductions.js fills the figures in from their sources. Nothing here reads a record or knows a rate.
 export const mulDiv = (amount, by, of) =>
   of ? Number((BigInt(amount) * BigInt(by) * 2n + BigInt(of)) / (2n * BigInt(of))) : 0;
 export const shareOf = (amount, bp) => mulDiv(amount, bp, 10000);
@@ -17,7 +16,7 @@ export const upToLimit = (gross, bp, limitPaise, heldPaise) => {
 };
 // The part of this bill that lies between the first and the last progress of the
 // recovery, both as a share of the contract value.
-function inBand({ grossPaise, billedPaise, valuePaise, fromBp, toBp }) {
+export function inBand({ grossPaise, billedPaise, valuePaise, fromBp, toBp }) {
   const start = shareOf(valuePaise, fromBp),
     end = shareOf(valuePaise, toBp);
   return Math.max(
@@ -44,6 +43,8 @@ export function advanceRecovery({
         );
   return Math.min(due, outstandingPaise);
 }
+// Interest of a year's rate for some days, where the contract charges it.
+export const interestFor = (amount, bp, days) => mulDiv(amount, bp * days, 10000 * 365);
 // Materials at site that are not built in: quantity, rate and the share of the
 // contract.
 export const securedAdvance = (materials, bp) =>

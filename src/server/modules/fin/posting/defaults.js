@@ -98,6 +98,7 @@ const certified = (revenue) => [
   "DR 160009 gst_tds party",
   "DR 560016 cess",
   "DR 140005 withheld party",
+  "DR 540001 advance_interest",
   `CR ${revenue} value party`,
   "CR 240018 gst party",
   "CR 240014 secured_paid party",
@@ -437,6 +438,15 @@ export const defaultRules = [
     "bill.post.escalation_certified",
     "Escalation bill certified",
     ...certified("400003"),
+  ),
+  rule(
+    "bill.post.client_deduction",
+    "Deduction of the client",
+    "DR 560015 penalty",
+    "DR 560008 quality",
+    "DR 560014 testing",
+    "DR 560004 services",
+    `CR ${client} value party`,
   ),
   rule(
     "bill.post.advance_received",

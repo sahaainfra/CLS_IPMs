@@ -1,0 +1,41 @@
+/* Deductions and advances (ERP-135). Cards, tables and rows come from the bill (ra.css) and
+   the measurement book; sizes from src/client/platform/layout.css. */
+.cbPage .cbGross {
+  border-top: 0;
+}
+.cbNotes {
+  display: grid;
+  gap: 4px;
+  margin: 8px 0 0;
+  padding: 8px 10px;
+  list-style: none;
+  border-radius: 8px;
+  background: var(--bg-hover);
+  font-size: var(--detail-size);
+}
+.cbNotes li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 8px;
+}
+.cbNotes b {
+  font-weight: 650;
+}
+.cbDelay {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* The choice of the bill keeps the width of its number on a desk. */
+.cbPage .cbPick {
+  display: grid;
+  gap: 4px;
+  margin: 8px 0;
+}
+@media (min-width: 768px) {
+  .cbPage .cbPick {
+    width: 280px;
+  }
+}

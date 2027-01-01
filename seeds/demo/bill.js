@@ -10,6 +10,7 @@ import { shareOf } from "../../src/server/modules/bill/calc.js";
 import { recordCertification } from "../../src/server/modules/bill/certifications.js";
 import { lateMilestones } from "../../src/server/modules/bill/deductions.js";
 import { withBill } from "../../src/server/modules/bill/index.js";
+import { enterWithheld } from "../../src/server/modules/bill/withheld.js";
 import {
   recordEarlierBill,
   recordEarlierCertification,
@@ -18,8 +19,6 @@ import {
   recordSignedTerms,
 } from "../../src/server/modules/bill/provision.js";
 import {
-  enterWithheld,
-  recordClientDeduction,
   recordInstruction,
   saveConsumption,
   saveDeviation,
@@ -205,6 +204,8 @@ export function seedBillRows(db, config) {
       call(manager, lake, {
         certifyingChain: [{ step: "CERTIFIED", by: "Spectrum Consultants (PMC)", word: "certifies" }],
         registersRule: "ALTERNATE",
+        // The secured advance is for reinforcement steel (ERP-135).
+        securedItems: ["ITM-00125"],
         sourceNote: "Demo contract LDL/CIV/2024/11, invented terms",
       }),
     );
@@ -294,13 +295,13 @@ export function seedBillRows(db, config) {
         certifiedPaise: taxed,
         certifiedNetPaise: rupees(40860000),
         deductions: [
-          { kind: "GST", sign: 1, bp: 1800, amountPaise: shareOf(taxed, 1800) },
+          { kind: "GST", sign: 1, bp: 1800, basePaise: taxed, amountPaise: shareOf(taxed, 1800) },
           secured("SECURED_PAID", 1, 3840000),
           secured("SECURED_RECOVERED", -1, 3510000),
-          { kind: "RETENTION", sign: -1, bp: 500, amountPaise: shareOf(taxed, 500) },
-          { kind: "ADVANCE", sign: -1, bp: 1000, amountPaise: shareOf(taxed, 1000) },
-          { kind: "TDS", sign: -1, bp: 200, amountPaise: shareOf(taxed, 200) },
-          { kind: "CESS", sign: -1, bp: 100, amountPaise: shareOf(taxed, 100) },
+          { kind: "RETENTION", sign: -1, bp: 500, basePaise: taxed, amountPaise: shareOf(taxed, 500) },
+          { kind: "ADVANCE", sign: -1, bp: 1000, basePaise: taxed, amountPaise: shareOf(taxed, 1000) },
+          { kind: "TDS", sign: -1, bp: 200, basePaise: taxed, amountPaise: shareOf(taxed, 200) },
+          { kind: "CESS", sign: -1, bp: 100, basePaise: taxed, amountPaise: shareOf(taxed, 100) },
         ],
       });
     certified(lake, ra17, "LVR-A-RA-17", "Spectrum Consultants", {
@@ -416,7 +417,7 @@ export function seedBillRows(db, config) {
         ["DEDUCTIONS", "DONE"],
       ].map(([key, word, evidence]) => ({ key, word, evidence })),
       // TMT at site and not built in, 96.500 t at the contract rate.
-      materials: [{ quantityMilli: 96500, ratePaise: rupees(58400) }],
+      materials: [{ name: "TMT Fe550D", unit: "MT", quantityMilli: 96500, ratePaise: rupees(58400) }],
     });
     saveConsumption(
       deps,
@@ -493,19 +494,6 @@ export function seedBillRows(db, config) {
         fileId: paper(lake, "RA-18-check", "Check measurement of RA-18"),
       }),
       "demo-check-ra-18",
-    );
-    recordClientDeduction(
-      deps,
-      call(surveyor(lake), lake, {
-        kind: "SAFETY_PENALTY",
-        sourceNo: "CSP-0001",
-        description: "Safety penalty in the notice of Spectrum Consultants",
-        noticeOn: "2026-12-12",
-        amountPaise: rupees(10000),
-        expectedBillId: bill18,
-        fileId: paper(lake, "CSP-0001-notice", "Safety notice of 12 December"),
-      }),
-      "demo-cld-1",
     );
 
     // ---------- 16 to 18 December ----------

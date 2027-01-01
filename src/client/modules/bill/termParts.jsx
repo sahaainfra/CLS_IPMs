@@ -45,6 +45,8 @@ export function lines(kind, value, t) {
       return value.map((r) => r.material + " " + band(r));
     case "COMPONENTS":
       return value.map((r) => r.name + " " + percent(r.bp));
+    case "ITEMS":
+      return value.map((r) => r.name);
     case "PART_MONEY":
       return value.map((r) => r.part + ": " + cash(r.paise));
     case "CHAIN": {

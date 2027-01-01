@@ -5,6 +5,8 @@ import {
   billFlag,
   billPrepare,
   billsPath,
+  deductionFlag,
+  deductionsPath,
   homeView,
   measureFlag,
   measurePath,
@@ -97,6 +99,14 @@ export const billPages = [
     Page: lazy(() => import("./BillChecklist")),
   },
   // ERP-135
+  {
+    path: deductionsPath,
+    label: "Deductions and advances",
+    permission: homeView,
+    flag: deductionFlag,
+    icon: "files",
+    Page: lazy(() => import("./Deductions")),
+  },
   // ERP-136
   // ERP-137
   // ERP-138

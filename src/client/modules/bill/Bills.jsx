@@ -14,10 +14,10 @@ import { PhoneActionBar } from "../../platform/workdesk/PhoneActionBar";
 import { Facts, shortDay } from "../site/deskParts";
 import { EntryForm, FilePick, useSend } from "../qa/testParts";
 import { money } from "./bookParts";
+import { Deductions, Expected } from "./deductionParts";
 import {
   BillState,
   CheckRows,
-  Deductions,
   Held,
   MissingLines,
   Papers,
@@ -341,6 +341,7 @@ function Bill({ actor, id, go, t }) {
           </section>
         )}
         {(d.deductions.length > 0 || d.grossPaise > 0) && <Deductions view={d} t={t} />}
+        <Expected rows={d.expected} t={t} />
         {d.papers.length > 0 && (
           <section className="siteCard">
             <DeskSection title={t("Papers of the bill")} icon={Paperclip} count={d.papers.length}>

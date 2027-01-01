@@ -417,6 +417,31 @@ const papers = [
       ["400003", "Cr", 1000],
     ],
   ],
+  // ERP-135
+  [
+    "bill.post.client_deduction",
+    () => ({ amountPaise: 1000000, party: "CL-LDL", docType: "BILL_CLIENT_DEDUCTION", taxSplit: { penalty: 1000000 } }),
+    [
+      ["560015", "Dr", 1000000],
+      ["140001", "Cr", 1000000],
+    ],
+  ],
+  [
+    "bill.post.advance_received",
+    () => ({ projectId: road, amountPaise: 5000, party: "CL-NHAI", docType: "BILL_ADVANCE" }),
+    [
+      ["150002", "Dr", 5000],
+      ["240001", "Cr", 5000],
+    ],
+  ],
+  [
+    "bill.post.withheld_refund",
+    () => ({ projectId: road, amountPaise: 88, party: "CL-NHAI", docType: "BILL_WITHHELD" }),
+    [
+      ["140001", "Dr", 88],
+      ["140005", "Cr", 88],
+    ],
+  ],
   [
     "proj.milestone.released",
     () => ({ projectId: road, amountPaise: 77, party: "CL-NHAI" }),

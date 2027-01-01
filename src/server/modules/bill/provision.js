@@ -16,6 +16,7 @@ import { atomic } from "../updates/store.js";
 import { priced } from "./calc.js";
 import { fillDeductions } from "./deductions.js";
 import { openStep } from "./followups.js";
+import { stockItems } from "./materialsAtSite.js";
 import { contractRules } from "./options.js";
 import {
   billScope,
@@ -344,6 +345,16 @@ export function recordSignedTerms(deps, r) {
     registers_rule: b.registersRule ?? null,
     stage_part_claim: b.stagePartClaim == null ? null : Number(b.stagePartClaim),
     labour_documents: b.labourDocuments == null ? null : Number(b.labourDocuments),
+    // The stock items that the contract lists for the secured advance, by their code.
+    ...(b.securedItems && {
+      more_json: JSON.stringify({
+        securedItems: b.securedItems.map((code) => {
+          const item = stockItems(g).find((i) => i.code === code);
+          check(item, 422, "Choose a material that Stores keeps for this project");
+          return { itemId: item.id, code: item.code, name: item.name };
+        }),
+      }),
+    }),
     source_note: textOf(b.sourceNote, "Say where it stands", { needed: true, most: 300 }),
   });
 }

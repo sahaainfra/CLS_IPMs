@@ -20,6 +20,7 @@ import { check, valid } from "../eng/validators.js";
 import { instanceOf, paperResolver, sendForApproval } from "../engg/papers.js";
 import { pointsOf } from "../proj/pointsToRaise.js";
 import { atomic, instant, store } from "../updates/store.js";
+import { stockItems } from "./materialsAtSite.js";
 import { accepted, contractRules } from "./options.js";
 import {
   billProjects,
@@ -150,6 +151,7 @@ function readTerms(g, id) {
     project: g.projects[0].name,
     canEdit: may(g, termsEdit),
     parts: partsOf(g),
+    ...(may(g, termsEdit) && { stockItems: stockItems(g).map(({ id, code, name }) => ({ id, code, name })) }),
     version: row && {
       id: row.id,
       number: row.revision + 1,
@@ -342,6 +344,17 @@ const take = {
     return rows.map((r) => {
       check(valid(r?.partId) && whole(r.paise, 1), 422, wrong);
       return { ...partOf(g, r), paise: r.paise };
+    });
+  },
+  // The stock items of the project that the contract names.
+  ITEMS: (g, f, v) => {
+    const ids = listOf(v, wrong, 60).map((r) => r?.itemId),
+      items = stockItems(g);
+    check(ids.length && new Set(ids).size === ids.length, 422, wrong);
+    return ids.map((id) => {
+      const item = items.find((i) => i.id === id);
+      check(item, 422, "Choose a material that Stores keeps for this project");
+      return { itemId: item.id, code: item.code, name: item.name };
     });
   },
   COMPONENTS: (g, f, v) => {

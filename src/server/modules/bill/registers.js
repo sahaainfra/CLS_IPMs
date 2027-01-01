@@ -1,21 +1,17 @@
-// The registers beside the bill: money withheld for a milestone, the client's
-// deductions and instructions, extra items, deviations and material use. Each
-// has its number, its scope and its audit here; ERP-135 to ERP-137 and ERP-141
-// add their approvals, routes and pages. `past` is what a paper from before the
-// ERP brings along (its state on that day); only provision.js passes it.
+// The registers beside the bill: the client's instructions, extra items, deviations and
+// material use. Each has its number, its scope and its audit here; ERP-136 and ERP-137 add
+// their approvals, routes and pages. Withheld money and the deductions of the client stand
+// in withheld.js and clientDeductions.js. `past` is what a paper from before the ERP
+// brings along (its state on that day); only provision.js passes it.
 import {
   billPrepare,
-  clientDeductionKinds,
-  deductionFlag,
   deviationFlag,
   variationFlag,
 } from "../../../shared/bill.js";
 import { check } from "../eng/validators.js";
-import { enterMilestoneMoney } from "../proj/milestones.js";
 import { own } from "../proj/provision.js";
 import { atomic } from "../updates/store.js";
 import { priced, shareOf, variance } from "./calc.js";
-import { daysAfter } from "./followups.js";
 import { contractRules } from "./options.js";
 import {
   billScope,
@@ -28,69 +24,6 @@ import {
   textOf,
   whole,
 } from "./service.js";
-// ---------- milestone money that the client keeps ----------
-// `m` is a row of lateMilestones. The milestone itself keeps the movement
-// (Step 11); this row says in which bill, how late, and when it comes back.
-export function enterWithheld(g, contract, bill, m, on, key, posted = true) {
-  const moneyId = enterMilestoneMoney(g, {
-    id: m.id,
-    bill: bill.reference,
-    withheldPaise: m.amountPaise,
-    on,
-    reason: "Withheld by the client for " + m.code,
-    posted,
-  });
-  return g.s.save("bill_withheld", {
-    project_id: g.projectId,
-    contract_id: contract.id,
-    reference: nextNumber(g, "BILL_WHD", key),
-    milestone_id: m.id,
-    bill_id: bill.id,
-    due_on: m.dueOn,
-    achieved_on: m.achievedOn,
-    days_late: m.achievedOn ? daysAfter(m.achievedOn, m.dueOn) : null,
-    withheld_bp: m.bp,
-    amount_paise: m.amountPaise,
-    refund_rule: m.refundRule,
-    money_id: moneyId,
-  });
-}
-// ---------- what the client deducts ----------
-export function recordClientDeduction(deps, r, key) {
-  const { actor, body: b = {} } = r,
-    g = billScope(deps, actor, b.projectId, billPrepare, deductionFlag),
-    file = clientPaper(g, b.fileId, "Attach the client's document"),
-    contract = contractOf(g),
-    bill = b.expectedBillId ? own(g, "bill_bills", b.expectedBillId) : null;
-  check(Object.hasOwn(clientDeductionKinds, b.kind ?? ""), 422, "Choose what the client deducts");
-  check(whole(b.amountPaise, 1), 422, "Enter the amount");
-  check(
-    !bill || ["DRAFT", "IN_APPROVAL", "APPROVED", "SUBMITTED"].includes(bill.state),
-    422,
-    "Choose a bill that is not certified yet",
-  );
-  return atomic(deps.db, () => {
-    const reference = nextNumber(g, "BILL_CLD", key),
-      id = g.s.save("bill_client_deductions", {
-        project_id: g.projectId,
-        contract_id: contract.id,
-        reference,
-        kind: b.kind,
-        description: textOf(b.description, "Say what it is for", {
-          needed: true,
-          most: 500,
-        }),
-        source_no: textOf(b.sourceNo, "Check the number", { most: 60 }),
-        notice_on: dayOf(b.noticeOn, "Check the day", { needed: true, latest: g.day }),
-        clause: textOf(b.clause, "Check the clause", { most: 80 }),
-        amount_paise: b.amountPaise,
-        document_file_id: file,
-        expected_bill_id: bill?.id ?? null,
-      });
-    linkPaper(g, "bill_client_deductions", id, file, reference, key);
-    return { id, reference };
-  });
-}
 // ---------- what the client asks for ----------
 const channels = ["LETTER", "SITE_ORDER_BOOK", "MINUTES", "MAIL", "DRAWING"],
   outcomes = ["WITHIN_BOQ", "EXTRA", "SUBSTITUTED", "DEVIATION", "CHANGE_OF_SCOPE", "NO_COST"];
