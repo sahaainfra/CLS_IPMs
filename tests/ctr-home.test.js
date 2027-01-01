@@ -141,6 +141,9 @@ test("each tile counts its own papers", async () => {
     state: "DRAFT",
   });
   set("ctr_work_orders", placed("WOP-0003").id, { retention_due_on: from(13) });
+  // The guarantees of the demo have fixed days: the others end later than is warned of.
+  for (const o of db.prepare("SELECT id FROM ctr_work_orders WHERE guarantee_to IS NOT NULL").all())
+    set("ctr_work_orders", o.id, { guarantee_to: from(120) });
   set("ctr_work_orders", nh.id, { guarantee_to: from(72) });
   newOrder(lvr, "WO-9101", [
     {

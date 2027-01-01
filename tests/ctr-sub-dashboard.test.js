@@ -156,7 +156,8 @@ test("workflow age, audit transitions, disputed responses and approved penalties
   const fields = {
     project_id: "LVR-A",
     work_order_id: order.id,
-    day: "2026-12-15",
+    // The penalties of this month are counted.
+    day: new Date(Date.now() + 19800000).toISOString().slice(0, 10),
     words: "Test observation",
     amount_paise: 1860000,
   };
