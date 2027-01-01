@@ -3,6 +3,7 @@
 import { can } from "../../platform/authz/index.js";
 import { check, valid } from "../eng/validators.js";
 import { store } from "../updates/store.js";
+import { partEnabled } from "./entries.js";
 import { plantEnabled } from "./service.js";
 import { fleetPage } from "../../../shared/fleet.js";
 import { issuedFuel } from "../inv/machines.js";
@@ -77,12 +78,15 @@ export function hireParts(s, bill) {
  * one. Its amount stays, and Accounts posts it again. */
 export function nameWork(deps, a, id, b = {}) {
   check(a?.userId, 401, "Sign in required");
-  check(plantEnabled(deps, a), 404, "Page unavailable");
+  check(
+    plantEnabled(deps, a) && partEnabled(deps, a, fleetPage("hire-bill")),
+    404,
+    "Page unavailable",
+  );
   const s = store(deps, a),
     bill = s.find("plant_actions", String(id));
   check(
     bill?.kind === "hire-bill" &&
-      fleetPage("hire-bill") &&
       can(a, hireRight, { projectId: bill.project_id }),
     403,
     "Entry access denied",

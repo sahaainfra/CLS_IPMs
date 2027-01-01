@@ -17,13 +17,13 @@ import { defineEvent, emit } from "../../platform/events/index.js";
 import { isEnabled } from "../core/flags.js";
 import { check } from "../eng/validators.js";
 import { date } from "../hr/validators.js";
-import { issuedFuel } from "../inv/machines.js";
 import { valueOf } from "../inv/posting.js";
 import { byProject } from "../pay/deployment.js";
 import { costing, plants, powerFlag, visibleCost } from "../rmc/energy.js";
 import { atomic, store, today } from "../updates/store.js";
 import { finScope } from "./access.js";
 import { machineResults } from "./centres/statement.js";
+import { closedPeriod } from "./journals.js";
 import { optionValue } from "./options.js";
 import { salaryFree } from "./salary.js";
 import { senderOf } from "./sender.js";
@@ -75,7 +75,8 @@ function sharesOf(s, run) {
   return [...projects.values()];
 }
 /** Sends the employer share of each approved register of a month that has ended,
- * once. The server calls it with the postings. */
+ * once. The server calls it with the postings. A closed period takes no entry:
+ * what was before the books comes with the opening balances. */
 export function sendShares(deps, companyId) {
   const s = store(deps, { companyId, userId: "system" }),
     now = today(deps).slice(0, 7);
@@ -93,7 +94,8 @@ export function sendShares(deps, companyId) {
       ),
       amount = sum(Object.values(total), (n) => n),
       number = [run.kind === "PAY_RUN" ? "SAL" : "WAG", run.project_id, run.period].join("/");
-    if (!amount || !person) continue;
+    if (!amount || !person || closedPeriod(s, run.project_id, monthDays(run.period)[1]))
+      continue;
     made += once(deps, number, () => {
       const own = store(deps, person),
         id = own.save("fin_payroll_shares", {
@@ -209,7 +211,17 @@ function pricing(s) {
     if (!works.has(t.pour_id)) works.set(t.pour_id, pourWorks(s, t.pour_id));
     const r = rate(t.plant_id, t.grade, t.on.slice(0, 7)),
       w = works.get(t.pour_id);
-    return { rate: r, works: w, waits: !w.length ? "WORK" : r ? null : "RATE" };
+    return {
+      rate: r,
+      works: w,
+      waits: closedPeriod(s, t.project_id, t.on)
+        ? "PERIOD"
+        : !w.length
+          ? "WORK"
+          : r
+            ? null
+            : "RATE",
+    };
   };
 }
 /** Charges each received load to the works, once, at a rate that was known: the
@@ -518,6 +530,24 @@ export function dieselChecks(s, projects, { from, to }) {
           to,
         )
         .map((r) => [r.id, r.shifts || r.fills]),
+    ),
+    given = new Map(
+      s
+        .all(
+          `SELECT d.machine_id id,sum(l.quantity_milli-coalesce(l.returned_milli,0)) milli FROM inv_issue_slips d JOIN inv_issues l ON l.slip_id=d.id AND l.deleted_at IS NULL
+           WHERE d.company_id=? AND d.project_id IN (SELECT value FROM json_each(?)) AND d.kind='MACHINE' AND d.state='POSTED' AND d.day BETWEEN ? AND ? AND d.deleted_at IS NULL GROUP BY 1`,
+          s.c,
+          codes,
+          from,
+          to,
+        )
+        .map((r) => [r.id, r.milli]),
+    ),
+    limits = new Map(
+      projects.map((p) => [
+        p.code,
+        optionValue(s, dieselOption, { projectId: p.code }).toleranceBp,
+      ]),
     );
   return s
     .all(
@@ -526,13 +556,13 @@ export function dieselChecks(s, projects, { from, to }) {
       codes,
     )
     .map((m) => {
-      const storeMilli = sum(issuedFuel(s, m.id, from, to), (r) => r.milli),
+      const storeMilli = given.get(m.id) ?? 0,
         logMilli = logged.get(m.id) ?? 0,
         differenceMilli = storeMilli - logMilli,
         shareBp = storeMilli
           ? Math.round((Math.abs(differenceMilli) * 10000) / storeMilli)
           : null,
-        limitBp = optionValue(s, dieselOption, { projectId: m.project }).toleranceBp;
+        limitBp = limits.get(m.project);
       return {
         ...m,
         storeMilli,

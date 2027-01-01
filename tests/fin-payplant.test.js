@@ -7,7 +7,7 @@ import { books, entry, linesOf, logRow, openBooks, queueRow, run, sent } from ".
 import { withFinance } from "../src/server/modules/fin/index.js";
 import { withBudget } from "../src/server/modules/bud/service.js";
 import { repost } from "../src/server/modules/fin/engine.js";
-import { reverseJournal } from "../src/server/modules/fin/journals.js";
+import { registerPeriodLock, reverseJournal } from "../src/server/modules/fin/journals.js";
 import { chargeMachines } from "../src/server/modules/fin/centres/machines.js";
 import {
   chargeConcrete,
@@ -521,6 +521,29 @@ test("each received load is charged once to its work, at the cost of 1 m³ of th
       { WORK: 1, RATE: 1 },
     );
     assert.equal(p.deliveredMilli, 3333 + 1000 + 1000 + 1000);
+  }));
+
+test("a closed period takes no share and no load, and the page says so", () =>
+  inside(() => {
+    openBooks();
+    run();
+    noLoads();
+    load(nameWorkOfPour(), "2026-12-10T05:00:00.000Z", 1000);
+    const open = registerPeriodLock("TEST", (_s, p, day) =>
+      p === bridge && day >= "2026-11-01" ? "Nov 2026" : null,
+    );
+    try {
+      assert.equal(chargeConcrete(deps, "CLS"), 0);
+      sendShares(deps, "CLS");
+      assert.equal(row("SELECT count(*) n FROM fin_payroll_shares WHERE project_id=? AND month='2026-11'", bridge).n, 0);
+      assert.ok(row("SELECT count(*) n FROM fin_payroll_shares WHERE project_id=? AND month='2026-11'", lake).n);
+      const plant = plantBooks(deps, cfo(), december).rows.find((r) => r.project === bridge);
+      assert.deepEqual(plant.waiting.map((w) => w.reason), ["PERIOD"]);
+      assert.equal(kindOf(project(payrollBooks(deps, cfo(), november), bridge), "SHARE").word, "MISSING");
+    } finally {
+      open();
+    }
+    assert.equal(chargeConcrete(deps, "CLS"), 1);
   }));
 
 test("a pour of two works shares its concrete, and the variance is the pool less the charges", () =>

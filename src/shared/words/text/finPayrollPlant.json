@@ -46,6 +46,7 @@
   "No cost in this month": {"en": "No cost in this month", "te": "ఈ నెల ఖర్చు లేదు", "hi": "इस महीने खर्च नहीं", "state": "new"},
   "The pour names no work (WBS)": {"en": "The pour names no work (WBS)", "te": "పోర్‌కి పని (WBS) రాయలేదు", "hi": "ढलाई में काम (WBS) नहीं लिखा", "state": "new"},
   "No closed month of the plant before it with this grade": {"en": "No closed month of the plant before it with this grade", "te": "ముందు క్లోజ్ అయిన నెలలో ఈ గ్రేడ్ లేదు", "hi": "पहले के बंद महीने में यह ग्रेड नहीं", "state": "new"},
+  "The period is closed in the books": {"en": "The period is closed in the books", "te": "ఈ కాలం బుక్స్‌లో క్లోజ్ అయింది", "hi": "यह अवधि खातों में बंद है", "state": "new"},
   "Charged in the next minutes": {"en": "Charged in the next minutes", "te": "కొన్ని నిమిషాల్లో ఛార్జ్ అవుతుంది", "hi": "कुछ मिनट में चार्ज होगा", "state": "new"},
   "Work (WBS)": {"en": "Work (WBS)", "te": "పని (WBS)", "hi": "काम (WBS)", "state": "new"},
   "Diesel of our store taken back": {"en": "Diesel of our store taken back", "te": "మన స్టోర్ డీజిల్ కోత", "hi": "हमारे स्टोर के डीज़ल की कटौती", "state": "new"},

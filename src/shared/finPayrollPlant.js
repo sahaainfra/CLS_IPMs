@@ -57,6 +57,7 @@ export const plantWords = {
 export const waitWords = {
   WORK: "The pour names no work (WBS)",
   RATE: "No closed month of the plant before it with this grade",
+  PERIOD: "The period is closed in the books",
   NEXT: "Charged in the next minutes",
 };
 export const poolParts = {
