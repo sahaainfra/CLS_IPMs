@@ -29,6 +29,7 @@ export async function api(
     !/^inv\/reorder(?:-levels)?\/[\w-]+\/(?:[\w-]|%3A)+(?:\/(?:suggest|dismiss))?$/.test(path) &&
     !/^fin\/settings\/accounts\/[a-z]+(?:\.\w+)+$/.test(path) &&
     !/^fin\/parties\/[a-z]+\/(?:[\w.-]|%[A-F\d]{2})+(?:\/statement)?$/.test(path) &&
+    !/^fin\/centres\/(?:[\w-]|%[A-F\d]{2})+(?:\.(?:[\w-]|%[A-F\d]{2})+)*\/statement$/.test(path) &&
     !/^ui\/agentic\/(?:suggestions\/)?[\w:-]+\/[\w-]+$/.test(path)
   )
     throw Error("Expected a relative API path");

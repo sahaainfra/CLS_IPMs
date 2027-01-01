@@ -61,7 +61,7 @@ everySize(
       await basis.selectOption("MONTH");
       await m.getByLabel("Minimum period (month)").fill("1");
       await m.getByLabel("Rate", { exact: true }).fill("320000");
-      await m.getByLabel("Start date").fill("2027-01-05");
+      await m.getByLabel("Start date").fill("2027-06-05");
       await m.getByLabel("Operator").selectOption("VENDOR");
       await m.getByLabel("Fuel").selectOption("US");
       await m.getByRole("combobox", { name: "GST" }).selectOption("GST18");

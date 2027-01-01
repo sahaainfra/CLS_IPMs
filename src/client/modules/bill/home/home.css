@@ -144,9 +144,7 @@
 .billMonths dt {
   min-width: 0;
 }
-.billFacts dd,
-.billCompare dd,
-.billMonths dd {
+.billHome :is(.billFacts, .billCompare, .billMonths) dd {
   margin-inline-start: auto;
 }
 .billFacts > div {
@@ -172,6 +170,7 @@
   white-space: nowrap;
 }
 .frame .content .billHome .billChips {
+  max-width: calc(100% - 14px);
   margin: 6px 7px 0;
   overflow-x: auto;
 }

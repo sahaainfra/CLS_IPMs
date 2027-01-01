@@ -337,7 +337,7 @@ test("a stage has one record, up to what is achieved", () => {
 
 test("the migration goes back and comes again", () => {
   inside(() => {
-    const sql = (way) => readFileSync(`migrations/20270102113300_bill_site_book.${way}.sql`, "utf8"),
+    const sql = (way) => readFileSync(`migrations/20270102213300_bill_site_book.${way}.sql`, "utf8"),
       n = () => one("SELECT count(*) n FROM bill_mb_entries").n,
       before = n();
     db.exec(sql("down"));

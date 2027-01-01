@@ -104,6 +104,8 @@ everySize(
     await root.locator(".billParts summary").click();
     await expect(root.locator(".billParts")).toContainText("Bridge works");
     await expect(root.locator(".billParts")).toContainText("₹62,40,000.00");
+    // On a phone the tile told its whole figure for a few seconds.
+    await expect(page.locator(".fullFigure")).toHaveCount(0);
     await review(page, w, "home-open");
     // The surveyor of NH-44 sees only that project.
     await projectSession(page, "mounika.s", () => code);
