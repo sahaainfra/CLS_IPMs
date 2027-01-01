@@ -20,7 +20,6 @@ import {
 import { fullDate } from "../../../shared/longDate";
 import { Overlay } from "../../platform/shell/ShellParts";
 import { useServerData } from "../../platform/shell/useNavigation";
-import { ApprovalProtocol } from "../../platform/workdesk/ApprovalProtocol";
 import { DeskSection } from "../../platform/workdesk/DeskParts";
 import { PageHeader } from "../../platform/workdesk/PageHeader";
 import { PhoneActionBar } from "../../platform/workdesk/PhoneActionBar";
@@ -28,6 +27,7 @@ import { usePhone } from "../../platform/workdesk/PageHeader";
 import { useSend } from "../proc/parts";
 import { ItemWait } from "./DeskItem";
 import { Facts, quantity, revisionName } from "./deskParts";
+import { SiteProtocol } from "./SiteProtocol";
 import { siteText } from "./words";
 const State = ({ row, t }) => (
   <span
@@ -391,14 +391,13 @@ function Sheet({ id, actor, back, go, hasPath, t }) {
                   )}
                 </DeskSection>
               </section>
-              {d.sent_at && (
-                <ApprovalProtocol
-                  docType={quantityType}
-                  docId={d.id}
-                  language={actor.language}
-                  onChange={refresh}
-                />
-              )}
+              <SiteProtocol
+                {...{ actor }}
+                docType={quantityType}
+                docId={d.id}
+                projectId={d.project_id}
+                onChange={refresh}
+              />
             </div>
           </div>
           {phone && <PhoneActionBar t={t}>{actions}</PhoneActionBar>}

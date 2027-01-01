@@ -21,7 +21,6 @@ import {
 import { paperFile, saveBlob } from "../../platform/print/paperFiles";
 import { Overlay } from "../../platform/shell/ShellParts";
 import { useServerData } from "../../platform/shell/useNavigation";
-import { ApprovalProtocol } from "../../platform/workdesk/ApprovalProtocol";
 import { DeskSection } from "../../platform/workdesk/DeskParts";
 import { DrawingRefChips } from "../../platform/workdesk/DrawingRefPicker";
 import { usePhone } from "../../platform/workdesk/PageHeader";
@@ -30,6 +29,7 @@ import { ItemWait } from "./DeskItem";
 import { daysWord, HindranceState, stateWord, toldOf } from "./hindranceParts";
 import { IdleFields, idleBody, indiaTime, localTime } from "./HindranceForm";
 import { Photos } from "./measureParts";
+import { SiteProtocol } from "./SiteProtocol";
 import {
   clock,
   Facts,
@@ -188,14 +188,13 @@ export function HindranceDetail({ actor, d, t, go, hasPath, refresh, edit }) {
           </DeskSection>
         </section>
         <Links {...{ d, t, go, hasPath, busy }} make={() => post("delay", "Draft delay")} show={show} />
-        {d.inApproval && (
-          <ApprovalProtocol
-            docType={d.docType}
-            docId={d.id}
-            language={actor.language}
-            onChange={refresh}
-          />
-        )}
+        <SiteProtocol
+          {...{ actor }}
+          docType={d.docType}
+          docId={d.id}
+          projectId={d.projectId}
+          onChange={refresh}
+        />
         <section className="siteCard">
           <DeskSection title={t("History")} icon={History} initial={false}>
             <Steps d={d} t={t} />

@@ -705,7 +705,7 @@ test("what a person owes today, and the menu and My work before and after the pa
   assert.deepEqual(day.sections.filter((x) => x.code === "site").flatMap((x) => x.rows.map((r) => r.link)), []);
   const nav = await (await as("mahesh.r"))("ui/navigation"),
     group = nav.groups.find((g) => g.title === "Site work");
-  assert.deepEqual(group.pages.map((p) => p.path), ["/site/desk", "/site/planning", "/site/requisitions", "/site/labour", "/site/measure", "/site/hindrances", "/site/dprs", "/site/settings", "/site/quantities"]);
+  assert.deepEqual(group.pages.map((p) => p.path), ["/site/desk", "/site/planning", "/site/requisitions", "/site/labour", "/site/measure", "/site/hindrances", "/site/dprs", "/site/approvals", "/site/settings", "/site/quantities"]);
   assert.deepEqual(["/site/settings", "/site/desk", "/site/labour", "/site/measure", "/site/requisitions", "/site/hindrances", "/work"].map(sitePageBuilt), [true, true, true, true, true, true, true]);
   assert.deepEqual(
     all("SELECT label FROM ui_navigation_entries WHERE group_name='Site work' ORDER BY position").flat(),

@@ -26,7 +26,7 @@ import { check } from "../eng/validators.js";
 import { registerCommentRecord } from "../ui/comments.js";
 import { instant, store } from "../updates/store.js";
 import { run, visibleItems } from "./desk.js";
-import { carried, saidOf } from "./protocol.js";
+import { carried, factOf, saidOf } from "./protocol.js";
 import { siteProjects, siteScope } from "./service.js";
 import { seesItem } from "./workItems.js";
 const pageSize = 20,
@@ -86,58 +86,7 @@ const states = {
     open: "coalesce(t.due_by,'9'),w.doc_no",
     done: "w.updated_at DESC,w.doc_no",
   };
-// ---------- what a paper is about ----------
-const sum = (rows, key) => rows.reduce((n, r) => n + r[key], 0),
-  work = (rows) =>
-    rows.length
-      ? {
-          text: rows[0].name,
-          milli: rows[0].milli,
-          unit: rows[0].unit,
-          more: rows.length - 1,
-        }
-      : {},
-  facts = {
-    site_work_items: (s, row) => ({ text: row.title }),
-    site_daily_labour: (s, row) => ({
-      day: row.day,
-      people: sum(
-        s.all(
-          "SELECT headcount n FROM site_daily_labour_lines WHERE company_id=? AND labour_id=? AND deleted_at IS NULL",
-          s.c,
-          row.id,
-        ),
-        "n",
-      ),
-    }),
-    site_daily_measure_sheets: (s, row) => ({
-      day: row.day,
-      ...work(
-        s.all(
-          "SELECT a.title name,r.quantity_milli milli,r.unit FROM site_daily_measures r JOIN plan_activities a ON a.id=r.activity_id WHERE r.company_id=? AND r.sheet_id=? AND r.deleted_at IS NULL ORDER BY a.code,r.rowid",
-          s.c,
-          row.id,
-        ),
-      ),
-    }),
-    site_hindrances: (s, row) => ({ text: row.title, cause: row.cause }),
-    site_dprs: (s, row) => ({ day: row.day }),
-    site_quantity_sheets: (s, row) => ({
-      text: s.one(
-        "SELECT d.drawing_no||' Rev '||r.revision name FROM engg_drawing_revisions r JOIN engg_drawings d ON d.id=r.drawing_id WHERE r.company_id=? AND r.id=?",
-        s.c,
-        row.revision_id,
-      )?.name,
-    }),
-    inv_requisitions: (s, row) =>
-      work(
-        s.all(
-          "SELECT i.name,l.quantity_milli milli,l.unit FROM inv_requisition_lines l JOIN mdm_items i ON i.id=l.item_id WHERE l.company_id=? AND l.requisition_id=? AND l.deleted_at IS NULL ORDER BY l.position",
-          s.c,
-          row.id,
-        ),
-      ),
-  };
+// ---------- one row ----------
 function rowOf(g, flow, id) {
   const { s, actor } = g,
     paper = s.find("wf_instances", id),
@@ -154,7 +103,7 @@ function rowOf(g, flow, id) {
     title,
     reference: p.docNo,
     project: projectId,
-    fact: facts[entity](s, row),
+    fact: factOf(s, docType, row),
     by: p.generatedBy.name,
     madeAt: p.generatedBy.at,
     offline: !!row.entered_offline,

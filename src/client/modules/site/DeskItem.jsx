@@ -12,7 +12,7 @@ import {
   Ruler,
   TriangleAlert,
 } from "lucide-react";
-import { evidenceKinds, itemPriorities } from "../../../shared/site";
+import { evidenceKinds, itemPriorities, itemType } from "../../../shared/site";
 import {
   actionWords,
   blockerKinds,
@@ -29,6 +29,7 @@ import { PhoneActionBar } from "../../platform/workdesk/PhoneActionBar";
 import { AskMaterial } from "./AskMaterial";
 import { AssignWork, DeskAction, plainAction } from "./DeskAction";
 import { ItemRequests, ReceiveMaterial } from "./RequestsTab";
+import { SiteProtocol } from "./SiteProtocol";
 import {
   clock,
   Facts,
@@ -350,8 +351,17 @@ export function DeskItem({ actor, d, phone, go, refresh, t }) {
           </DeskSection>
         </section>
         <ItemRequests
-          {...{ d, look, t }}
+          {...{ actor, d, look, t }}
           receive={(slip, r) => take({ slip, request: { ...r, item: d } })}
+        />
+        <SiteProtocol
+          key={d.version}
+          {...{ actor }}
+          docType={itemType}
+          docId={d.id}
+          projectId={d.projectId}
+          quiet
+          thread={<ItemThread {...{ d, look, t }} write={() => act("comment")} />}
         />
         <section className="siteCard">
           <DeskSection
@@ -450,6 +460,54 @@ export function DeskItem({ actor, d, phone, go, refresh, t }) {
         )
       )}
     </>
+  );
+}
+// The words on a work item stand in its own history, with their photos.
+function ItemThread({ d, look, write, t }) {
+  const said = d.history.filter((e) => e.action === "comment");
+  return (
+    <div className="recordThread">
+      {said.length ? (
+        <ol>
+          {said.map((e) => (
+            <li key={e.id}>
+              <b>{e.actor}</b>
+              <small>
+                {shortDay(e.madeAt ?? e.at)} {clock(e.madeAt ?? e.at)}
+                {e.offline && " · " + t("Without signal")}
+              </small>
+              <p>{e.note}</p>
+              {e.photoIds.some((id) => d.photos[id]?.small) && (
+                <div className="sitePhotos">
+                  {e.photoIds
+                    .filter((id) => d.photos[id]?.small)
+                    .map((id, i) => (
+                      <button
+                        key={id}
+                        type="button"
+                        aria-label={t("Photo") + " " + (i + 1)}
+                        onClick={() => look(d.photos[id])}
+                      >
+                        <img src={d.photos[id].small} alt="" />
+                      </button>
+                    ))}
+                </div>
+              )}
+            </li>
+          ))}
+        </ol>
+      ) : (
+        <p className="threadNote">{t("No comments yet")}</p>
+      )}
+      {d.actions.includes("comment") && (
+        <div className="siteButtons">
+          <button type="button" onClick={write}>
+            <MessageSquare size={15} aria-hidden="true" />
+            {t("Comment")}
+          </button>
+        </div>
+      )}
+    </div>
   );
 }
 export const ItemWait = ({ error, t }) =>

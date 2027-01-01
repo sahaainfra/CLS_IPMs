@@ -57,6 +57,7 @@ function filesOf(deps, actor, s, ids) {
           id: f.id,
           name: f.name,
           url: f.downloadUrl,
+          voice: f.mime === "audio/wav",
           picture: f.mime?.startsWith("image/") ? (f.previewUrl ?? f.downloadUrl) : null,
         };
       }),

@@ -108,7 +108,7 @@ export function ApprovalProtocol({
         {t("loading")}
       </div>
     );
-  const { generatedBy: maker, waitingWith: waiting } = p;
+  const { generatedBy: maker, waitingWith: waiting, leastRemark = 5 } = p;
   const say = approvalText(language),
     kinds = { CHECK: "Check", APPROVE: "Approve", FINANCE: "Finance" };
   const label = (s) =>
@@ -412,7 +412,15 @@ export function ApprovalProtocol({
                   <div>
                     <strong>{h.by}</strong> · {said(h.role)} · {t(actions[h.action])}
                   </div>
-                  <small>{date(h.at)}</small>
+                  <small>
+                    {[
+                      date(h.at),
+                      h.channel && word(language, h.channel === "PHONE" ? "on the phone" : "on the web"),
+                      h.offline && word(language, "Without signal"),
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  </small>
                   {h.remark && <blockquote>{h.remark}</blockquote>}
                 </div>
               ))}
@@ -424,7 +432,7 @@ export function ApprovalProtocol({
         <form
           onSubmit={(e) => {
             e.preventDefault();
-            if (comment.trim().length >= 5) act(reject ? "reject" : "return");
+            if (comment.trim().length >= leastRemark) act(reject ? "reject" : "return");
           }}
         >
           {(planning || budget) && !reject && (
@@ -454,13 +462,16 @@ export function ApprovalProtocol({
               value={comment}
               onChange={(e) => edit(e.target.value)}
             />
+            {leastRemark > 5 && (
+              <small>{word(language, "At least {n} characters", { n: leastRemark })}</small>
+            )}
           </label>
           <div className="heading">
             <button type="button" onClick={() => dialog.current.close()}>
               {t("cancel")}
             </button>
             <button
-              disabled={busy || comment.trim().length < 5}
+              disabled={busy || comment.trim().length < leastRemark}
               className="primary"
             >
               {reject ? said("Reject") : returnLabel || t("return")}

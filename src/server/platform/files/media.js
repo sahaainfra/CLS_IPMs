@@ -118,9 +118,10 @@ export async function prepare(buffer, mime, facts, scan) {
   if (scan)
     check((await scan(buffer, mime)) === true, 422, "File failed scanning");
   if(mime==="audio/wav"){
- check(["wf_instance","hr_cover"].includes(facts.entity_type)&&buffer.length>44&&buffer.toString("ascii",0,4)==="RIFF"&&buffer.toString("ascii",8,16)==="WAVEfmt "&&buffer.readUInt16LE(20)===1&&buffer.toString("ascii",36,40)==="data"&&buffer.readUInt32LE(40)===buffer.length-44,422,"Invalid voice note");
+ check((["wf_instance","hr_cover"].includes(facts.entity_type)||facts.purpose==="VOICE_NOTE")&&buffer.length>44&&buffer.toString("ascii",0,4)==="RIFF"&&buffer.toString("ascii",8,16)==="WAVEfmt "&&buffer.readUInt16LE(20)===1&&buffer.toString("ascii",36,40)==="data"&&buffer.readUInt32LE(40)===buffer.length-44,422,"Invalid voice note");
  return {facts:reconcile({...facts,stamped:0},null)};
  }
+  check(facts.purpose !== "VOICE_NOTE", 422, "Invalid voice note");
   // The short film of a safety induction, as every phone makes it. No other record
   // takes a film.
   if (mime === "video/mp4") {
