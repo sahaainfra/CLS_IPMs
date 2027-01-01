@@ -1,6 +1,5 @@
 import { readFileSync } from "node:fs";
 import { loadConfig } from "../../src/server/platform/config/index.js";
-import { workflow } from "../../src/server/platform/workflow/service.js";
 import { files } from "../../src/server/modules/core/files/service.js";
 import {
   createVoucher,
@@ -9,6 +8,7 @@ import {
 import { withFinance } from "../../src/server/modules/fin/index.js";
 import { atomic, store } from "../../src/server/modules/updates/store.js";
 import { voucherEntity, voucherType } from "../../src/shared/finBooks.js";
+import { approveInDemo } from "./approve.js";
 // The manual voucher of the demo: Ramya K enters the electricity bill of the
 // Lakeview site office for November with the photo of the bill, Lakshmi V and
 // Suresh B approve it. It runs once, through the services.
@@ -76,16 +76,11 @@ export function seedBooks(db, config = loadConfig(process.env)) {
       ["suresh.b", "2026-12-18T06:20:00Z"],
     ]) {
       at = time;
-      const f = workflow(deps),
-        { taskId } = f.protocol(person(who), {
-          docType: voucherType,
-          docId: v.id,
-        });
-      f.transition(
+      approveInDemo(
+        deps,
         person(who),
-        taskId,
-        "act",
-        { action: "approve", comment: "Checked with the bill" },
+        { docType: voucherType, docId: v.id },
+        "Checked with the bill",
         "demo-voucher-" + who,
       );
     }

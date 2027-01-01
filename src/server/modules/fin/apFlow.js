@@ -7,6 +7,7 @@ import {
   billType,
   directType,
   expenseEvent,
+  limitOptionKey,
   matchedEvent,
   matchWords,
   noteEvent,
@@ -46,6 +47,7 @@ import {
   typeOf,
 } from "./ap.js";
 import { lineTax, countTds } from "./apTax.js";
+import { cfoDecides } from "./protocolLimits.js";
 // The approval of a supplier bill and what it does: the quantity on the order,
 // the cost of a hire, a service or an expense in the budget, the TDS of the
 // year and one entry in the books. Nothing passes while the bill is held.
@@ -284,8 +286,20 @@ function spend(g, b, l, m, amountPaise) {
       });
   }
 }
+// Who decides a bill. A direct expense bill follows the dated limit of the
+// approval protocol, a bill on an order the option of the Accounts settings.
+const bandOf = (s, b) => ({
+  cfo:
+    typeOf(b) === directType
+      ? cfoDecides(s, directType, b.total_paise, limitOptionKey, b.project_id)
+      : b.total_paise >= limitOf(s, b.project_id),
+  place: b.place,
+});
 const resolver = (deps, type) => ({
   chain: type,
+  // A direct expense bill has no order behind it: every step asks for the code
+  // of the person's own authenticator.
+  stepUp: type === directType,
   canView: (a, id, projectId) => {
     const b = store(deps, a).find(table, id);
     return (
@@ -295,16 +309,15 @@ const resolver = (deps, type) => ({
       (can(a, apView, { projectId }) || can(a, apAnswer, { projectId }))
     );
   },
-  submitContext(a, projectId, id) {
+  submitContext(a, _projectId, id) {
     const s = store(deps, a),
-      b = s.find(table, id),
-      limit = limitOf(s, projectId);
-    return { cfo: b.total_paise >= limit, place: b.place };
+      b = s.find(table, id);
+    return bandOf(s, b);
   },
   resubmitContext(a, d) {
     const s = store(deps, a),
       b = s.find(table, d.doc_id);
-    return { cfo: b.total_paise >= limitOf(s, b.project_id), place: b.place };
+    return bandOf(s, b);
   },
   resubmitAmount(a, d) {
     const s = store(deps, a),

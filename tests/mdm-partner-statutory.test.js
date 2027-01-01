@@ -13,6 +13,7 @@ import {
   checkChange,
   createChange,
 } from "../src/server/modules/mdm/partnerChanges.js";
+import { codeOnline } from "./helpers/code.js";
 import { readStatutory } from "../src/server/modules/mdm/partnerPages.js";
 import { onHold } from "../src/server/modules/proc/vendors.js";
 import { writePage } from "../src/server/modules/mdm/pages.js";
@@ -46,6 +47,7 @@ const bank = (more = {}) => ({
 async function act(id, who, action = "approve", status = 200) {
   const api = await as(who),
     { protocol } = await api(changes + id);
+  if (action === "approve") codeOnline(deps, actor(who), protocol);
   return api(
     "workflow/tasks/" + protocol.taskId + "/act",
     "POST",

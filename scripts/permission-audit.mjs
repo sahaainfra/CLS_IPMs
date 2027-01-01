@@ -122,6 +122,7 @@ import {visitRoutes} from "../src/server/modules/plant/visitRoutes.js";
 import {billRoutes} from "../src/server/modules/plant/billRoutes.js";
 import { payableRoutes } from "../src/server/modules/fin/apRoutes.js";
 import { bookRoutes } from "../src/server/modules/fin/books/routes.js";
+import { protocolRoutes } from "../src/server/modules/fin/protocolRoutes.js";
 import { paymentFiles, paymentRoutes } from "../src/server/modules/fin/paymentRoutes.js";
 import {procRoutes} from "../src/server/modules/proc/routes.js";
 import {vendorRoutes} from "../src/server/modules/proc/index.js";
@@ -148,6 +149,7 @@ const moduleRoutes=[
   bookRoutes,
   paymentRoutes,
   paymentFiles,
+  protocolRoutes,
   procRoutes,
   invRoutes,
   ctrRoutes,

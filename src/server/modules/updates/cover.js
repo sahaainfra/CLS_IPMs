@@ -10,6 +10,9 @@ export function registerCoverSource(code, fn) {
   sources.set(code, fn);
   return () => sources.delete(code);
 }
+// A module that lets a stand-in take the papers that come during the leave too.
+const starters = [];
+export const registerCoverStart = (fn) => starters.push(fn);
 export function staffLink(deps, a, project, code) {
   const { one, c } = store(deps, a);
   return (
@@ -241,6 +244,11 @@ export function activate(deps, a, row) {
       if (t.source) sources.get(t.source).transfer?.(deps, a, row, t);
     }
   }
+  for (const fn of starters)
+    fn(deps, a, row, {
+      startsAt: new Date(from).toISOString(),
+      endsAt: new Date(until).toISOString(),
+    });
   save("hr_covers", { state: "Approved" }, row);
 }
 export function leaveDecision(deps, a, d) {
@@ -284,22 +292,30 @@ export function returnCovers(deps, a) {
         if (i.keep && !w.completed_at && w.user_id === row.person)
           save("ui_work_items", { user_id: row.substitute }, w);
       }
+      const decided = new Map();
       for (const d of all(
         "SELECT * FROM wf_delegations WHERE company_id=? AND cover_id=?",
         c,
         row.id,
       )) {
-        summary.decisions.push(
-          ...all(
-            "SELECT action,created_at FROM wf_history WHERE instance_id=? AND created_by=? AND created_at>=? AND created_at<?",
-            d.instance_id,
-            d.delegate_id,
-            d.starts_at,
-            d.ends_at,
-          ),
-        );
+        // A paper that was open already may stand in two of these rows.
+        for (const { id, ...said } of all(
+          `SELECT h.id,h.action,h.created_at FROM wf_history h JOIN wf_instances w ON w.id=h.instance_id
+           WHERE h.company_id=? AND (h.instance_id=? OR (? IS NULL AND w.doc_type=? AND w.project_id=? AND h.role=?)) AND h.created_by=? AND h.created_at>=? AND h.created_at<?`,
+          c,
+          d.instance_id,
+          d.instance_id,
+          d.doc_type,
+          d.place,
+          d.role,
+          d.delegate_id,
+          d.starts_at,
+          d.ends_at,
+        ))
+          decided.set(id, said);
         save("wf_delegations", { deleted_at: instant(deps) }, d);
       }
+      summary.decisions.push(...decided.values());
       for (const fn of sources.values()) fn.restore?.(deps, a, row);
       save(
         "hr_covers",

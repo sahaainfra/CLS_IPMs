@@ -23,6 +23,7 @@ import { atomic, instant, store, today } from "../../updates/store.js";
 import { costCodes } from "../directBills.js";
 import { closedPeriod, reverseJournal, writeJournal } from "../journals.js";
 import { optionValue } from "../options.js";
+import { cfoDecides } from "../protocolLimits.js";
 import { valuesOn } from "../revisions.js";
 import { salaryFree } from "../salary.js";
 import { bookScope, seen } from "./access.js";
@@ -587,14 +588,13 @@ const link = (v) =>
   "?" +
   new URLSearchParams({ project: v.project_id ?? "all", id: v.id });
 const context = (s, v) => ({
-  cfo:
-    v.total_paise >=
-    optionValue(s, cfoOption, { projectId: v.project_id ?? undefined })
-      .fromPaise,
+  cfo: cfoDecides(s, voucherType, v.total_paise, cfoOption, v.project_id),
 });
 export const voucherResolvers = (deps) => ({
   [voucherType]: {
     chain: voucherType,
+    // Every step asks for the code of the person's own authenticator.
+    stepUp: true,
     canView(a, id) {
       const v = store(deps, a).find(table, id);
       return !!v && enabled(deps, a) && can(a, vouchersView, placeOf(v));

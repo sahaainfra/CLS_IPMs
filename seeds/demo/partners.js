@@ -9,9 +9,9 @@ import {
   partnerRows,
   statutoryOf,
 } from "../../src/server/modules/mdm/partnerMaster.js";
-import { workflow } from "../../src/server/platform/workflow/service.js";
 import { store } from "../../src/server/modules/updates/store.js";
 import { partnerChange, partnerPapers } from "../../src/shared/partners.js";
+import { approveInDemo } from "./approve.js";
 import { certificate } from "./plant.js";
 // Tax details and bank accounts of the demo partners, each through its
 // approval. Every number is made up: no PAN, GSTIN, IFSC or account like these
@@ -67,7 +67,6 @@ export function seedPartners(db, config) {
       withMdm({ db, config, clock: () => Date.parse("2026-12-" + at + "Z") }),
     ),
     s = store(deps, { companyId: "CLS" }),
-    flow = workflow(deps),
     person = (login) => s.person("CLS:" + login),
     lakshmi = person("lakshmi.v"),
     suresh = person("suresh.b"),
@@ -116,11 +115,11 @@ export function seedPartners(db, config) {
   }
   function decide(day, who, change) {
     at = day;
-    flow.transition(
+    approveInDemo(
+      deps,
       who,
-      flow.protocol(who, { docType: partnerChange, docId: change.id }).taskId,
-      "act",
-      { action: "approve", comment: "Checked with the papers" },
+      { docType: partnerChange, docId: change.id },
+      "Checked with the papers",
       "demo-pcr-" + change.reference + "-" + who.userId,
     );
   }

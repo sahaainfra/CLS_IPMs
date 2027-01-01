@@ -12,6 +12,7 @@ import { seedPayables } from "../seeds/demo/payables.js";
 import { seedParties } from "../seeds/demo/parties.js";
 import { seedBooks } from "../seeds/demo/books.js";
 import { seedPayments } from "../seeds/demo/payments.js";
+import { seedProtocol } from "../seeds/demo/protocol.js";
 const config = loadConfig();
 if (!config.demo)
   throw Error(
@@ -34,7 +35,9 @@ try {
       // The centres read the books, so they come after them.
       seedCentres(db, config) +
       // The books come last of all.
-      seedBooks(db, config),
+      seedBooks(db, config) +
+      // The limits of the approval protocol, after the papers of every step.
+      seedProtocol(db, config),
   );
   if (process.argv.includes("--subcontractor-dashboard"))
     console.log(
