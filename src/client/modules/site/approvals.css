@@ -49,6 +49,21 @@
   gap: 2px;
   text-align: end;
 }
+.apprTable {
+  table-layout: fixed;
+}
+.apprTable thead th:nth-child(1) {
+  width: 17%;
+}
+.apprTable thead th:nth-child(3) {
+  width: 19%;
+}
+.apprTable thead th:nth-child(4) {
+  width: 18%;
+}
+.apprTable thead th:nth-child(5) {
+  width: 17%;
+}
 .apprTable :is(td, th) {
   vertical-align: top;
 }

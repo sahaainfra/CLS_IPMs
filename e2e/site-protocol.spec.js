@@ -39,6 +39,14 @@ async function review(page, w, name, full = true) {
     await page
       .locator(".frame")
       .evaluate((e, b) => e.classList.toggle("comfortable", b), large);
+    // Names what is too wide, where something is.
+    expect(
+      await page.evaluate(() =>
+        [...document.querySelectorAll(".content *")]
+          .filter((e) => e.getBoundingClientRect().right > innerWidth + 0.5 && !e.closest(".deskTabs, [hidden]"))
+          .map((e) => e.tagName + "." + e.getAttribute("class") + " " + e.textContent.slice(0, 30)),
+      ),
+    ).toEqual([]);
     await noOverflow(page);
     await bigEnough(page);
     await noCutText(page);
