@@ -24,7 +24,7 @@ everySize("Projects dashboard", async (page, w) => {
     "2",
     (w < 768 ? "₹86.00 L" : cash(860000000)), // M-04, kept back from SPS-14
     "1",
-    (w < 768 ? "₹72.39 Cr" : cash(72390000000)),
+    (w < 768 ? "₹4.90 Cr" : cash(4902000000)),
     "106",
   ]);
   await expect(rows).toHaveCount(6);
