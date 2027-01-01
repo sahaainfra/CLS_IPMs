@@ -38,7 +38,7 @@ export const issuedNumbers = sum([
     "fifteen numbers of client billing, twelve site work items and three hindrances, seventeen transmittal, two technical query and eight design submittal numbers, two work packages, three subcontractors and their work orders placed before the ERP, a material reconciliation, a stock count and its adjustment, a site transfer, a gate pass, sixty-six issue slips, five site requisitions, three goods receipts, three purchase orders, a hire and a service order, two orders and two stocks from before the ERP, both project delays, budgets and changes, five service visits, three service bills and six finance changes",
   ],
   [152, "ERP-356: the papers of tenders and the numbers between them"],
-  [11, "ERP-159: eleven shuttering papers"],
+  [11, "ERP-389: eleven shuttering papers"],
   [21, "the sample BOQ part of the BIM model"],
   [
     36,
@@ -52,5 +52,8 @@ export const issuedNumbers = sum([
     "ERP-115: the welding item, permits, observations, incidents, plans, HIRA, JSA, talks, inspections and the client's penalty",
   ],
   [6, "ERP-110: 6 for the changes of check lines (ERP-110)"],
-  [7, "ERP-133: the entries of the client's measurement book"],
+  [
+    7,
+    "ERP-133: the entries of the client's measurement book: two conduits and wires of RA-18, three stages of SPS-15 and two of December",
+  ],
 ]);

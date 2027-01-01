@@ -385,11 +385,10 @@ Check `can(actor, key, { projectId })` in `src/server/platform/authz/index.js`. 
 | qa.template.edit | QCE, QCMGR, SE, PM | Current |
 | qa.template.approve | QCMGR | Current |
 | qa.inspection.create | QCE, PM (the PM only at a step where the ITP says so) | Current |
-| qa.inspection.create | QCE, PM (the PM only at a step where the ITP says so) | Current |
 | qa.hold_point.decide | QCMGR | Current |
-| qa.template.view | QCE, QCMGR, LABTECH, SE, CM, PM, PD | Current |
 | qa.template.edit | QCE, QCMGR, SE, PM | Current |
 | qa.template.approve | QCMGR | Current |
+| qa.hold_point.decide | QCMGR | Current |
 | ui.agentic.configure | DIR | Current |
 | ui.agentic.project | PM, PD, DIR | Current |
 | ui.agentic.team | PM, PD, DIR, HRMGR | Current |
@@ -510,10 +509,8 @@ Add each dashboard at `/<module>/home`. Migrate its existing row in `ui_navigati
 | /qa/test-tracker (the prompt: /qa/tests, /qa/lots/:id) | qa | ERP-108 | qa.test.view | ff.qa.p2008 |
 | /qa/checklists | qa | ERP-110 | qa.template.view | ff.qa.p2010 |
 | /qa/inspection-requests/inspect (the prompt: /qa/inspection-requests/:id/inspect), the request with `id` | qa | ERP-104 | qa.inspection.create | ff.qa.p2004 |
-| /qa/inspection-requests/inspect (the prompt: /qa/inspection-requests/:id/inspect), the request with `id` | qa | ERP-104 | qa.inspection.create | ff.qa.p2004 |
 | /qa/pour-cards, one card with `id` (the prompt: /qa/pour-cards/:id) | qa | ERP-105 | qa.pour_card.view | ff.qa.p2005 |
 | /qa/hold-points | qa | ERP-105 | qa.pour_card.view | ff.qa.p2005 |
-| /qa/checklists | qa | ERP-110 | qa.template.view | ff.qa.p2010 |
 | /hse/settings | hse | ERP-115 | hse.settings.edit | ff.hse.p2101 |
 | /hse/workers | hse | ERP-119 | hse.worker.view | ff.hse.p2105 |
 | /hse/gate | hse | ERP-119 | hse.worker.view | ff.hse.p2105 |
@@ -972,3 +969,9 @@ The prompts say `subledger-balances.js`. Here: `src/server/modules/fin/parties/`
 | /finance/cost-centres, /finance/profit-centres, /finance/overheads | ff.fin.p2322 | fin.centre.view; to move a cost fin.centre.create; the head office fin.pl.view_overheads |
 
 Centres are not a table. `centreBook(s)` in `fin/centres/places.js` gives each line of cost or income its centre when `writeJournal` writes it: the code of the project, `EQ.<machine>`, `RMC.<project>`, `HO` and `HO.<department>`. FR-04 of part 23.10 is the event `bud.overhead.allocated` here, sent by the run of the budget (`POST /bud/alloc/runs`, now with its month). `chargeMachines` in `fin/centres/machines.js` sends `plant.internal_hire.month`. The close of a month asks `clearing(s, day)` in `fin/centres/transfers.js`.
+
+| Page | Gate | Permission |
+| --- | --- | --- |
+| /finance/payables | ff.fin.p2323 | fin.ap.view; to enter fin.ap.create, to hold and ask fin.ap.hold, to answer fin.ap.answer |
+
+The prompts say vendor invoices of 22.06 and `ap.js` of part 23.03. Here: `fin/ap.js` keeps the bill (`createBill`, `stand`, `assertPayable` before any payment), `apMatch.js` matches it (`hireEvidence(basis)`, `registerHireSource`), `apTax.js` reads the dated masters (`tdsOf`, `advanceTds`, `registerGstStatement` for GSTR-2B), `apFlow.js` approves and posts (`ap.invoice.matched`, `ap.expense.approved`, `ap.debit_note.approved`). `PO-0412` and `GRN-0003` of the prompt are not in the demo; `PO-0398` and `GRN-0002` stand for them.

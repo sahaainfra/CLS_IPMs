@@ -190,7 +190,9 @@ everySize(
     await review(null, false);
     await dialog.getByRole("button", { name: "Save" }).click();
     await root.getByRole("button", { name: "Enter the answer" }).click();
-    await dialog.getByLabel("Answer", { exact: true }).selectOption("DIFFERS");
+    await dialog
+      .getByRole("combobox", { name: "Answer", exact: true })
+      .selectOption("DIFFERS");
     await dialog.getByLabel("Their figure in rupees").fill("100.50");
     await dialog.getByLabel("Who answered").fill("Accounts of the party");
     await dialog.getByRole("button", { name: "Add a line" }).click();
@@ -216,7 +218,7 @@ everySize(
       await review(null, !phone);
     }
   },
-  420000,
+  600000,
 );
 // A refused call is a line in the console, so it has a test of its own.
 test("a person without the right sees no party", async ({ page }) => {

@@ -88,7 +88,7 @@ const refsOf = (row, inspection) =>
   JSON.parse((inspection ?? row).drawing_refs_json);
 const oldRefs = (g, refs) =>
   refs.length
-    ? [...refStates(g.s, g.projectId, refs).values()].filter((r) => r.supersededAt)
+    ? [...refStates(g.s, g.projectId, refs).values()].filter((r) => r.supersededAt || r.withdrawnAt)
     : [];
 // A new revision came after the request was sent. The inspector looks at it, and
 // answers every line again: "as per drawing" was said about the old one.
@@ -197,6 +197,11 @@ export function decide(deps, { actor, params, body: b }, key) {
   );
   // Work by an old drawing can still be rejected.
   const [old] = rejected ? [] : oldRefs(g, refs);
+  check(
+    !old?.withdrawnAt,
+    409,
+    "This drawing was withdrawn. Ask the Document Controller which one to use: " + old?.drawingNo,
+  );
   check(
     !old,
     409,

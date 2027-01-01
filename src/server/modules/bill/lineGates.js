@@ -41,12 +41,15 @@ export function drawingOf(g, line) {
     ];
   if (!refs.length) return { word: "NOT_CHECKED", reason: "No drawing is named" };
   const states = [...refStates(g.s, g.projectId, refs).values()],
-    old = states.find((r) => r.supersededAt);
+    gone = states.find((r) => r.withdrawnAt),
+    old = gone ?? states.find((r) => r.supersededAt);
   return old
     ? {
         id: old.drawingId,
         no: old.drawingNo + " Rev " + old.revision,
-        reason: "Superseded by Rev " + (old.inForce ?? old.supersededBy ?? "?"),
+        reason: gone
+          ? "Withdrawn"
+          : "Superseded by Rev " + (old.inForce ?? old.supersededBy ?? "?"),
       }
     : {
         word: "ELIGIBLE",

@@ -351,6 +351,11 @@ test("a revision that came meanwhile sends the inspector back to look", () => {
     fill("sunitha.k", start("sunitha.k", a.id));
     judge("sunitha.k", a.id, { elements: ["C1"] });
     fill("sunitha.k", page(a.id).look.form);
+    // A drawing that was taken back is no ground for an approval.
+    db.exec("SAVEPOINT taken_back");
+    db.prepare("UPDATE engg_drawing_revisions SET state='WITHDRAWN',withdrawn_at=?,withdrawn_reason='Wrong bars' WHERE id=?").run(new Date(clock()).toISOString(), old.id);
+    fails(() => judge("sunitha.k", a.id), 409, "This drawing was withdrawn. Ask the Document Controller which one to use: " + ref.drawingNo);
+    db.exec("ROLLBACK TO taken_back; RELEASE taken_back");
     // The next revision of the drawing, as the register keeps it.
     const { id: _, revision, ...same } = old, next = key();
     db.prepare("UPDATE engg_drawing_revisions SET superseded_at=?,superseded_by_id=? WHERE id=?").run(new Date(clock()).toISOString(), null, old.id);

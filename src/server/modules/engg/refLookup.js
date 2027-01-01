@@ -165,6 +165,7 @@ export function refStates(s, projectId, refs) {
         supersededBy: r.next,
         inForce: r.superseded_at ? (r.current ?? r.next) : null,
         inForceId: r.superseded_at ? r.current_id : null,
+        withdrawnAt: r.withdrawn_at,
         fileUrl: r.file_id ? fileUrl(r.id) : null,
         row: r,
       },
@@ -186,6 +187,7 @@ export function shownRefs({ deps, actor, projectId, refs }) {
       supersededAt: x?.supersededAt ?? null,
       supersededBy: x?.supersededBy ?? null,
       inForce: x?.inForce ?? null,
+      withdrawnAt: x?.withdrawnAt ?? null,
       fileUrl: x && maySee(g, x.row) ? x.fileUrl : null,
     };
   });

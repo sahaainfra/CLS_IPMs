@@ -120,6 +120,8 @@ test("all implemented gates match environment policy and pilots stay off", (t) =
       {flag:"ff.engg.p1101"},{flag:"ff.engg.p1102"},{flag:"ff.engg.p1103"},{flag:"ff.engg.p1104"},{flag:"ff.engg.p1105"},{flag:"ff.engg.p1801"},{flag:"ff.engg.p1802"},{flag:"ff.engg.p1803"},{flag:"ff.engg.p1804"},{flag:"ff.engg.p1805"},{flag:"ff.engg.p1806"},{flag:"ff.engg.p1807"},{flag:"ff.engg.p1808"},{flag:"ff.engg.p1809"},
       {flag:"ff.site.p1901"},{flag:"ff.site.p1902"},{flag:"ff.site.p1903"},{flag:"ff.site.p1904"},{flag:"ff.site.p1905"},{flag:"ff.site.p1906"},{flag:"ff.site.p1907"},{flag:"ff.site.p1908"},{flag:"ff.site.p1909"},{flag:"ff.site.p1910"},{flag:"ff.site.p1911"},
       ...Array.from({ length: 26 }, (_, i) => ({ flag: "ff.bill.p" + (2210 + i) })),
+      // The QS dashboard of ERP-131.
+      { flag: "ff.bill.p2236" },
       ...Array.from({ length: 44 }, (_, i) => ({ flag: "ff.fin.p" + (2316 + i) })),
       {flag:"ff.bd.p0801"},{flag:"ff.bd.p0802"},{flag:"ff.bd.p0803"},{flag:"ff.bd.p0850"},
       {flag:"ff.mdm.p0650"},
@@ -251,8 +253,8 @@ test("seed refusal, audit and repeatability", (t) => {
     3 + // ERP-103: the Construction Manager is told of two urgent requests, and one of them is decided
     51 + // ERP-110: two locks, two added lines with their approvals and versions, two changes that wait, and their numbers
     23 + // ERP-104: the sixteen decisions of the inspection requests, one of them signed by the client, and two more photos of lines that were not OK
-    21 + // ERP-105: eighteen loads of pile cap P7 with their two photos, and the slump that was asked for
     72 + // ERP-133: five checks of the client with their sheets, seven entries of the measurement book, and the approvals of two stage records
+    19 + // ERP-105: eighteen loads of pile cap P7, and the slump that was asked for
     94 + // ERP-108: six cube sets with their results, checks and approvals, two sent to a laboratory, and three machines
     650 + // ERP-119: 141 more workers with their induction and medical check, 189 cards at the gate, two refused with their booking, the induction of two sites, a time, a topic, two refreshers and twelve labour papers with their steps
     771 + // ERP-115: people of Safety, permits with their steps, observations, incidents, findings, HIRA, JSA, talks and inspections, their approvals, news and numbers
@@ -334,6 +336,7 @@ test("seed refusal, audit and repeatability", (t) => {
       10 +
       6 + // workflow, demo versions, reasons, register and line snapshots
       19 + // ERP-160: the links between the papers of the demo: orders with receipts, measurements, client bills, certificates, receipts, hire bills
+      5 + // ERP-133 with ERP-160: five more entries of the measurement book in client bills, each with its link
       1 + // ERP-163: the CFO approves how the head office cost is shared
       66 + // ERP-159: every posted issue slip waits in the posting queue
       numberSeries.length +

@@ -24,11 +24,13 @@ export const cardOf = (g, requisitionId) =>
 // its own inspections, for the drawing in use: they are read again here.
 function elementStop(g, pour) {
   const rows = g.s.all(
-    `SELECT e.*,r.superseded_at FROM rmc_request_elements e JOIN engg_drawing_revisions r ON r.id=e.revision_id WHERE e.company_id=? AND e.pour_id=? AND e.deleted_at IS NULL ORDER BY e.position`,
+    `SELECT e.*,r.superseded_at,r.withdrawn_at FROM rmc_request_elements e JOIN engg_drawing_revisions r ON r.id=e.revision_id WHERE e.company_id=? AND e.pour_id=? AND e.deleted_at IS NULL ORDER BY e.position`,
     g.s.c,
     pour.id,
   );
   if (!rows.length) return null;
+  const gone = rows.find((e) => e.withdrawn_at);
+  if (gone) return `${gone.element_code}: its drawing was withdrawn`;
   const old = rows.find((e) => e.superseded_at);
   if (old) return `${old.element_code}: a newer revision of the drawing is in use`;
   const item = g.s.find("site_work_items", pour.source_work_item_id),

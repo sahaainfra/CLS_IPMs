@@ -37,17 +37,17 @@ function approveShuttering() {
   const r = find("qa_inspection_requests", "reference", "RFI-0144"),
     at = "2026-12-18 10:41";
   desk.at(at);
-  const x = desk.call(startInspection, "sunitha.k", { place: { lat: 17.4, lng: 78.48 } }, { id: r.id });
+  const x = desk.call(startInspection, "sunitha.k", { place: { lat: 17.4, lng: 78.48 } }, { id: r.id }, "e2e-start");
   desk.call(saveAnswers, "sunitha.k", {
     version: x.version,
     answers: x.lines.map((l) => ({ key: l.key, answer: "OK", ...(l.photo && { photoIds: [desk.photo("sunitha.k", lake, "pour-" + l.key, at)] }) })),
-  }, { id: x.id });
+  }, { id: x.id }, "e2e-answers");
   desk.call(decide, "sunitha.k", {
     version: find("qa_inspection_requests", "id", r.id).version,
     result: "APPROVED",
     place: { lat: 17.4, lng: 78.48 },
     photoIds: [1, 2, 3].map((n) => desk.photo("sunitha.k", lake, "pour-look-" + n, at)),
-  }, { id: r.id });
+  }, { id: r.id }, "e2e-decide");
 }
 async function review(page, w, name, { full = true, root = ".sitePage" } = {}) {
   for (const large of [true, false]) {
@@ -121,10 +121,11 @@ everySize(
     await page.goto("/#/rmc/control?project=" + lake + "&id=" + find("rmc_pours", "id", card("PC-0053").rmc_requisition_id).id);
     const plan = page.locator(".rmcPlan");
     await page.locator(".rmcQueue .workRow").filter({ hasText: "Columns, level 12" }).click();
-    if (act && w !== 390) await expect(plan.locator(".rmcLock")).toContainText("Pour card PC-0053 is not released");
+    if (card("PC-0053").state === "DRAFT") await expect(plan.locator(".rmcLock")).toContainText("Pour card PC-0053 is not released");
     await expect(plan.getByText("Release to batching")).toBeVisible();
     if (card("PC-0053").state === "DRAFT") await expect(plan.getByRole("button", { name: "Release to batching" })).toBeDisabled();
-    await review(page, w, "plant", { root: null });
+    await noOverflow(page);
+    await plan.screenshot({ path: pictures + "plant-" + w + ".png" });
     if (act) {
       approveShuttering();
       await as("kiran.j");

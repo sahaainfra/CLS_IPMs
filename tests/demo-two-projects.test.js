@@ -127,12 +127,12 @@ test("two-project fixture refuses unsafe environments and replays without writes
     ["plant_actions", 23],
     ["plant_documents", 12, 24], // The load test and the inspection of tower crane TC-2 (ERP-115)
     ["plant_profiles", 38, 49],
-    ["rmc_plants",2],["rmc_mix_designs", 4, 6],["rmc_rates",4],["rmc_pour_machines",22],["rmc_ticket_events",17],["rmc_pours", 10, 20],
+    ["rmc_plants",2],["rmc_mix_designs", 4, 6],["rmc_rates",4],["rmc_pour_machines",22],["rmc_ticket_events",17],["rmc_pours", 10, 21],
     ["rmc_silos", 10],
     ["rmc_scales", 10],
     ["inv_issues", 114, 214],
     ["rmc_batches", 60, 180],
-    ["rmc_tickets", 7, 14],
+    ["rmc_tickets", 25, 32], // 18 loads of pile cap P7 (ERP-105)
     ["core_number_issues", issuedNumbers],
     ["fin_accounts", 116],
     ["fin_cost_heads", 32],

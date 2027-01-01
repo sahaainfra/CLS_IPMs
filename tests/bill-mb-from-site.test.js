@@ -250,6 +250,11 @@ test("the drawing in force, and the quantity of the contract", () => {
     assert.equal(gate(entry(id), "LIMIT").word, "ELIGIBLE");
     s.save("proj_boq_lines", { quantity_milli: 5999 }, s.find("proj_boq_lines", boq.id));
     assert.deepEqual([gate(entry(id), "LIMIT").word, gate(entry(id), "LIMIT").reason], ["HELD", "7.500 of 5.999 MT in the contract"]);
+    // A revision that was taken back holds the line too.
+    db.exec("SAVEPOINT taken_back");
+    db.prepare("UPDATE engg_drawing_revisions SET state='WITHDRAWN',withdrawn_at=?,withdrawn_reason='Wrong bars' WHERE id=?").run(new Date(clock()).toISOString(), old.id);
+    assert.deepEqual([gate(entry(id), "DRAWING").word, gate(entry(id), "DRAWING").reason], ["HELD", "Withdrawn"]);
+    db.exec("ROLLBACK TO taken_back; RELEASE taken_back");
     // A new revision after the measurement: the line waits until somebody looked.
     const { id: _, revision, ...same } = old, next = key(),
       copy = { ...same, id: next, revision: "D", sequence: old.sequence + 1 };

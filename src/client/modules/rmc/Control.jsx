@@ -300,7 +300,7 @@ export default function Control({ ctx }) {
                   meta: r.meta,
                   date: r.projectId,
                   label: t(r.lock.stop ? "Locked" : r.state),
-                  status: r.state === "Approved" ? "Done" : "Progress",
+                  status: r.state === "Approved" && !r.lock.stop ? "Done" : "Progress",
                 }}
                 onClick={() => {
                   select(r.id);
