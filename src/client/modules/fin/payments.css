@@ -13,7 +13,7 @@
   max-width: none;
 }
 .payPage .prunFigures > div {
-  align-content: start;
+  justify-content: flex-start;
 }
 .prunKeep {
   white-space: nowrap;
