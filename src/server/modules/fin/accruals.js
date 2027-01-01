@@ -320,12 +320,7 @@ const narration = (s, row, projectId, month) =>
     .join(" · ");
 function bookLine(s, b, run, row) {
   const [, end] = monthEnds(run.month),
-    { lines, missing } = costEntry(b, end, JSON.parse(row.entry));
-  check(
-    !missing.length,
-    409,
-    "Give the work and the cost code of " + row.number,
-  );
+    { lines } = costEntry(b, end, JSON.parse(row.entry));
   const spread = row.kind === "SPREAD",
     credit = spread ? accrualAccounts.prepaid : accrualAccounts.due;
   return writeJournal(s, {
@@ -391,7 +386,19 @@ export function confirmAccruals(deps, a, b) {
       403,
       "Another person confirms the lines that you changed",
     );
-    const book = newBook(s);
+    const book = newBook(s),
+      end = monthEnds(month)[1],
+      open = lines.find(
+        (l) =>
+          l.posted === "RUN" &&
+          plainly(() => costEntry(book, end, JSON.parse(l.entry))).missing
+            .length,
+      );
+    check(
+      !open,
+      409,
+      "Give the work and the cost code of " + open?.number,
+    );
     for (const row of lines) {
       const journal =
         row.posted === "RUN"
