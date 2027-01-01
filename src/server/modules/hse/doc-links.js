@@ -26,7 +26,7 @@ defineDocument(clientPenaltyType, {
   label: "Safety penalty of the client",
   table: "hse_client_penalties",
   right: penaltyView,
-  page: "/hse/penalties",
+  page: "/hse/client-penalties",
   day: (r) => r.notice_on,
   done: ["ACCEPTED", "DEDUCTED"],
 });

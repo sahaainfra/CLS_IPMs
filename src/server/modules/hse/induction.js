@@ -180,7 +180,8 @@ const workerHere = (g, b) => {
         b.code.trim().toUpperCase(),
       ));
   check(w && w.project_id === g.projectId, 422, "This card is not known at this site");
-  check(w.state === "ACTIVE", 422, "This worker does not work here now");
+  // A worker on the removal list takes the induction again before coming back.
+  check(w.state !== "LEFT", 422, "This worker does not work here now");
   return w;
 };
 export function bookWorker(deps, r) {

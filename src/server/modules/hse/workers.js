@@ -30,6 +30,7 @@ import {
   partyOf,
   spanOf,
 } from "./service.js";
+import { liftRemoval } from "./warnings.js";
 export const workers = "hse_workers",
   certificates = "hse_worker_certs";
 const paperOf = {
@@ -145,6 +146,7 @@ export function setWorkerState(deps, r) {
   check(["ACTIVE", "REMOVED", "LEFT"].includes(b.state), 422, "Choose the state");
   check(row.state !== "REMOVED" || may(g, rulesEdit), 403, "Only the Safety Manager takes a worker off this list");
   return atomic(deps.db, () => {
+    if (b.state === "ACTIVE") liftRemoval(g, row);
     g.s.save(
       workers,
       {

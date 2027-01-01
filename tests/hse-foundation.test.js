@@ -6,7 +6,8 @@ import { join } from "node:path";
 import { actor, db, deps as base, login } from "./helpers/catchup.js";
 import { advance, clock } from "./helpers/auth.js";
 import { hseDesk, seedHseRows } from "../seeds/demo/hse.js";
-import { seedHseBudget, seedHsePenalties } from "../seeds/demo/hseMoney.js";
+import { seedHseBudget } from "../seeds/demo/hseMoney.js";
+import { seedHsePenaltyRows } from "../seeds/demo/hsePenalties.js";
 import { withEngg } from "../src/server/modules/engg/index.js";
 import { withSite } from "../src/server/modules/site/index.js";
 import { withCtr } from "../src/server/modules/ctr/index.js";
@@ -23,12 +24,13 @@ import { addAction, classify, decideClosure, finishAction, investigate, reportIn
 import { optionOf, putSettings } from "../src/server/modules/hse/options.js";
 import { gateLog, getGate } from "../src/server/modules/hse/permitGate.js";
 import { addGasTest, authorisePermit, checkPermit, closePermit, decideExtension, extendPermit, getPermit, handBack, issuePermit, listPermits, permitDraft, refusePermit, requestPermit, resumePermit, suspendPermit } from "../src/server/modules/hse/permits.js";
-import { saveRule } from "../src/server/modules/hse/permitTypes.js";
+import { decideRules, requestRules } from "../src/server/modules/hse/penaltyRules.js";
+import { listPenalties } from "../src/server/modules/hse/penaltyMonth.js";
 import { createHira, createJsa, decideHira, sendHira } from "../src/server/modules/hse/risk.js";
 import { hseRoutes } from "../src/server/modules/hse/routes.js";
 import { hseScope, nextNumber } from "../src/server/modules/hse/service.js";
 import { workRows } from "../src/server/modules/hse/today.js";
-import { actionDone, closeObservation, decidePenalty, getObservation, listPenalties, proposePenalty, raiseObservation } from "../src/server/modules/hse/violations.js";
+import { actionDone, closeObservation, decidePenalty, getObservation, proposePenalty, raiseObservation } from "../src/server/modules/hse/violations.js";
 import { addCertificate, addInduction, addMedical, getWorker, saveWorker, setWorkerState } from "../src/server/modules/hse/workers.js";
 import { myDay } from "../src/server/modules/ui/myDay.js";
 import { actOnItem } from "../src/server/modules/site/workItems.js";
@@ -460,7 +462,9 @@ test("an observation is acted on by one and closed by another, and never later t
 
 test("a penalty goes to the party through the approval steps and makes one debit note", () => {
   undone(() => {
-    const id = seen("OBS-0451").id,
+    // OBS-0451 has its penalty in the demo since ERP-122; this is the next one of its kind.
+    const seenAgain = { projectId: lake, kind: "UNSAFE_ACT", severity: "HIGH", finding: "Two workers, harness not anchored", location: "Tower B, slab 14", place: spot[lake], workOrderId: one("SELECT id FROM ctr_work_orders WHERE reference='WOP-0001'").id, ruleCode: "R-02", persons: 2 },
+      { id, reference } = call(raiseObservation, "anil.r", seenAgain),
       notes = () => all("SELECT reference,kind,state,amount_paise FROM ctr_debit_notes WHERE source_id=?", id);
     fails(() => call(proposePenalty, "ramesh.p", {}, { id }), 403);
     fails(() => call(proposePenalty, "anil.r", { amountPaise: 1100000 }, { id }), 422, "The penalty is not higher than the schedule gives");
@@ -473,7 +477,7 @@ test("a penalty goes to the party through the approval steps and makes one debit
     assert.deepEqual([x.penalty.proposedPaise, x.penalty.waitingWith], [900000, ["Naveen T"]]);
     fails(() => call(decidePenalty, "ramesh.p", { action: "approve" }, { id }), 403);
     call(decidePenalty, "naveen.t", { action: "return", comment: "Both were at the edge" }, { id });
-    assert.equal(seen("OBS-0451").penalty_state, "SENT_BACK");
+    assert.equal(seen(reference).penalty_state, "SENT_BACK");
     call(proposePenalty, "anil.r", { amountPaise: 1000000 }, { id });
     call(decidePenalty, "naveen.t", { action: "approve" }, { id });
     assert.deepEqual(notes(), []);
@@ -485,7 +489,9 @@ test("a penalty goes to the party through the approval steps and makes one debit
     assert.deepEqual(all("SELECT event_name,amount_paise FROM core_posting_queue WHERE doc_id=?", id), [["hse.post.penalty_recovery", 1000000]]);
     fails(() => call(proposePenalty, "anil.r", {}, { id }), 409, "This penalty is proposed already");
     // From one lakh the Project Director decides too, also after it was sent back.
-    call(saveRule, "naveen.t", { code: "R-08", words: "Work under a hanging load", unit: "WORKER", firstPaise: 5000000, secondPaise: 5000000, thirdPaise: 5000000 });
+    // A rule counts when the Project Director approved it (ERP-122).
+    const change = call(requestRules, "naveen.t", { projectId: lake, scope: "COMPANY", reason: "For this test", rules: [{ code: "R-08", words: "Work under a hanging load", unit: "WORKER", firstPaise: 5000000, secondPaise: 5000000, thirdPaise: 5000000 }] });
+    call(decideRules, "mahesh.r", { action: "approve" }, { id: change.id });
     const big = call(raiseObservation, "anil.r", { projectId: lake, kind: "UNSAFE_ACT", severity: "HIGH", finding: "Three men below the load", location: "Hoist", place: spot[lake], workOrderId: one("SELECT id FROM ctr_work_orders WHERE reference='WOP-0001'").id, ruleCode: "R-08", persons: 3 });
     call(proposePenalty, "anil.r", { amountPaise: 5000000, reason: "First time" }, { id: big.id });
     call(decidePenalty, "naveen.t", { action: "return", comment: "All three count" }, { id: big.id });
@@ -676,9 +682,9 @@ test("every list opens for the Safety Manager, and asks in words for what is mis
 test("the safety budget and the penalties of December, as in the story", () => {
   undone(() => {
     const config = { mode: "test", demo: true };
-    assert.equal(seedHsePenalties(db, config), 1);
-    assert.equal(seedHsePenalties(db, config), 0);
-    assert.deepEqual(all("SELECT reference,state,amount_paise FROM ctr_debit_notes WHERE source_type='SAFETY' ORDER BY 1"), [["SDN-0004", "DRAFT", 1000000], ["SDN-0005", "DRAFT", 200000]]);
+    // The two penalties stand in the standard demo since ERP-122.
+    assert.equal(seedHsePenaltyRows(db, config), 0);
+    assert.deepEqual(all("SELECT reference,state,amount_paise FROM ctr_debit_notes WHERE source_type='SAFETY' ORDER BY 1"), [["SDN-0004", "DRAFT", 1000000], ["SDN-0005", "SUBMITTED", 200000]]);
     assert.deepEqual([lake, bridge].map((p) => call(listPenalties, "mahesh.r", { projectId: p }).approvedPaise), [1000000, 200000]);
     seedHseBudget(db, config);
     assert.equal(seedHseBudget(db, config), 0);
@@ -697,7 +703,7 @@ test("the sign-off chain, the menu and the migration", () => {
   assert.deepEqual(all("SELECT generated_by_role,approved_by_role,authorised_by_role FROM core_signoff_chains WHERE report_key='safety'"), [["HSEE", "HSEMGR", "PM"]]);
   assert.deepEqual(
     all("SELECT label FROM ui_navigation_entries WHERE group_name='Safety' ORDER BY position").flat(),
-    ["Safety dashboard", "Safety portal", "Permits to work", "Workers and training", "Worker gate", "Safety induction", "Toolbox talks", "Labour documents", "Issue PPE", "PPE register", "Safety inspections", "Safety observations", "Scaffolds", "Safety equipment", "Safety checklists", "Violations and penalties", "Incidents", "Contract and client inspections", "Welfare and drills", "Safety rounds and display", "Subcontractor safety score", "Safety approvals", "Safety reports", "Safety options"],
+    ["Safety dashboard", "Safety portal", "Permits to work", "Workers and training", "Worker gate", "Safety induction", "Toolbox talks", "Labour documents", "Issue PPE", "PPE register", "Safety inspections", "Safety observations", "Scaffolds", "Safety equipment", "Safety checklists", "Violations and penalties", "Penalty schedule", "Client penalties", "Incidents", "Contract and client inspections", "Welfare and drills", "Safety rounds and display", "Subcontractor safety score", "Safety approvals", "Safety reports", "Safety options"],
   );
   const folder = mkdtempSync(join(tmpdir(), "hse-"));
   try {

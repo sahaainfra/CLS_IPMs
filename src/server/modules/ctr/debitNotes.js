@@ -152,6 +152,17 @@ export function listNotes(d, r) {
     })),
   };
 }
+/** The live notes of safety records by the id of the record, with the word of the note. */
+export const notesOf = (s, ids, now) =>
+  new Map(
+    s
+      .all(
+        `WITH held AS (${billOf}) SELECT n.source_id,n.id,n.reference,n.amount_paise amount,${statusSql} status,b.reference bill FROM ctr_debit_notes n LEFT JOIN held b ON b.source_id=n.id
+         WHERE n.company_id=$company AND n.source_type='SAFETY' AND n.source_id IN (SELECT value FROM json_each($ids)) AND n.state<>'CANCELLED' AND n.deleted_at IS NULL`,
+        { company: s.c, ids: JSON.stringify(ids), now },
+      )
+      .map((n) => [n.source_id, n]),
+  );
 const amountOf = (paise) =>
   "₹" +
   (paise / 100).toLocaleString("en-IN", {
@@ -326,7 +337,11 @@ export function machineLog(d, r) {
 }
 function photosOf(g) {
   const { s, note } = g,
-    ids = [note.id, note.source_id].filter(Boolean);
+    // The papers of the record that a recovery of Safety comes from are its proof too.
+    origin =
+      note.source_type === "SAFETY" &&
+      s.one("SELECT origin_id FROM hse_observations WHERE company_id=? AND id=?", s.c, note.source_id)?.origin_id,
+    ids = [note.id, note.source_id, origin].filter(Boolean);
   const rows = s.all(
     `SELECT DISTINCT f.id,f.name,f.mime,x.taken_at,x.lat,x.lng,r.entity_id,r.created_at FROM core_record_files r JOIN core_files f ON f.id=r.file_id JOIN core_file_meta x ON x.file_id=f.id
      WHERE r.entity_id IN (SELECT value FROM json_each(?)) AND f.company_id=? AND f.project_id=? AND f.deleted_at IS NULL AND r.deleted_at IS NULL ORDER BY r.created_at,f.id`,

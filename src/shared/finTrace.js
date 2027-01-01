@@ -86,7 +86,7 @@ export const paperPages = {
   "/shut/moves": "SHUT_MOVE",
   "/qa/ncrs": "QA_NCR",
   "/hse/observations": "HSE_OBSERVATION",
-  "/hse/penalties": "HSE_CLIENT_PENALTY",
+  "/hse/client-penalties": "HSE_CLIENT_PENALTY",
   "/hse/incidents": "HSE_INCIDENT",
   "/site/labour": "SITE_DAILY_LABOUR",
   "/site/measure": "SITE_DAILY_MEASURES",

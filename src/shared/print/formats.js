@@ -13,6 +13,7 @@ export const modules = {
   ACC: { label: "Accounts", manager: "ACCMGR" },
   ADM: { label: "Administration", manager: "HRMGR" },
   SIT: { label: "Site work", manager: "COMMGR" },
+  HSE: { label: "Safety", manager: "COMMGR" },
 };
 // Every choice with its words. The first word of a list is the default.
 export const choices = {

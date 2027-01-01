@@ -98,9 +98,11 @@ on("qa.ncr.backcharge", fromNcr);
 function fromObservation(p, actor, deps) {
   const r = store(deps, actor).find(tables.SAFETY, p.id || "");
   if (!r?.responsible_id || r.recovery_status === "POSTED") return;
-  const g = scope(deps, actor, r.project_id, (x) =>
-    partnerOrder(x, r.responsible_id),
-  );
+  const g = scope(deps, actor, r.project_id, (x) => {
+    // The order of the record, and the newest one of the party where that is over.
+    const own = r.work_order_id && x.s.find("ctr_work_orders", r.work_order_id);
+    return ["APPROVED", "ISSUED"].includes(own?.state) ? own : partnerOrder(x, r.responsible_id);
+  });
   if (
     !g ||
     !ctrOption(g.s, g.projectId, safetyOption) ||
@@ -113,7 +115,15 @@ function fromObservation(p, actor, deps) {
     {
       kind: "SAFETY_PENALTY",
       day: r.day,
-      words: r.finding + " · " + r.location,
+      words: (r.finding + " · " + r.location).slice(0, 500),
+      // The part of the work of the record, when the order has it.
+      ...(r.wbs_code &&
+        g.s.one(
+          "SELECT 1 FROM ctr_work_order_items WHERE company_id=? AND work_order_id=? AND wbs_code=? AND deleted_at IS NULL",
+          g.s.c,
+          g.o.id,
+          r.wbs_code,
+        ) && { wbs: r.wbs_code }),
       working: { observationId: r.id },
     },
     "safety-" + r.id + "-" + count(g.s, r.id),
@@ -151,9 +161,10 @@ export const sourceFiles =
         can(actor, right, { projectId }) ||
         (can(actor, debitView, { projectId }) &&
           !!s.one(
-            "SELECT 1 FROM ctr_debit_notes WHERE company_id=? AND source_type=? AND source_id=? AND deleted_at IS NULL",
+            "SELECT 1 FROM ctr_debit_notes WHERE company_id=? AND source_type=? AND (source_id=? OR source_id IN (SELECT id FROM hse_observations WHERE origin_id=?)) AND deleted_at IS NULL",
             s.c,
             type,
+            id,
             id,
           )),
       canAttach: actor.roles.some(
