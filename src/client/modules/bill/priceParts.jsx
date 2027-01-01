@@ -2,6 +2,7 @@
 // tabs, the list with its buttons, a figure of an index, and the words of a waiting thing.
 import { Scale } from "lucide-react";
 import "../../../shared/words/billPrice.js";
+import "../../../shared/words/billTerms.js";
 import { consumptionPath, pricePath, waitingWords } from "../../../shared/billPrice";
 import { sentences } from "../../../shared/words/sentences.js";
 import words from "../../../shared/words/text/billPrice.json" with { type: "json" };
