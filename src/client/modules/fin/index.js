@@ -53,6 +53,11 @@ import {
   paymentsFlag,
   paymentsPath,
 } from "../../../shared/payments.js";
+import {
+  protocolFlag,
+  protocolPath,
+  protocolView,
+} from "../../../shared/finProtocol.js";
 const Master = lazy(() => import("./MasterPage"));
 const WbsMapping = lazy(() => import("./WbsMapping"));
 const [accounts] = financePages;
@@ -184,5 +189,13 @@ export const finPages = [
     flag: settingsFlag,
     icon: "settings",
     Page: lazy(() => import("./AccountSettings")),
+  },
+  {
+    path: protocolPath,
+    label: "Accounts protocol",
+    permission: protocolView,
+    flag: protocolFlag,
+    icon: "settings",
+    Page: lazy(() => import("./Protocol")),
   },
 ];

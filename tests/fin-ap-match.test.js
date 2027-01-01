@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import test from "node:test";
+import { sessionFor } from "./helpers/code.js";
 import { actor, db, login } from "./helpers/catchup.js";
 import {
   all,
@@ -193,13 +194,14 @@ const words = (b) => b.lines.map((l) => l.match.words.map((w) => w.key));
 const act = (who, b, action = "approve", more = {}) => {
   const f = workflow(deps),
     a = actor(who),
-    { taskId } = f.protocol(a, { docType: b.docType, docId: b.id });
+    p = f.protocol(a, { docType: b.docType, docId: b.id });
   return f.transition(
     a,
-    taskId,
+    p.taskId,
     "act",
     { action, comment: "Checked the paper", ...more },
     key(),
+    sessionFor(deps, a, p),
   );
 };
 const approve = (b) => {

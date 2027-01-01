@@ -77,11 +77,11 @@ let n = 0;
 const picture = readFileSync(new URL("../seeds/demo/challan.png", import.meta.url));
 // ---------- steps ----------
 // An approval with the code that the person gave in this session.
-function act(who, docType, docId, action = "approve", code = docType === runType) {
+function act(who, docType, docId, action = "approve", code = true) {
   const f = workflow(deps),
     a = actor(who),
-    { taskId } = f.protocol(a, { docType, docId });
-  if (code && action === "approve")
+    { taskId, review } = f.protocol(a, { docType, docId });
+  if (code && review?.stepUp && action === "approve")
     store(deps, a).save("wf_factor_checks", {
       task_id: taskId,
       session_ref: digest(session),

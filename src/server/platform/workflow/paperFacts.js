@@ -32,9 +32,10 @@ export function coverOf(s, now, d, waiting) {
   return s
     .all(
       `SELECT u.name AS holder,v.name AS cover FROM wf_delegations g JOIN iam_users u ON u.id=g.user_id JOIN iam_users v ON v.id=g.delegate_id
-       WHERE g.company_id=? AND g.role=? AND (g.instance_id IS NULL OR g.instance_id=?) AND (g.place IS NULL OR g.place=?) AND g.starts_at<=? AND g.ends_at>? AND g.deleted_at IS NULL ORDER BY v.name`,
+       WHERE g.company_id=? AND g.role=? AND (g.doc_type IS NULL OR g.doc_type=?) AND (g.instance_id IS NULL OR g.instance_id=?) AND (g.place IS NULL OR g.place=?) AND g.starts_at<=? AND g.ends_at>? AND g.deleted_at IS NULL ORDER BY v.name`,
       s.c,
       waiting.role,
+      d.doc_type,
       d.id,
       waiting.place ?? d.project_id,
       now,
@@ -56,16 +57,19 @@ export const stepsOf = (s, id) =>
   JSON.parse(s.one("SELECT steps FROM wf_definitions WHERE id=?", id).steps);
 // The steps of an approval as the company has them now.
 export const stepsOfChain = (s, chain) =>
-  JSON.parse(
-    s.one(
-      `SELECT d.steps FROM wf_definitions d LEFT JOIN wf_activations a ON a.company_id=? AND a.chain=d.chain AND a.deleted_at IS NULL
+  definitionOf(s, chain)?.steps ?? [];
+// The same with the number of its version.
+export function definitionOf(s, chain) {
+  const row = s.one(
+      `SELECT d.steps,d.revision FROM wf_definitions d LEFT JOIN wf_activations a ON a.company_id=? AND a.chain=d.chain AND a.deleted_at IS NULL
        WHERE d.chain=? AND (d.company_id=? OR d.company_id IS NULL) AND d.deleted_at IS NULL AND (a.definition_id=d.id OR (a.id IS NULL AND d.active=1))
        ORDER BY d.company_id DESC,d.revision DESC LIMIT 1`,
       s.c,
       chain,
       s.c,
-    )?.steps ?? "[]",
-  );
+    );
+  return row && { revision: row.revision, steps: JSON.parse(row.steps) };
+}
 // The steps of one module that wait since before a moment, oldest first.
 export function lateSteps(s, projectId, prefix, cut) {
   return s.all(

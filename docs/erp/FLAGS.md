@@ -201,7 +201,7 @@ The API checks the IAM flag on sign-in and on authenticated IAM requests. Root a
 | ff.fin.p2345 | Year end, tax audit and the yearly GST return | OFF | ON | ON | ON | OFF | OFF |
 | ff.fin.p2346 | Accounts, the step of ERP-187 | OFF | ON | ON | ON | OFF | OFF |
 | ff.fin.p2347 | Queries and papers of the auditor | OFF | ON | ON | ON | OFF | OFF |
-| ff.fin.p2348 | Accounts, the step of ERP-189 | OFF | ON | ON | ON | OFF | OFF |
+| ff.fin.p2348 | Accounts protocol: dated limits, stand-ins and the matrix of duties (ERP-189) | OFF | ON | ON | ON | OFF | OFF |
 | ff.fin.p2349 | Accounts, the step of ERP-190 | OFF | ON | ON | ON | OFF | OFF |
 | ff.fin.p2350 | Unusual entries, morning summary and partner portal | OFF | ON | ON | ON | OFF | OFF |
 | ff.fin.p2351 | Site overheads and mess | OFF | ON | ON | ON | OFF | OFF |

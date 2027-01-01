@@ -1,116 +1,129 @@
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
+import { cash } from "../src/shared/rupees.js";
+import { say } from "../src/shared/words/say.js";
+import { seedProtocol } from "../seeds/demo/protocol.js";
 import { everySize } from "./cls-page-helpers";
-import { projectSession } from "./two-projects-fixture";
+import { button, people, reviewer, seedMoney } from "./payments-fixture";
 import { usePersonalServer } from "./personal-fixture";
-import { inTelugu, review } from "./fin-review";
-let code;
-const sessions = new Map();
-test.use({ actionTimeout: 15000 });
-usePersonalServer(undefined, undefined, (m) => (code = m.code));
-const root = ".finMaster";
-everySize(
-  "Approval of finance master changes",
-  async (page, w) => {
-    const m = page.locator(root),
-      as = async (user) => {
-        // One sign-in for each person: a code by phone has a limit.
-        if (sessions.has(user)) {
-          await page.goto("about:blank");
-          await page.context().clearCookies();
-          await page.context().addCookies(sessions.get(user));
-          return;
-        }
-        await projectSession(page, user, () => code);
-        sessions.set(user, await page.context().cookies());
-      },
-      open = async (path) => {
-        await page.goto("/#/finance/" + path);
-        await page.reload();
-        await expect(m.locator("h1").first()).toBeVisible();
-      },
-      button = (name) =>
-        page.getByRole("button", { name }).filter({ visible: true }).first();
-    // The second width of a phone run finds 560007 approved.
-    if (w !== 390) {
-      await as("lakshmi.v");
-      await open("accounts/account?id=560007");
-      const steps = m.locator(".wfSteps li");
-      await expect(steps).toHaveCount(2);
-      await expect(steps.first()).toContainText(
-        "Accounts Manager (Finance) check",
-      );
-      await expect(steps.last()).toContainText("Suresh B");
-      await expect(m.locator(".finChanges")).toContainText(
-        "Prolongation site overheads",
-      );
-      await expect(m.locator(".finEffect")).toContainText(
-        "Nothing uses it yet",
-      );
-      await review(page, w, "protocol", root);
-      await button("Approve").click();
-      await expect(m.locator(".wfWaiting")).toContainText("Suresh B");
-      await as("suresh.b");
-      await open("accounts/account?id=560007");
-      await button("Approve").click();
-      await expect(m.locator(".pageHeader .status")).toHaveText("Active");
-    }
-    // A test change is sent back, corrected, sent back again and withdrawn.
-    const key = "MAT-T" + w;
-    await as("sravani.t");
-    const sent = await page.request.post("/api/v1/fin/changes", {
-      headers: { "Idempotency-Key": crypto.randomUUID() },
-      data: {
-        reason: "Signage is bought for each section",
-        items: [
-          {
-            kind: "COST_CODE",
-            key,
-            values: { name: "Signage", head: "1.6", account: "510001" },
-          },
-        ],
-      },
-    });
-    expect(sent.status()).toBe(202);
-    const sendBack = async (remark) => {
-      await as("lakshmi.v");
-      await open("cost-codes?id=" + key);
-      await button("Send back").click();
-      const dialog = page.getByRole("dialog");
-      await dialog.locator("textarea").fill(remark);
-      await dialog.getByRole("button", { name: "Send back" }).click();
-      await expect(m.locator(".wfLog")).toContainText(remark);
-      await as("sravani.t");
-    };
-    await sendBack("Say which signage");
-    await page.goto("/#/finance/setup");
-    await page.reload();
-    await expect(page.locator(".finSetup")).toContainText("Sent back to you");
-    await open("cost-codes?id=" + key);
-    await button("Correct and send again").click();
-    const correct = m.locator(".finCorrect");
-    await expect(correct.locator("[name=name]")).toHaveValue("Signage");
-    await correct.locator("[name=name]").fill("Road signage");
-    await review(page, w, "protocol-correct", root);
-    await correct.getByRole("button", { name: "Send for approval" }).click();
-    await expect(m.locator(".protocol header")).toContainText("2");
-    await expect(m.locator(".finChanges").first()).toContainText(
-      "Road signage",
-    );
-    await sendBack("Use MAT-OTH for signage");
-    await open("cost-codes?id=" + key);
-    await expect(m.locator(".pageHeader .status")).toHaveText("Sent back");
-    await inTelugu(page);
-    await page.reload();
-    await expect(m.locator(".protocol")).toBeVisible();
-    await review(page, w, "protocol-telugu", root);
-    await page.unroute("**/api/v1/auth/me");
-    await page.reload();
-    await button("Withdraw").click();
-    await m.locator("textarea[name=reason]").fill("MAT-OTH is used");
-    await review(page, w, "protocol-withdraw", root);
-    await button("Withdraw").click();
-    // The proposed code is gone with its request.
-    await expect(page.getByText("Not found")).toBeVisible();
+// The approval protocol of Accounts: the chains with their limits as the server
+// gives them, a new limit that waits for its approval, and the pairs of duties
+// with the written acceptance of the Director.
+const clock = Date.parse("2026-12-18T08:10:00Z");
+let mail;
+const who = people(() => mail);
+usePersonalServer(
+  (server) => {
+    seedMoney(server);
+    seedProtocol(server.db, server.config);
   },
-  420000,
+  () => clock,
+  (m) => {
+    mail = m.code ?? mail;
+  },
+);
+everySize(
+  "Accounts protocol",
+  async (page, w) => {
+    const root = page.locator(".protoPage"),
+      dialog = page.getByRole("dialog"),
+      phone = w < 700,
+      review = reviewer(page, w, "ERP-189"),
+      get = (path) => page.request.get("/api/v1/fin/protocol/" + path),
+      read = async (path) => (await (await get(path)).json()).data,
+      open = async (q = "") => {
+        await page.goto("about:blank");
+        await page.goto("/#/finance/settings/protocol" + (q && "?" + q));
+        await expect(root.locator(".accCard").first()).toBeVisible();
+      },
+      paper = (code) => root.locator('[data-document="' + code + '"]');
+    await page.clock.setFixedTime(clock);
+
+    // Each chain with its people and its limits, as the server says.
+    await who.as(page, "lakshmi.v");
+    await open();
+    const seen = await read("definitions");
+    await expect(root.locator("[data-document]")).toHaveCount(seen.documents.length);
+    for (const d of seen.documents)
+      for (const step of d.steps) {
+        const at = paper(d.code).locator('[data-step="' + step.code + '"]');
+        await expect(at).toContainText(step.names.join(", "));
+        if (step.limit?.abovePaise)
+          await expect(at).toContainText("above " + cash(step.limit.abovePaise));
+      }
+    const run = paper("FIN_PAYMENT");
+    await expect(run.locator('[data-step="CFO"]')).toContainText("above ₹10,00,000.00");
+    await expect(run.locator('[data-step="DIR"]')).toContainText("above ₹1,00,00,000.00");
+    await expect(paper("FIN_VOUCHER").locator('[data-step="CFO"]')).toContainText("above ₹5,00,000.00");
+    await expect(paper("FIN_AP_DIRECT").locator('[data-step="CFO"]')).toContainText("above ₹2,00,000.00");
+    await expect(paper("FIN_VOUCHER")).toContainText("Version 1, from 18 Dec 2026");
+    await expect(paper("FIN_IMPREST")).toContainText("Its page comes with a later step");
+    await expect(root.locator('[data-report="finance"]')).toContainText("Chief Financial Officer");
+    await review("chains");
+
+    // A new limit is a change request. A phone reads.
+    const limit = root.locator('[data-limit="FIN_VOUCHER:CFO"]');
+    if (phone) await expect(button(root, "Propose a change")).toHaveCount(0);
+    else {
+      await button(limit, "Propose a change").click();
+      await dialog.getByLabel("Amount (₹)").fill("300000");
+      await dialog.getByLabel("From").fill("2027-06-01");
+      await dialog.getByLabel("Reason").fill("Lower limit for the new year");
+      await review("limit-form", false);
+      await button(dialog, "Send for approval").click();
+      await expect(dialog).toHaveCount(0);
+      await expect(root.getByRole("status")).toContainText("The change waits for the Accounts Manager and the CFO");
+      await expect(limit).toContainText("₹3,00,000.00 from 1 Jun 2027 waits for approval");
+      // Nothing changed yet.
+      await expect(limit.locator(".postMoney")).toHaveText("₹5,00,000.00");
+      await expect(button(limit, "Propose a change")).toHaveCount(0);
+      await review("limit-waits");
+    }
+
+    // Two duties of one person, in words.
+    await button(root, "Separate duties").click();
+    const person = (pair) => root.locator('[data-conflict="' + pair + '"][data-person="CLS:lakshmi.v"]');
+    await expect(person("PAYMENT")).toContainText("Conflict, accepted by the Director");
+    await expect(person("PAYMENT")).toContainText("Accepted by Ravi S, 18 Dec 2026");
+    await expect(root.locator('[data-role="ACCMGR"] [data-duty="CONFLICT"]')).toHaveCount(2);
+    await expect(root.locator('[data-role="ACC"] [data-duty="CONFLICT"]')).toHaveCount(0);
+    await expect(button(root, "Accept in writing")).toHaveCount(0);
+    await review("duties");
+
+    // The Director accepts the other one in writing.
+    await who.as(page, "ravi.s");
+    await open("q=duties");
+    if (phone) await expect(button(root, "Accept in writing")).toHaveCount(0);
+    else {
+      await expect(person("PERIOD")).toContainText("Waits for the written acceptance of a Director");
+      await button(person("PERIOD"), "Accept in writing").click();
+      await dialog.getByLabel("Reason").fill("The CFO approves every closing of a period");
+      await review("accept", false);
+      await button(dialog, "Accept").click();
+      await expect(dialog).toHaveCount(0);
+      await expect(person("PERIOD")).toContainText("The CFO approves every closing of a period");
+      const now = await read("sod");
+      expect(now.people.find((x) => x.pair === "PERIOD").state).toBe("ACCEPTED");
+      expect(now.open).toBe(0);
+    }
+
+    // The same pages in each language.
+    await who.as(page, "suresh.b");
+    for (const language of ["te", "hi", "en"]) {
+      const res = await page.request.put("/api/v1/iam/me/language", {
+        headers: { "Idempotency-Key": crypto.randomUUID() },
+        data: { language },
+      });
+      expect(res.ok()).toBeTruthy();
+      for (const q of ["", "q=duties"]) {
+        await open(q);
+        await expect(page.locator("html")).toHaveAttribute("lang", language);
+        await expect(page.locator("h1")).toHaveText(say(language, "Accounts protocol"));
+        await review(language === "te" ? (q ? "telugu-duties" : "telugu-chains") : null);
+      }
+    }
+    // A Site Engineer has neither the page nor its answers.
+    await who.as(page, "kiran.j");
+    for (const path of ["definitions", "sod"]) expect((await get(path)).status()).toBe(403);
+  },
+  300000,
 );

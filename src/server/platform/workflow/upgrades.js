@@ -111,8 +111,10 @@ export function review(deps, a, d) {
       return String(rule.version);
   }
   const needsFactor = () => {
-    // A paper that sends money out asks every approver for the code.
-    if (task?.seq && resolver?.stepUp) return true;
+    // A paper that sends money out asks every approver for the code. Some kinds
+    // of paper ask for it only by what the paper holds.
+    const always = resolver?.stepUp;
+    if (task?.seq && (typeof always === "function" ? always(d) : always)) return true;
     if (
       !task?.seq ||
       !JSON.parse(d.context).money ||
@@ -457,6 +459,7 @@ export function review(deps, a, d) {
     decide,
     remarks,
     factor,
+    asksCode: needsFactor,
     verify,
     save,
   };

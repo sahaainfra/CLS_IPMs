@@ -192,6 +192,14 @@ export const chains = {
   // Payment runs and the exceptions of the cash limit. The bands are dated master data.
   FIN_PAYMENT: [{"code": "ACCMGR", "role": "ACCMGR", "label": "Accounts Manager", "when": {"field": "makerRole", "except": "ACCMGR"}, "reason": "The Accounts Manager made the run"}, {"code": "CFO", "role": "CFO", "label": "CFO", "when": {"any": [{"field": "cfo", "equals": true}, {"field": "makerRole", "equals": "ACCMGR"}]}, "reason": "Below the band of the CFO"}, {"code": "DIR", "role": "DIR", "label": "Director", "when": {"field": "director", "equals": true}, "reason": "Below the band of a Director"}],
   FIN_CASH_EXCEPTION: [{"code": "CFO", "role": "CFO", "label": "CFO"}],
+  // Money papers whose pages come with later prompts of Accounts (ERP-189).
+  FIN_IMPREST: [{"code": "PM", "role": "PM", "label": "Project Manager"}, {"code": "ACCMGR", "role": "ACCMGR", "label": "Accounts Manager"}],
+  FIN_CLIENT_CREDIT: [{"code": "ACCMGR", "role": "ACCMGR", "label": "Accounts Manager"}, {"code": "CFO", "role": "CFO", "label": "CFO", "when": {"field": "cfo", "equals": true}, "reason": "Below the limit of the CFO"}],
+  FIN_WRITE_OFF: [{"code": "CFO", "role": "CFO", "label": "CFO"}, {"code": "DIR", "role": "DIR", "label": "Director"}],
+  FIN_REVENUE: [{"code": "ACCMGR", "role": "ACCMGR", "label": "Accounts Manager"}, {"code": "CFO", "role": "CFO", "label": "CFO"}],
+  FIN_PERIOD_CLOSE: [{"code": "CFO", "role": "CFO", "label": "CFO"}],
+  FIN_PERIOD_REOPEN: [{"code": "CFO", "role": "CFO", "label": "CFO"}, {"code": "DIR", "role": "DIR", "label": "Director"}],
+  FIN_BANK_LETTER: [{"code": "CFO", "role": "CFO", "label": "CFO"}],
   STANDARD_PROJECT_NO_MONEY: [pm, noMoney, pd],
   // Tenders and rate schedules. The rows of wf_definitions decide.
   ...matrix10,

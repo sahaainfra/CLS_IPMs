@@ -7,6 +7,7 @@ import { actor, db, login } from "./helpers/catchup.js";
 import { all, inside, key, moment, refuses, row } from "./helpers/receipts.js";
 import { password } from "./helpers/auth.js";
 import { openBooks, run } from "./helpers/books.js";
+import { sessionFor } from "./helpers/code.js";
 import { files } from "../src/server/modules/core/files/service.js";
 import {
   readBook,
@@ -95,8 +96,8 @@ function photo(who, id) {
 }
 function act(who, id, action = "approve", d = deps) {
   const f = workflow(d),
-    { taskId } = f.protocol(who, { docType: voucherType, docId: id });
-  f.transition(who, taskId, "act", { action, comment: "Checked" }, key());
+    p = f.protocol(who, { docType: voucherType, docId: id });
+  f.transition(who, p.taskId, "act", { action, comment: "Checked" }, key(), sessionFor(d, who, p));
 }
 const bill = (v, who = ramya()) => {
   photo(who, v.id);

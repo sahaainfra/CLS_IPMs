@@ -11,6 +11,8 @@ import { exceptionResolver } from "./cashLimit.js";
 import { paymentResolver } from "./paymentRuns.js";
 import { mountPayrollPlant } from "./payrollPlant.js";
 import { mountPayments } from "./paymentRoutes.js";
+import { withStandIns } from "./protocol.js";
+import { mountProtocol } from "./protocolRoutes.js";
 import { exceptionType, runType } from "../../../shared/payments.js";
 // The papers of Accounts beside the change request of its masters.
 export const withFinance = (input) => {
@@ -18,14 +20,14 @@ export const withFinance = (input) => {
   return {
     ...deps,
     fileResolvers: { ...deps.fileResolvers, ...payableFiles(deps), ...voucherFiles(deps) },
-    workflowResolvers: {
+    workflowResolvers: withStandIns(deps, {
       ...deps.workflowResolvers,
       ...payableResolvers(deps),
       ...centreResolvers(deps),
       ...voucherResolvers(deps),
       [runType]: paymentResolver(deps),
       [exceptionType]: exceptionResolver(deps),
-    },
+    }),
   };
 };
 export const fin = {
@@ -68,6 +70,8 @@ export const fin = {
     "fin_cash_entries",
     "fin_concrete_charges",
     "fin_payroll_shares",
+    "fin_protocol_limits",
+    "fin_sod_acceptances",
   ],
   mount(api, deps) {
     mount(api, deps);
@@ -76,5 +80,6 @@ export const fin = {
     mountBooks(api, deps);
     mountPayments(api, deps);
     mountPayrollPlant(api, deps);
+    mountProtocol(api, deps);
   },
 };
