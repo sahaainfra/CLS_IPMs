@@ -278,28 +278,38 @@ const tdsFor = (s, row) => {
 };
 function onlyOne(g, row, self = "") {
   const { s } = g,
-    same = (where, ...args) =>
-      s.one(
-        `SELECT reference FROM ${table} WHERE company_id=? AND vendor_id=? AND kind=? AND id<>? AND deleted_at IS NULL AND ${where}`,
+    vendorCode = codeOf(s, row.vendor_id),
+    year = (day) => financialYear(day + "T06:30:00Z"),
+    [key, fy] = [invoiceKey(row.bill_no), year(row.bill_on)],
+    // A number of a hirer is used once in a financial year, for rent or a claim.
+    twice = s
+      .all(
+        `SELECT reference,bill_no,bill_on FROM ${table} WHERE company_id=? AND vendor_id=? AND id<>? AND deleted_at IS NULL`,
         s.c,
         row.vendor_id,
-        row.kind,
         self,
-        ...args,
-      )?.reference;
-  const twice = same("upper(bill_no)=upper(?)", row.bill_no);
-  check(!twice, 409, "This bill is there already: " + twice);
-  // The same bill among the supplier bills of Accounts (ERP-164).
-  const entered = s.one(
-    "SELECT number FROM fin_ap_bills WHERE company_id=? AND partner_code=? AND financial_year=? AND invoice_key=? AND state NOT IN ('REJECTED','WITHDRAWN') AND deleted_at IS NULL",
-    s.c,
-    codeOf(s, row.vendor_id),
-    financialYear(row.bill_on + "T06:30:00Z"),
-    invoiceKey(row.bill_no),
-  )?.number;
-  check(!entered, 409, "This bill is there already: " + entered);
+      )
+      .find((b) => invoiceKey(b.bill_no) === key && year(b.bill_on) === fy)?.reference,
+    // The same bill among the supplier bills of Accounts (ERP-164).
+    entered = s.one(
+      "SELECT number FROM fin_ap_bills WHERE company_id=? AND partner_code=? AND financial_year=? AND invoice_key=? AND state NOT IN ('REJECTED','WITHDRAWN') AND deleted_at IS NULL",
+      s.c,
+      vendorCode,
+      fy,
+      key,
+    )?.number;
+  check(key, 422, "Enter the number of the bill");
+  check(!twice && !entered, 409, "This bill is there already: " + (twice ?? entered));
   const month =
-    row.period && same("project_id=? AND period=?", g.projectId, row.period);
+    row.period &&
+    s.one(
+      `SELECT reference FROM ${table} WHERE company_id=? AND vendor_id=? AND project_id=? AND period=? AND id<>? AND deleted_at IS NULL`,
+      s.c,
+      row.vendor_id,
+      g.projectId,
+      row.period,
+      self,
+    )?.reference;
   check(!month, 409, "This month of the hirer has its bill already: " + month);
 }
 function writeLines(g, id, lines) {

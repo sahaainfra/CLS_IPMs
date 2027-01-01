@@ -61,7 +61,7 @@ CREATE INDEX IF NOT EXISTS shut_hire_bills_project ON shut_hire_bills(project_id
 CREATE INDEX IF NOT EXISTS shut_hire_bills_vendor ON shut_hire_bills(vendor_id);
 -- One bill of a hirer for a month, and one bill number once for each kind.
 CREATE UNIQUE INDEX IF NOT EXISTS shut_hire_bills_month ON shut_hire_bills(company_id,project_id,vendor_id,period) WHERE deleted_at IS NULL AND kind='RENT';
-CREATE UNIQUE INDEX IF NOT EXISTS shut_hire_bills_number ON shut_hire_bills(company_id,vendor_id,kind,bill_no) WHERE deleted_at IS NULL;
+CREATE UNIQUE INDEX IF NOT EXISTS shut_hire_bills_number ON shut_hire_bills(company_id,vendor_id,bill_no,bill_on) WHERE deleted_at IS NULL;
 CREATE INDEX IF NOT EXISTS shut_hire_bill_lines_project ON shut_hire_bill_lines(project_id);
 CREATE INDEX IF NOT EXISTS shut_hire_bill_lines_company ON shut_hire_bill_lines(company_id);
 CREATE INDEX IF NOT EXISTS shut_hire_bill_lines_bill ON shut_hire_bill_lines(bill_id,position);

@@ -27,6 +27,7 @@ import { files } from "../src/server/modules/core/files/service.js";
 import { chains } from "../src/server/platform/workflow/chains.js";
 import { workflow } from "../src/server/platform/workflow/service.js";
 import { store } from "../src/server/modules/updates/store.js";
+import { createBill as enterBill } from "../src/server/modules/fin/ap.js";
 import { postingEvents } from "../src/server/modules/fin/posting/all.js";
 const deps = withShut({ ...base, clock }),
   s = store(deps, { companyId: "CLS", userId: "seed" }),
@@ -151,7 +152,7 @@ test("approval: a late movement stops it, the bill enters Accounts once", () => 
   assert.deepEqual(queue(id), []);
   act("lakshmi.v", id);
   const total = 4496400 + 2 * 404676;
-  assert.deepEqual(queue(id), [{ event_name: "shut.hire_bill.passed", amount_paise: total, party: "Kurnool Equipment Hire" }]);
+  assert.deepEqual(queue(id), [{ event_name: "shut.hire_bill.passed", amount_paise: total, party: "KEH" }]);
   assert.throws(() => act("lakshmi.v", id));
   assert.equal(queue(id).length, 1);
   assert.equal(one("SELECT approved_on d FROM shut_hire_bills WHERE id=?", id).d, "2026-12-18");
@@ -161,8 +162,53 @@ test("approval: a late movement stops it, the bill enters Accounts once", () => 
   const row = one("SELECT * FROM core_posting_queue WHERE doc_id=?", id),
     { parts, common } = postingEvents.get("shut.hire_bill.passed").read({ s, row, payload: {}, base: {} }),
     figure = Object.fromEntries(parts.map((p) => [p.figure, p.amountPaise]));
-  assert.deepEqual(figure, { rent: 4496400, cgst: 404676, sgst: 404676, igst: 0, credit: total });
-  assert.equal(common.partner.name, "Kurnool Equipment Hire");
+  const tds = one("SELECT tds_code code,tds_paise paise FROM shut_hire_bills WHERE id=?", id);
+  assert.equal(tds.code, "194I-PLANT");
+  assert.deepEqual(figure, { rent: 4496400, cgst: 404676, sgst: 404676, igst: 0, credit: total - tds.paise, tds: tds.paise });
+  assert.deepEqual(common.partner, { code: "KEH", name: "Kurnool Equipment Hire" });
+  // The rent counts for the TDS of the year, and is a cost of its work, once each.
+  const counted = () =>
+    all("SELECT partner_code p,section_code c,amount_paise a,tds_paise t FROM fin_ap_tds WHERE source_id=?", id).map((x) => ({ ...x }));
+  assert.deepEqual(counted(), [{ p: "KEH", c: "194I-PLANT", a: 4496400, t: tds.paise }]);
+  assert.deepEqual(
+    all("SELECT wbs_code w,cost_code c,amount_paise a FROM bud_cost_entries WHERE doc_no=?", sent.reference).map((x) => ({ ...x })),
+    [{ w: "LVR-A.03.004", c: "PLT-HIRE", a: 4496400 }],
+  );
+});
+
+test("one bill is entered once, here or among the supplier bills of Accounts", () => {
+  const accounts = (invoiceNo) =>
+      enterBill(
+        deps,
+        actor("naveen.k"),
+        {
+          projectId: lake,
+          kind: "DIRECT",
+          place: "HO",
+          department: "Accounts",
+          expenseHead: "RENT",
+          supplier: "KEH",
+          invoiceNo,
+          invoiceDate: "2026-12-02",
+          totalPaise: 50000,
+          lines: [{ costCode: "HOH-ADMIN", description: "Yard", amountPaise: 50000 }],
+        },
+        key(),
+      ),
+    ours = (billNo) =>
+      ask(createBill, keeper, {
+        projectId: lake,
+        kind: "RENT",
+        vendorId: partner("KEH"),
+        period: "2026-10",
+        wbsCode: "LVR-A.03.004",
+        billNo,
+        billOn: "2026-12-02",
+        lines: [{ itemId: item("CUP-L 1.2M KEH").id, billedPaise: 1674000 }],
+      });
+  fails(() => accounts("keh inv 1126"), 409, /entered already: SHB-/);
+  const theirs = accounts("KEH/0900");
+  fails(() => ours("keh-900"), 409, new RegExp("there already: " + theirs.number));
 });
 
 test("the expected rent: the minimum period, a rate for a month and pieces that came later", () => {

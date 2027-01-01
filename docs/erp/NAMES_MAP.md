@@ -171,6 +171,7 @@ Check `can(actor, key, { projectId })` in `src/server/platform/authz/index.js`. 
 | shut.move.create | SK, SE | Current |
 | shut.master.edit | SK, PM | Current |
 | shut.settings.edit | PM, PD | Current |
+| shut.hire_bill.create | SK, SACC | Current |
 | ctr.subhome.view | QS, PROCIC, PROCMGR, COMMGR, PM, ACCMGR, CFO, PD, DIR, PCMGR, PLAN, SE, SK, PMSUP | Current |
 | ctr.rating.run | COMMGR | Current |
 | ctr.rating.remark | PM | Current |
@@ -474,6 +475,7 @@ Add each dashboard at `/<module>/home`. Migrate its existing row in `ui_navigati
 | /shut/moves | shut | ERP-389 | shut.view | ff.shut.p0519 |
 | /shut/sets | shut | ERP-389 | shut.view | ff.shut.p0519 |
 | /shut/settings | shut | ERP-389 | shut.settings.edit | ff.shut.p0519 |
+| /shut/hire | shut | ERP-390 | shut.view | ff.shut.p0519 |
 | /ctr/sub | ctr | ERP-062 | ctr.subhome.view | ff.ctr.p1702 |
 | /ctr/sub/budget | ctr | ERP-062 | ctr.subhome.view | ff.ctr.p1702 |
 | /contracts | ctr | goes to /ctr/sub | ctr.subhome.view | ff.ctr.p1702 |
