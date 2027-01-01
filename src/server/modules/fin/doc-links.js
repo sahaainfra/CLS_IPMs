@@ -10,6 +10,7 @@ import {
   noteType,
   payablesPath,
 } from "../../../shared/payables.js";
+import { lineType, paymentsPath, payView } from "../../../shared/payments.js";
 export const journalType = "FIN_JOURNAL";
 defineDocument(journalType, {
   module: "fin",
@@ -65,6 +66,11 @@ defineDocument(billType, {
   settled: (r, s) =>
     r.tds_paise +
     s.one(
+      "SELECT coalesce(sum(settled_paise),0) n FROM fin_pay_lines WHERE company_id=? AND source='FIN_AP_BILL' AND source_id=? AND state='PAID' AND deleted_at IS NULL",
+      s.c,
+      r.id,
+    ).n +
+    s.one(
       "SELECT coalesce(sum(total_paise),0) n FROM fin_ap_debit_notes WHERE company_id=? AND bill_id=? AND state='APPROVED' AND deleted_at IS NULL",
       s.c,
       r.id,
@@ -98,4 +104,23 @@ defineLinks(
   "fin_ap_debit_notes",
   `SELECT n.id source_id,n.project_id,'FIN_AP_BILL' from_type,n.bill_id from_id,'FIN_AP_DEBIT_NOTE' to_type,n.id to_id,n.total_paise amount_paise
    FROM fin_ap_debit_notes n WHERE n.company_id=?1 AND (?2 IS NULL OR n.id=?2) AND n.state<>'CANCELLED' AND n.deleted_at IS NULL`,
+);
+// A line of a released payment run pays one paper (ERP-166).
+defineDocument(lineType, {
+  module: "fin",
+  label: "Payment",
+  table: "fin_pay_lines",
+  where: "state IN ('PAID','RETURNED')",
+  right: payView,
+  page: paymentsPath,
+  steps: { PURCHASE: "PAYMENT", SUBCONTRACT: "PAYMENT", MACHINE: "PAYMENT" },
+  no: (r) => r.number,
+  day: (r) => r.updated_at.slice(0, 10),
+  amount: (r) => r.paid_paise,
+  party: (s, r) => r.partner_name,
+});
+defineLinks(
+  "fin_pay_lines",
+  `SELECT l.id source_id,l.project_id,CASE l.source WHEN 'PO_ADVANCE' THEN 'PROC_ORDER' ELSE l.source END from_type,l.source_id from_id,'FIN_PAYMENT_LINE' to_type,l.id to_id,l.settled_paise amount_paise
+   FROM fin_pay_lines l WHERE l.company_id=?1 AND (?2 IS NULL OR l.id=?2) AND l.state='PAID' AND l.source IN ('FIN_AP_BILL','CTR_SUB_BILL','PO_ADVANCE') AND l.deleted_at IS NULL`,
 );

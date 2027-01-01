@@ -178,6 +178,9 @@ export const chains = {
   // Supplier bills. The rows of wf_definitions decide.
   FIN_AP_BILL: [{"code": "ACCMGR", "role": "ACCMGR", "label": "Accounts Manager", "when": {"field": "makerRole", "except": "ACCMGR"}, "reason": "The Accounts Manager made the bill"}, {"code": "CFO", "role": "CFO", "label": "CFO", "when": {"any": [{"field": "cfo", "equals": true}, {"field": "makerRole", "equals": "ACCMGR"}]}, "reason": "Below the limit of the CFO"}],
   FIN_AP_DIRECT: [{"code": "HEAD", "role": "PM", "label": "Project Manager", "when": {"field": "place", "equals": "PROJECT"}, "reason": "A bill of the head office"}, {"code": "HOHEAD", "role": "DIR", "label": "Director", "when": {"field": "place", "equals": "HO"}, "reason": "A bill of a project"}, {"code": "ACCMGR", "role": "ACCMGR", "label": "Accounts Manager", "when": {"field": "makerRole", "except": "ACCMGR"}, "reason": "The Accounts Manager made the bill"}, {"code": "CFO", "role": "CFO", "label": "CFO", "when": {"any": [{"field": "cfo", "equals": true}, {"field": "makerRole", "equals": "ACCMGR"}]}, "reason": "Below the limit of the CFO"}],
+  // Payment runs and the exceptions of the cash limit. The bands are dated master data.
+  FIN_PAYMENT: [{"code": "ACCMGR", "role": "ACCMGR", "label": "Accounts Manager", "when": {"field": "makerRole", "except": "ACCMGR"}, "reason": "The Accounts Manager made the run"}, {"code": "CFO", "role": "CFO", "label": "CFO", "when": {"any": [{"field": "cfo", "equals": true}, {"field": "makerRole", "equals": "ACCMGR"}]}, "reason": "Below the band of the CFO"}, {"code": "DIR", "role": "DIR", "label": "Director", "when": {"field": "director", "equals": true}, "reason": "Below the band of a Director"}],
+  FIN_CASH_EXCEPTION: [{"code": "CFO", "role": "CFO", "label": "CFO"}],
   STANDARD_PROJECT_NO_MONEY: [pm, noMoney, pd],
   // Tenders and rate schedules. The rows of wf_definitions decide.
   ...matrix10,

@@ -111,6 +111,8 @@ export function review(deps, a, d) {
       return String(rule.version);
   }
   const needsFactor = () => {
+    // A paper that sends money out asks every approver for the code.
+    if (task?.seq && resolver?.stepUp) return true;
     if (
       !task?.seq ||
       !JSON.parse(d.context).money ||

@@ -51,6 +51,8 @@ const rule = (event, name, ...lines) => ({
 const sub = "230003",
   bank = "150002",
   client = "140001";
+// The TDS of an advance and the money that leaves the account of the run.
+const moneyOut = ["CR 240010 tds party", `CR ${bank} bank BANK`];
 // The taxes of a supply between two registrations of the company.
 const supply = [
   "DR 160007 igst_in",
@@ -166,8 +168,24 @@ export const defaultRules = [
   rule(
     "proc.advance.paid",
     "Advance paid to a supplier",
-    "DR 160001 amount party",
-    `CR ${bank} amount`,
+    "DR 160001 settled party PARTY",
+    ...moneyOut,
+  ),
+  // Payments of Accounts
+  rule(
+    "fin.payment.released",
+    "Payment released",
+    "DR 230001 settled party PARTY",
+    "CR 160001 recovered party",
+    ...moneyOut,
+  ),
+  rule(
+    "fin.payment.returned",
+    "Payment returned by the bank",
+    `DR ${bank} bank BANK`,
+    "DR 240010 tds party",
+    "DR 160001 recovered party",
+    "CR 230001 settled party PARTY",
   ),
   rule(
     "ap.invoice.matched",
@@ -337,8 +355,8 @@ export const defaultRules = [
   rule(
     "ctr.post.advance_paid",
     "Advance paid to a subcontractor",
-    "DR 160002 amount party",
-    `CR ${bank} amount`,
+    "DR 160002 settled party PARTY",
+    ...moneyOut,
   ),
   // Site work
   rule(

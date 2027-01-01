@@ -19,6 +19,8 @@ const types = [
   "MDM_PARTNER_CHANGE",
   "FIN_AP_BILL",
   "FIN_AP_DIRECT",
+  "FIN_PAYMENT",
+  "FIN_CASH_EXCEPTION",
 ];
 /** @param {string} type */
 export const ownPaper = (type) => prefixes.includes(type.split("_")[0]);

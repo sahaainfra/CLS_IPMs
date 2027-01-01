@@ -486,5 +486,10 @@
   "fin.ap.view": ["CFO", "ACCMGR", "ACC", "DIR", "PD", "PM", "PROCMGR", "PROCIC"],
   "fin.ap.create": ["ACCMGR", "ACC"],
   "fin.ap.hold": ["CFO", "ACCMGR"],
-  "fin.ap.answer": ["SK", "PROCMGR", "PROCIC", "CFO", "ACCMGR", "ACC", "DIR", "PD", "PM"]
+  "fin.ap.answer": ["SK", "PROCMGR", "PROCIC", "CFO", "ACCMGR", "ACC", "DIR", "PD", "PM"],
+  "fin.payrun.view": ["CFO", "ACCMGR", "ACC", "DIR"],
+  "fin.payrun.create": ["ACCMGR", "ACC"],
+  "fin.payrun.release": ["CFO", "ACCMGR"],
+  "fin.cashpay.view": ["CFO", "ACCMGR", "ACC", "DIR", "SACC"],
+  "fin.cashpay.create": ["ACCMGR", "ACC", "SACC"]
 }

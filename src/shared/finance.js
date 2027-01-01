@@ -87,6 +87,8 @@ export const kindLabels = {
   EXCHANGE_RATE: "Exchange rate",
   BANK: "Bank and IFSC",
   PAYMENT_TERM: "Payment term",
+  PAY_LIMIT: "Limit of payments",
+  CASH_CASE: "Case of a cash exception",
 };
 // Words of the fields a change request can hold.
 export const fieldLabels = {
