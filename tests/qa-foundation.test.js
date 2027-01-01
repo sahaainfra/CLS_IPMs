@@ -194,7 +194,7 @@ test("the options: first values, a value of a project, and who may change them",
   assert.deepEqual([at(lake, "qa.opt.rfi_min_photos"), at(lake, "qa.cube_ages"), at(lake, "qa.opt.ncr_on_reject")], [{ raise: 2, decide: 3 }, [7, 28], "ASK"]);
   const pm = await as("ramesh.p"), se = await as("kiran.j"),
     settings = await pm("qa/settings?projectId=" + lake);
-  assert.equal(settings.options.length, 25);
+  assert.equal(settings.options.length, 26);
   assert.deepEqual(settings.always.map((x) => x.key), ["pour", "plant", "bill", "drawing", "protocol"]);
   assert.deepEqual(settings.hold.projects, [{ projectId: lake, on: true, canChange: true }]);
   assert.equal(settings.canChangeCompany, false);
