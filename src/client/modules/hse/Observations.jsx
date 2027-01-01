@@ -14,7 +14,7 @@ import { PhoneActionBar } from "../../platform/workdesk/PhoneActionBar";
 import { EntryForm, Paper } from "../qa/testParts";
 import { Reason } from "../qa/testForms";
 import { Facts, PhotoPick, shortDay, SiteQueue, useEntry } from "../site/deskParts";
-import { newObservation, ObservationFields, observationBody, place, sitesPath, useCheckForm } from "./checkParts";
+import { keptWords, newObservation, ObservationFields, observationBody, place, sayNext, sitesPath, useCheckForm, useTold } from "./checkParts";
 import { hour, indiaDay, Pages, useSite, useTop, Wait } from "./workerParts";
 import { hseText } from "./words";
 const api = "hse/observations",
@@ -37,7 +37,7 @@ export default function Observations({ actor, go, route, scope }) {
     [severity, narrow] = useState(""),
     [page, turn] = useState(1),
     [doing, act] = useState(""),
-    [told, tell] = useState(""),
+    [told, tell] = useTold(),
     refresh = () => bump((n) => n + 1),
     { data, error } = useServerData(
       !!project && !route.id,
@@ -104,7 +104,10 @@ export default function Observations({ actor, go, route, scope }) {
               refresh();
               if (result) go(observationsPath, "All", result.id, project);
               else {
-                tell(queued ? "Kept on this phone. It goes out when there is signal." : "");
+                if (queued) {
+                    sayNext(keptWords);
+                    tell(keptWords);
+                  }
                 home();
               }
             }}
@@ -221,7 +224,7 @@ export default function Observations({ actor, go, route, scope }) {
           close={() => act("")}
           done={({ queued }) => {
             act("");
-            if (queued) tell("Kept on this phone. It goes out when there is signal.");
+            if (queued) tell(keptWords);
             refresh();
           }}
         />

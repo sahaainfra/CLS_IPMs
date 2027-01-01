@@ -10,7 +10,7 @@ import { PageHeader, usePhone } from "../../platform/workdesk/PageHeader";
 import { EntryForm, Paper } from "../qa/testParts";
 import { lineText } from "../qa/words";
 import { Facts, shortDay, SiteQueue } from "../site/deskParts";
-import { figure, sitesPath, useCheckForm } from "./checkParts";
+import { figure, keptWords, sayNext, sitesPath, useCheckForm, useTold } from "./checkParts";
 import { AnswerWord, InspectLines } from "./InspectLines";
 import { hour, indiaDay, Pages, useSite, useTop, Wait } from "./workerParts";
 import { hseText } from "./words";
@@ -22,7 +22,7 @@ export default function Inspections({ actor, go, route, scope }) {
     [version, bump] = useState(0),
     [page, turn] = useState(1),
     [type, pick] = useState(""),
-    [told, tell] = useState(""),
+    [told, tell] = useTold(),
     [doing, act] = useState(null),
     refresh = () => bump((n) => n + 1),
     [code, thingId] = (route.q || "").split("~").map(decodeURIComponent),
@@ -85,7 +85,10 @@ export default function Inspections({ actor, go, route, scope }) {
                 refresh();
                 if (result) go(inspectionsPath, "All", result.id, project);
                 else {
-                  tell(queued ? "Kept on this phone. It goes out when there is signal." : "");
+                  if (queued) {
+                    sayNext(keptWords);
+                    tell(keptWords);
+                  }
                   home();
                 }
               }}
