@@ -308,7 +308,8 @@ const narration = (s, row, projectId, month) =>
   [
     row.number,
     row.partner_name,
-    "Accrual: " + row.title,
+    "Accrual",
+    row.kind === "SPREAD" ? spreadNatures[row.title] : row.title,
     s.one(
       "SELECT name FROM proj_projects WHERE company_id=? AND code=?",
       s.c,
