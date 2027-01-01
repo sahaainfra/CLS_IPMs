@@ -240,6 +240,7 @@ export function materialResult(deps, r, key, { own = true } = {}) {
     if (b.reportFileId && own) linkFile(g, x.table, row.id, report, "REPORT");
     if (!passed && row.lot_id) stopLot(g, row.lot_id, row.reference + " · " + row.title);
     submit(x, key + "-send");
+    if (own) followed(g, x.table, row.id);
     return page(x);
   });
 }
@@ -328,6 +329,7 @@ export function cubeResult(deps, r, key, { own = true } = {}) {
     );
     if (b.reportFileId && own) linkFile(g, x.table, row.id, report, "REPORT");
     submit(x, key + "-send");
+    if (own) followed(g, x.table, row.id);
     return page(x);
   });
 }
@@ -356,7 +358,10 @@ export function addReport(deps, r, _key, { own = true } = {}) {
   const id = fileOf(g, r.body?.fileId);
   return atomic(deps.db, () => {
     g.s.save(x.table, { report_file_id: id }, row);
-    if (own) linkFile(g, x.table, row.id, id, "REPORT");
+    if (own) {
+      linkFile(g, x.table, row.id, id, "REPORT");
+      followed(g, x.table, row.id);
+    }
     return page(x);
   });
 }

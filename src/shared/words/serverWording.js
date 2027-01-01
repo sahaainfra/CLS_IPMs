@@ -21,6 +21,7 @@ import siteApprovals from "./text/siteApprovals.json" with { type: "json" };
 import qa from "./text/qa.json" with { type: "json" };
 import qaTests from "./text/qaTests.json" with { type: "json" };
 import qaChecklists from "./text/qaChecklists.json" with { type: "json" };
+import qaContract from "./text/qaContract.json" with { type: "json" };
 import qaInspect from "./text/qaInspect.json" with { type: "json" };
 import qaPour from "./text/qaPour.json" with { type: "json" };
 import qaPortal from "./text/qaPortal.json" with { type: "json" };
@@ -63,6 +64,7 @@ const matches = [
     ...Object.keys(qa),
     ...Object.keys(qaTests),
     ...Object.keys(qaChecklists),
+    ...Object.keys(qaContract),
     ...Object.keys(qaInspect),
     ...Object.keys(qaPour),
     ...Object.keys(qaPortal),

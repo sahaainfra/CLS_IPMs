@@ -7,8 +7,9 @@ import tests from "../../../shared/words/text/qaTests.json" with { type: "json" 
 import checklists from "../../../shared/words/text/qaChecklists.json" with { type: "json" };
 import pour from "../../../shared/words/text/qaPour.json" with { type: "json" };
 import ncr from "../../../shared/words/text/qaNcr.json" with { type: "json" };
+import contract from "../../../shared/words/text/qaContract.json" with { type: "json" };
 import { siteText } from "../site/words.js";
-const sentence = sentences({ ...qa, ...rfi, ...look, ...portal, ...tests, ...checklists, ...pour, ...ncr });
+const sentence = sentences({ ...qa, ...rfi, ...look, ...portal, ...tests, ...checklists, ...pour, ...ncr, ...contract });
 export const qaText = (lang) => {
   const common = siteText(lang);
   return Object.assign(

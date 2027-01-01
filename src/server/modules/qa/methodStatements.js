@@ -148,7 +148,7 @@ function fieldsOf(g, b) {
     wbs_code: wbsOf(g, b.wbsCode),
     body_json: JSON.stringify({
       ...Object.fromEntries(
-        Object.entries(methodParts).map(([k, label]) => [k, textOf(b.body?.[k], label + ": the text is too long", { most: 5000 })]),
+        Object.keys(methodParts).map((k) => [k, textOf(b.body?.[k], "The text is too long", { most: 5000 })]),
       ),
       lists,
     }),

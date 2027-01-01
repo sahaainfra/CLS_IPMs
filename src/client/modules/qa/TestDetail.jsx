@@ -1,7 +1,7 @@
 // One test with its stages: the cube sets of a pour at one age, or one test of a
 // material. The server says what this person can do now.
 import { useState } from "react";
-import { Boxes, FlaskConical, Layers } from "lucide-react";
+import { Boxes, FlaskConical, Layers, PackageCheck } from "lucide-react";
 import { fullDate } from "../../../shared/longDate";
 import { DeskSection } from "../../platform/workdesk/DeskParts";
 import { PhoneActionBar } from "../../platform/workdesk/PhoneActionBar";
@@ -16,6 +16,7 @@ import {
   SampleForm,
   SendForm,
 } from "./testForms";
+import { PackForm } from "./externalForms";
 import { Paper, planWord, StageList, StageWord, strength, testName } from "./testParts";
 const verdict = (x, d) =>
   x.passed === null
@@ -176,8 +177,10 @@ const forms = {
   approve: DecideForm,
   return: DecideForm,
 };
-export function TestDetail({ actor, d, phone, refresh, openLot, t }) {
+export function TestDetail({ actor, d, phone, refresh, openLot, openSample = null, t }) {
   const [doing, act] = useState(null),
+    // Where the page of the samples is there, the package is sealed and followed on it.
+    packs = !!openSample && doing?.k === "send",
     which = (flag) => d.tests.filter((x) => x[flag]),
     // One press decides sets of one stage only.
     approve = which("canApprove").filter((x, _i, all) => x.stage === all[0].stage),
@@ -185,7 +188,7 @@ export function TestDetail({ actor, d, phone, refresh, openLot, t }) {
       ["approve", approve[0]?.stage === "TESTED" ? "Check" : "Approve", approve],
       ["sample", "Take sample", which("canSample")],
       [d.kind, "Enter results", which("canEnter")],
-      ["send", "Send to laboratory", which("canSend")],
+      ["send", openSample ? "Pack and send" : "Send to laboratory", which("canSend")],
       ["return", "Send back", which("canReturn")],
       ["report", "Upload report", which("canReport")],
       ["missed", "Close as missed", which("canMissed")],
@@ -236,6 +239,14 @@ export function TestDetail({ actor, d, phone, refresh, openLot, t }) {
               ]}
             />
             {!phone && buttons.length > 0 && <div className="siteButtons">{buttons}</div>}
+            {openSample && d.tests[0].sample && (
+              <div className="siteButtons">
+                <button type="button" onClick={() => openSample(d.tests[0].sample.id)}>
+                  <PackageCheck size={15} aria-hidden="true" />
+                  {d.tests[0].sample.reference}
+                </button>
+              </div>
+            )}
             {d.lot && (
               <div className="siteButtons">
                 <button type="button" onClick={() => openLot(d.lot.id)}>
@@ -273,7 +284,17 @@ export function TestDetail({ actor, d, phone, refresh, openLot, t }) {
         {d.element && <Element e={d.element} t={t} />}
       </div>
       {phone && <PhoneActionBar t={t}>{buttons}</PhoneActionBar>}
-      {Form && (
+      {packs && (
+        <PackForm
+          {...{ actor, t }}
+          projects={[{ code: d.projectId, name: d.projectId }]}
+          project={d.projectId}
+          chosen={doing.list.map((x) => x.recordId)}
+          close={() => act(null)}
+          done={(x) => openSample(x.id)}
+        />
+      )}
+      {Form && !packs && (
         <Form
           {...{ actor, d, t, done }}
           x={doing.list[0]}

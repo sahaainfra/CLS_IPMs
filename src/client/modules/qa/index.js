@@ -12,6 +12,8 @@ import {
   ncrsPath,
   ncrView,
   checklistFlag,
+  contractFlag,
+  itpView,
   portalFlag,
   portalView,
   qaFlag,
@@ -24,6 +26,7 @@ import {
   testView,
 } from "../../../shared/qa.js";
 import { checklistsPath, templateView } from "../../../shared/qaChecklists.js";
+import { contractRulesPath, externalPath, externalView, methodsPath, tpqaPath } from "../../../shared/qaContract.js";
 import { testsPath } from "../../../shared/qaTests.js";
 /** @type {{path:string,label:string,permission:string,flag:string,icon:string,Page:any}[]} */
 export const qaModulePages = [
@@ -108,6 +111,38 @@ export const qaModulePages = [
     Page: lazy(() => import("./QaTests")),
   },
   // ERP-109
+  {
+    path: externalPath,
+    label: "External lab samples",
+    permission: externalView,
+    flag: contractFlag,
+    icon: "work",
+    Page: lazy(() => import("./ExternalSamples")),
+  },
+  {
+    path: tpqaPath,
+    label: "Third-party quality (TPQA)",
+    permission: externalView,
+    flag: contractFlag,
+    icon: "work",
+    Page: lazy(() => import("./Tpqa")),
+  },
+  {
+    path: contractRulesPath,
+    label: "Contract quality rules",
+    permission: externalView,
+    flag: contractFlag,
+    icon: "work",
+    Page: lazy(() => import("./ContractRules")),
+  },
+  {
+    path: methodsPath,
+    label: "Method statements",
+    permission: itpView,
+    flag: contractFlag,
+    icon: "work",
+    Page: lazy(() => import("./MethodStatements")),
+  },
   // ERP-110
   {
     path: checklistsPath,

@@ -263,8 +263,16 @@ export function testRow(g, t, lotState = null) {
     free = enters && t.paper === "NONE" && !missed && lot !== "REJECTED",
     late = missed || (stage === "SENT" && g.day > (t.last_on ?? t.due_on)),
     acts = t.paper === "SENT" ? canAct(g, kinds[kind].type, t.id) : [];
+  // The package for an outside laboratory that holds this test (ERP-109).
+  const sample =
+    g.s.one(
+      `SELECT x.id,x.reference FROM qa_external_tests e JOIN qa_external_samples x ON x.id=e.external_id WHERE e.company_id=? AND ${kind === "cube" ? "e.cube_test_id" : "e.test_id"}=? AND e.deleted_at IS NULL AND x.deleted_at IS NULL`,
+      g.s.c,
+      t.id,
+    ) ?? null;
   return {
     id: kind + "_" + t.id,
+    sample: sample && { ...sample },
     recordId: t.id,
     version: t.version,
     reference: numberOf(g, kind, t),
@@ -305,7 +313,7 @@ export function testRow(g, t, lotState = null) {
     with:
       t.paper === "SENT" ? waitingWith(g, kinds[kind].type, t.id) : [],
     canSample: free && kind === "material" && stage === "PLANNED",
-    canSend: free && stage === (kind === "cube" ? "PLANNED" : "SAMPLED"),
+    canSend: free && !sample && stage === (kind === "cube" ? "PLANNED" : "SAMPLED"),
     canEnter:
       free &&
       (kind === "cube"

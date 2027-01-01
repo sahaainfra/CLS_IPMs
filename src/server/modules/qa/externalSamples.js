@@ -31,13 +31,16 @@ export const external = "qa_external_samples",
   links = "qa_external_tests";
 const limit = 30;
 // ---------- the tests of a sample ----------
+// A test that ended without a result, because its lot was rejected or its time went by,
+// is not waited for any more.
 const testsOf = (g, id) =>
   g.s
     .all("SELECT * FROM qa_external_tests WHERE company_id=? AND external_id=? AND deleted_at IS NULL ORDER BY rowid", g.s.c, id)
     .map((l) => {
       const kind = l.cube_test_id ? "cube" : "material";
       return { kind, row: g.s.find(kinds[kind].table, l.cube_test_id ?? l.test_id) };
-    });
+    })
+    .filter((t) => !["CANCELLED", "MISSED"].includes(t.row.state));
 // A sample of the tracker is as far as the test that is furthest behind.
 function follow(g, table, testId) {
   const link = g.s.one(
@@ -46,16 +49,39 @@ function follow(g, table, testId) {
       testId,
     ),
     row = link && g.s.find(external, link.external_id);
-  if (!row || !["REPORT", "CHECKED"].includes(row.stage)) return;
-  const tests = testsOf(g, row.id).map((t) => t.row),
-    back = tests.find((t) => t.sent_back && !t.tested_on),
+  if (!row || !["SENT", "AT_LAB", "REPORT", "CHECKED"].includes(row.stage)) return;
+  const tests = testsOf(g, row.id).map((t) => t.row);
+  if (!tests.length) return;
+  // The results were entered on the pages of the tests: the report is there.
+  if (awayStages.includes(row.stage)) {
+    if (!tests.every((t) => t.tested_on)) return;
+    g.s.save(
+      external,
+      {
+        stage: "REPORT",
+        report_by: g.actor.userId,
+        report_at: instant(g.deps),
+        report_on: tests.map((t) => t.tested_on).sort().at(-1),
+        report_file_id: tests.every((t) => t.report_file_id) ? tests[0].report_file_id : null,
+        passed: Number(!tests.some((t) => t.passed === 0)),
+        sent_back: null,
+      },
+      row,
+    );
+    accrue(g, g.s.find(external, row.id));
+    return;
+  }
+  const back = tests.find((t) => t.sent_back && !t.tested_on),
     fields = back
       ? { stage: "AT_LAB", sent_back: back.sent_back, passed: null, checked_by: null, checked_at: null }
       : tests.every((t) => t.state === "APPROVED")
         ? { stage: "APPROVED", approved_by: g.actor.userId, approved_at: instant(g.deps), ...checkedOf(g, row) }
         : row.stage === "REPORT" && tests.every((t) => ["CHECKED", "APPROVED"].includes(t.state))
           ? { stage: "CHECKED", ...checkedOf(g, row) }
-          : null;
+          : // The file of the report came on the pages of the tests.
+            !row.report_file_id && tests.every((t) => t.report_file_id)
+            ? { report_file_id: tests[0].report_file_id }
+            : null;
   if (fields) g.s.save(external, fields, row);
 }
 const checkedOf = (g, row) =>
@@ -150,6 +176,7 @@ function samplePage(g, row) {
     witnesses: witnessesOf(g, row, tests),
     missing: [...new Set(subjectsOf(row, tests).flatMap(([kind, id]) => missingWitness(g, "SAMPLE", kind, id)))],
     canSend: enters && row.stage === "PACKED",
+    canCancel: enters && row.stage === "PACKED",
     canArrive: enters && row.stage === "SENT",
     canReport: enters && awayStages.includes(row.stage),
     canFile: enters && row.stage === "REPORT" && !row.report_file_id,
@@ -387,6 +414,13 @@ const timeOf = (g, value, after) => {
 // One report answers every test of the package, so its file belongs to the package.
 const whole = { own: false };
 const steps = {
+  // A package that was made by mistake is opened again; its tests are free.
+  CANCEL({ g, row }) {
+    check(row.stage === "PACKED", 409, "This sample is sent already");
+    for (const l of g.s.all("SELECT * FROM qa_external_tests WHERE company_id=? AND external_id=? AND deleted_at IS NULL", g.s.c, row.id))
+      g.s.save(links, { deleted_at: instant(g.deps) }, l);
+    return { deleted_at: instant(g.deps) };
+  },
   SENT(x, b) {
     const { g, row, tests } = x,
       at = timeOf(g, b.at, row.packed_at),
@@ -513,6 +547,7 @@ export function setStage(deps, r, key) {
     else {
       g.s.save(external, steps[b.to]({ g, row, tests }, b, key ?? "ext-" + row.id + row.version), row);
       const now = g.s.find(external, row.id);
+      if (!now) return { id: null };
       if (["REPORT", "FILE"].includes(b.to) && now.report_file_id)
         linkFile(g, external, row.id, now.report_file_id, "REPORT");
       if (b.to === "REPORT") {

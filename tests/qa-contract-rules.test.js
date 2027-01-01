@@ -7,7 +7,7 @@ import { db, login } from "./helpers/catchup.js";
 import { advance, clock } from "./helpers/auth.js";
 import { seedQaContractRows } from "../seeds/demo/qaContract.js";
 import { seedQaExternal } from "../seeds/demo/qaExternal.js";
-import { lotsDesk, receipt } from "../seeds/demo/qaLots.js";
+import { lotsDesk, receipt, rejectLot } from "../seeds/demo/qaLots.js";
 import { registersDue } from "../src/server/modules/bill/bills.js";
 import { checklist } from "../src/server/modules/bill/checklist.js";
 import { listHolds } from "../src/server/modules/inv/holds.js";
@@ -17,7 +17,7 @@ import { createItp, decideItp, planPoints, sendItp } from "../src/server/modules
 import { decideClientMethod, decideMethod, getMethod, listClientMethods, listMethods, recordClient, saveMethod, sendMethod } from "../src/server/modules/qa/methodStatements.js";
 import { raiseRequest } from "../src/server/modules/qa/requests.js";
 import { qaScope } from "../src/server/modules/qa/service.js";
-import { decideTest, materialResult, takeSample } from "../src/server/modules/qa/testSteps.js";
+import { addReport, cubeResult, decideTest, materialResult, takeSample } from "../src/server/modules/qa/testSteps.js";
 import { castCubes } from "../src/server/modules/qa/tests.js";
 import { actOn, addFinding, addVisit, closeFinding, listVisits, toNcr } from "../src/server/modules/qa/tpqa.js";
 import { confirmWitness, getCompliance, invite, listClientTests, recordWitness, scheduledNotices, signClientTest } from "../src/server/modules/qa/witness.js";
@@ -370,6 +370,28 @@ test("a package follows its tests when they are decided on their own pages, and 
     assert.equal(sample("TPS-0011").stage, "APPROVED");
   }));
 
+test("results that are entered on the pages of the tests move the package too", () =>
+  inside(() => {
+    d.at("2026-12-18 12:00");
+    const walls = sample("TPS-0010"),
+      tests = read(getSample, "yusuf.m", {}, { id: walls.id }).tests,
+      enter = (t) =>
+        call(cubeResult, "yusuf.m", { version: one("SELECT version v FROM qa_cube_tests WHERE id=?", t.recordId).v, strengthsMilli: [26100, 26400, 26000], testedOn: "2026-12-18" }, { id: t.recordId });
+    enter(tests[0]);
+    assert.equal(sample("TPS-0010").stage, "AT_LAB");
+    enter(tests[1]);
+    assert.deepEqual([sample("TPS-0010").stage, sample("TPS-0010").report_on, sample("TPS-0010").report_file_id], ["REPORT", "2026-12-18", null]);
+    for (const t of tests)
+      call(addReport, "yusuf.m", { version: one("SELECT version v FROM qa_cube_tests WHERE id=?", t.recordId).v, fileId: photo("yusuf.m", bridge) }, { kind: "cube", id: t.recordId });
+    assert.ok(sample("TPS-0010").report_file_id);
+    // A lot that is rejected while its sample is away: the package waits for no test of it.
+    const steel = sample("TPS-0011"),
+      lot = one("SELECT * FROM qa_material_lots WHERE reference='LOT-0031'");
+    call(rejectLot, "murali.d", { version: lot.version, reason: "The bars are rusted through", next: "RETURN" }, { id: lot.id });
+    assert.deepEqual(read(getSample, "prakash.t", {}, { id: steel.id }).tests, []);
+    assert.equal(stage("prakash.t", steel.id, "REPORT", { reportNo: "R/3", reportOn: "2026-12-18", passed: true, result: "As asked, the lot is rejected" }).stage, "REPORT");
+  }));
+
 test("packing: seal, photo, laboratory, one material, and nothing packed twice", () =>
   inside(() => {
     const [set] = cast(1, bridge, "Pack", "2026-12-17"),
@@ -387,6 +409,10 @@ test("packing: seal, photo, laboratory, one material, and nothing packed twice",
     const a = pack();
     assert.match(a.reference, /^TPS-\d{4}$/);
     fails(() => pack(), 409, "This test is packed already");
+    // Packed by mistake: the package is opened, and the test is free again.
+    assert.equal(stage("yusuf.m", a.id, "CANCEL").id, null);
+    fails(() => read(getSample, "yusuf.m", {}, { id: a.id }), 404);
+    Object.assign(a, pack());
     fails(() => stage("yusuf.m", a.id, "SENT"), 422, "Say who takes the sample");
     // The set is tested at 28 days, 14 Jan, and the laboratory needs three more.
     const sent = stage("yusuf.m", a.id, "SENT", { carrier: "Own vehicle" });
