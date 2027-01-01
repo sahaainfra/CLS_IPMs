@@ -10,7 +10,7 @@ import { DrawingRefChips } from "../../platform/workdesk/DrawingRefPicker";
 import { PhoneActionBar } from "../../platform/workdesk/PhoneActionBar";
 import { StepBar } from "../../platform/workdesk/StepBar";
 import { ActionForm, ApproveForm, CostForm, EndAction, PlanForm, RectifyForm, ReturnForm, VerifyForm } from "./ncrForms";
-import { daysWord, ncrsApi, NcrWord, rupees, Severity, used } from "./ncrParts";
+import { daysWord, ncrsApi, NcrWord, openWord, rupees, Severity, used } from "./ncrParts";
 import { amount, Checklist, Facts, LinkButton, moment, Photos, registerPath, shortDay, StateWord, useLargePhoto } from "./rfiParts";
 import { strength, useSend } from "./testParts";
 const forms = { plan: PlanForm, cost: CostForm, rectify: RectifyForm, verify: VerifyForm, approve: ApproveForm, return: ReturnForm, action: ActionForm };
@@ -126,7 +126,7 @@ function Found({ d, actor, go, hasPath, look, t }) {
       <DeskSection title={t("What was found")} icon={FileWarning}>
         <Facts
           rows={[
-            [t("From"), request ? request.reference : s?.test ? s.test.reference + " · " + t(s.test.title) : t(ncrOriginWords[d.originKind ?? "OTHER"])],
+            [t("From|source"), request ? request.reference : s?.test ? s.test.reference + " · " + t(s.test.title) : t(ncrOriginWords[d.originKind ?? "OTHER"])],
             [t("Kind"), d.kind && t(ncrKinds[d.kind])],
             [t("Elements"), s?.elements.join(", ")],
             ["WBS", [d.wbsCode, d.wbsName].filter(Boolean).join(" · ")],
@@ -149,7 +149,11 @@ function Found({ d, actor, go, hasPath, look, t }) {
         <Photos ids={[...d.photoIds.found, ...(s?.photoIds ?? [])]} photos={d.photos} look={look} t={t} />
         {d.drawings.length > 0 && <DrawingRefChips refs={d.drawings} actor={actor} />}
       </DeskSection>
-      {s?.lines.length > 0 && <Checklist bare lines={s.lines} photos={d.photos} look={look} t={t} />}
+      {s?.lines.length > 0 && (
+        <div className="ncrChecks">
+          <Checklist bare lines={s.lines} photos={d.photos} look={look} t={t} />
+        </div>
+      )}
     </section>
   );
 }
@@ -330,7 +334,7 @@ const Actions = ({ d, act, end, look, t }) => (
                 {t("Done")}
               </button>
             ) : (
-              <StateWord state={a.state === "DONE" ? "CLEARED" : ""} late={a.late} word={a.state === "DONE" ? "Done" : a.late ? "Late" : "Open"} t={t} />
+              <StateWord state={a.state === "DONE" ? "CLEARED" : ""} late={a.late} word={a.state === "DONE" ? "Done" : a.late ? "Late" : openWord} t={t} />
             )}
           </li>
         ))}

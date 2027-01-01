@@ -9,7 +9,7 @@ import { DeskTabs } from "../../platform/workdesk/DeskParts";
 import { PageHeader, Toolbar, usePhone } from "../../platform/workdesk/PageHeader";
 import { PhoneActionBar } from "../../platform/workdesk/PhoneActionBar";
 import { NcrPage } from "./NcrPage";
-import { daysWord, linesHeld, ncrsApi, NcrWord, rupees, Severity } from "./ncrParts";
+import { daysWord, linesHeld, ncrsApi, NcrWord, ncrWord, rupees, Severity } from "./ncrParts";
 import { RaiseNcr } from "./ncrRaise";
 import { shortDay } from "./rfiParts";
 import { qaText } from "./words";
@@ -156,7 +156,7 @@ function List({ data, error, list, pick, find, seek, page, turn, go, phone, t })
           <DeskTabs label={t("Filters")}>
             {Object.entries(ncrLists).map(([k, label]) => (
               <button key={k} type="button" aria-pressed={list === k} data-list={k} onClick={() => pick(k)}>
-                {t(label)} {data?.counts[k] ?? ""}
+                {t(ncrWord(label))} {data?.counts[k] ?? ""}
               </button>
             ))}
           </DeskTabs>
