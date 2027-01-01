@@ -8,6 +8,9 @@ import {
   pourFlag,
   inspectCreate,
   inspectFlag,
+  ncrFlag,
+  ncrsPath,
+  ncrView,
   checklistFlag,
   qaFlag,
   requestCreate,
@@ -77,6 +80,14 @@ export const qaModulePages = [
   },
   // ERP-106
   // ERP-107
+  {
+    path: ncrsPath,
+    label: "NCR register",
+    permission: ncrView,
+    flag: ncrFlag,
+    icon: "work",
+    Page: lazy(() => import("./Ncrs")),
+  },
   // ERP-108
   {
     path: testsPath,

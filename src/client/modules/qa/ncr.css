@@ -1,0 +1,64 @@
+/* The NCRs. Cards, rows and forms come from Site work, requests.css and pour.css; sizes
+   from src/client/platform/layout.css. */
+.ncrMarks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.ncrTotal td,
+.ncrTotal th {
+  font-weight: 700;
+}
+.ncrLine {
+  display: grid;
+  gap: 8px;
+  padding: 10px 0;
+  border-top: 1px solid var(--edge);
+}
+.ncrLine:first-of-type {
+  border-top: 0;
+}
+@media (min-width: 700px) {
+  .ncrLine {
+    grid-template-columns: 9rem minmax(0, 1fr) 8rem auto;
+    align-items: end;
+  }
+}
+.ncrSay {
+  margin: 0;
+  padding: 2px 6px 8px;
+}
+.ncrThread {
+  margin: 0;
+  padding: 0 6px;
+  list-style: none;
+}
+.ncrThread > li {
+  padding: 7px 0;
+  border-top: 1px solid var(--edge);
+}
+.ncrThread > li:first-child {
+  border-top: 0;
+}
+.ncrThread small {
+  display: block;
+}
+.ncrTable td {
+  overflow-wrap: anywhere;
+}
+.frame .ncrTick {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  margin: 0;
+  font-weight: 600;
+}
+.frame.frame .ncrTick > input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  min-height: 0;
+  margin: 0;
+}

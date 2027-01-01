@@ -376,7 +376,7 @@ test("use as it is: the Project Manager agrees, and the client's consultant sign
     ask(id, { reducedRatePaise: 40000 });
     end("ramesh.p", id);
     const row = byId(id), page = call(getNcr, "ramesh.p", {}, { id });
-    assert.deepEqual([row.status, row.reduced_rate_paise, page.steps, page.at], ["CONCESSION_APPROVED", 40000, ["Raised", "Decision", "Concession", "Closed"], 4]);
+    assert.deepEqual([row.status, row.reduced_rate_paise, page.steps, page.at], ["CONCESSION_APPROVED", 40000, ["NCR raised", "Decision", "Concession", "Closed"], 4]);
     assert.ok(all("SELECT 1 FROM wf_outbox WHERE event='qa.ncr.concession_approved' AND payload LIKE ?", "%" + row.reference + "%").length === 1);
   });
   inside(() => {

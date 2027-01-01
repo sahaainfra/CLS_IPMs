@@ -32,7 +32,7 @@ import { costPage } from "./ncrCost.js";
 import { fromSource, openSources, sourceOf } from "./ncrSource.js";
 import { ncrPage, ncrs, paperOf, raiseNcr, rechecks } from "./ncrWork.js";
 import { optionOf } from "./options.js";
-import { waitingWith } from "./papers.js";
+import { instanceOf, waitingWith } from "./papers.js";
 import { budgetLineOf, indiaDay, qaProjects, qaRecord, qaScope } from "./service.js";
 // ---------- shared by the list and the page ----------
 const days = (from, to) => Math.max(0, Math.round((Date.parse(to) - Date.parse(from)) / 86400000)),
@@ -256,8 +256,8 @@ export function openNcr(deps, { actor, body: b }, key) {
 }
 // ---------- one NCR ----------
 const steps = {
-    usual: ["Raised", "Decision", "Rectified", "Re-inspected", "Closed"],
-    concession: ["Raised", "Decision", "Concession", "Closed"],
+    usual: ["NCR raised", "Decision", "Rectified", "Re-inspected", "Closed"],
+    concession: ["NCR raised", "Decision", "Concession", "Closed"],
   },
   at = {
     usual: { RECTIFIED: 3, CLOSURE_REVIEW: 4, CLOSED: 5 },
@@ -267,6 +267,8 @@ function stepsOf(row) {
   const way = row.status.startsWith("CONCESSION") ? "concession" : "usual";
   return { steps: steps[way], at: at[way][row.status] ?? (row.disposition ? 2 : 1) };
 }
+// The history shows the concession where the work stayed as it is.
+const paperFor = (row) => (row.disposition === "USE_AS_IS" ? concessionType : closureType);
 export function getNcr(deps, r) {
   const { row, ...g } = qaRecord(deps, r.actor, ncrs, r.params?.id, ncrView, ncrFlag),
     { s } = g,
@@ -297,7 +299,10 @@ export function getNcr(deps, r) {
     ...stepsOf(row),
     daysOpen: daysOpen(row, g.day),
     foundOn: found(row),
-    docType: paperOf(row),
+    docType: paperFor(row),
+    hasPaper: !!instanceOf(g, paperFor(row), row.id),
+    // After this decision nobody else is asked.
+    lastStep: !protocol?.steps.some((x) => x.state === "PENDING"),
     whose: whoseOf(s, row),
     workOrder: order?.reference ?? null,
     item: item?.description ?? null,
@@ -363,7 +368,7 @@ export function getNcr(deps, r) {
       rectify: row.status === "OPEN" && !!row.disposition && may(g, ncrCreate),
       reinspect: row.status === "RECTIFIED" && may(g, requestView),
       verify,
-      approve: !!protocol?.taskId,
+      approve: !!protocol?.canAct.length,
       act: !ncrDone.includes(row.status) && may(g, ncrCreate),
       seeRequests: may(g, requestView),
       seeMeasures: may(g, "ctr.jms.view"),
