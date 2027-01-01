@@ -208,6 +208,14 @@ export function recoverySchedule(g, terms, lastMonth) {
     leftPaise: outstandingPaise,
   };
 }
+const shownBills = (g) =>
+  g.s
+    .all(
+      "SELECT id,reference,revision,state FROM bill_bills WHERE company_id=? AND project_id=? AND gross_paise>0 AND state NOT IN ('SUPERSEDED','WITHDRAWN') AND deleted_at IS NULL ORDER BY (state='SUBMITTED') DESC,(bill_kind_detail='ESCALATION'),period_to DESC,reference DESC LIMIT 60",
+      g.s.c,
+      g.projectId,
+    )
+    .map((b) => ({ id: b.id, reference: b.reference, revision: b.revision, state: b.state }));
 export function projectSummary(g) {
   const { contract, terms, opt } = contractRules(g),
     before = takenSoFar(g),
@@ -225,6 +233,9 @@ export function projectSummary(g) {
     projectId: g.projectId,
     projectName: g.projects[0].name,
     contractNo: contract.contract_no,
+    // The bills whose deductions can be read, the newest first. The page opens with the one
+    // that the client has.
+    bills: shownBills(g),
     advance: {
       bp: contract.advance_bp || null,
       recovery: terms.recovery,

@@ -260,5 +260,7 @@
   "Cost of incidents": {"en": "Cost of incidents", "te": "ప్రమాదాల ఖర్చు", "hi": "हादसों का खर्च", "state": "new"},
   "Recovery of the concrete plant": {"en": "Recovery of the concrete plant", "te": "కాంక్రీట్ ప్లాంట్ రికవరీ", "hi": "कंक्रीट प्लांट की वसूली", "state": "new"},
   "Every approved paper enters the books by these rules.": {"en": "Every approved paper enters the books by these rules.", "te": "అప్రూవ్ అయిన ప్రతి పేపర్ ఈ నియమాలతో లెక్కల్లో చేరుతుంది.", "hi": "हर मंज़ूर कागज़ इन्हीं नियमों से खातों में जाता है.", "state": "new"},
-  "Posting rules of all modules, version 1": {"en": "Posting rules of all modules, version 1", "te": "అన్ని మాడ్యూళ్ల నమోదు నియమాలు, వెర్షన్ 1", "hi": "सभी मॉड्यूल के पोस्टिंग नियम, वर्शन 1", "state": "new"}
+  "Posting rules of all modules, version 1": {"en": "Posting rules of all modules, version 1", "te": "అన్ని మాడ్యూళ్ల నమోదు నియమాలు, వెర్షన్ 1", "hi": "सभी मॉड्यूल के पोस्टिंग नियम, वर्शन 1", "state": "new"},
+  "Interest on the advance": {"en": "Interest on the advance", "te": "అడ్వాన్స్ వడ్డీ", "hi": "एडवांस का ब्याज", "state": "new"},
+  "Penalties and recoveries": {"en": "Penalties and recoveries", "te": "జరిమానాలు, రికవరీలు", "hi": "जुर्माने और वसूली", "state": "new"}
 }

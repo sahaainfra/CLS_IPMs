@@ -13,7 +13,8 @@ import { PhoneActionBar } from "../../platform/workdesk/PhoneActionBar";
 import { LinkButton } from "../qa/rfiParts";
 import { useSend } from "../qa/testParts";
 import { money, much } from "./bookParts";
-import { CheckRows, Deductions, Held, MissingLines, Parts, revisionOf, Tiles } from "./raParts";
+import { Deductions } from "./deductionParts";
+import { CheckRows, Held, MissingLines, Parts, revisionOf, Tiles } from "./raParts";
 import { raText } from "./raWords";
 export default function BillNew({ actor, go, route, scope }) {
   const t = raText(actor.language),

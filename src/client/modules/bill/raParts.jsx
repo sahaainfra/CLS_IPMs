@@ -1,8 +1,8 @@
 // What the pages of the bill share (ERP-134): the parts with their lines, what is held,
-// the deductions, the lines of the checklist and the small forms.
+// the lines of the checklist and the small forms.
 import { useState } from "react";
-import { Ban, Layers, Lock, Percent } from "lucide-react";
-import { billStates, clientSteps, deductionKinds, holdSources } from "../../../shared/bill";
+import { Ban, Layers, Lock } from "lucide-react";
+import { billStates, clientSteps, holdSources } from "../../../shared/bill";
 import { billPapers, checkTones, checkWords, lineKinds } from "../../../shared/billRa";
 import { DeskSection } from "../../platform/workdesk/DeskParts";
 import { usePhone } from "../../platform/workdesk/PageHeader";
@@ -12,7 +12,7 @@ import { money, much } from "./bookParts";
 import "../qa/requests.css";
 import "./book.css";
 import "./ra.css";
-export const percent = (bp) => (bp / 100).toLocaleString("en-IN", { maximumFractionDigits: 2 }) + " %";
+import { percent } from "./deductionParts";
 export const revisionOf = (b) => b.reference + (b.revision ? " Rev " + b.revision : "");
 const billTones = { APPROVED: "good", CERTIFIED: "good" };
 export const BillState = ({ b, t }) => (
@@ -175,48 +175,6 @@ export const Held = ({ lines, tool = undefined, t }) =>
       </DeskSection>
     </section>
   );
-const sources = {
-  TERMS: "Contract terms",
-  STORES: "Materials at site",
-  EARLIER_BILLS: "Earlier bills",
-  ADVANCES: "Advance ledger",
-  MILESTONE: "Milestone",
-};
-// Nobody types an amount here: the server fills each line in from its source.
-export const Deductions = ({ view, t }) => (
-  <section className="siteCard" data-deductions={view.deductions.length}>
-    <DeskSection title={t("Deductions and net")} icon={Percent} count={view.deductions.length}>
-      <ul className="bookDays">
-        <li>
-          <span>
-            <b>{t("Gross of this bill")}</b>
-          </span>
-          <span className="bookFigure">
-            <b>{money(view.grossPaise)}</b>
-          </span>
-        </li>
-        {view.deductions.map((d, i) => (
-          <li key={i} data-deduction={d.kind}>
-            <span>
-              <b>{t(deductionKinds[d.kind])}</b>
-              <small>{[d.bp && percent(d.bp), t(sources[d.source] ?? ""), d.sourceNo].filter(Boolean).join(" · ")}</small>
-            </span>
-            <span className="bookFigure">
-              <span>
-                {d.sign < 0 ? "− " : "+ "}
-                {money(d.amountPaise)}
-              </span>
-            </span>
-          </li>
-        ))}
-      </ul>
-      <p className="bookSum" data-net={view.netPaise ?? ""}>
-        <span>{t("Net of this bill")}</span>
-        <span>{money(view.netPaise)}</span>
-      </p>
-    </DeskSection>
-  </section>
-);
 // ---------- the checklist ----------
 export const CheckWord = ({ l, t }) => (
   <span className="siteState" data-word={l.word} data-tone={checkTones[l.word]}>

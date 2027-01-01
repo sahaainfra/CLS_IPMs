@@ -470,8 +470,8 @@ test("the menu has the pages in order, and opens only those that are there", asy
   const { groups } = await (await as("ramesh.p"))("ui/navigation"),
     paths = (title) => groups.find((x) => x.title === title)?.pages.map((p) => p.path);
   // ERP-131 opens the dashboard and the desk of the QS, ERP-132 the billing terms and
-  // ERP-133 the measurement book, ERP-134 the bills.
-  assert.deepEqual(paths("Client billing"), ["/bill/home", "/bill/qs", "/bill/terms", "/bill/mb-entries", "/bill/client-bills", "/bill/settings"]);
+  // ERP-133 the measurement book, ERP-134 the bills, ERP-135 the deductions.
+  assert.deepEqual(paths("Client billing"), ["/bill/home", "/bill/qs", "/bill/terms", "/bill/mb-entries", "/bill/client-bills", "/bill/deductions", "/bill/settings"]);
   assert.deepEqual(paths("More billing pages")?.sort(), ["/bill/advances", "/bill/retention"]);
   assert.deepEqual(
     all("SELECT label FROM ui_navigation_entries WHERE group_name='Client billing' AND menu=1 ORDER BY position").flat(),

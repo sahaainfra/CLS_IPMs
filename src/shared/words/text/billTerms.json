@@ -175,5 +175,9 @@
   "Open": {"en": "Open", "term": "open.button", "state": "new"},
   "Record": {"en": "Record", "term": "record.the_entry_itself", "state": "new"},
   "Alert": {"en": "Alert", "te": "అలర్ట్", "hi": "अलर्ट", "state": "new"},
-  "Raised": {"en": "Raised", "te": "అడిగాం", "hi": "पूछ लिया", "state": "new"}
+  "Raised": {"en": "Raised", "te": "అడిగాం", "hi": "पूछ लिया", "state": "new"},
+  "Interest on the mobilisation advance, a year": {"en": "Interest on the mobilisation advance, a year", "te": "మొబిలైజేషన్ అడ్వాన్స్‌పై ఏడాది వడ్డీ", "hi": "मोबिलाइज़ेशन एडवांस पर सालाना ब्याज", "state": "new"},
+  "Materials for the secured advance": {"en": "Materials for the secured advance", "te": "సెక్యూర్డ్ అడ్వాన్స్‌కి మెటీరియల్", "hi": "सिक्योर्ड एडवांस के मटेरियल", "state": "new"},
+  "Add a material": {"en": "Add a material", "te": "మెటీరియల్ చేర్చండి", "hi": "मटेरियल जोड़ें", "state": "new"},
+  "Choose a material that Stores keeps for this project": {"en": "Choose a material that Stores keeps for this project", "te": "ఈ ప్రాజెక్ట్ స్టోర్‌లో ఉన్న మెటీరియల్ ఎంచుకోండి", "hi": "इस प्रोजेक्ट के स्टोर का मटेरियल चुनें", "state": "new"}
 }

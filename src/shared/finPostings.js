@@ -111,7 +111,7 @@ export const figureLabels = {
   gst_tds: "GST TDS",
   cess: "Labour cess",
   withheld: "Milestone money withheld",
-  advance_interest: "Interest on the mobilisation advance",
+  advance_interest: "Interest on the advance",
   penalty: "Penalties and recoveries",
   quality: "Cost of poor quality",
   testing: "Testing charges",

@@ -82,7 +82,7 @@ const workings = {
     share(l, t),
     l.split &&
       (l.split.igstPaise != null
-        ? say(t, "IGST {amount}", { amount: rupees(l.split.igstPaise) })
+        ? "IGST " + rupees(l.split.igstPaise)
         : say(t, "CGST {first} and SGST {second}", { first: rupees(l.split.cgstPaise), second: rupees(l.split.sgstPaise) })),
   ],
   SECURED_PAID: (l, t) => [

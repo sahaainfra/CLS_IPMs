@@ -15,6 +15,7 @@ import {
 } from "../../../shared/bill.js";
 import { clientDeductionStates, decisions } from "../../../shared/billDeductions.js";
 import { penaltyView } from "../../../shared/hse.js";
+import { hsePageBuilt } from "../../../shared/hsePages.js";
 import { delayCauses, onceDays, sumDays } from "../../../shared/siteHindrance.js";
 import { paperResolver, sendForApproval } from "../engg/papers.js";
 import { check } from "../eng/validators.js";
@@ -104,7 +105,7 @@ function view(g, r) {
     hindrance: r.hindrance_json ? JSON.parse(r.hindrance_json) : null,
     extension: r.extension_id ? { reference: r.extension, state: r.extension_state, days: r.extension_days } : null,
     // A safety penalty: its decision stands in Safety.
-    penalty: r.penalty_id ? { id: may(g, penaltyView) ? r.penalty_id : null, no: r.penalty_no, word: penaltyStates[r.back_state] } : null,
+    penalty: r.penalty_id ? { id: hsePageBuilt("/hse/penalties") && may(g, penaltyView) ? r.penalty_id : null, no: r.penalty_no, word: penaltyStates[r.back_state] } : null,
     waits: r.state === "EXPECTED" && !r.decision && !r.penalty_id,
   };
 }

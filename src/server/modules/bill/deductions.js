@@ -118,16 +118,21 @@ export const lateMilestones = (g, on) =>
     g.projectId,
     on,
   );
-// The work is complete in time: the last milestone of the contract is achieved on or
-// before its day. An approved extension of time moves that day (Step 11).
+// The work is complete when no milestone of the contract is open, and in time when the last
+// one was achieved by the last day of the contract. Payment stages are milestones too, with
+// the same last day. An approved extension of time moves that day (Step 11).
 export function completion(g) {
+  const all = `FROM proj_milestones m JOIN proj_records r ON r.id=m.record_id
+     WHERE m.company_id=? AND m.project_id=? AND m.contractual=1 AND m.deleted_at IS NULL AND r.deleted_at IS NULL`,
+    sum = g.s.one(`SELECT max(r.due_on) dueOn,max(m.actual) achievedOn,count(*) n,sum(m.actual IS NULL) open ${all}`, g.s.c, g.projectId);
+  if (!sum.n) return null;
   const last = g.s.one(
-    `SELECT r.reference AS code,r.title AS name,r.due_on AS dueOn,m.actual AS achievedOn FROM proj_milestones m JOIN proj_records r ON r.id=m.record_id
-     WHERE m.company_id=? AND m.project_id=? AND m.contractual=1 AND m.deleted_at IS NULL AND r.deleted_at IS NULL ORDER BY r.due_on DESC,r.reference DESC LIMIT 1`,
-    g.s.c,
-    g.projectId,
-  );
-  return last && { ...last, inTime: !!last.achievedOn && last.achievedOn <= last.dueOn };
+      `SELECT r.reference AS code,r.title AS name ${all} ORDER BY r.due_on DESC,m.actual IS NOT NULL,coalesce(m.withheld_paise,0) DESC,r.reference LIMIT 1`,
+      g.s.c,
+      g.projectId,
+    ),
+    achievedOn = sum.open ? null : sum.achievedOn;
+  return { ...last, dueOn: sum.dueOn, achievedOn, open: sum.open, inTime: !!achievedOn && achievedOn <= sum.dueOn };
 }
 export const refundInTime = (rule) => /in time/i.test(rule ?? "");
 // Withheld money that comes back with a bill up to this day: by the rule of the contract,
