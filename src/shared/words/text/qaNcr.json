@@ -65,7 +65,6 @@
   "Search NCRs": {"en": "Search NCRs", "te": "NCR వెతకండి", "hi": "NCR खोजें", "state": "new"},
   "Seen at the site": {"en": "Seen at the site", "te": "సైట్‌లో చూశాం", "hi": "साइट पर देखा", "state": "new"},
   "Seen by": {"en": "Seen by", "te": "ఎక్కడ కనిపించింది", "hi": "कहां पता चला", "state": "new"},
-  "Severity": {"en": "Severity", "te": "తీవ్రత", "hi": "गंभीरता", "state": "new"},
   "Signed by the client's consultant": {"en": "Signed by the client's consultant", "te": "క్లయింట్ కన్సల్టెంట్ సంతకం", "hi": "क्लाइंट के कंसल्टेंट के हस्ताक्षर", "state": "new"},
   "The Project Manager agrees before the work stays as it is.": {"en": "The Project Manager agrees before the work stays as it is.", "te": "పని ఉన్నట్టే ఉంచాలంటే ముందు ప్రాజెక్ట్ మేనేజర్ ఒప్పుకోవాలి.", "hi": "काम को वैसा ही रखने से पहले प्रोजेक्ट मैनेजर की सहमति चाहिए।", "state": "new"},
   "The Quality Manager decides what is done": {"en": "The Quality Manager decides what is done", "te": "ఏం చేయాలో క్వాలిటీ మేనేజర్ నిర్ణయిస్తారు", "hi": "क्या करना है, यह क्वालिटी मैनेजर तय करते हैं", "state": "new"},
