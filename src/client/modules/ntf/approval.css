@@ -266,6 +266,10 @@
   min-height: 0;
   margin: 0;
 }
+/* A gutter between two targets that stand one above the other. */
+.alPeople > .alCheck + .alCheck {
+  border-top: 1px solid var(--edge);
+}
 .alHow {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

@@ -134,6 +134,7 @@ export function Chat({
     }
   }
   return (
+    <>
     <div className="conversation">
       <PageHeader
         className="chatTitle"
@@ -187,9 +188,6 @@ export function Chat({
           t={t}
           choose={(g) => go("/collab/messages", "All", "", project, g.kind === "PROJECT" ? {} : { q: g.id })}
         />
-      )}
-      {choosing && alerts && (
-        <AlertChoice group={cards.group} language={actor.language} close={() => chooseAlerts(false)} />
       )}
       <div className="thread">
         {cards.before && (
@@ -303,5 +301,9 @@ export function Chat({
       </div>
       )}
     </div>
+      {choosing && alerts && (
+        <AlertChoice group={cards.group} language={actor.language} close={() => chooseAlerts(false)} />
+      )}
+    </>
   );
 }
