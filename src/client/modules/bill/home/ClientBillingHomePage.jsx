@@ -17,6 +17,7 @@ import { fullDate } from "../../../../shared/longDate";
 import { DeskTabs } from "../../../platform/workdesk/DeskParts";
 import { BillingComparisonTable } from "./BillingComparisonTable";
 import { Ages, CertificationDays, Months } from "./Charts";
+import { billNewPath } from "../../../../shared/billRa";
 import { homeConfig, metric, wordsOf } from "./homeConfig";
 import { Card, Dashboard, Line, opener, State } from "./homeParts";
 // The first page of Client billing: the sale value and the plan against what is
@@ -40,7 +41,7 @@ export default function ClientBillingHomePage({ actor, route, go, scope, hasPath
         {t(label)}
       </button>
     );
-  const newBill = button(billsPath, "New bill", "bill.client_bill.prepare", true, billsPath + "/new"),
+  const newBill = button(billsPath, "New bill", "bill.client_bill.prepare", true, billNewPath),
     certify = button(trackerPath, "Record certification", "bill.certification.record");
   return (
     <Dashboard

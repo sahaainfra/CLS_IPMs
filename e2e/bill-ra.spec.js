@@ -57,7 +57,7 @@ everySize(
     await projectSession(page, "pavan.r", () => code);
     await page.goto("/#/bill/client-bill-new?project=LVR-A");
     await expect(root.locator("[data-preview]")).toHaveAttribute("data-preview", "LVR-A/RA-19");
-    await expect(root.locator(".raTiles")).toContainText("₹74,50,150.00");
+    await expect(root.locator(".cbTiles")).toContainText("₹74,50,150.00");
     await expect(root.locator('[data-part="Civil and structure"]')).toHaveAttribute("data-sum", "599015000");
     await expect(root.locator('[data-line="C-3.03"]')).toContainText("199.250 m³");
     await expect(root.locator('[data-line="C-3.03"]')).toContainText("₹19,12,800.00");
@@ -68,13 +68,13 @@ everySize(
     // One line stays for a later bill, and comes back.
     await button(root.locator('[data-line="C-2.08"]'), "Leave for later").click();
     await expect(root.locator('[data-left="C-2.08"]')).toContainText("Left out of this bill");
-    await expect(root.locator(".raTiles")).toContainText("₹54,37,350.00");
+    await expect(root.locator(".cbTiles")).toContainText("₹54,37,350.00");
     await button(root.locator('[data-left="C-2.08"]'), "Take it in").click();
-    await expect(root.locator(".raTiles")).toContainText("₹74,50,150.00");
+    await expect(root.locator(".cbTiles")).toContainText("₹74,50,150.00");
     for (const l of ["te", "hi"]) {
       await language(page, l);
       await page.reload();
-      await expect(root.locator(".raTiles")).toContainText("₹74,50,150.00");
+      await expect(root.locator(".cbTiles")).toContainText("₹74,50,150.00");
       await review(page, w, "new-bill-" + l);
     }
     await language(page, "en");
@@ -102,7 +102,7 @@ everySize(
     await expect(root.locator("[data-held-lines]")).toHaveAttribute("data-held-lines", "2");
     await expect(root.locator('[data-held-line="01-P-P8"]')).toContainText("NCR-0022");
     await expect(root.locator('[data-held-line="02-P-P6"]')).toContainText("NCR-0020");
-    await expect(root.locator(".raTiles")).toContainText("₹2,83,80,000.00");
+    await expect(root.locator(".cbTiles")).toContainText("₹2,83,80,000.00");
     await expect(root.locator('[data-check-line="MIN_INTERIM_BILL"]')).toContainText("₹1,00,00,000.00 · not met (₹0.00)");
     await review(page, w, "held");
   },

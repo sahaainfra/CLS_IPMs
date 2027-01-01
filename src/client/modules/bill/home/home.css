@@ -454,3 +454,13 @@
     max-width: 100%;
   }
 }
+/* The buttons of the dashboard end the page on a phone, so no row stands behind them. */
+@media (max-width: 767px) {
+  .frame .billHome > .phoneAction:not(:empty) {
+    position: static;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+}

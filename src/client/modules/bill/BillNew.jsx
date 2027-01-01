@@ -19,7 +19,7 @@ export default function BillNew({ actor, go, route, scope }) {
   const t = raText(actor.language),
     project = scope && scope !== "all" ? scope : "";
   return (
-    <div className="sitePage bookPage raPage">
+    <div className="sitePage bookPage cbPage">
       {project ? (
         <Plan key={project + (route.id ?? "")} {...{ go, project, t }} bill={route.id} />
       ) : (
@@ -96,7 +96,7 @@ function Plan({ go, project, bill: named, t }) {
     ),
     claim = (l) =>
       view.partClaim && l.kind === "STAGE" ? (
-        <label className="raClaim">
+        <label className="cbClaim">
           {t("Claim (%)")}
           <input
             type="number"
@@ -119,7 +119,7 @@ function Plan({ go, project, bill: named, t }) {
         <p className="siteNote">
           {[view.contractNo, t(billKinds[view.kind]), view.draft && t("This is the draft that is open")].filter(Boolean).join(" · ")}
         </p>
-        <form className="siteForm raDays" onSubmit={(e) => e.preventDefault()}>
+        <form className="siteForm cbDays" onSubmit={(e) => e.preventDefault()}>
           {view.series.length > 0 && !named && (
             <label>
               {t("Part of the contract")}
@@ -140,7 +140,7 @@ function Plan({ go, project, bill: named, t }) {
             {t("Until")}
             <input type="date" required value={ask.periodTo ?? view.periodTo} onChange={(e) => e.target.value && days({ periodTo: e.target.value })} />
           </label>
-          <label className="raFinal">
+          <label className="cbFinal">
             <input type="checkbox" checked={!!ask.final} onChange={(e) => change({ final: e.target.checked })} />
             {t("Final bill")}
           </label>
