@@ -152,13 +152,13 @@ export function CostForm({ d, ...props }) {
           known = !l.what || list.some(([id]) => id === l.what);
         return (
           <fieldset className="ncrLine" key={l.key} data-line={i + 1}>
-            <label>
+            <label className="ncrKind">
               {t("Kind")}
               <select value={l.kind} onChange={(e) => change(l.key, { kind: e.target.value, what: "" })}>
                 <Options of={costKinds} t={t} />
               </select>
             </label>
-            <label>
+            <label className="ncrWho">
               {t("Who or what")}
               <select required value={l.what} onChange={(e) => change(l.key, { what: e.target.value })}>
                 <option value="">{t("Choose")}</option>
@@ -171,7 +171,7 @@ export function CostForm({ d, ...props }) {
               </select>
             </label>
             {l.kind !== "TEST" && (
-              <label>
+              <label className="ncrMuch">
                 {t(l.kind === "LABOUR" ? "Man-days" : l.kind === "MACHINE" ? "Days" : "Quantity")}
                 <input
                   type="number"
