@@ -56,6 +56,7 @@ usePersonalServer(
         hold_words: "bank change being checked",
       },
     );
+    // The draft of NCR-0019 went to the subcontractor and came back disputed.
     s.save("ctr_debit_notes", {
       project_id: "LVR-A",
       reference: "SDN-0003",
@@ -68,7 +69,7 @@ usePersonalServer(
       answer: "DISPUTED",
       answer_words: "Concrete came stiff from your plant",
       answered_at: "2026-12-16T05:00:00.000Z",
-    });
+    }, db.prepare("SELECT * FROM ctr_debit_notes WHERE reference='SDN-0003'").get());
   },
   undefined,
   (m) => (code = m.code),

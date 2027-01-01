@@ -8,7 +8,7 @@ import {
 } from "./cls-page-helpers";
 import { projectSession } from "./two-projects-fixture";
 import { usePersonalServer } from "./personal-fixture";
-let code;
+let code, data;
 test.use({
   actionTimeout: 20000,
   screenshot: "only-on-failure",
@@ -21,6 +21,7 @@ usePersonalServer(
     expect(seedDashboard(d)).toBe(0);
     // Isolate unbilled beam work from the already billed slabs.
     const { db } = d;
+    data = db;
     db.exec(`INSERT INTO ctr_measurements(id,company_id,project_id,created_at,created_by,updated_at,updated_by,reference,work_order_id,measured_to,checked_on,state,location,signed_at,signed_by,review_json)
       SELECT 'beam','CLS','LVR-A',created_at,created_by,updated_at,updated_by,'JMS-B15',work_order_id,measured_to,checked_on,'APPROVED','Slab 13 · Beam B15',signed_at,signed_by,review_json FROM ctr_measurements WHERE reference='JMS-0001';
     INSERT INTO ctr_measurement_lines(id,company_id,project_id,created_at,created_by,updated_at,updated_by,measurement_id,work_order_item_id,description,activity_id,location,quantity_milli,amount_paise,rate_paise,part_bp,unit)
@@ -134,30 +135,24 @@ everySize(
     const [line] = (await request("ctr/ready-to-bill?projectId=LVR-A")).rows;
     await review("ready");
     await projectSession(page, "kiran.j");
-    const items = (await request("qa/ncrs?projectId=LVR-A")).items;
-    const partnerId = items.find((x) => x.id === line.itemId).partner_id;
     const n = await request("qa/ncrs", {
       projectId: "LVR-A",
-      reference: "B15-NCR",
+      originKind: "OTHER",
+      kind: "WORKMANSHIP",
       location: line.location,
       activityId: line.activityId,
-      partnerId,
-      severity: "Major",
+      workOrderItemId: line.itemId,
+      severity: "MAJOR",
       defect: "Inspection failed",
     });
     await visit("pavan.r", "ctr/ncr-holds", "LVR-A");
-    await expect(root).toContainText("Held: open NCR B15-NCR");
+    await expect(root).toContainText("Held: open NCR " + n.reference);
     await review("held");
     await page.goto("/#/ctr/ready-to-bill?project=LVR-A");
     await expect(root).toContainText("No records");
     const update = async (status) => {
-      await projectSession(page, "deepa.s");
-      await request("qa/ncrs/" + n.id, {
-        projectId: "LVR-A",
-        status,
-        reason: "Repair inspected",
-        reinspectionPassed: status === "CLOSED",
-      });
+      // The steps of an NCR are in qa-ncr.spec.js. Here counts what its state does.
+      data.prepare("UPDATE qa_ncrs SET status=? WHERE id=?").run(status, n.id);
       await visit("pavan.r", "ctr/ready-to-bill", "LVR-A");
     };
     await update("RECTIFIED");
