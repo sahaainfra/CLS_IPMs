@@ -1,9 +1,8 @@
 // Safety of the two projects up to 18 Dec 2026, 10:40: the permit types, the
 // penalty schedule with demo rates, HIRA and JSA, the workers with their papers,
 // permits, observations, incidents, inspections and one penalty of the client. All
-// of it is invented, and all of it goes through the services. The safety budget and
-// the penalties with their debit notes are the scenario in hseMoney.js, because
-// they would change the pages of the budget and of Subcontracts.
+// of it is invented, and all of it goes through the services. The safety budget is the
+// scenario in hseMoney.js, because it would change the pages of the budget.
 import { withCtr } from "../../src/server/modules/ctr/index.js";
 import {
   saveEquipment,
@@ -37,7 +36,8 @@ import {
   refusePermit,
   requestPermit,
 } from "../../src/server/modules/hse/permits.js";
-import { savePermitType, saveRule } from "../../src/server/modules/hse/permitTypes.js";
+import { decideRules, requestRules } from "../../src/server/modules/hse/penaltyRules.js";
+import { savePermitType } from "../../src/server/modules/hse/permitTypes.js";
 import {
   createHira,
   createJsa,
@@ -117,16 +117,17 @@ const types = [
     line("PLACE", "Place clean and lit"),
   ], { ppe: ["Helmet", "Safety shoes", "Vest"] }],
 ];
-// [code, rule, unit, warning first, 1st, 2nd, 3rd in rupees]. Demo rates: the
-// company enters its own.
+// [code, rule, Telugu, unit, severity, 1st, 2nd, 3rd in rupees]. 0: a written warning,
+// and the third time of a worker ends on the removal list. Demo rates: the company
+// enters its own.
 const rules = [
-  ["R-01", "Helmet, shoes or vest not worn", "DEFAULT", true, 0, 2000, 5000],
-  ["R-02", "Harness not anchored above 2 m", "WORKER", false, 5000, 5000, 5000],
-  ["R-03", "Work without an active permit", "DEFAULT", false, 25000, 25000, 25000],
-  ["R-04", "Open edge, guard rail or toe board missing", "DEFAULT", false, 5000, 5000, 5000],
-  ["R-05", "Expired fire extinguisher, unsafe tool or cable", "ITEM", false, 2000, 2000, 2000],
-  ["R-06", "Housekeeping not done after notice", "DAY", false, 2000, 2000, 2000],
-  ["R-07", "Worker without induction found working", "WORKER", false, 5000, 5000, 5000],
+  ["R-01", "Helmet, shoes or vest not worn", "హెల్మెట్, షూస్ లేదా జాకెట్ వేసుకోలేదు", "DEFAULT", "MEDIUM", 0, 2000, 5000],
+  ["R-02", "Harness not anchored above 2 m", "2 మీటర్ల పైన బెల్ట్ కట్టుకోలేదు", "WORKER", "HIGH", 5000, 5000, 5000],
+  ["R-03", "Work without an active permit", "పర్మిట్ లేకుండా పని", "DEFAULT", "CRITICAL", 25000, 25000, 25000],
+  ["R-04", "Open edge, guard rail or toe board missing", "అంచు తెరిచి ఉంది, రెయిలింగ్ లేదా టో బోర్డు లేదు", "DEFAULT", "HIGH", 5000, 5000, 5000],
+  ["R-05", "Expired fire extinguisher, unsafe tool or cable", "గడువు అయిపోయిన ఫైర్ ఎక్స్‌టింగ్విషర్, ప్రమాదకరమైన పనిముట్టు లేదా వైరు", "ITEM", "MEDIUM", 2000, 2000, 2000],
+  ["R-06", "Housekeeping not done after notice", "చెప్పిన తర్వాత కూడా శుభ్రం చేయలేదు", "DAY", "LOW", 2000, 2000, 2000],
+  ["R-07", "Worker without induction found working", "ఇండక్షన్ లేని వర్కర్ పని చేస్తూ కనిపించారు", "WORKER", "HIGH", 5000, 5000, 5000],
 ];
 // The desk of this seed and of the scenario of the money.
 export const hseDesk = (db, config, more = {}) => {
@@ -166,17 +167,28 @@ export function seedHseRows(db, config) {
     at("2026-11-02 10:00");
     for (const [code, title, highRisk, certificates, maxHours, lines, more] of types)
       call(savePermitType, "naveen.t", { code, title, highRisk, certificates, maxHours, lines, ...more });
-    for (const [code, words, unit, warns, ...amounts] of rules)
-      call(saveRule, "naveen.t", {
+    const rule = ([code, words, te, unit, severity, ...amounts]) => ({
         code,
         words,
+        te,
         unit,
-        warns,
+        severity,
+        warns: !amounts[0],
+        removes: !amounts[0],
         demoRate: true,
         firstPaise: amounts[0] * 100,
         secondPaise: amounts[1] * 100,
         thirdPaise: amounts[2] * 100,
-      });
+      }),
+      schedule = (body, name, ...steps) => {
+        const { id } = call(requestRules, "naveen.t", { projectId: lake, ...body }, undefined, "demo-rules-" + name);
+        for (const [login, time] of steps) {
+          at(time);
+          call(decideRules, login, { action: "approve" }, { id }, `demo-rules-${name}-${login}`);
+        }
+      };
+    schedule({ scope: "COMPANY", rules: rules.map(rule), reason: "The standard of the company, with demo rates until its own are entered" }, "company", ["mahesh.r", "2026-11-02 10:30"]);
+    schedule({ scope: "WORK_ORDER", workOrderId: bhavani, rules: [rule(rules[1])], reason: "The table of the work order of Bhavani" }, "bhavani", ["ramesh.p", "2026-11-02 10:40"], ["mahesh.r", "2026-11-02 10:50"]);
     at("2026-11-02 11:00");
     call(putSettings, "mahesh.r", {
       key: "hse.opt.penalties",

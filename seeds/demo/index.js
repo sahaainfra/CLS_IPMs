@@ -4,6 +4,7 @@ import { seedWorkRfqs } from "./workRfqs.js";
 import {seedWords} from "./words.js";
 import {seedRegistrations} from "./registrations.js";
 import { seedPartners } from "./partners.js";
+import { seedHsePenaltyRows } from "./hsePenalties.js";
 import { seedCalendar } from "./calendar.js";
 import {seedPayPages} from "./pay-pages.js";
 import {provision} from "../../src/server/modules/iam/provision.js";
@@ -30,6 +31,8 @@ export function seedDemo(db, config) {
       DEMO_PASSWORD: config.password,
     },config.fileRoot,config.baselineOnly,config.skipPlanning,config.skipFinance,config.skipProcurement);
     if(!config.baselineOnly&&!config.skipPlanning&&!config.skipFinance&&!config.skipProcurement){seedRegistrations(db,config);seedPartners(db,config);}
+    // The subcontractor answers its debit note: after its registration.
+    if(!config.baselineOnly&&!config.skipPlanning&&!config.skipFinance&&!config.skipProcurement)seedHsePenaltyRows(db,config);
     seedWorkflow(db, config);
     seedRevisions(db, config);
     seedHome(db, config);

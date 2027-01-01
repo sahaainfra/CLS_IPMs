@@ -1,0 +1,124 @@
+/* Violations and penalties. Cards, rows and tables come from Site work and Quality; sizes
+   from src/client/platform/layout.css. */
+.frame .penaltyMonth {
+  display: flex;
+  justify-self: start;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+}
+.frame.frame .penaltyMonth input {
+  margin: 0;
+  width: auto;
+}
+.hsePenalties .siteTable :is(th, td) > small {
+  display: block;
+  color: var(--muted);
+  font-size: var(--detail-size);
+  font-weight: 400;
+}
+.hsePenalties .siteTable :is(thead th, td, td span) {
+  overflow-wrap: normal;
+}
+.penaltyMoney {
+  display: grid;
+  flex: none;
+  justify-items: end;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.penaltyMoney small {
+  color: var(--muted);
+  font-size: var(--detail-size);
+  font-weight: 400;
+}
+.frame.frame .penaltyLink {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--brand-desk-action);
+  font-weight: 650;
+  text-align: start;
+  white-space: nowrap;
+}
+.frame .content .penaltyAmount {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 10px;
+  margin: 8px 6px;
+}
+.penaltyAmount strong {
+  color: var(--ink);
+  font-size: 21px;
+  font-variant-numeric: tabular-nums;
+}
+.penaltyAmount span {
+  color: var(--muted);
+}
+.penaltyRules > li {
+  align-items: flex-start;
+}
+.penaltyRates {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  font-variant-numeric: tabular-nums;
+}
+.hsePenalties .siteChanged {
+  color: var(--ink);
+}
+.penaltyCosts {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.penaltyCosts > li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px;
+  border-top: 1px solid var(--edge);
+}
+@media (min-width: 1000px) {
+  .hsePenalties .penaltyWide {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+}
+/* ---------- the figures of the month ---------- */
+.frame.frame .content dl.hseCounts.penaltyCounts {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.penaltyCounts dd {
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 699px) {
+  .frame.frame.comfortable .content dl.hseCounts.penaltyCounts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .penaltyCounts dd {
+    font-size: 14px;
+  }
+}
+@media (min-width: 1000px) {
+  .frame.frame .content dl.hseCounts.penaltyCounts {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+.penaltyAdd {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 8px;
+  border: 1px solid var(--edge);
+  border-radius: var(--card-corner);
+}
+.penaltyAdd legend {
+  padding: 0 4px;
+  color: var(--muted);
+}

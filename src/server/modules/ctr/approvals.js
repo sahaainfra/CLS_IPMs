@@ -250,7 +250,7 @@ export function lateSubApprovals(deps, actor, projectId) {
       !users.some((u) => s.manager(u.id, projectId) === actor.userId)
     )
       return [];
-    const resolver = deps.workflowResolvers[d.doc_type];
+    const resolver = deps.workflowResolvers?.[d.doc_type];
     return [
       {
         id: "ctr-approval-" + d.id,

@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { db, deps, login } from "./helpers/catchup.js";
 import { advance, clock } from "./helpers/auth.js";
+import { settlePenalties } from "./helpers/settlePenalties.js";
 import { seedMaterial } from "../seeds/demo/subMaterial.js";
 const d = { ...deps, clock },
   one = (sql, ...args) => db.prepare(sql).get(...args),
@@ -34,6 +35,7 @@ const road = "projectId=NH44-B",
   lake = "projectId=LVR-A",
   closing = (reference) => "ctr/work-orders/" + reference + "/closure";
 test("the no-dues of the demo and the two live checklists", async () => {
+  settlePenalties(db);
   now("2026-12-18T06:30:00Z");
   seedMaterial(d);
   assert.equal(seedMaterial(d), 0);

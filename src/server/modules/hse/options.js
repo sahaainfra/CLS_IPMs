@@ -7,6 +7,7 @@ import {
   settingsEdit,
 } from "../../../shared/hse.js";
 import { hsePageBuilt } from "../../../shared/hsePages.js";
+import { check } from "../eng/validators.js";
 import { optionBook } from "../core/optionBook.js";
 import { hseProjects, hseScope } from "./service.js";
 const book = optionBook({
@@ -21,6 +22,10 @@ const book = optionBook({
 });
 export const { optionOf } = book;
 export const option = (g, key) => optionOf(g.s, g.projectId, "hse.opt." + key);
+// Off: a project records and warns. No amount, debit note or posting is made for it, also
+// not of a paper that waited while the option was switched off.
+export const penaltiesOn = (g) => check(option(g, "penalties"), 409, "Penalties are off for this project");
+export const whilePenaltiesOn = (g, row, { action }) => action === "approve" && penaltiesOn(g);
 const whole = (answer) => ({
   ...answer,
   always: alwaysOn.map(({ page, ...rule }) => ({

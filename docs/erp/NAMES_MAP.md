@@ -1039,3 +1039,13 @@ Server: `src/server/platform/notify/approval-alerts/` and `src/server/modules/ms
 | /finance/budget-actual (tabs accruals and alerts) | ff.fin.p2341 | fin.bca.view; to run the accruals fin.accrual.create; to confirm them fin.accrual.confirm; to ask for a line above its budget fin.budget_release.create |
 
 `costFacts(g, day)` in `fin/budgetActual.js` gives every budget line, commitment and cost of a project once, each from one source: the cost ledger of the budget (`entries(g, until)` in `bud/ledger.js`), the measured work without a bill (`unbilledWork` in `site/measures.js`), and from the books only what `bookedSources` in `src/shared/budgetActual.js` names. A new event whose cost is in the books and not in the cost ledger gets its line there. `collect` in `fin/accrualSources.js` reads what a month has used without a bill. The gate of the budget asks `registerRelease`, and `onCost` tells of each cost the moment it stands in the ledger.
+
+## Violations and penalties (ERP-122)
+
+| Page | Flag | Right to read; to act |
+| --- | --- | --- |
+| /hse/penalties | ff.hse.p2108 | hse.penalty.view; on the observation hse.penalty.propose |
+| /hse/penalty-schedule | ff.hse.p2108 | hse.penalty.view; to ask for a change hse.rules.edit |
+| /hse/client-penalties | ff.hse.p2108 | hse.penalty.view; to enter hse.client_penalty.record |
+
+`penaltyRules.js` has the schedule: `ruleOf(g, code, orderId)` is the rule in force, `ruleAt` the one of an earlier moment, `rulesIn(g)` those of a project. `saveRule` of `permitTypes.js` is gone: `requestRules` and `decideRules` take its place. `violations.js` keeps `penaltyWorking`, `proposePenalty`, `recover`, `recoveryRecord` (a closed record that only carries a recovery, with `origin_id`) and `penaltiesOf(g, month)`, the figures for the dashboard. `penaltyMonth.js` answers the page, `warnings.js` has the letter (format `CLS/HSE/F-07`) and the removal list, `arrangements.js` the work that we did at the cost of the party. `notesOf` in `ctr/debitNotes.js` says how far the debit note of a safety record is.

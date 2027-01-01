@@ -14,6 +14,12 @@ definePostingEvent("hse.post.penalty_recovery", {
   label: "Safety penalty recovered",
   memo: "The debit note posts it once, with the bill that recovers it",
 });
+definePostingEvent("hse.post.safety_arrangement_recovery", {
+  module,
+  step,
+  label: "Safety arrangement recovered",
+  memo: "The debit note posts it once, with the bill that recovers it",
+});
 // The client of the contract takes it from what the client owes.
 definePostingEvent("hse.post.client_penalty", {
   module,
@@ -46,7 +52,6 @@ definePostingEvent("hse.post.incident_cost", {
   label: "Cost of an incident",
 });
 for (const [name, label, act] of [
-  ["safety_arrangement_recovery", "Safety arrangement recovered", "Safety approves the recovery"],
   ["safety_bonus", "Safety bonus of a subcontractor", "Safety approves the bonus"],
 ])
   awaitPostingEvent("hse.post." + name, { module, step, label, act });

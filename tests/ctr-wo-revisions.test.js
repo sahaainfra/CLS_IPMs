@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { db, login } from "./helpers/catchup.js";
+import { settlePenalties } from "./helpers/settlePenalties.js";
 const one = (sql, ...a) => db.prepare(sql).get(...a);
 const sessions = new Map();
 function as(name) {
@@ -266,6 +267,7 @@ test("open bills prevent a short close and the cleared order releases its balanc
     o = order("WOP-0002");
   db.exec("SAVEPOINT ending");
   try {
+    settlePenalties(db);
     // The bills recover the advance. The columns of the order keep what was
     // recovered before the ERP, and no bill ever changes them.
     const left = o.advance_paid_paise - o.advance_recovered_paise;

@@ -20,7 +20,10 @@ import { textOf } from "../engg/service.js";
 import { check } from "../eng/validators.js";
 import { pageOf } from "../inv/requisitions.js";
 import { liveNote } from "../ctr/debitSources.js";
+import { notesOf } from "../ctr/debitNotes.js";
 import { penaltyTable } from "../ctr/debitWorking.js";
+import { isEnabled } from "../core/flags.js";
+import { protocolOf } from "../engg/papers.js";
 import { act, qaPaper, sendForApproval, waitingWith } from "../qa/papers.js";
 import { photosShown } from "../qa/testFiles.js";
 import {
@@ -35,8 +38,8 @@ import {
 import { atomic, instant, offset } from "../updates/store.js";
 import { post, tell } from "./events.js";
 import { raiseObservation as raiseForDebit } from "./observations.js";
-import { option } from "./options.js";
-import { ruleOf } from "./permitTypes.js";
+import { option, penaltiesOn, whilePenaltiesOn } from "./options.js";
+import { ruleAt, ruleOf } from "./penaltyRules.js";
 import {
   firmName,
   hseRecord,
@@ -51,6 +54,7 @@ import {
   onlineOnly,
   partyOf,
 } from "./service.js";
+import { letterOf, proposeRemovals, removalsOf, writeLetter } from "./warnings.js";
 import { workersOf } from "./workers.js";
 export const observations = "hse_observations";
 const hour = 3600000;
@@ -101,7 +105,7 @@ export function raise(g, b, late, key, from = {}) {
   check(!b.permitId || permit?.project_id === g.projectId, 422, "Choose a permit of this project");
   check(!b.equipmentId || tool?.project_id === g.projectId, 422, "Choose the equipment of this project");
   check(!b.ruleCode || (!good && firm), 422, "A rule is broken by a subcontractor of this project");
-  const rule = b.ruleCode ? ruleOf(g, b.ruleCode) : null;
+  const rule = b.ruleCode ? ruleOf(g, b.ruleCode, order?.id) : null;
   check(!b.ruleCode || rule, 422, "Choose a rule of the schedule");
   check(persons !== 0, 422, "Write how many people");
   return atomic(deps.db, () => {
@@ -136,8 +140,18 @@ export function raise(g, b, late, key, from = {}) {
     linkPhotos(g, observations, id, photos);
     const row = g.s.find(observations, id);
     tell(g, "observation.raised", row, { id });
+    if (rule) breach(g, row, rule, workers, key);
     return row;
   });
+}
+// A broken rule: the written warning where the time has no amount, or where the project
+// has no penalties, and the removal list for a worker who does it again and again.
+function breach(g, row, rule, workers, key) {
+  if (!isEnabled(g.deps.db, penaltyFlag, g.deps.config.mode, g.actor.companyId)) return;
+  const on = option(g, "penalties"),
+    working = penaltyWorking(g, row);
+  if (!on || working.warning) writeLetter(g, row, rule, on ? unitAt(g, row, rule, row.instance_no + 1) : null);
+  if (on && rule.removes && option(g, "warning_stages").on) proposeRemovals(g, row, rule, workers, key ?? row.id);
 }
 const mine = (deps, { actor, params }, right, flag = checkFlag) => {
   const x = hseRecord(deps, actor, observations, params?.id, right, flag);
@@ -194,45 +208,68 @@ export function closeObservation(deps, r) {
   });
 }
 // ---------- the penalty ----------
-// The amount as the server works it out: the rule, which time it is, and how many
-// people, days or items. A table in the work order goes before the schedule.
-export function penaltyWorking(g, row, count = null) {
-  const rule = ruleOf(g, row.rule_code);
-  if (!rule) return null;
+// What one person, day or item costs at this time. The table of the work order goes
+// before the schedule: its own rules, and the older lines of its terms.
+function unitAt(g, row, rule, no) {
   const stages = option(g, "warning_stages").on,
-    no = row.instance_no ?? 1,
     // Without warning stages the first time costs what the second time costs.
     stage = no >= 3 ? "third" : no === 2 || (rule.warns && !stages) ? "second" : "first",
-    order = row.work_order_id && g.s.find("ctr_work_orders", row.work_order_id),
+    order = !rule.work_order_id && row.work_order_id ? g.s.find("ctr_work_orders", row.work_order_id) : null,
     own = order
       ? penaltyTable(order).find((p) =>
           [rule.code, rule.words].some((x) => x.toLowerCase() === p.name.trim().toLowerCase()),
         )
       : null,
-    warning = rule.warns && stage === "first",
-    unitPaise = warning ? 0 : (own?.amountPaise ?? rule[stage + "_paise"]),
-    times = rule.unit === "DEFAULT" ? 1 : (count ?? (rule.unit === "WORKER" ? row.persons_count : null) ?? 1);
+    warning = !!rule.warns && stage === "first";
+  return {
+    warning,
+    paise: warning ? 0 : (own?.amountPaise ?? rule[stage + "_paise"]),
+    from: own || rule.work_order_id ? "WORK_ORDER" : "SCHEDULE",
+    demoRate: !own && !!rule.demo_rate,
+  };
+}
+// How many the record itself has: the persons, or the days from the end of the time to
+// act until the action. null: the record does not say it, and the engineer counts.
+function countOf(g, row, unit) {
+  if (unit === "DEFAULT") return 1;
+  if (unit === "WORKER") return row.persons_count;
+  if (unit !== "DAY") return null;
+  const days = (Date.parse(indiaDay(row.action_at ?? row.closed_at ?? instant(g.deps))) - Date.parse(indiaDay(row.due_at))) / (24 * hour);
+  return Math.max(1, days);
+}
+// The amount as the server works it out: the rule as it was on that day, which time it
+// is, and how many people, days or items.
+export function penaltyWorking(g, row, count = null) {
+  const rule = ruleAt(g, row.rule_code, row.seen_at, row.work_order_id);
+  if (!rule) return null;
+  const no = row.instance_no ?? 1,
+    { warning, paise, from, demoRate } = unitAt(g, row, rule, no),
+    most = countOf(g, row, rule.unit),
+    times = rule.unit === "DEFAULT" ? 1 : (count ?? most ?? 1);
   return {
     rule: rule.code,
     words: rule.words,
+    te: rule.words_te,
     revision: rule.revision,
     instance: no,
     unit: rule.unit,
-    unitPaise,
+    unitPaise: paise,
     count: times,
-    amountPaise: unitPaise * times,
+    // What the record has, for the form. The engineer may count less, never more.
+    most,
+    amountPaise: paise * times,
     warning,
-    from: own ? "WORK_ORDER" : "SCHEDULE",
-    demoRate: !own && !!rule.demo_rate,
+    from,
+    demoRate,
     // The third time the worker takes the induction again.
-    reinduct: stages && no >= 3,
+    reinduct: option(g, "warning_stages").on && no >= 3,
   };
 }
 export function proposePenalty(deps, r, key) {
   const { row, ...g } = mine(deps, r, penaltyPropose, penaltyFlag),
     b = r.body ?? {};
   onlineOnly(b);
-  check(option(g, "penalties"), 409, "Penalties are off for this project");
+  penaltiesOn(g);
   check(row.rule_code && row.responsible_id, 422, "Only a rule that a subcontractor broke has a penalty");
   check(!["PROPOSED", "APPROVED"].includes(row.penalty_state), 409, "This penalty is proposed already");
   // Sent again from My approvals: the count and the amount stay as they were.
@@ -240,6 +277,7 @@ export function proposePenalty(deps, r, key) {
     working = penaltyWorking(g, row, wholeOf(b.count, "Check the number", { most: 1000 }) || before.count || null);
   check(working, 422, "Choose a rule of the schedule");
   check(!working.warning, 422, "The first time is a written warning and has no amount");
+  check(working.most === null || working.count <= working.most, 422, "Not more than the record has");
   const amount = money(b.amountPaise) ?? (before.rule && row.proposed_paise) ?? working.amountPaise,
     reason = textOf(b.reason ?? before.reason, "Give a reason", { needed: amount < working.amountPaise, most: 500 });
   check(amount > 0 && amount <= working.amountPaise, 422, "The penalty is not higher than the schedule gives");
@@ -266,16 +304,42 @@ export function decidePenalty(deps, r, key) {
     return page(g, row.id);
   });
 }
+// A cost that goes back to a party without a violation of its own number: the penalty of
+// the client, or what we arranged ourselves. Like every penalty it is one closed safety
+// record with one debit note. origin: the record whose papers prove it.
+export function recoveryRecord(g, { key, origin, firmId, orderId = null, wbs, location, finding, amount }) {
+  const at = instant(g.deps);
+  return g.s.save(observations, {
+    project_id: g.projectId,
+    reference: nextNumber(g, "OBS", key),
+    kind: "UNSAFE_CONDITION",
+    state: "CLOSED",
+    day: g.day,
+    seen_at: at,
+    closed_at: at,
+    closed_by: g.actor.userId,
+    location,
+    finding: finding.slice(0, 1000),
+    severity: "MEDIUM",
+    wbs_code: wbs,
+    responsible_type: "SUBCONTRACTOR",
+    responsible_id: g.s.find("ctr_subcontractors", firmId).partner_id,
+    subcontractor_id: firmId,
+    work_order_id: orderId,
+    origin_id: origin,
+    proposed_paise: amount,
+  });
+}
 // The penalty is agreed: Subcontracts makes its draft debit note from the record,
 // once, and Accounts gets a memo that names the note.
-export function recover(g, id, amount, words) {
+export function recover(g, id, amount, words, posting = "penalty_recovery") {
   const row = g.s.find(observations, id);
   g.s.save(
     observations,
     {
       penalty_state: "APPROVED",
       penalty_paise: amount,
-      penalty_reason: words,
+      penalty_reason: words.slice(0, 500),
       recovery_status: "PENDING",
     },
     row,
@@ -283,7 +347,7 @@ export function recover(g, id, amount, words) {
   tell(g, "penalty.approved", row, { id });
   const note = liveNote(g.s, "SAFETY", id);
   if (note) g.s.save(observations, { debit_note_id: note.id }, g.s.find(observations, id));
-  post(g, "penalty_recovery", {
+  post(g, posting, {
     type: "HSE_OBSERVATION",
     id,
     number: row.reference,
@@ -304,7 +368,8 @@ export const penaltyResolver = (deps) => ({
     right: penaltyView,
     flag: penaltyFlag,
     waiting: "PROPOSED",
-    link: (x) => `/hse/penalties?id=${x.doc_id}&project=${x.project_id}`,
+    before: whilePenaltiesOn,
+    link: (x) => `/hse/observations?id=${x.doc_id}&project=${x.project_id}`,
     approved(g, row) {
       const w = JSON.parse(row.penalty_working_json);
       recover(g, row.id, row.proposed_paise, `${w.rule} · ${w.words}`);
@@ -344,6 +409,8 @@ export function observationRow(g, row) {
     instanceNo: row.instance_no,
   };
 }
+const workingOf = (row) => (row.penalty_working_json === "{}" ? null : JSON.parse(row.penalty_working_json));
+const noteWords = (n) => ({ debitNote: n?.reference ?? null, debitNoteState: n?.status ?? null, bill: n?.bill ?? null });
 // The photos of what was seen: every photo of the record but those of the action.
 function photosIn(g, row) {
   const after = JSON.parse(row.action_photo_ids_json);
@@ -386,18 +453,25 @@ export function observationPage(g, row) {
     closedAt: row.closed_at,
     closedBy: nameOf(g.s, row.closed_by),
     offline: !!row.entered_offline,
+    letter: row.rule_code ? letterOf(g, row.id) : null,
+    removals: row.rule_code ? removalsOf(g, row.id) : [],
     ...(money && {
       penalty: {
         state: row.penalty_state ?? "NONE",
         // What the schedule gives now, until it is proposed.
-        working: row.penalty_state ? JSON.parse(row.penalty_working_json) : penaltyWorking(g, row),
+        // null for the record of a client's penalty or of an arrangement: it has no rule.
+        working: row.penalty_state ? workingOf(row) : penaltyWorking(g, row),
+        on: !!option(g, "penalties"),
+        can: {
+          propose:
+            may(g, penaltyPropose) && !!option(g, "penalties") && !!row.rule_code && !!row.responsible_id && !["PROPOSED", "APPROVED"].includes(row.penalty_state) && !penaltyWorking(g, row)?.warning,
+          decide: row.penalty_state === "PROPOSED" && !!protocolOf(g, penaltyType, row.id)?.canAct.includes("approve"),
+        },
         proposedPaise: row.proposed_paise,
         approvedPaise: row.penalty_state === "APPROVED" ? row.penalty_paise : null,
         waitingWith: waitingWith(g, penaltyType, row.id),
         sentBack: row.penalty_sent_back,
-        debitNote: row.debit_note_id
-          ? (g.s.find("ctr_debit_notes", row.debit_note_id)?.reference ?? null)
-          : null,
+        ...noteWords(notesOf(g.s, [row.id], instant(g.deps)).get(row.id)),
       },
     }),
   };
@@ -458,34 +532,51 @@ export function listObservations(deps, { actor, query: q }) {
     can: { raise: may(g, observationCreate) },
   };
 }
-// Penalties of a month: what each party was warned of, and what was approved. The
-// recovery itself is read from the debit notes of Subcontracts.
+// Penalties of a month: what each party was warned of, what was proposed and approved,
+// and how far the debit note is. The recovery itself is read from Subcontracts.
 export function penaltiesOf(g, month) {
-  const rows = g.s.all(
-    `SELECT o.*,n.reference note,n.state note_state FROM hse_observations o LEFT JOIN ctr_debit_notes n ON n.id=o.debit_note_id
-     WHERE o.company_id=? AND o.project_id=? AND o.rule_code IS NOT NULL AND substr(o.day,1,7)=? AND o.deleted_at IS NULL ORDER BY o.day,o.reference`,
-    g.s.c,
-    g.projectId,
-    month,
-  );
+  const found = g.s.all(
+      `SELECT o.*,l.id letter FROM hse_observations o LEFT JOIN hse_warning_letters l ON l.observation_id=o.id AND l.deleted_at IS NULL
+       WHERE o.company_id=? AND o.project_id=? AND o.rule_code IS NOT NULL AND o.kind IS NOT NULL AND substr(o.day,1,7)=? AND o.deleted_at IS NULL ORDER BY o.day DESC,o.reference DESC`,
+      g.s.c,
+      g.projectId,
+      month,
+    ),
+    notes = notesOf(g.s, found.map((r) => r.id), instant(g.deps)),
+    rows = found.map((r) => {
+      const working = r.penalty_state ? workingOf(r) : penaltyWorking(g, r),
+        note = notes.get(r.id);
+      return {
+        ...observationRow(g, r),
+        partyId: r.subcontractor_id,
+        rule: working?.words ?? null,
+        te: working?.te ?? null,
+        persons: r.persons_count,
+        letterId: r.letter,
+        working,
+        penaltyState: r.penalty_state ?? "NONE",
+        proposedPaise: r.proposed_paise,
+        approvedPaise: r.penalty_state === "APPROVED" ? r.penalty_paise : 0,
+        waitingWith: r.penalty_state === "PROPOSED" ? waitingWith(g, penaltyType, r.id) : [],
+        ...noteWords(note),
+        // On a bill that is approved.
+        recoveredPaise: note && r.recovery_status === "POSTED" ? note.amount : 0,
+      };
+    });
+  return { rows, ...sums(rows) };
+}
+export const sums = (rows) => {
+  const add = (key) => rows.reduce((n, r) => n + (r[key] ?? 0), 0),
+    asked = rows.filter((r) => r.penaltyState === "PROPOSED");
   return {
-    rows: rows.map((r) => ({
-      ...observationRow(g, r),
-      penaltyState: r.penalty_state ?? "NONE",
-      proposedPaise: r.proposed_paise,
-      approvedPaise: r.penalty_state === "APPROVED" ? r.penalty_paise : 0,
-      debitNote: r.note,
-      debitNoteState: r.note_state,
-    })),
-    approvedPaise: rows.reduce((n, r) => n + (r.penalty_state === "APPROVED" ? r.penalty_paise : 0), 0),
+    instances: rows.length,
+    warnings: rows.filter((r) => r.letterId).length,
+    proposed: asked.length,
+    proposedPaise: asked.reduce((n, r) => n + r.proposedPaise, 0),
+    approvedPaise: add("approvedPaise"),
+    recoveredPaise: add("recoveredPaise"),
   };
-}
-export function listPenalties(deps, { actor, query: q }) {
-  const g = hseScope(deps, actor, q?.projectId, penaltyView, penaltyFlag),
-    month = String(q.month ?? g.day.slice(0, 7));
-  check(/^\d{4}-(0[1-9]|1[0-2])$/.test(month), 422, "Check the month");
-  return { on: option(g, "penalties"), month, ...penaltiesOf(g, month) };
-}
+};
 export const routes = [
   ["get", "/hse/observations", observationView, listObservations],
   ["post", "/hse/observations", observationCreate, raiseObservation, 201],
@@ -494,5 +585,4 @@ export const routes = [
   ["post", "/hse/observations/:id/close", observationClose, closeObservation],
   ["post", "/hse/observations/:id/penalty", penaltyPropose, proposePenalty, 201],
   ["post", "/hse/observations/:id/penalty/decide", penaltyView, decidePenalty],
-  ["get", "/hse/penalties", penaltyView, listPenalties],
 ];

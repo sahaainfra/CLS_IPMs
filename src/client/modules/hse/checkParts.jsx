@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { observationKinds, severities } from "../../../shared/hse";
 import { api } from "../../platform/api/client";
 import { position } from "../../platform/device/camera";
+import { lineText } from "../qa/words";
 import { shortDay } from "../site/deskParts";
 import "./hseChecks.css";
 export const sitesPath = "hse/check-sites";
@@ -82,6 +83,7 @@ export const newObservation = (more = {}) => ({
   workOrderId: "",
   ruleCode: "",
   persons: "",
+  workerIds: [],
   finding: "",
   actionNeeded: "",
   hours: "",
@@ -102,6 +104,7 @@ export const observationBody = (v, at) => ({
     ...(v.hours && { dueAt: new Date(Date.parse(at) + Number(v.hours) * 3600000).toISOString() }),
   }),
   ...(v.persons && { persons: Number(v.persons) }),
+  ...(v.workOrderId && v.ruleCode && v.workerIds?.length && { workerIds: v.workerIds }),
   ...(v.permitId && { permitId: v.permitId }),
   ...(v.equipmentId && { equipmentId: v.equipmentId }),
 });
@@ -121,6 +124,9 @@ export function ObservationFields({ form, v, set, t, brief = false }) {
         location: v.location || (form.places.find((p) => p.code === wbsCode)?.name ?? ""),
       });
     },
+    // A table of the order may say a rule in its own words, or have one of its own.
+    rules = [...form.rules.map((r) => party?.rules?.find((x) => x.code === r.code) ?? r), ...(party?.rules ?? []).filter((x) => !form.rules.some((r) => r.code === x.code))],
+    people = party ? (form.workers ?? []).filter((w) => w.subcontractorId === party.subcontractorId) : [],
     instance = party && v.ruleCode ? (party.broken[v.ruleCode] ?? 0) + 1 : null;
   return (
     <>
@@ -173,7 +179,7 @@ export function ObservationFields({ form, v, set, t, brief = false }) {
       </label>
       <label>
         {t("Party")}
-        <select name="workOrderId" value={v.workOrderId} onChange={put("workOrderId")}>
+        <select name="workOrderId" value={v.workOrderId} onChange={(e) => set({ ...v, workOrderId: e.target.value, workerIds: [] })}>
           <option value="">{t("Our own people")}</option>
           {form.parties.map((p) => (
             <option key={p.workOrderId} value={p.workOrderId}>
@@ -183,14 +189,14 @@ export function ObservationFields({ form, v, set, t, brief = false }) {
           ))}
         </select>
       </label>
-      {!good && v.workOrderId && form.rules.length > 0 && (
+      {!good && v.workOrderId && rules.length > 0 && (
         <label>
           {t("Rule")}
           <select name="ruleCode" value={v.ruleCode} onChange={put("ruleCode")}>
             <option value="">{t("No rule of the schedule")}</option>
-            {form.rules.map((r) => (
+            {rules.map((r) => (
               <option key={r.code} value={r.code}>
-                {r.code} · {t(r.words)}
+                {r.code} · {lineText({ text: r.words, te: r.te }, t)}
               </option>
             ))}
           </select>
@@ -200,6 +206,32 @@ export function ObservationFields({ form, v, set, t, brief = false }) {
             </small>
           )}
         </label>
+      )}
+      {!good && !brief && v.ruleCode && people.length > 0 && (
+        <div>
+          <label>
+            {t("Worker, if you know who")}
+            <select name="worker" value="" onChange={(e) => e.target.value && set({ ...v, workerIds: [...v.workerIds, e.target.value] })}>
+              <option value="">{t("Choose")}</option>
+              {people
+                .filter((w) => !v.workerIds.includes(w.id))
+                .map((w) => (
+                  <option key={w.id} value={w.id}>
+                    {[w.code, w.name].filter(Boolean).join(" · ")}
+                  </option>
+                ))}
+            </select>
+          </label>
+          {v.workerIds.length > 0 && (
+            <p className="hseChips" data-workers={v.workerIds.length}>
+              {v.workerIds.map((id) => (
+                <button key={id} type="button" aria-label={t("Remove") + " " + people.find((w) => w.id === id)?.code} onClick={() => set({ ...v, workerIds: v.workerIds.filter((x) => x !== id) })}>
+                  {people.find((w) => w.id === id)?.code} ×
+                </button>
+              ))}
+            </p>
+          )}
+        </div>
       )}
       <div className="sitePair">
         <label>
