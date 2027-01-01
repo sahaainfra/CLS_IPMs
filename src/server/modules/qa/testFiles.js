@@ -1,7 +1,7 @@
 // Certificates and laboratory reports: a file of the person who adds it, linked to
 // its record. One report may stand on several tests. The newest counts, the
 // earlier ones stay readable beside it.
-import { testEnter, testFlag, testView } from "../../../shared/qa.js";
+import { contractFlag, testEnter, testFlag, testView } from "../../../shared/qa.js";
 import { can } from "../../platform/authz/index.js";
 import { files } from "../core/files/service.js";
 import { check, valid } from "../eng/validators.js";
@@ -17,6 +17,22 @@ export const testFiles = (deps, table) => (actor, id) => {
     attachmentKinds: kinds,
   };
 };
+// The same for the papers of the contract (ERP-109): who reads the record, who adds to
+// it, and the page that its QR code opens.
+export const paperFiles =
+  (deps, table, right, makers, link = (_row, _s) => null) =>
+  (actor, id) => {
+    const { row } = qaRecord(deps, actor, table, id, right, contractFlag),
+      page = link(row);
+    return {
+      projectId: row.project_id,
+      ...(page && { link: page, name: row.reference }),
+      canView: true,
+      canAttach: makers.some((x) => can(actor, x, { projectId: row.project_id })),
+      canRemove: false,
+      attachmentKinds: kinds,
+    };
+  };
 export function fileOf(g, id) {
   check(
     valid(id) &&

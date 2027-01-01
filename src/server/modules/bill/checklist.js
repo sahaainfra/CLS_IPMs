@@ -5,6 +5,7 @@
 // ERP knows today, and a later source takes their place.
 import { checkLines, registerPapers } from "../../../shared/billRa.js";
 import { holdersOf } from "../plant/serviceVisits.js";
+import { hasAgency, heldBy } from "../qa/tpqa.js";
 import { rows } from "../proj/provision.js";
 import { checksOf, sharesOf } from "./clientChecks.js";
 import { ask, registerGate } from "./gates.js";
@@ -142,6 +143,15 @@ const answers = {
   LABOUR_DOCUMENTS: (g, { terms, opt }, bill) =>
     outside(g, "LABOUR_DOCUMENTS", bill, terms.labourDocuments && opt("labour_documents_gate")),
   REGISTERS: (g, { opt }, bill) => outside(g, "REGISTERS", bill, registersAsked(opt, bill)),
+  // The client may hold the payment while a serious finding of its agency is open past
+  // its day (ERP-109). That is the word of the client, so the bill itself is not stopped.
+  AGENCY(g) {
+    if (!hasAgency(g)) return { word: "NOT_NEEDED" };
+    const late = heldBy(g);
+    return late.length
+      ? { word: "AT_RISK", no: late.map((f) => f.reference).join(", "), reason: "A serious finding of the agency is open past its day" }
+      : { word: "DONE" };
+  },
   MATERIAL_BILLS: (g, { opt, terms }, bill) =>
     outside(g, "MATERIAL_BILLS", bill, registersAsked(opt, bill) && namesMaterialBills(g, terms.contractId ?? null)),
   DEVIATION: (g, _, bill, { live }) =>

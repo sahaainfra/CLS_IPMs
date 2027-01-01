@@ -30,6 +30,8 @@ import { act, qaPaper, sendForApproval } from "./papers.js";
 import { linkPhotos, oneOf, onlineOnly, qaRecord, qaScope } from "./service.js";
 import { fileOf, linkFile } from "./testFiles.js";
 import { cubeRule } from "./testPlans.js";
+import { followed } from "./testFollowers.js";
+import { witnessStop } from "./witness.js";
 export const kinds = {
   cube: { table: "qa_cube_tests", type: cubeTestType },
   material: { table: "qa_tests", type: materialTestType },
@@ -428,14 +430,15 @@ const resolver = (deps, kind) => {
         422,
         "Upload the report of the laboratory first",
       );
-      if (step === "QCE")
-        g.s.save(
-          table,
-          { state: "CHECKED", checked_by: g.actor.userId, checked_at: instant(g.deps) },
-          row,
-        );
+      if (step !== "QCE") return witnessStop(g, table, row);
+      g.s.save(
+        table,
+        { state: "CHECKED", checked_by: g.actor.userId, checked_at: instant(g.deps) },
+        row,
+      );
+      followed(g, table, row.id);
     },
-    approved: (g, row) =>
+    approved(g, row) {
       g.s.save(
         table,
         {
@@ -445,9 +448,11 @@ const resolver = (deps, kind) => {
           approved_at: instant(g.deps),
         },
         row,
-      ),
+      );
+      followed(g, table, row.id);
+    },
     // A result that comes back is entered again; its NCR stays with it.
-    returned: (g, row, words) =>
+    returned(g, row, words) {
       g.s.save(
         table,
         row.missed_reason
@@ -472,7 +477,9 @@ const resolver = (deps, kind) => {
                 : { values_json: "{}" }),
             },
         row,
-      ),
+      );
+      followed(g, table, row.id);
+    },
     send: () => check(false, 409, "Enter the result of this test again on its page"),
   });
 };

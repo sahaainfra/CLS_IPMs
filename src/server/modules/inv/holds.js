@@ -76,6 +76,9 @@ export function holdRule(s, projectId, code) {
 // What Quality does with a received line: hook(g, receipt, line). It runs inside the
 // posting, after the line has its word (src/server/modules/qa/lots.js).
 export const receiptHooks = new Set();
+// What a contract says of a material, in words: hook(g, category code). The sheet of the
+// hold shows it, because without a hold the test of the contract stays due.
+export const contractWords = new Set();
 // A line whose lot has a test that failed: no rule and no release opens it.
 const failedLot = (s, lineId) =>
   !!s.one(
@@ -151,6 +154,7 @@ export function listHolds(deps, actor, asked, item = "") {
         name: c.name,
         kept: kept.includes(c.code),
         heldLines: held(s, project, c.code).length,
+        contract: [...contractWords].flatMap((say) => say(g, c.code)),
         ...said(holdRule(s, project, c.code)),
       })),
     // Which materials need a test at all. The Quality Manager says so.

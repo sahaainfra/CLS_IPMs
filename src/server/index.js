@@ -11,6 +11,7 @@ import {scheduledOps} from "./modules/ops/index.js";
 import {scheduledUpdates} from "./modules/updates/index.js";
 import {scheduledInv} from "./modules/inv/reminders.js";
 import {scheduledTests} from "./modules/qa/lots.js";
+import { scheduledNotices } from "./modules/qa/witness.js";
 import {scheduledSafety} from "./modules/hse/inspections.js";
 import { escalate } from "./modules/qa/inspect.js";
 import {scheduledCalendar} from "./modules/core/holidaySources.js";
@@ -52,6 +53,7 @@ try {
     ["Monthly and leave updates failed", () => scheduledUpdates({db,config})],
     ["Reminders of Stores failed", () => scheduledInv({db,config})],
     ["Tests that are due by days failed", () => scheduledTests({db,config})],
+    ["Notices of tests to the client failed", () => scheduledNotices({db,config})],
     ["Safety equipment that is over failed", () => scheduledSafety({db,config})],
     ["Requests that wait too long failed", () => escalate({db,config})],
     ["Calendar update failed", () => scheduledCalendar({db,config})],

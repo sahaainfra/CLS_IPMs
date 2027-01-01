@@ -2,8 +2,9 @@
 // their times, the pours, the cubes to test, and for the people of the site their
 // own requests and the points that they must ask for.
 import {
-  cardKinds,
+  noRequestKinds,
   cardView,
+  contractFlag,
   inspectCreate,
   pointTypes,
   pourFlag,
@@ -14,6 +15,7 @@ import {
   testView,
 } from "../../../shared/qa.js";
 import { qaPageBuilt } from "../../../shared/qaPages.js";
+import { externalPath, externalView, mayBeHeld, tpqaPath } from "../../../shared/qaContract.js";
 import { testAlerts as testAlertWords } from "../../../shared/qaTests.js";
 import { say } from "../../../shared/words/say.js";
 import { can } from "../../platform/authz/index.js";
@@ -26,7 +28,9 @@ import { mayInspect } from "./inspections.js";
 import { cardPage, holdWords } from "./pourCards.js";
 import { requestRow } from "./requests.js";
 import { indiaDay } from "./service.js";
+import { externalAlertsOf } from "./externalSamples.js";
 import { testAlerts } from "./testTracker.js";
+import { heldBy } from "./tpqa.js";
 const on = (deps, actor, projectId, right, flag) =>
   can(actor, right, { projectId }) &&
   isEnabled(deps.db, flag, deps.config.mode, actor.companyId);
@@ -178,6 +182,33 @@ registerMyDaySection("qaTests", (deps, actor, projectId) => {
     }
   );
 });
+// ERP-109: the reports of outside laboratories that are late, due or not complete, and
+// the serious findings of the agency past their day.
+registerMyDaySection("qaContract", (deps, actor, projectId) => {
+  if (!on(deps, actor, projectId, externalView, contractFlag)) return null;
+  const g = scopeOf(deps, actor, projectId),
+    lang = actor.language,
+    rows = [
+      ...externalAlertsOf(
+        g,
+        actor.roles.filter((r) => !r.projectId || r.projectId === projectId).map((r) => r.code),
+      ).map((x) => ({
+        id: x.id,
+        project: projectId,
+        title: x.reference + " · " + x.title,
+        detail: [say(lang, x.alertWord) + (x.lateDays ? ` · ${x.lateDays} ${say(lang, "days")}` : ""), x.laboratory].join(" · "),
+        link: link(externalPath, x.id, projectId),
+      })),
+      ...heldBy(g).map((f) => ({
+        id: f.reference,
+        project: projectId,
+        title: f.reference + " · " + f.finding,
+        detail: say(lang, mayBeHeld),
+        link: qaPageBuilt(tpqaPath) ? tpqaPath + "?project=" + projectId : null,
+      })),
+    ];
+  return rows.length && { title: "Outside laboratories and the quality agency", permission: externalView, rows };
+});
 // ---------- My work ----------
 // The technician of the laboratory: what is to be tested today or is late.
 function testWork(deps, actor, projectId) {
@@ -232,7 +263,7 @@ export function workRows(deps, actor, projectId) {
       g.s.c,
       projectId,
       offset(g.day, 3),
-      JSON.stringify(cardKinds),
+      JSON.stringify(noRequestKinds),
     ))
       out.push({
         id: p.id,

@@ -26,6 +26,7 @@ import { workflow } from "../../platform/workflow/service.js";
 import { qualityBudget } from "./budget.js";
 import { equipmentIn, listEquipment } from "./labEquipment.js";
 import { isOptional, lineOf, lotRoutes, lotWord } from "./lots.js";
+import { laboratoriesOf } from "./contractRules.js";
 import { optionOf } from "./options.js";
 import { waitingWith } from "./papers.js";
 import { pointsOf } from "./pourCards.js";
@@ -357,10 +358,7 @@ function elementOf(g, cardId) {
 }
 const choices = (g) => ({
   machines: equipmentIn(g),
-  laboratories: g.s.all(
-    "SELECT id,name FROM mdm_catalog WHERE company_id=? AND page='partners' AND state='APPROVED' AND deleted_at IS NULL AND (instr(lower(name),'test')>0 OR instr(lower(name),'laborator')>0) ORDER BY name",
-    g.s.c,
-  ),
+  laboratories: laboratoriesOf(g),
 });
 function testPage(g, kind, row) {
   const base = {

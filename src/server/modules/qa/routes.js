@@ -24,6 +24,11 @@ import { routes as plans } from "./testPlans.js";
 import { routes as checklists } from "./checklists.js";
 import { routes as steps } from "./testSteps.js";
 import { routes as tracker } from "./testTracker.js";
+import { routes as contractRules } from "./contractRules.js";
+import { routes as witness } from "./witness.js";
+import { routes as external } from "./externalSamples.js";
+import { routes as tpqa } from "./tpqa.js";
+import { routes as methods } from "./methodStatements.js";
 export const qaRoutes = [
   ...settings,
   ...itps,
@@ -49,4 +54,9 @@ export const qaRoutes = [
   ...tracker,
   ...steps,
   ...checklists,
+  ...contractRules,
+  ...witness,
+  ...external,
+  ...tpqa,
+  ...methods,
 ];
