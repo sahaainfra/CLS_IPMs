@@ -29,6 +29,7 @@ CREATE TABLE IF NOT EXISTS hse_penalty_rule_changes (
 CREATE INDEX IF NOT EXISTS hse_penalty_rule_changes_scope_idx ON hse_penalty_rule_changes(company_id,project_id,state);
 CREATE INDEX IF NOT EXISTS hse_penalty_rule_changes_project_id_idx ON hse_penalty_rule_changes(project_id);
 CREATE INDEX IF NOT EXISTS hse_penalty_rule_changes_work_order_id_idx ON hse_penalty_rule_changes(work_order_id);
+CREATE INDEX IF NOT EXISTS hse_penalty_rule_changes_approved_by_idx ON hse_penalty_rule_changes(approved_by);
 -- The written warning of a violation. It has no amount.
 CREATE TABLE IF NOT EXISTS hse_warning_letters (
  id TEXT PRIMARY KEY, company_id TEXT NOT NULL REFERENCES core_companies(id), project_id TEXT NOT NULL,
@@ -68,6 +69,8 @@ CREATE TABLE IF NOT EXISTS hse_worker_removals (
 CREATE INDEX IF NOT EXISTS hse_worker_removals_scope_idx ON hse_worker_removals(company_id,project_id,state);
 CREATE INDEX IF NOT EXISTS hse_worker_removals_project_id_idx ON hse_worker_removals(project_id);
 CREATE INDEX IF NOT EXISTS hse_worker_removals_worker_id_idx ON hse_worker_removals(worker_id,state);
+CREATE INDEX IF NOT EXISTS hse_worker_removals_approved_by_idx ON hse_worker_removals(approved_by);
+CREATE INDEX IF NOT EXISTS hse_worker_removals_lifted_by_idx ON hse_worker_removals(lifted_by);
 -- What we had to do ourselves because the party did not act in time. lines_json:
 -- [{ kind, sourceId, words, quantityMilli, unit, amountPaise, paper }] from the labour
 -- record of a day (LABOUR), an issue slip (MATERIAL) or the paper of a vendor (VENDOR).

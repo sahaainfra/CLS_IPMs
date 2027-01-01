@@ -180,7 +180,7 @@ export function liftRemoval(g, worker) {
   check(may(g, rulesEdit), 403, "Only the Safety Manager takes a worker off this list");
   check(
     g.s.one(
-      "SELECT 1 FROM hse_inductions WHERE company_id=? AND worker_id=? AND created_at>=? AND held_on>=? AND valid_to>=? AND deleted_at IS NULL",
+      "SELECT 1 FROM hse_inductions WHERE company_id=? AND worker_id=? AND created_at>? AND held_on>=? AND valid_to>=? AND deleted_at IS NULL",
       g.s.c,
       worker.id,
       row.approved_at,
