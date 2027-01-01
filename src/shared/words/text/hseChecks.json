@@ -25,7 +25,7 @@
   "Company standard": {"en": "Company standard", "te": "కంపెనీ స్టాండర్డ్", "hi": "कंपनी का स्टैंडर्ड", "state": "new"},
   "Complete as its list says": {"en": "Complete as its list says", "te": "లిస్ట్ ప్రకారం అన్నీ ఉన్నాయి", "hi": "लिस्ट के हिसाब से सब है", "state": "new"},
   "Cranes and lifting machines": {"en": "Cranes and lifting machines", "te": "క్రేన్లు, లిఫ్టింగ్ మెషిన్లు", "hi": "क्रेन और लिफ्टिंग मशीनें", "state": "new"},
-  "Critical|severity": {"en": "Critical", "te": "చాలా ప్రమాదం", "hi": "बहुत गंभीर", "state": "new"},
+  "Critical|severity": {"en": "Critical", "term": "critical.severity", "state": "new"},
   "Daily crane and hoist check": {"en": "Daily crane and hoist check", "te": "రోజువారీ క్రేన్, హాయిస్ట్ చెక్", "hi": "रोज़ की क्रेन और होइस्ट जांच", "state": "new"},
   "Daily site walk": {"en": "Daily site walk", "te": "రోజువారీ సైట్ వాక్", "hi": "रोज़ की साइट वॉक", "state": "new"},
   "Debris chute closed at the end of shift": {"en": "Debris chute closed at the end of shift", "te": "షిఫ్ట్ అయ్యాక డెబ్రిస్ చ్యూట్ మూసేశారు", "hi": "शिफ़्ट के बाद मलबे की च्यूट बंद है", "state": "new"},

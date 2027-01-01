@@ -19399,5 +19399,21 @@
   "seen_te": [],
   "seen_hi": [],
   "review": "not_reviewed"
+ },
+ {
+  "no": 1148,
+  "id": "critical.severity",
+  "en": "Critical",
+  "context": "the highest severity of a danger at the site",
+  "group": "Safety",
+  "te": "చాలా ప్రమాదం",
+  "hi": "बहुत गंभीर",
+  "te_short": "",
+  "hi_short": "",
+  "kind": "term",
+  "ask": "",
+  "seen_te": [],
+  "seen_hi": [],
+  "review": "not_reviewed"
  }
 ]
