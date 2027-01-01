@@ -24,9 +24,12 @@ let late = 0,
 usePersonalServer(
   ({ db, config }) => {
     data = db;
-    seedDashboard({ db, config });
-    seedNotes({ db, config });
-    seedLabour({ db, config });
+    // One transaction, as the demo seed does it: the numbers of its papers need one.
+    atomic(db, () => {
+      seedDashboard({ db, config });
+      seedNotes({ db, config });
+      seedLabour({ db, config });
+    });
     desk = qaDesk(db, config);
   },
   () => clock + late,
