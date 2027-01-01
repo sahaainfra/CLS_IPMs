@@ -6,7 +6,7 @@ import { Banknote, CalendarClock, HandCoins, Landmark, Milestone, Percent, Plus,
 import { clientDeductionKinds, deductionsPath } from "../../../shared/bill";
 import { advanceStates, decisions, deductionTabs, withheldStates } from "../../../shared/billDeductions";
 import { fullDate } from "../../../shared/longDate";
-import { delayCauses } from "../../../shared/siteHindrance";
+import { hindranceCauses } from "../../../shared/site";
 import { useServerData } from "../../platform/shell/useNavigation";
 import { ApiState } from "../../platform/workdesk/ApiState";
 import { ApprovalProtocol } from "../../platform/workdesk/ApprovalProtocol";
@@ -14,7 +14,7 @@ import { DeskSection, DeskTabs } from "../../platform/workdesk/DeskParts";
 import { PageHeader, usePhone } from "../../platform/workdesk/PageHeader";
 import { PhoneActionBar } from "../../platform/workdesk/PhoneActionBar";
 import { EntryForm, FilePick } from "../qa/testParts";
-import { Facts, shortDay } from "../site/deskParts";
+import { Facts } from "../site/deskParts";
 import { money, monthName } from "./bookParts";
 import { Deductions, DeductionState, Expected, percent, PhoneLine, Register } from "./deductionParts";
 import { Tiles, uploadPaper } from "./raParts";
@@ -101,14 +101,14 @@ function ByBill({ name, rows, totalPaise, t }) {
         keyOf={(r) => r.bill ?? "before"}
         columns={[
           ["Bill", (r) => billName(r, t)],
-          ["Up to", (r) => (r.periodTo ? shortDay(r.periodTo) : "")],
+          ["Up to", (r) => (r.periodTo ? fullDate(r.periodTo) : "")],
           ["Gross", (r) => (r.grossPaise ? money(r.grossPaise) : ""), true],
           ["Amount", (r) => money(r.amountPaise), true],
         ]}
         phoneRow={(r) => (
           <PhoneLine
             title={billName(r, t)}
-            small={[r.periodTo && shortDay(r.periodTo) + " · " + t("Gross") + " " + money(r.grossPaise)]}
+            small={[r.periodTo && fullDate(r.periodTo) + " · " + t("Gross") + " " + money(r.grossPaise)]}
             amount={money(r.amountPaise)}
           />
         )}
@@ -144,7 +144,7 @@ function Advances({ actor, d, today, docType, id, refresh, t }) {
     >
       <BillWorking {...{ actor, t }} bills={d.bills} first={id} />
       <section className="siteCard" data-advance-card={d.projectId}>
-        <DeskSection title={t("Mobilisation advance")} icon={Banknote} summary={d.contractNo}>
+        <DeskSection title={t("Mobilisation advance")} icon={Banknote}>
           {a.receivedPaise || a.bp ? (
             <>
               <Tiles
@@ -157,12 +157,13 @@ function Advances({ actor, d, today, docType, id, refresh, t }) {
               />
               <Facts
                 rows={[
+                  [t("Contract"), d.contractNo],
                   [t("Recovery"), a.recoveryRule],
                   [t("Interest"), a.interest ? a.interest + (a.interestBp ? " · " + percent(a.interestBp) : " · " + t("the rate is not entered")) : t("Interest free")],
-                  ...a.received.map((r) => [t("Instalment") + " " + r.no, money(r.amountPaise) + " · " + shortDay(r.receivedOn)]),
+                  ...a.received.map((r) => [t("Instalment") + " " + r.no, money(r.amountPaise) + " · " + fullDate(r.receivedOn)]),
                   ...a.guarantees.map((g) => [
                     g.number,
-                    [money(g.amountPaise), g.validTo && t(g.ended ? "ended on" : "in force until") + " " + shortDay(g.validTo)].filter(Boolean).join(" · "),
+                    [money(g.amountPaise), g.validTo && t(g.ended ? "ended on" : "in force until") + " " + fullDate(g.validTo)].filter(Boolean).join(" · "),
                   ]),
                 ]}
               />
@@ -380,8 +381,8 @@ function Withheld({ d, refresh, t }) {
         list={[
           [t("Withheld"), money(d.heldPaise)],
           [t("Refunded"), money(d.refundedPaise)],
-          [t("Completion due"), c ? shortDay(c.dueOn) : "—"],
-          [t("Work completed"), c?.achievedOn ? shortDay(c.achievedOn) : t("Not yet")],
+          [t("Completion due"), c ? fullDate(c.dueOn) : "—"],
+          [t("Work completed"), c?.achievedOn ? fullDate(c.achievedOn) : t("Not yet")],
         ]}
       />
       {d.late.length > 0 && (
@@ -390,7 +391,7 @@ function Withheld({ d, refresh, t }) {
             <ul className="bookDays">
               {d.late.map((m) => (
                 <li key={m.id} data-row={m.code}>
-                  <PhoneLine title={m.code + " · " + m.name} small={[t("Due") + " " + shortDay(m.dueOn), m.bp && percent(m.bp)]} amount={money(m.amountPaise)} />
+                  <PhoneLine title={m.code + " · " + m.name} small={[t("Due") + " " + fullDate(m.dueOn), m.bp && percent(m.bp)]} amount={money(m.amountPaise)} />
                 </li>
               ))}
             </ul>
@@ -404,13 +405,22 @@ function Withheld({ d, refresh, t }) {
       )}
       {d.rows.map((r) => (
         <section className="siteCard" key={r.id} data-withheld-row={r.reference} data-state={r.state}>
-          <DeskSection title={r.reference + " · " + held(r)} icon={Milestone} summary={t(withheldStates[r.state])}>
+          <DeskSection title={r.reference + " · " + r.milestone} icon={Milestone}>
+            <div className="siteHead">
+              <h3>
+                {money(r.amountPaise)}
+                <small>{held(r)}</small>
+              </h3>
+              <span className="siteState" data-state={r.state} data-tone={r.state === "REFUNDED" ? "good" : undefined}>
+                {t(withheldStates[r.state])}
+              </span>
+            </div>
             <Tiles
               list={[
                 [t("Withheld"), money(r.amountPaise)],
                 [t("Of the contract value"), r.bp ? percent(r.bp) : "—"],
-                [t("Due"), shortDay(r.dueOn)],
-                [t("Achieved"), r.achievedOn ? shortDay(r.achievedOn) : t("Not yet")],
+                [t("Due"), fullDate(r.dueOn)],
+                [t("Achieved"), r.achievedOn ? fullDate(r.achievedOn) : t("Not yet")],
               ]}
             />
             <Facts
@@ -504,7 +514,7 @@ const Days = ({ h, t }) => (
     {h.causes.length ? (
       h.causes.map((c) => (
         <li key={c.cause}>
-          {t(delayCauses[c.cause])}: {days(c.daysMilli)} {t("days")} ({c.nos.join(", ")})
+          {t(hindranceCauses[c.cause])}: {days(c.daysMilli)} {t("days")} ({c.nos.join(", ")})
         </li>
       ))
     ) : (
@@ -537,7 +547,7 @@ function ClientDeductions({ actor, d, today, docType, id, go, refresh, t }) {
       )}
       {d.rows.map((r) => (
         <section className="siteCard" key={r.id} data-client-deduction={r.reference} data-state={r.state} data-decision={r.decision ?? ""}>
-          <DeskSection title={r.reference + " · " + t(clientDeductionKinds[r.kind])} icon={ShieldAlert} summary={money(r.amountPaise)} initial={left(r) || r.id === id}>
+          <DeskSection title={r.reference + " · " + t(clientDeductionKinds[r.kind])} icon={ShieldAlert} initial={left(r) || r.id === id}>
             <div className="siteHead">
               <h3>
                 {money(r.amountPaise)}
@@ -664,7 +674,7 @@ function RecordForm({ actor, d, today, close, done, t }) {
             </select>
           </label>
           <p className="siteNote">
-            {penalty.words} · {shortDay(penalty.noticeOn)}
+            {penalty.words} · {fullDate(penalty.noticeOn)}
           </p>
         </>
       ) : (

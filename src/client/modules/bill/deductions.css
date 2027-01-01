@@ -32,7 +32,7 @@
 .cbPage .cbPick {
   display: grid;
   gap: 4px;
-  margin: 0 0 8px;
+  margin: 8px 0;
 }
 @media (min-width: 768px) {
   .cbPage .cbPick {
