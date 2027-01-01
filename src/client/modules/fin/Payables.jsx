@@ -417,7 +417,8 @@ function Received({ query, lang, t }) {
   return (
     <section className="accCard payList">
       <DeskSection
-        title={t("Received, not billed") + " · " + fullDate(data.day)}
+        title={t("Received, not billed")}
+        summary={fullDate(data.day)}
         icon={PackageOpen}
         count={data.rows.length}
       >
