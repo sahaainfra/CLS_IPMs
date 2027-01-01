@@ -718,6 +718,7 @@ export function billStart(deps, { actor, query = {} }) {
       const own = rentOf(s, i, period);
       return {
         id: i.id,
+        code: i.code,
         name: i.name,
         unit: i.unit,
         unitLabel: units[i.unit],
