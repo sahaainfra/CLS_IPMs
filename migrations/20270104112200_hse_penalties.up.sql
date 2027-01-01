@@ -41,6 +41,7 @@ CREATE TABLE IF NOT EXISTS hse_warning_letters (
  rule_words TEXT NOT NULL,
  instance_no INTEGER NOT NULL CHECK(instance_no>0),
  next_paise INTEGER CHECK(next_paise>=0),
+ next_demo INTEGER NOT NULL DEFAULT 0 CHECK(next_demo IN (0,1)),
  day TEXT NOT NULL,
  FOREIGN KEY(company_id,project_id) REFERENCES proj_projects(company_id,code)
 );

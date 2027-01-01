@@ -7,7 +7,7 @@ import { removalAt, removalStates, removalType, warningFormat } from "../../../s
 import { printPaper } from "../core/documentFormats.js";
 import { protocolOf } from "../engg/papers.js";
 import { check } from "../eng/validators.js";
-import { longDay } from "../proc/print.js";
+import { longDay, longTime } from "../proc/print.js";
 import { act, qaPaper, sendForApproval, waitingWith } from "../qa/papers.js";
 import { hasRole, may, nameOf } from "../site/service.js";
 import { atomic, instant, offset } from "../updates/store.js";
@@ -17,8 +17,8 @@ const letters = "hse_warning_letters",
   removals = "hse_worker_removals";
 const rupees = (paise) => "₹" + (paise / 100).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 // ---------- the letter ----------
-/** Made with the violation, once. nextPaise: what the next time costs, where it is known. */
-export function writeLetter(g, row, rule, nextPaise) {
+/** Made with the violation, once. next: what the next time costs, where it is known. */
+export function writeLetter(g, row, rule, next) {
   return g.s.save(letters, {
     project_id: g.projectId,
     observation_id: row.id,
@@ -26,7 +26,8 @@ export function writeLetter(g, row, rule, nextPaise) {
     rule_code: rule.code,
     rule_words: rule.words,
     instance_no: row.instance_no,
-    next_paise: nextPaise,
+    next_paise: next?.paise ?? null,
+    next_demo: Number(!!next?.demoRate),
     day: row.day,
   });
 }
@@ -39,7 +40,7 @@ export function letterPaper(deps, r) {
     seen = g.s.find("hse_observations", row.observation_id),
     order = seen.work_order_id ? g.s.find("ctr_work_orders", seen.work_order_id) : null,
     site = g.s.one("SELECT name FROM proj_projects WHERE company_id=? AND code=?", g.s.c, g.projectId),
-    maker = nameOf(g.s, seen.created_by);
+    maker = g.s.one("SELECT name,designation FROM iam_users WHERE company_id=? AND id=?", g.s.c, seen.created_by);
   return printPaper(deps, r.actor, {
     formatNo: warningFormat,
     docType: "HSE_WARNING",
@@ -50,7 +51,7 @@ export function letterPaper(deps, r) {
     data: {
       number: seen.reference,
       date: longDay(row.day),
-      to: { name: firmName(g, row.subcontractor_id), rows: [["Work order", order?.reference ?? "—"]] },
+      to: { name: firmName(g, row.subcontractor_id) },
       details: [
         ["Observation", seen.reference],
         ["Date", longDay(row.day)],
@@ -58,6 +59,7 @@ export function letterPaper(deps, r) {
         ["Place", seen.location],
         ["Rule", row.rule_code],
         ["Instance", String(row.instance_no)],
+        ...(order ? [["Work order", order.reference]] : []),
       ],
       subject: "Written warning: " + row.rule_words,
       paras: [
@@ -65,11 +67,11 @@ export function letterPaper(deps, r) {
         ...(seen.action_needed ? ["Action needed: " + seen.action_needed] : []),
         `This breaks rule ${row.rule_code} of the safety rules of this project: ${row.rule_words}. It is a written warning and carries no amount.`,
         ...(row.next_paise
-          ? [`The next time the same rule is broken, the penalty of the schedule is ${rupees(row.next_paise)}. It is recovered from the bill of your firm and is not to be taken from the wage of a worker.`]
+          ? [`The next time the same rule is broken, the penalty of the schedule is ${rupees(row.next_paise)}${row.next_demo ? " (demo rate, not confirmed yet)" : ""}. It is recovered from the bill of your firm and is not to be taken from the wage of a worker.`]
           : []),
         "Explain the rule to your people again and confirm what you have done.",
       ],
-      people: maker ? [{ role: "Raised by", name: maker }] : [],
+      people: maker ? [{ role: "Raised by", name: maker.name, designation: maker.designation ?? "", at: longTime(seen.seen_at), state: "signed" }] : [],
     },
   });
 }

@@ -999,3 +999,13 @@ The prompts say vendor invoices of 22.06 and `ap.js` of part 23.03. Here: `fin/a
 | /finance/journals | ff.fin.p2320 | fin.journal.view; to enter a voucher fin.journal.create |
 
 The prompts say `gl.js`. Here: `fin/journals.js` writes every journal, and `fin/books/` reads them: `books.js` (day book, registers; `registerSalesPapers` for the tax invoices), `ledger.js` (`accountLines`, cash book, bank book), `trial.js`. `vouchers.js` keeps the manual voucher (`fin_vouchers`) and writes its journal with the last approval. `typeOfVoucher` and `controlAccounts` in `src/shared/finBooks.js` say what a voucher is and which accounts only a module writes.
+
+## Violations and penalties (ERP-122)
+
+| Page | Flag | Right to read; to act |
+| --- | --- | --- |
+| /hse/penalties | ff.hse.p2108 | hse.penalty.view; on the observation hse.penalty.propose |
+| /hse/penalty-schedule | ff.hse.p2108 | hse.penalty.view; to ask for a change hse.rules.edit |
+| /hse/client-penalties | ff.hse.p2108 | hse.penalty.view; to enter hse.client_penalty.record |
+
+`penaltyRules.js` has the schedule: `ruleOf(g, code, orderId)` is the rule in force, `ruleAt` the one of an earlier moment, `rulesIn(g)` those of a project. `saveRule` of `permitTypes.js` is gone: `requestRules` and `decideRules` take its place. `violations.js` keeps `penaltyWorking`, `proposePenalty`, `recover`, `recoveryRecord` (a closed record that only carries a recovery, with `origin_id`) and `penaltiesOf(g, month)`, the figures for the dashboard. `penaltyMonth.js` answers the page, `warnings.js` has the letter (format `CLS/HSE/F-07`) and the removal list, `arrangements.js` the work that we did at the cost of the party. `notesOf` in `ctr/debitNotes.js` says how far the debit note of a safety record is.

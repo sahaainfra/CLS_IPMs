@@ -150,7 +150,7 @@ function breach(g, row, rule, workers, key) {
   if (!isEnabled(g.deps.db, penaltyFlag, g.deps.config.mode, g.actor.companyId)) return;
   const on = option(g, "penalties"),
     working = penaltyWorking(g, row);
-  if (!on || working.warning) writeLetter(g, row, rule, on ? unitAt(g, row, rule, row.instance_no + 1).paise : null);
+  if (!on || working.warning) writeLetter(g, row, rule, on ? unitAt(g, row, rule, row.instance_no + 1) : null);
   if (on && rule.removes && option(g, "warning_stages").on) proposeRemovals(g, row, rule, workers, key ?? row.id);
 }
 const mine = (deps, { actor, params }, right, flag = checkFlag) => {
