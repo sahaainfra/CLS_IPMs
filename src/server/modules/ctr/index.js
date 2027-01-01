@@ -76,7 +76,7 @@ export function withCtr(deps) {
       ...deps.fileResolvers,
       ctr_debit_notes: noteFiles(deps),
       ctr_compliance: complianceFiles(deps),
-      qa_ncrs: sourceFiles(deps, "NCR", "ui.quality.view", ["SE", "QCE", "QCMGR"]),
+      qa_ncrs: sourceFiles(deps, "NCR", "qa.ncr.view", ["SE", "QCE", "QCMGR", "LABTECH"]),
       hse_observations: sourceFiles(deps, "SAFETY", safetyRight, safetyMakers),
       ctr_material_accounts: materialFiles(deps),
       ctr_bills: invoiceFiles(deps),

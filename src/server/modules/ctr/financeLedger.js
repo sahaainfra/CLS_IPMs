@@ -140,9 +140,11 @@ export function outstanding(g) {
   const ncr = !!s.one(
     `SELECT 1 FROM qa_ncrs n WHERE n.company_id=? AND n.project_id=? AND n.responsible_type='WORK_ORDER' AND n.responsible_id=? AND n.deleted_at IS NULL AND n.status NOT IN ('CLOSED','CONCESSION_APPROVED')
  UNION SELECT 1 FROM qa_ncrs n JOIN ctr_work_order_items i ON i.id=n.ctr_wo_item_id WHERE i.work_order_id=? AND n.deleted_at IS NULL AND n.status NOT IN ('CLOSED','CONCESSION_APPROVED')
+ UNION SELECT 1 FROM qa_ncrs n WHERE n.work_order_id=? AND n.deleted_at IS NULL AND n.status NOT IN ('CLOSED','CONCESSION_APPROVED')
  UNION SELECT 1 FROM ctr_jms_ncrs n JOIN ctr_measurement_lines l ON l.id=n.line_id JOIN ctr_work_order_items i ON i.id=l.work_order_item_id WHERE i.work_order_id=? AND n.status NOT IN ('CLOSED','CONCESSION_APPROVED') LIMIT 1`,
     s.c,
     o.project_id,
+    o.id,
     o.id,
     o.id,
     o.id,

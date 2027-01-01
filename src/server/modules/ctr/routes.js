@@ -10,7 +10,6 @@ import {billPrint} from "./subBillPrint.js";
 import * as bills from "./subBills.js";
 import {reviewedSheet,checkSheet,testSheet} from "./jmsReview.js";
 import {pool,exportAbstract} from "./jmsPool.js";
-import {listNcrs,writeNcr,listBackcharges} from "../qa/ncrs.js";
 import {debitView,debitMake} from "../../../shared/debitNotes.js";
 import * as sdn from "./debitNotes.js";
 import * as lab from "./labour.js";
@@ -131,7 +130,6 @@ export const ctrRoutes = [
  ["post","/ctr/debit-notes/:id/dispute",debitMake,dispute],
  ["post","/ctr/debit-notes/:id/submit",debitMake,sdn.submit],
  ["get","/ctr/debit-notes/:id/print",debitView,notePrint],
- ["get","/qa/ncrs/backcharges","ui.quality.view",listBackcharges],
  ["get","/ctr/work-orders/:id/material-account",matView,smr.live],
  ["get","/ctr/work-orders/:id/material-issues",matView,(d,r)=>({rows:issueRows(materialScope(d,r.actor,r.params.id),r.query)})],
  ["post","/ctr/work-orders/:id/ask-return",matView,askReturn],
@@ -168,9 +166,6 @@ export const ctrRoutes = [
  ["get","/ctr/sub-bills/:id/sources/:source","ctr.subbill.view",billEvidence],
  ["get","/ctr/sub-bills/:id/print","ctr.subbill.view",billPrint],
  ["get","/ctr/sub-bills/:id/payment-check","ctr.subbill.view",(d,r)=>bills.paymentCheck(bills.scope(d,r.actor,r.params.id))],
- ["get","/qa/ncrs","ui.quality.view",listNcrs],
- ["post","/qa/ncrs","ui.quality.view",writeNcr,201],
- ["post","/qa/ncrs/:id","ui.quality.view",writeNcr],
  ["post","/ctr/measurements/:id/check","ctr.jms.check",checkSheet],
  ["post","/ctr/measurements/:id/test-check","ctr.jms.view",testSheet],
  ["get","/ctr/measurement-abstract","ctr.jms.view",exportAbstract],

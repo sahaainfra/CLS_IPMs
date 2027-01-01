@@ -17,7 +17,7 @@ export const qaPages = {
   "/qa/portal": false,
   "/qa/consultant": false,
   // ERP-107
-  "/qa/ncrs": false,
+  "/qa/ncrs": true,
   // ERP-108
   "/qa/test-tracker": true,
   // ERP-109

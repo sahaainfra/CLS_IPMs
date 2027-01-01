@@ -17,8 +17,10 @@ import {
   saveChecklist,
   sendItp,
 } from "../../src/server/modules/qa/itps.js";
+import { debitMake } from "../../src/shared/debitNotes.js";
+import { saveCost } from "../../src/server/modules/qa/ncrCost.js";
+import { openNcr } from "../../src/server/modules/qa/ncrs.js";
 import {
-  openNcr,
   planRepair,
   rectify,
   sendClosure,
@@ -122,7 +124,7 @@ const itps = {
 };
 // The desk of this seed and of the scenario of the budget.
 export const qaDesk = (db, config) => {
-  const d = siteDesk(db, config, (x) => withQa(withCtr(x)), series);
+  const d = siteDesk(db, config, (x) => withQa(withCtr(x)), { ...series, SDN: debitMake });
   return {
     ...d,
     // A call as the page makes it.
@@ -427,10 +429,12 @@ export function seedQaRows(db, config) {
         version: version("qa_ncrs", honeycomb),
         disposition: "REPAIR",
         costOwner: "SUBCONTRACTOR",
-        costPaise: 1860000,
         plan: "Our gang chips the loose concrete and repairs it with polymer mortar",
+        planBy: "Our masons",
+        dueOn: "2026-12-12",
       },
       { id: honeycomb },
+      "demo-ncr-19-plan",
     );
     judge(rfi("135", "raju.b", "2026-12-10 08:15", "2026-12-10 12:30", slab13[3]), "2026-12-10 12:30", "2026-12-10 13:10");
     const beam = rfi("136", "raju.b", "2026-12-11 09:10", "2026-12-11 13:15", slab13[2], {
@@ -452,6 +456,25 @@ export function seedQaRows(db, config) {
       {
         version: version("qa_ncrs", honeycomb),
         words: "Repaired by our gang on 12 Dec",
+        photoIds: photos("kiran.j", lake, "ncr-19-repaired", "2026-12-12 16:50", 2),
+      },
+      { id: honeycomb },
+    );
+    // The gang and the material at the rates of the project: ₹18,600.00. Subcontracts
+    // makes the draft debit note SDN-0003 of it.
+    at("2026-12-12 17:20");
+    const itemId = (code) => s.one("SELECT id FROM mdm_items WHERE company_id=? AND code=?", s.c, code).id;
+    number("SDN", 3);
+    call(
+      saveCost,
+      "kiran.j",
+      {
+        version: version("qa_ncrs", honeycomb),
+        labour: [{ trade: "Mason", skill: "Skilled", daysMilli: 16000 }],
+        material: [
+          { itemId: itemId("CEM-00019"), quantityMilli: 500 },
+          { itemId: itemId("ITM-00123"), quantityMilli: 250 },
+        ],
       },
       { id: honeycomb },
     );
@@ -576,18 +599,26 @@ export function seedQaRows(db, config) {
         version: version("qa_ncrs", sediment),
         disposition: "REWORK",
         costOwner: "SUBCONTRACTOR",
-        costPaise: 0,
         plan: "Krishna Piling flushes the bore again at its own cost",
+        planBy: "Krishna Piling",
+        dueOn: "2026-12-17",
       },
       { id: sediment },
+      "demo-ncr-22-plan",
     );
     at("2026-12-17 16:00");
     call(
       rectify,
       "gopal.k",
-      { version: version("qa_ncrs", sediment), words: "Bore flushed again at 16:00" },
+      {
+        version: version("qa_ncrs", sediment),
+        words: "Bore flushed again at 16:00",
+        photoIds: photos("gopal.k", bridge, "ncr-22-repaired", "2026-12-17 15:55", 1),
+      },
       { id: sediment },
     );
+    // At their own cost: nothing for us.
+    call(saveCost, "gopal.k", { version: version("qa_ncrs", sediment) }, { id: sediment });
     const clean = judge(
       rfi("216", "gopal.k", "2026-12-17 16:10", "2026-12-17 17:00", undefined, {
         reinspectionOfId: dirty,

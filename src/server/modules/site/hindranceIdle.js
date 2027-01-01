@@ -62,7 +62,9 @@ function libraryRate(g, machineId, day) {
     paise: unit === "DAY" ? row.rate_paise : row.rate_paise * norm.hours,
   };
 }
-function rateOf(g, x, day) {
+// The approved rate of a day of a trade or a machine, or null. Quality prices a repair
+// with it too.
+export function dayRate(g, x, day) {
   if (x.kind === "PLANT")
     return x.hired
       ? hireRate(g, x.machine_id, day)
@@ -135,7 +137,7 @@ export function idleCost(g, row, day, workingMilli) {
               source: x.rate_source,
               paise: x.rate_paise,
             }
-          : rateOf(g, x, day);
+          : dayRate(g, x, day);
       return {
         ...x,
         days,

@@ -2,7 +2,7 @@ import {
   cardCheck,
   cardType,
   cardView,
-  closureType,
+  ncrView,
   inspectCreate,
   itpType,
   requestCreate,
@@ -16,7 +16,8 @@ import { mountRoutes } from "../core/mountRoutes.js";
 import { changeResolver } from "./checklists.js";
 import { inspections } from "./inspections.js";
 import { itpResolver } from "./itps.js";
-import { closureResolver } from "./ncrWork.js";
+import { actions } from "./capa.js";
+import { ncrResolvers } from "./ncrWork.js";
 import { cardResolver, cards } from "./pourCards.js";
 import { requestResolver, requests } from "./requests.js";
 import { qaRoutes } from "./routes.js";
@@ -38,7 +39,7 @@ export function withQa(deps) {
     [itpType]: itpResolver(out),
     [requestType]: requestResolver(out),
     [cardType]: cardResolver(out),
-    [closureType]: closureResolver(out),
+    ...ncrResolvers(out),
     ...testResolvers(out),
     [changeType]: changeResolver(out),
   };
@@ -47,6 +48,7 @@ export function withQa(deps) {
     [requests]: photoRule(out, requests, requestView, [requestCreate, inspectCreate]),
     [inspections]: photoRule(out, inspections, requestView, [inspectCreate]),
     [cards]: photoRule(out, cards, cardView, [cardCheck]),
+    [actions]: photoRule(out, actions, ncrView, [ncrView]),
     [samples]: photoRule(out, samples, testView, [sampleCreate]),
     ...Object.fromEntries(
       [lots, kinds.cube.table, kinds.material.table].map((t) => [t, testFiles(out, t)]),
@@ -79,6 +81,9 @@ export const qa = {
     "tests",
     "lab_equipment",
     "line_settings",
+    "ncr_costs",
+    "capa_actions",
+    "ncr_comments",
   ].map((t) => "qa_" + t),
   mount: (api, deps) => mountRoutes(api, deps, qaRoutes),
 };
