@@ -107,10 +107,9 @@
   color: var(--ink);
   font-weight: 650;
 }
-.apprSteps i {
+.apprMark {
   flex: none;
   width: 14px;
-  font-style: normal;
   text-align: center;
 }
 .apprBack textarea {
@@ -132,4 +131,8 @@
 }
 .askThread {
   flex: 1 1 100%;
+}
+/* The strip stands inside the card: its margin counts. */
+.frame.frame .content .apprProtocol > .deskTabs {
+  max-width: calc(100% - 12px);
 }

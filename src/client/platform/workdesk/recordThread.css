@@ -90,7 +90,7 @@
   width: 100%;
   box-sizing: border-box;
 }
-.threadTools > button {
+.threadTools > :is(button, select, .threadFiles) {
   grid-column: 1/-1;
 }
 .threadFiles {
@@ -168,7 +168,7 @@
   .threadTools {
     grid-template-columns: minmax(0, 1fr) auto auto;
   }
-  .threadTools > button {
+  .threadTools > :is(button, select, .threadFiles) {
     grid-column: auto;
   }
 }
