@@ -36,6 +36,7 @@ import { auditChannel } from "./platform/audit/index.js";
 import express from "express";
 import helmet from "helmet";
 import { randomUUID } from "node:crypto";
+import { partnerDoor } from "./platform/authz/partnerDoor.js";
 import { registry } from "./modules/registry.js";
 export function createApp(input) {
   const deps = [
@@ -84,6 +85,7 @@ export function createApp(input) {
   app.use(actorMiddleware(deps));
   app.use((req,res,next)=>withCompanyWords(deps,req.actor?.companyId,next));
   const api = express.Router();
+  api.use(partnerDoor);
   for (const module of registry) module.mount(api, deps);
   app.use("/api/v1", api);
   mountBuiltApp(app,input.config);

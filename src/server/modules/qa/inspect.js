@@ -39,6 +39,7 @@ import {
   chosenOf,
   clearLook,
   foundLines,
+  giveTo,
   inspectionOf,
   inspectionPage,
   inspections,
@@ -52,11 +53,13 @@ import {
 import { points } from "./itps.js";
 import { ncrs, raiseNcr } from "./ncrWork.js";
 import { optionOf } from "./options.js";
-import { act, instanceOf } from "./papers.js";
+import { holds } from "./handovers.js";
+import { act } from "./papers.js";
 import {
   dueAt,
   lines,
   linesOf,
+  refusalTask,
   requestLink,
   requestPage,
   requests,
@@ -191,9 +194,15 @@ export function decide(deps, { actor, params, body: b }, key) {
     elements = mine.map((l) => l.element).filter(Boolean),
     last = mine.length === open.length;
   check(
-    [actor.userId, null].includes(inspection?.inspector_id ?? row.inspector_id),
+    holds(g, inspection?.inspector_id ?? row.inspector_id),
     403,
     "This request is with another Quality Engineer",
+  );
+  // What another person answered is no evidence of this one.
+  check(
+    !inspection || inspection.inspector_id === actor.userId,
+    409,
+    "Start the inspection first",
   );
   // Work by an old drawing can still be rejected.
   const [old] = rejected ? [] : oldRefs(g, refs);
@@ -362,13 +371,15 @@ const told = (g, id, { decision, final, elements }) => {
 };
 // The end of this attempt. The time stands once, and the lines, the point and the
 // request before a re-inspection move with it. Without a decision it is the
-// signature of the witness that ends it.
-export function finalize(g, row, decision = null) {
+// signature of the witness that ends it, or the word that the witness is not satisfied:
+// then nothing that waited for the signature is cleared.
+export function finalize(g, row, decision = null, { refused = false } = {}) {
   const at = instant(g.deps),
-    signed = [];
+    signed = [],
+    result = refused ? "REJECTED" : row.result;
   g.s.save(
     requests,
-    { state: row.result, finalized_at: at, finalized_by: g.actor.userId },
+    { state: result, result, finalized_at: at, finalized_by: g.actor.userId },
     row,
   );
   for (const d of decisionsOf(g, row.id))
@@ -376,11 +387,11 @@ export function finalize(g, row, decision = null) {
   for (const l of linesOf(g, row.id))
     if (l.state === "OPEN") {
       signed.push(l.element);
-      g.s.save(lines, { state: "CLEARED", decided_at: at }, l);
+      g.s.save(lines, { state: refused ? "REJECTED" : "CLEARED", decided_at: at }, l);
     }
   movePoint(g, row, at);
   endTasks(g, row.id);
-  if (row.result !== "REJECTED")
+  if (result !== "REJECTED")
     // Every earlier attempt of the chain is closed by this one, unless other
     // elements of it are still rejected.
     for (let id = row.reinspection_of_id; id; ) {
@@ -391,10 +402,18 @@ export function finalize(g, row, decision = null) {
     }
   told(g, row.id, { decision, final: true, elements: decision ? undefined : signed.filter(Boolean) });
 }
-// The client's consultant signs in the partner portal. When nobody came, the
-// Project Manager writes that down with the reason; it stays for the claim.
-export function witness(deps, { actor, params, body: b }) {
+// The client's consultant signs, or is not satisfied and says why: the request goes back
+// as rejected. When nobody came in the time that the contract gives, the Project
+// Manager writes that down with the reason; it stays for the claim.
+const witnessStates = { SIGNED: "SIGNED", NOT_SATISFIED: "WITNESSED", DECLINED: "DECLINED" };
+// From when on the Project Manager may say that nobody came.
+export const noShowFrom = (g, row) =>
+  new Date(
+    Date.parse(row.requested_for) + option(g, "consultant_notice_hours") * 3600000,
+  ).toISOString();
+export function witness(deps, { actor, params, body: b }, _key, who = {}) {
   const signs = b?.result !== "DECLINED",
+    refused = b?.result === "NOT_SATISFIED",
     { row, ...g } = qaRecord(
       deps,
       actor,
@@ -404,32 +423,59 @@ export function witness(deps, { actor, params, body: b }) {
       portalFlag,
     );
   onlineOnly(b);
-  check(["SIGNED", "DECLINED"].includes(b.result), 422, "Choose the result");
+  check(Object.hasOwn(witnessStates, b.result ?? ""), 422, "Choose the result");
   check(row.state === "WITNESS", 409, "This request does not wait for the client's witness");
   sameVersion(row, b, () => ({ id: row.id, version: row.version, state: row.state }));
   const note = textOf(b.note, "The remark is too long", {
-    needed: !signs,
+    needed: !signs || refused,
     most: 500,
   });
-  check(signs || note.length >= 10, 422, "Give a reason");
+  check((signs && !refused) || note.length >= 10, 422, "Give a reason");
+  check(
+    signs || instant(deps) >= noShowFrom(g, row),
+    409,
+    "The client's consultant still has time to come",
+  );
   return atomic(deps.db, () => {
     g.s.save(
       requests,
       {
-        consultant_state: b.result,
+        consultant_state: witnessStates[b.result],
         consultant_by: actor.userId,
         consultant_at: instant(deps),
         consultant_note: note,
+        ...who,
       },
       row,
     );
-    finalize(g, g.s.find(requests, row.id));
+    finalize(g, g.s.find(requests, row.id), null, { refused });
     const now = g.s.find(requests, row.id);
+    if (refused) tellRefusal(g, now);
     // The consultant sees the request and nothing else of the project.
     return signs
       ? { id: now.id, reference: now.reference, state: now.state, version: now.version }
       : whole(g, now.id);
   });
+}
+// The one who asked for the inspection and the one who decided it hear why. The task
+// ends when the work is asked for again.
+const toldOf = (row) => [...new Set([row.created_by, row.decided_by].filter(Boolean))];
+function tellRefusal(g, row) {
+  for (const id of toldOf(row)) {
+    const person = g.s.person(id);
+    if (person && can(person, requestView, { projectId: g.projectId }))
+      g.s.assign(
+        refusalTask(row.id, id),
+        id,
+        g.projectId,
+        "qa",
+        `${row.reference}: the client's consultant is not satisfied`,
+        `${row.title} · ${row.consultant_note}`,
+        indiaDay(instant(g.deps)),
+        requestLink(row.id, g.projectId),
+        requestView,
+      );
+  }
 }
 // ---------- another inspector ----------
 // The one who has the request, the Quality Manager or the Project Manager gives it
@@ -437,7 +483,7 @@ export function witness(deps, { actor, params, body: b }) {
 const mayGive = (g, row, inspection) =>
   waits.includes(row.state) &&
   ((mayInspect(g, row) &&
-    [g.actor.userId, null].includes(inspection?.inspector_id ?? row.inspector_id)) ||
+    holds(g, inspection?.inspector_id ?? row.inspector_id)) ||
     may(g, ncrDecide) ||
     may(g, cardRelease));
 export function handOver(deps, { actor, params, body: b = {} }) {
@@ -457,15 +503,7 @@ export function handOver(deps, { actor, params, body: b = {} }) {
   check(next.userId !== row.created_by, 422, "Another person must inspect it");
   if (next.userId === (inspection?.inspector_id ?? row.inspector_id)) return requestPage(g, row);
   return atomic(deps.db, () => {
-    g.s.save(requests, { inspector_id: next.userId }, row);
-    if (inspection) clearLook(g, inspection, { inspector_id: next.userId });
-    const paper = instanceOf(g, requestType, row.id),
-      task = g.s.one(
-        "SELECT * FROM wf_tasks WHERE company_id=? AND instance_id=? AND action IS NULL AND deleted_at IS NULL",
-        g.s.c,
-        paper.id,
-      );
-    g.s.save("wf_tasks", { assignee: next.userId }, task);
+    giveTo(g, row, inspection, next.userId);
     return requestPage(g, g.s.find(requests, row.id));
   });
 }
@@ -548,7 +586,7 @@ export function inspectForm(g, row) {
     mine =
       waits.includes(row.state) &&
       mayInspect(g, row) &&
-      [g.actor.userId, null].includes(inspection?.inspector_id ?? row.inspector_id),
+      holds(g, inspection?.inspector_id ?? row.inspector_id),
     gives = mayGive(g, row, inspection),
     manager = managerMay(g, row);
   return {
@@ -572,7 +610,8 @@ export function inspectForm(g, row) {
           .map((p) => ({ id: p.userId, name: p.name }))
       : [],
     ...(mine && {
-      form: inspection ? inspectionPage(g, inspection) : null,
+      // The look of the person who handed it over is not shown as the own one.
+      form: inspection?.inspector_id === g.actor.userId ? inspectionPage(g, inspection) : null,
       open: openLines(g, row.id).map((l) => l.element).filter(Boolean),
       photosToDecide: option(g, "rfi_min_photos").decide,
       limitM: option(g, "geo_check_m"),

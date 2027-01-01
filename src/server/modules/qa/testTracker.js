@@ -231,6 +231,18 @@ export function testAlerts(g, roles) {
       return wanted ? [{ alert: kind, ...shape(r, b.day, held) }] : [];
     });
 }
+// What is to be tested on the coming days, the next seven or those of one day.
+export function testsDue(g, { from, to }) {
+  const b = book(g.deps, g.actor, [{ code: g.projectId }]),
+    held = holders(g.deps, g.actor, b.s);
+  return b
+    .all(
+      " SELECT * FROM x WHERE bucket NOT IN ('DONE','OPTIONAL','WAITING') AND stage IN ('PLANNED','SAMPLED') AND due_on BETWEEN ?5 AND ?6 ORDER BY due_on,doc,title,id LIMIT 100",
+      from,
+      to,
+    )
+    .map((r) => shape(r, b.day, held));
+}
 // ---------- one test ----------
 const person = (g, id) => (id ? nameOf(g.s, id) : null);
 const canAct = (g, type, id) =>

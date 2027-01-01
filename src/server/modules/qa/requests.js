@@ -433,6 +433,9 @@ export function raiseRequest(deps, { actor, body: b }, key) {
           (!elements.length || elements.includes(l.element)),
       ))
         g.s.save(lines, { state: "RETAKEN" }, l);
+    if (before)
+      for (const person of new Set([before.created_by, before.decided_by]))
+        g.s.finish(refusalTask(before.id, person));
     g.s.save(
       requests,
       {
@@ -506,6 +509,8 @@ export function raiseRequest(deps, { actor, body: b }, key) {
 }
 // The Construction Manager hears of a request with less notice than the rule.
 export const urgentTask = (id) => "qa-urgent:" + id;
+// The client's consultant was not satisfied: until the work is asked for again.
+export const refusalTask = (id, person) => "qa-refused:" + person + ":" + id;
 function tellManager(g, row) {
   const manager = g.s.role("CM", g.projectId, g.actor.userId);
   if (manager)
@@ -586,6 +591,10 @@ export function requestPage(g, row) {
     distanceM: row.geo_distance_m,
     consultantBy: nameOf(g.s, row.consultant_by),
     consultantAt: row.consultant_at,
+    consultantDesignation: row.consultant_designation,
+    consultantOrganisation: row.consultant_organisation,
+    consultantNote: row.consultant_note,
+    consultantDistanceM: row.consultant_distance_m,
     escalatedAt: row.escalated_at,
     raisedOffline: !!row.raised_offline,
     madeAt: row.made_at,

@@ -25,15 +25,14 @@ import { dayOf, textOf } from "../engg/service.js";
 import { pageOf } from "../inv/requisitions.js";
 import { instant, offset, store, today } from "../updates/store.js";
 import { elementsAt, linesAt, partOf, standing } from "./coverage.js";
+import { coverSql } from "./handovers.js";
 import { quantitiesOf, quantityView } from "./requestPage.js";
 import { requestRow, zone } from "./requests.js";
-import { elementsOf, qaProjects } from "./service.js";
+import { elementsOf, midnight, qaProjects } from "./service.js";
 const json = JSON.stringify,
   done = json(clearedStates),
   cards = json(cardKinds);
 // ---------- the filters ----------
-// A local day runs from its midnight to the next one, in the zone of the project.
-const midnight = (day) => new Date(day + "T00:00:00+05:30").toISOString();
 const basisSql = {
   ISSUED: "r.issued_at",
   INSPECTED:
@@ -48,6 +47,9 @@ const kinds = {
   rejected: "r.result='REJECTED'",
   mine: ":me IN (r.created_by,r.inspector_id)",
 };
+// Who has a request: the one who looks at it, or the one who was named.
+const holder =
+  "coalesce((SELECT i.inspector_id FROM qa_inspections i WHERE i.request_id=r.id AND i.deleted_at IS NULL),r.inspector_id)";
 const under = (column) =>
   `(${column}=:wbs OR substr(${column},1,length(:wbs)+1)=:wbs||'.')`;
 const run = (s, method, sql, args) =>
@@ -79,6 +81,7 @@ function asked(deps, actor, q) {
   const args = {
       c: s.c,
       me: actor.userId,
+      now: instant(deps),
       projects: json(projects.map((p) => p.code)),
       wbs: q.wbs || null,
       activity: q.activityId || null,
@@ -109,8 +112,7 @@ function asked(deps, actor, q) {
        AND (:like IS NULL OR r.reference LIKE :like ESCAPE '\\' OR r.title LIKE :like ESCAPE '\\' OR r.location LIKE :like ESCAPE '\\' OR r.wbs_code LIKE :like ESCAPE '\\')
        AND (:from IS NULL OR ${basisSql[basis]}>=:from) AND (:to IS NULL OR ${basisSql[basis]}<:to)` +
       (q.waitingWith
-        ? ` AND r.state IN ('SUBMITTED','INSPECTING') AND r.created_by<>:me AND coalesce(r.inspector_id,:me)=:me AND r.project_id IN (SELECT value FROM json_each(:judge))
-            AND NOT EXISTS(SELECT 1 FROM qa_inspections i WHERE i.request_id=r.id AND i.inspector_id<>:me AND i.deleted_at IS NULL)`
+        ? ` AND r.state IN ('SUBMITTED','INSPECTING') AND r.created_by<>:me AND (coalesce(${holder},:me)=:me OR ${coverSql(holder, "r.project_id")}) AND r.project_id IN (SELECT value FROM json_each(:judge))`
         : ""),
     // Points with a date that nobody asked for yet. They have no request, so the
     // filters of a request leave them out.

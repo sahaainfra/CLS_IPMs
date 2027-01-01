@@ -160,3 +160,5 @@ export function momentOf(value, message) {
 }
 export const indiaDay = (at) =>
   new Date(at).toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+// A local day runs from its midnight to the next one, in the zone of the project.
+export const midnight = (day) => new Date(day + "T00:00:00+05:30").toISOString();

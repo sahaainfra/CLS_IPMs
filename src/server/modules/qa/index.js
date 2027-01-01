@@ -78,6 +78,8 @@ export const qa = {
     "tests",
     "lab_equipment",
     "line_settings",
+    "handovers",
+    "day_orders",
   ].map((t) => "qa_" + t),
   mount: (api, deps) => mountRoutes(api, deps, qaRoutes),
 };

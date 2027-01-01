@@ -5,6 +5,8 @@ import {
   checklistFlag,
   inspectCreate,
   inspectFlag,
+  portalFlag,
+  portalView,
   qaFlag,
   requestCreate,
   requestFlag,
@@ -56,6 +58,14 @@ export const qaModulePages = [
   },
   // ERP-105
   // ERP-106
+  {
+    path: "/qa/portal",
+    label: "QC portal",
+    permission: portalView,
+    flag: portalFlag,
+    icon: "work",
+    Page: lazy(() => import("./Portal")),
+  },
   // ERP-107
   // ERP-108
   {
