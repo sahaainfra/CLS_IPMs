@@ -436,6 +436,10 @@ test("an accepted deduction posts its cost once; a safety penalty is posted by S
     const [view] = listClientDeductions(deps, ask("ramesh.p", { projectId: lake })).projects,
       row = view.rows.find((r) => r.id === first.id);
     assert.deepEqual([row.penalty.no, row.penalty.word, row.waits], ["CSP-0001", "Pass on to the subcontractor, in approval", false]);
+    // The client takes the penalty back: nothing is expected on the bill any more.
+    s.save("hse_client_penalties", { state: "WAIVED" }, penalty);
+    assert.deepEqual(working("ramesh.p", "LVR-A/RA-18").expected, []);
+    s.save("hse_client_penalties", { state: "ACCEPTED" }, s.find("hse_client_penalties", penalty.id));
     // Entered wrongly: the Project Manager sends it back, and nothing is expected any more.
     const wrong = enter({ amountPaise: 99 });
     act("ramesh.p", "BILL_DEDUCTION", wrong.id, { action: "return", comment: "Another contract" });

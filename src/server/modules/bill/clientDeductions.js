@@ -79,6 +79,8 @@ const extensionsOf = (g) =>
 // ---------- reading ----------
 const penaltyStates = { OPEN: "Not decided yet", WAITING: "Pass on to the subcontractor, in approval", RECOVERED: "Passed on", OURS: "Accepted, our cost" };
 function view(g, r) {
+  // A penalty that the client took back is not expected any more.
+  const state = r.penalty_state === "WAIVED" && r.state === "EXPECTED" ? "NOT_DEDUCTED" : r.state;
   return {
     id: r.id,
     version: r.version,
@@ -95,8 +97,8 @@ function view(g, r) {
     fileId: r.document_file_id,
     billId: r.expected_bill_id,
     bill: r.bill,
-    state: r.state,
-    stateWord: clientDeductionStates[r.state],
+    state,
+    stateWord: clientDeductionStates[state],
     decision: r.decision,
     decisionReason: r.decision_reason,
     decidedBy: r.decided_by ? (g.s.person(r.decided_by)?.name ?? null) : null,
@@ -109,7 +111,7 @@ function view(g, r) {
     waits: r.state === "EXPECTED" && !r.decision && !r.penalty_id,
   };
 }
-const select = `SELECT d.*,b.reference bill,x.reference extension,x.state extension_state,json_extract(x.payload,'$.days') extension_days,p.reference penalty_no,p.back_state
+const select = `SELECT d.*,b.reference bill,x.reference extension,x.state extension_state,json_extract(x.payload,'$.days') extension_days,p.reference penalty_no,p.back_state,p.state penalty_state
   FROM bill_client_deductions d LEFT JOIN bill_bills b ON b.id=d.expected_bill_id LEFT JOIN plan_documents x ON x.id=d.extension_id LEFT JOIN hse_client_penalties p ON p.id=d.penalty_id
   WHERE d.company_id=? AND d.project_id=? AND d.deleted_at IS NULL`;
 const readOne = (g, id) => view(g, g.s.one(select + " AND d.id=?", g.s.c, g.projectId, id));
@@ -117,7 +119,8 @@ const readOne = (g, id) => view(g, g.s.one(select + " AND d.id=?", g.s.c, g.proj
 export const expectedOn = (g, bill) =>
   g.s
     .all(select + " AND b.reference=? AND d.state IN ('EXPECTED','DEDUCTED','DISPUTED') ORDER BY d.notice_on,d.reference", g.s.c, g.projectId, bill.reference)
-    .map((r) => view(g, r));
+    .map((r) => view(g, r))
+    .filter((d) => d.state !== "NOT_DEDUCTED");
 // What a person who enters one can choose from.
 function choices(g) {
   const { opt } = contractRules(g);

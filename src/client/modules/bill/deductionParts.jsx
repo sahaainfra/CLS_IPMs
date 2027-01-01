@@ -134,7 +134,7 @@ export function Deductions({ view: d, title = null, before = null, t }) {
 }
 export const DeductionState = ({ d, t }) => (
   <span className="siteState" data-state={d.state} data-tone={d.decision === "OUR_COST" ? "good" : undefined}>
-    {t(d.decision ? decisionWords[d.decision] : (d.penalty?.word ?? clientDeductionStates[d.state]))}
+    {t(d.decision ? decisionWords[d.decision] : clientDeductionStates[d.state])}
   </span>
 );
 // A group of its own: the client names these, they are no deduction of ours.
