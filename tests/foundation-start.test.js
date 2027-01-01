@@ -206,6 +206,7 @@ test("seed refusal, audit and repeatability", (t) => {
     2 + 6 + 40 + // Named word reviewers, change history and demo word checks
     4 + 4 + 1 + // Two word approval flows, work items and the final approval alert
     117 + // Shuttering: five items, six places, seven components with five drawing links, two sets, fourteen movements with their pieces, four photos, numbers, three approvals and one posting
+    26 + // A return and a repair of shuttering, and the hire bill of November with its lines (ERP-390)
     4 + // Two November subcontractor ratings and two daily site observations
     222 + // Tax papers of seven suppliers, three bank accounts, a lower deduction certificate and their approvals, and the partner master of eight subcontractors
     510 + // Eight subcontractor profiles, proof uploads and links, master checks, numbers, approvals and hold notices

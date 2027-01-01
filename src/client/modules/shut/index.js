@@ -1,6 +1,7 @@
 // The pages of Shuttering.
 import { lazy } from "react";
 import {
+  hirePath,
   homePath,
   movesPath,
   registerPath,
@@ -23,6 +24,7 @@ export const shutPages = [
   page(registerPath, "Shuttering register", lazy(() => import("./Register"))),
   page(movesPath, "Shuttering movements", lazy(() => import("./Moves"))),
   page(setsPath, "Formwork sets", lazy(() => import("./Sets"))),
+  page(hirePath, "Shuttering hire and cost", lazy(() => import("./Hire"))),
   page(
     settingsPath,
     "Shuttering settings",

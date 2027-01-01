@@ -84,18 +84,18 @@ export const may = (actor, right, projectId) =>
 export const seesMoney = (actor, projectId) =>
   may(actor, shutMoney, projectId) || may(actor, masterEdit, projectId);
 export const inList = (codes) => codes.map(() => "?").join();
-export function nextNumber(g, requestKey) {
-  ensureSeries(g.deps.db, {
-    companyId: g.s.c,
-    series: "SHUT_MOVE",
-    prefix: "SHM",
-    createPermission: shutMoveCreate,
-  });
+const moveSeries = {
+  series: "SHUT_MOVE",
+  prefix: "SHM",
+  createPermission: shutMoveCreate,
+};
+export function nextNumber(g, requestKey, numbers = moveSeries) {
+  ensureSeries(g.deps.db, { companyId: g.s.c, ...numbers });
   return issueNumber(g.deps.db, {
     companyId: g.s.c,
     projectId: g.projectId,
     actor: g.actor,
-    series: "SHUT_MOVE",
+    series: numbers.series,
     requestKey,
     at: new Date(instant(g.deps)),
   });
@@ -140,6 +140,10 @@ const optionBy = (key) => shutOptions.find((o) => o.key === key);
 // The value in force: the project's own, else the company's, else the first one.
 export const optionOf = (s, projectId, key) =>
   pick(rowsOf(s, key), projectId, optionBy(key));
+export const hireOn = (s, projectId) =>
+  optionOf(s, projectId, "shut.opt.hire_bill_check");
+export const costOn = (s, projectId) =>
+  optionOf(s, projectId, "shut.opt.own_cost");
 const told = (s, row) =>
   row
     ? {

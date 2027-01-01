@@ -173,7 +173,14 @@ function readLines(g, b, rule, from, to) {
       422,
       "Choose the condition",
     );
-    return { item, component, milli, fromState, outcome, stock: l.stockItemId ?? null };
+    // What the repair of these pieces cost. It is spread over their uses.
+    const repair = kind === "REPAIRED" ? (l.repairPaise ?? null) : null;
+    check(
+      repair === null || (Number.isSafeInteger(repair) && repair >= 0 && repair <= 1e12),
+      422,
+      "Check the repair cost",
+    );
+    return { item, component, milli, fromState, outcome, stock: l.stockItemId ?? null, repair };
   });
   const keys = rows.map((r) =>
     [r.item.id, r.component?.id, r.fromState, r.outcome, r.stock].join("|"),
@@ -475,6 +482,7 @@ export function createMove(deps, { actor, body: b }, key) {
           lineId = saveLine(g, id, position, r, {
             stock_item_id: source === "STORES" ? r.stock : null,
             uses_milli: kind === "DESHUTTER" && own && counts ? r.milli : 0,
+            ...(r.repair !== null && { value_paise: r.repair }),
             ...(kind === "TRANSFER" && {
               rate_paise: r.item.cost_paise,
               value_paise: worth(r),

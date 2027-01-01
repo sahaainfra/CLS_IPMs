@@ -52,4 +52,5 @@ export const issuedNumbers = sum([
     "ERP-115: the welding item, permits, observations, incidents, plans, HIRA, JSA, talks, inspections and the client's penalty",
   ],
   [6, "ERP-110: 6 for the changes of check lines (ERP-110)"],
+  [4, "ERP-390: a return and a repair of shuttering and the hire bill of November"],
 ]);

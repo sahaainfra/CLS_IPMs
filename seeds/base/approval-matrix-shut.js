@@ -39,3 +39,5 @@ export const shutChains = {
     ),
   ],
 };
+// The bill of a hirer goes the way of a loss: the same steps and limits.
+shutChains.SHUT_HIRE_BILL = shutChains.SHUT_LOSS;

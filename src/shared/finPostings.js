@@ -67,6 +67,8 @@ export const figureLabels = {
   amount: "Amount",
   value: "Value",
   works: "Used in the works",
+  rent: "Rent",
+  damage: "Damage",
   plant: "Used by the concrete plant",
   fuel: "Used by machines",
   stock: "Part still in stock",

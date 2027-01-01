@@ -439,6 +439,13 @@
 .shutCount > select {
   grid-column: 1 / -1;
 }
+.shutRepair {
+  display: grid;
+  align-items: center;
+  gap: 6px 10px;
+  grid-column: 1 / -1;
+  grid-template-columns: minmax(0, 1fr) minmax(92px, 116px);
+}
 .shutActs {
   display: flex;
   justify-content: flex-end;

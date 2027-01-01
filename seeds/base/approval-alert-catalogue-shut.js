@@ -17,4 +17,11 @@ export const shutAlerts = [
     priority: "NORMAL",
     linked: ["movement", "material", "person or subcontractor responsible"],
   },
+  {
+    docType: "SHUT_HIRE_BILL",
+    event: "shut.hire_bill.approved",
+    groups: ["STORES", "PROJECT", "ACCOUNTS"],
+    priority: "NORMAL",
+    linked: ["hire bill", "hirer", "material"],
+  },
 ];

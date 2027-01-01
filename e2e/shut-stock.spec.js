@@ -123,10 +123,10 @@ everySize(
     await review("area", false);
     await dialog.getByRole("button", { name: "Close" }).first().click();
     await at("/shut/moves?project=LVR-A", "Shuttering movements");
-    await expect(root).toContainText("SHM-0009");
+    await expect(root).toContainText("SHM-0012");
     await review("moves");
-    await root.getByText("SHM-0009").first().click();
-    await expect(page.locator("h1")).toHaveText("SHM-0009");
+    await root.getByText("SHM-0012").first().click();
+    await expect(page.locator("h1")).toHaveText("SHM-0012");
     await expect(root).toContainText("Damaged beyond repair");
     await expect(root.locator(".shutPhotos img").first()).toBeVisible();
     await review("move-loss");
@@ -211,7 +211,7 @@ everySize(
     // The two switches, with the reason of a change.
     await page.goto("/#/shut/settings?project=LVR-A");
     await expect(page.locator("h1")).toHaveText("Shuttering settings");
-    await expect(root.locator("[data-option]")).toHaveCount(2);
+    await expect(root.locator("[data-option]")).toHaveCount(4);
     await review("settings");
     // A new item, checked by the form before it is sent.
     await page.goto("/#/shut/stock?project=LVR-A&tab=items");

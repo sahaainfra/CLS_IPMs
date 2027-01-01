@@ -6,6 +6,8 @@ export const shutFlag = "ff.shut.p0519",
   shutMoveCreate = "shut.move.create",
   masterEdit = "shut.master.edit",
   settingsEdit = "shut.settings.edit",
+  // Who checks a bill of a hirer.
+  hireCreate = "shut.hire_bill.create",
   // Cost, hire rates and values are read with the right of the Stores ledger.
   shutMoney = "inv.ledger.view",
   homePath = "/shut/home",
@@ -13,11 +15,31 @@ export const shutFlag = "ff.shut.p0519",
   movesPath = "/shut/moves",
   setsPath = "/shut/sets",
   settingsPath = "/shut/settings",
+  hirePath = "/shut/hire",
   moveEntity = "shut_moves",
   // The photos of a transfer at its arrival belong to the receiving project.
   arrivalEntity = "shut_arrivals",
   transferType = "SHUT_TRANSFER",
-  lossType = "SHUT_LOSS";
+  lossType = "SHUT_LOSS",
+  billEntity = "shut_hire_bills",
+  hireType = "SHUT_HIRE_BILL";
+/** @type {Record<string, string>} */
+export const billKinds = { RENT: "Rent for a month", CLAIM: "Claim for damage and loss" };
+/** @type {Record<string, string>} */
+export const billStates = {
+  DRAFT: "Draft",
+  SUBMITTED: "Waiting for approval",
+  APPROVED: "Approved",
+};
+export const billLink = (d) =>
+  hirePath + "?" + new URLSearchParams({ id: d.doc_id, project: d.project_id });
+// "2026-11" is "Nov 2026".
+export const monthName = (period) =>
+  new Date(period + "-01T00:00:00Z").toLocaleString("en-GB", {
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  });
 /** @type {Record<string, string>} */
 export const ownerships = { OWN: "Own", RENTED: "Rented" };
 /** @type {Record<string, string>} */
@@ -109,6 +131,18 @@ export const shutOptions = [
     help: "Each deshuttering adds one use to the pieces that are our own.",
     standard: true,
   },
+  {
+    key: "shut.opt.hire_bill_check",
+    label: "Check of hire bills",
+    help: "The bill of a hirer is checked against the pieces and days that we had.",
+    standard: true,
+  },
+  {
+    key: "shut.opt.own_cost",
+    label: "Cost of our own pieces",
+    help: "Purchase and repair cost of our own pieces, for each use and each m².",
+    standard: true,
+  },
 ];
 // Every list as Excel and PDF, with its page.
 export const shutReports = [
@@ -118,6 +152,9 @@ export const shutReports = [
   ["areas", "Shuttering by pour area"],
   ["sets", "Formwork sets"],
   ["moves", "Shuttering movements"],
+  ["hire-bills", "Hire bill check"],
+  ["returns", "Return reconciliation of rented shuttering"],
+  ["own-cost", "Cost of our own shuttering"],
 ].map(([key, title]) => ({ key, title, logKey: "inv-shut-" + key }));
 export const shutReportKeys = Object.fromEntries(
   shutReports.map((r) => [r.logKey, shutView]),

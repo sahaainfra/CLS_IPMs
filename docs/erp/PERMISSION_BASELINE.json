@@ -486,5 +486,6 @@
   "fin.ap.view": ["CFO", "ACCMGR", "ACC", "DIR", "PD", "PM", "PROCMGR", "PROCIC"],
   "fin.ap.create": ["ACCMGR", "ACC"],
   "fin.ap.hold": ["CFO", "ACCMGR"],
-  "fin.ap.answer": ["SK", "PROCMGR", "PROCIC", "CFO", "ACCMGR", "ACC", "DIR", "PD", "PM"]
+  "fin.ap.answer": ["SK", "PROCMGR", "PROCIC", "CFO", "ACCMGR", "ACC", "DIR", "PD", "PM"],
+  "shut.hire_bill.create": ["SK", "SACC"]
 }

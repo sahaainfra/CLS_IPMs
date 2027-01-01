@@ -4,6 +4,9 @@ import { moveStates, shutFlag } from "../../../shared/shuttering.js";
 import { isEnabled } from "../core/flags.js";
 import { registerCloseItem } from "../updates/close.js";
 import { offset, store } from "../updates/store.js";
+import { hireOn } from "./service.js";
+import { dueBills } from "./hireBills.js";
+import { unexplained } from "./returns.js";
 export const openPapers = (s, projectId, period) =>
   s
     .all(
@@ -27,4 +30,23 @@ registerCloseItem({
   check: (period, projectId, ctx) => ({
     lines: openPapers(store(ctx, { companyId: ctx.c }), projectId, period),
   }),
+});
+// Rented pieces against their hirer: every piece has its paper and every bill of
+// the month is checked. The Storekeeper counts the yard and then closes the item.
+registerCloseItem({
+  department: "Stores",
+  module: "shut",
+  ownerDesignation: "SK",
+  perProject: true,
+  enabled: ({ db, config }, c) => isEnabled(db, shutFlag, config.mode, c),
+  code: "shut.hire",
+  title: "Shuttering counted and reconciled",
+  check(period, projectId, ctx) {
+    const s = store(ctx, { companyId: ctx.c });
+    return {
+      lines: hireOn(s, projectId)
+        ? [...unexplained(s, projectId), ...dueBills(s, projectId, period)]
+        : [],
+    };
+  },
 });

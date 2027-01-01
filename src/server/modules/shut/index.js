@@ -1,6 +1,7 @@
 import { replay } from "../../platform/http/idempotency.js";
-import { arrivalEntity, moveEntity } from "../../../shared/shuttering.js";
+import { arrivalEntity, billEntity, moveEntity } from "../../../shared/shuttering.js";
 import { sendPaper } from "../core/documentFormats.js";
+import { billFiles } from "./hireBills.js";
 import { arrivalFiles, moveFiles } from "./moves.js";
 import { resolvers } from "./papers.js";
 import { shutRoutes } from "./routes.js";
@@ -13,6 +14,7 @@ export function withShut(deps) {
       ...deps.fileResolvers,
       [moveEntity]: moveFiles(deps),
       [arrivalEntity]: arrivalFiles(deps),
+      [billEntity]: billFiles(deps),
     },
     workflowResolvers: { ...deps.workflowResolvers },
   };
@@ -33,6 +35,8 @@ export const shut = {
     "stock",
     "entries",
     "options",
+    "hire_bills",
+    "hire_bill_lines",
   ].map((t) => "shut_" + t),
   mount(api, deps) {
     for (const [method, path, , answer, created = 200] of shutRoutes)

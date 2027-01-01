@@ -1,6 +1,7 @@
-// The two papers of Shuttering in the approval engine.
+// The papers of Shuttering in the approval engine.
 import { can } from "../../platform/authz/index.js";
 import {
+  hireType,
   lossType,
   moveEntity,
   shutFlag as flag,
@@ -12,6 +13,7 @@ import { isEnabled } from "../core/flags.js";
 import { partnerName } from "../engg/service.js";
 import { check, valid } from "../eng/validators.js";
 import { store } from "../updates/store.js";
+import { hireResolver } from "./hireBills.js";
 import { decideLoss, decideTransfer, linesOf, moveLink } from "./moves.js";
 const read = (deps, companyId, id) =>
   valid(id) ? store(deps, { companyId }).find(moveEntity, id) : null;
@@ -97,6 +99,7 @@ export const resolvers = (deps) => {
         },
       },
     ),
+    [hireType]: hireResolver(deps),
     [lossType]: resolver(
       deps,
       lossType,

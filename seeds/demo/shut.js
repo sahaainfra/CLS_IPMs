@@ -10,6 +10,7 @@ import { files } from "../../src/server/modules/core/files/service.js";
 import { withEngg } from "../../src/server/modules/engg/index.js";
 import { withInv } from "../../src/server/modules/inv/index.js";
 import { withShut } from "../../src/server/modules/shut/index.js";
+import { createBill } from "../../src/server/modules/shut/hireBills.js";
 import { createItem } from "../../src/server/modules/shut/items.js";
 import { createMove } from "../../src/server/modules/shut/moves.js";
 import {
@@ -111,7 +112,7 @@ export function seedShutRows(db, config = loadConfig(process.env)) {
         areaMilli: 720,
         costPaise: 185000,
         boughtOn: "2025-04-10",
-        lifeUses: 60,
+        lifeUses: 75,
       }),
       prop = item({
         ownership: "OWN",
@@ -186,7 +187,7 @@ export function seedShutRows(db, config = loadConfig(process.env)) {
       "RECEIVE",
       { source: "HIRE", toPlaceId: yard, challanNo: "KEH-1187" },
       [
-        [vertical, 600],
+        [vertical, 640],
         [ledger, 900],
         [hiredProp, 140],
       ],
@@ -225,6 +226,27 @@ export function seedShutRows(db, config = loadConfig(process.env)) {
         { itemId: prop.id, quantityMilli: nos(900) },
       ],
     });
+    // Eight plates came back from the repair shop before slab 13.
+    at("2026-11-12");
+    move(lake, "REPAIR", { fromPlaceId: yard }, [[plate, 8]]);
+    at("2026-11-14");
+    move(lake, "REPAIRED", { fromPlaceId: yard }, [
+      [plate, 8, { repairPaise: 277400 }],
+    ]);
+    // 40 verticals went back on 19 Nov, after 49 days. The hirer billed them to the
+    // end of the month all the same: 12 days too many.
+    at("2026-11-19");
+    move(
+      lake,
+      "RETURN",
+      {
+        fromPlaceId: yard,
+        challanNo: "KEH-R-204",
+        reason: "Counted and photographed, all good",
+      },
+      [[vertical, 40, { state: "READY" }]],
+      "SHUT_PIECES",
+    );
     at("2026-11-24");
     move(
       lake,
@@ -328,6 +350,31 @@ export function seedShutRows(db, config = loadConfig(process.env)) {
     move(bridge, "ISSUE", { fromPlaceId: bridgeYard, toPlaceId: cap }, [
       [plate, 64, { componentId: p7 }],
     ]);
+    // The bill of November, checked by the Storekeeper: rent only for the days
+    // that the pieces were with us.
+    at("2026-12-05", "11:00");
+    const days = (n) => n * 1000;
+    make(
+      createBill,
+      "naresh.p",
+      {
+        projectId: lake,
+        kind: "RENT",
+        vendorId: partner("KEH"),
+        period: "2026-11",
+        billNo: "KEH/INV/1126",
+        billOn: "2026-12-02",
+        cgstPaise: 409860,
+        sgstPaise: 409860,
+        lines: [
+          { itemId: vertical.id, billedMilli: days(640 * 30), billedPaise: 2304000 },
+          { itemId: ledger.id, billedMilli: days(900 * 30), billedPaise: 1620000 },
+          { itemId: hiredProp.id, billedMilli: days(140 * 30), billedPaise: 630000 },
+        ],
+        // It waits as a draft for a look at the 12 days.
+      },
+      "demo-shut-bill-1126",
+    );
     return changes() - before;
   });
 }

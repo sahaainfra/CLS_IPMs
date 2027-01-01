@@ -160,17 +160,20 @@ export const sumOf = (rows, key = "milli") =>
   rows.reduce((n, r) => n + (r[key] ?? 0), 0);
 export const daysBetween = (from, to) =>
   Math.max(0, Math.round((Date.parse(to) - Date.parse(from)) / 86400000));
-// ---------- for the hire bill (ERP-390) ----------
+// ---------- for the hire bill ----------
 // The pieces of a rented item that a project had, day range by day range. A
-// piece counts from the day it came to the last day before it went back.
-export function heldDays(s, { projectId, itemId, from, to }) {
+// piece counts from the day it came to the last day before it went back. With a
+// `state` only the pieces in that state count.
+export function heldDays(s, { projectId, itemId, from, to, state = "" }) {
   const moves = s.all(
-      `SELECT e.day,sum(e.in_milli-e.out_milli) AS n FROM shut_entries e WHERE e.company_id=? AND e.project_id=? AND e.item_id=? AND e.day<=? AND e.deleted_at IS NULL
+      `SELECT e.day,sum(e.in_milli-e.out_milli) AS n FROM shut_entries e WHERE e.company_id=? AND e.project_id=? AND e.item_id=? AND e.day<=? AND (?='' OR e.state=?) AND e.deleted_at IS NULL
        GROUP BY e.day HAVING sum(e.in_milli-e.out_milli)<>0 ORDER BY e.day`,
       s.c,
       projectId,
       itemId,
       to,
+      state,
+      state,
     ),
     out = [];
   let have = 0,

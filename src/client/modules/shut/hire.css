@@ -1,0 +1,90 @@
+/* The hire bills and the cost of our own shuttering: our figure and the bill side
+   by side. Cards, facts and rows come from shut.css, sizes from layout.css. */
+.hireLines {
+  display: grid;
+  padding: 4px 13px;
+}
+.hireLines > article {
+  display: grid;
+  gap: 5px;
+  padding: 9px 0;
+}
+.hireLines > article + article {
+  border-top: 1px solid var(--edge);
+}
+.frame .hireLines h3 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 10px;
+  margin: 0;
+  font-size: inherit;
+  font-weight: 650;
+}
+.frame .hireLines p {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--detail-size);
+}
+.hireLines p b {
+  color: var(--ink);
+}
+.hireLines p small {
+  display: block;
+}
+.hireLines .shutFields {
+  padding: 2px 0;
+}
+.hireLines .shutLines {
+  margin-inline: -7px;
+  padding: 0;
+}
+.hireSides,
+.hireSums {
+  display: grid;
+  gap: 6px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.hireSums {
+  padding: 8px 13px;
+}
+@media (min-width: 560px) {
+  .hireSides,
+  .hireSums {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+.hireSides > span,
+.hireSums > span {
+  display: grid;
+  align-content: start;
+  gap: 1px;
+  padding: 6px 9px;
+  border: 1px solid var(--edge);
+  border-radius: 9px;
+}
+:is(.hireSides, .hireSums) small {
+  color: var(--muted);
+  font-size: var(--detail-size);
+}
+.shutPage :is(.hireSides, .hireSums) .num {
+  text-align: start;
+}
+:is(.hireSides, .hireSums) > [data-tone="bad"] b {
+  color: var(--error);
+}
+/* The approval stands beside the figures only where both have room. */
+@media (min-width: 700px) and (max-width: 1099px) {
+  .shutRecord.hireRecord {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* The cost of our own on the first page. */
+.shutCost {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+}

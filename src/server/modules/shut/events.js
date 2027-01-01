@@ -12,6 +12,7 @@ for (const { docType, event } of shutAlerts) {
   registerFinalAct(docType, event);
 }
 // Money for Accounts: ordinary stock that became shuttering, shuttering that
-// went to another project, and own pieces that are lost or scrapped.
-for (const name of ["pieces.taken", "transfer.dispatched", "loss.valued"])
+// went to another project, own pieces that are lost or scrapped, and what is
+// passed of the bill of a hirer.
+for (const name of ["pieces.taken", "transfer.dispatched", "loss.valued", "hire_bill.passed"])
   defineEvent("shut." + name, { module: "shut", fields: money, money: true });
