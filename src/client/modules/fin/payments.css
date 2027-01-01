@@ -63,7 +63,7 @@
   padding: 7px 6px;
 }
 .frame .content .prunPage [role="alert"],
-.frame .paySheet [role="alert"] {
+.frame .prunForm [role="alert"] {
   color: var(--error);
 }
 .prunDo {
@@ -72,10 +72,10 @@
 /* A form of many short fields stands two beside each other, so that its button
    is seen without scrolling. */
 @media (min-width: 700px) {
-  .accForm.paySheet:has(> label:nth-of-type(5)) {
+  .accForm.prunForm:has(> label:nth-of-type(5)) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .accForm.paySheet:has(> label:nth-of-type(5)) > :not(label) {
+  .accForm.prunForm:has(> label:nth-of-type(5)) > :not(label) {
     grid-column: 1 / -1;
   }
 }

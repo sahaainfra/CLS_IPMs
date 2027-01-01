@@ -53,7 +53,9 @@ everySize(
     await expect(line("DTT/PD/26")).toContainText("Part, steel for slab 14");
     await expect(root.locator('[data-held="KP/MOB/1"]')).toContainText("Held: bank change");
     await expect(root.locator('[data-held="KEH/0412"]')).toContainText("Days differ by 8");
-    await expect(root.locator('[data-late="GCA/FR/41"]')).toContainText("Godavari Cement Agencies");
+    // On a phone the second width finds the run released: nothing is left out then.
+    if (r.state === "SUBMITTED")
+      await expect(root.locator('[data-late="GCA/FR/41"]')).toContainText("Godavari Cement Agencies");
     if (wide) await expect(root.locator('[data-figure="Not proposed"] dd')).toHaveText("1");
     await review("run");
 
