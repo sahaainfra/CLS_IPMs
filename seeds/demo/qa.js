@@ -632,7 +632,7 @@ export function seedQaRows(db, config) {
     at("2026-12-18 05:35");
     call(startPour, "gopal.k", { at: india("2026-12-18 05:30") }, { id: cap7card });
     // The loads that came since then, and the cubes of three of them.
-    const loads = seedPourLoads(s, requisition(bridge, "PC-P7"), (name) => d.photo("gopal.k", bridge, "load-" + name, "2026-12-18 05:55"));
+    const loads = seedPourLoads(s, requisition(bridge, "PC-P7"));
     cubes(cap7card, bridge, "yusuf.m", ["06:20", "08:00", "09:40"].map((x) => "2026-12-18 " + x), [loads[1], loads[8], loads[15]]);
     lineChanges.shutterOil();
     // The one that waits this morning.

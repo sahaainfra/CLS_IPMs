@@ -390,6 +390,8 @@ Check `can(actor, key, { projectId })` in `src/server/platform/authz/index.js`. 
 | qa.template.view | QCE, QCMGR, LABTECH, SE, CM, PM, PD | Current |
 | qa.template.edit | QCE, QCMGR, SE, PM | Current |
 | qa.template.approve | QCMGR | Current |
+| qa.inspection.create | QCE, PM (the PM only at a step where the ITP says so) | Current |
+| qa.hold_point.decide | QCMGR | Current |
 | ui.agentic.configure | DIR | Current |
 | ui.agentic.project | PM, PD, DIR | Current |
 | ui.agentic.team | PM, PD, DIR, HRMGR | Current |
@@ -514,6 +516,9 @@ Add each dashboard at `/<module>/home`. Migrate its existing row in `ui_navigati
 | /qa/pour-cards, one card with `id` (the prompt: /qa/pour-cards/:id) | qa | ERP-105 | qa.pour_card.view | ff.qa.p2005 |
 | /qa/hold-points | qa | ERP-105 | qa.pour_card.view | ff.qa.p2005 |
 | /qa/checklists | qa | ERP-110 | qa.template.view | ff.qa.p2010 |
+| /qa/inspection-requests/inspect (the prompt: /qa/inspection-requests/:id/inspect), the request with `id` | qa | ERP-104 | qa.inspection.create | ff.qa.p2004 |
+| /qa/pour-cards, one card with `id` (the prompt: /qa/pour-cards/:id) | qa | ERP-105 | qa.pour_card.view | ff.qa.p2005 |
+| /qa/hold-points | qa | ERP-105 | qa.pour_card.view | ff.qa.p2005 |
 | /hse/settings | hse | ERP-115 | hse.settings.edit | ff.hse.p2101 |
 | /hse/workers | hse | ERP-119 | hse.worker.view | ff.hse.p2105 |
 | /hse/gate | hse | ERP-119 | hse.worker.view | ff.hse.p2105 |
