@@ -45,6 +45,7 @@ import qaChecklists from "./text/qaChecklists.json" with { type: "json" };
 import qaInspect from "./text/qaInspect.json" with { type: "json" };
 import hse from "./text/hse.json" with { type: "json" };
 import hseWorkers from "./text/hseWorkers.json" with { type: "json" };
+import hseChecks from "./text/hseChecks.json" with { type: "json" };
 import finAccounts from "./text/finAccounts.json" with { type: "json" };
 import finPostings from "./text/finPostings.json" with { type: "json" };
 import finTrace from "./text/finTrace.json" with { type: "json" };
@@ -123,6 +124,7 @@ export const texts = new Map(
     ...qaInspect,
     ...hse,
     ...hseWorkers,
+    ...hseChecks,
   })),
 );
 const glossary = new Map(terms.map((term) => [term.id, term]));

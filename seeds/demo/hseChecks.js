@@ -45,7 +45,7 @@ const types = [
     line("PLACE", "At its place and easy to reach", "దాని చోట ఉంది, సులభంగా అందుతుంది"),
     line("FULL", "Complete as its list says", "లిస్ట్ ప్రకారం అన్నీ ఉన్నాయి"),
   ]],
-  ["CRANE_DAY", "Daily crane check before use", "DAY", "MACHINE", [
+  ["CRANE_DAY", "Daily crane and hoist check", "DAY", "MACHINE", [
     line("HOOK", "Hook latch and wire ropes", "హుక్ లాచ్, వైర్ రోప్‌లు సరిగా ఉన్నాయి", { stop: true }),
     line("LIMIT", "Limit switches work", "లిమిట్ స్విచ్‌లు పని చేస్తున్నాయి", { stop: true }),
     line("CHART", "Load chart in the cabin", "క్యాబిన్‌లో లోడ్ చార్ట్ ఉంది"),

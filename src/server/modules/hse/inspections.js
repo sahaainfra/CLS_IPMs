@@ -8,6 +8,7 @@ import {
   observationCreate,
   observationView,
   penaltyFlag,
+  rulesEdit,
   slaHours,
 } from "../../../shared/hse.js";
 import { inLimits, lineAnswers, nextDue } from "../../../shared/hseChecks.js";
@@ -23,7 +24,7 @@ import { listAt, listNow, schedulesOf } from "./checklistSettings.js";
 import { equipment, liftingMachines, scaffolds, scaffoldView } from "./checks.js";
 import { option } from "./options.js";
 import { ruleOf } from "./permitTypes.js";
-import { dateWords, firmName, hseRecord, hseScope, indiaDay, linkPhotos, momentOf, nearSite } from "./service.js";
+import { dateWords, firmName, hseProjects, hseRecord, hseScope, indiaDay, linkPhotos, momentOf, nearSite } from "./service.js";
 import { observationRow, raise } from "./violations.js";
 const inspections = "hse_inspections";
 // ---------- what is inspected, and when ----------
@@ -442,7 +443,7 @@ export function listInspections(deps, { actor, query: q }) {
     rows: rows.map((x) => rowView(g, x)),
     total: rows[0]?.total ?? 0,
     size,
-    can: { inspect: may(g, checkCreate) },
+    can: { inspect: may(g, checkCreate), types: may(g, rulesEdit) },
   };
 }
 export function inspectionPage(g, row) {
@@ -475,7 +476,10 @@ export const getInspection = (deps, { actor, params }) => {
   const { row, ...g } = hseRecord(deps, actor, inspections, params?.id, checkView, checkFlag);
   return inspectionPage(g, row);
 };
+// The sites of this person, for the pages under "Both projects".
+const sites = (deps, { actor }) => ({ projects: hseProjects(deps, actor, null, observationView, checkFlag) });
 export const routes = [
+  ["get", "/hse/check-sites", observationView, sites],
   ["get", "/hse/inspections", checkView, listInspections],
   ["get", "/hse/inspections/form", checkCreate, inspectionForm],
   ["post", "/hse/inspections", checkCreate, saveInspection, 201],

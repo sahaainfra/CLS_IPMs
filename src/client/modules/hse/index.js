@@ -1,7 +1,8 @@
 // The pages of Safety. Each prompt adds its pages under its own line, and sets
 // their paths to true in src/shared/hsePages.js.
 import { lazy } from "react";
-import { hseFlag, settingsEdit, settingsPath, workerFlag, workerView } from "../../../shared/hse.js";
+import { checkFlag, checkView, hseFlag, observationView, settingsEdit, settingsPath, workerFlag, workerView } from "../../../shared/hse.js";
+import { checklistsPath, equipmentPath, inspectionsPath, observationsPath, scaffoldsPath } from "../../../shared/hseChecks.js";
 import { gatePath, inductionPath, labourPath, labourView, talksPath, workersPath } from "../../../shared/hseWorkers.js";
 /** @type {{path:string,label:string,permission:string,flag:string,icon:string,Page:any}[]} */
 export const hseModulePages = [
@@ -60,6 +61,46 @@ export const hseModulePages = [
   },
   // ERP-120
   // ERP-121
+  {
+    path: inspectionsPath,
+    label: "Safety inspections",
+    permission: checkView,
+    flag: checkFlag,
+    icon: "site",
+    Page: lazy(() => import("./Inspections")),
+  },
+  {
+    path: observationsPath,
+    label: "Safety observations",
+    permission: observationView,
+    flag: checkFlag,
+    icon: "site",
+    Page: lazy(() => import("./Observations")),
+  },
+  {
+    path: scaffoldsPath,
+    label: "Scaffolds",
+    permission: checkView,
+    flag: checkFlag,
+    icon: "site",
+    Page: lazy(() => import("./Scaffolds")),
+  },
+  {
+    path: equipmentPath,
+    label: "Safety equipment",
+    permission: checkView,
+    flag: checkFlag,
+    icon: "site",
+    Page: lazy(() => import("./Equipment")),
+  },
+  {
+    path: checklistsPath,
+    label: "Safety checklists",
+    permission: checkView,
+    flag: checkFlag,
+    icon: "site",
+    Page: lazy(() => import("./SafetyChecklists")),
+  },
   // ERP-122
   // ERP-123
   // ERP-124

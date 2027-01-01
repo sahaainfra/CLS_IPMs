@@ -19,10 +19,10 @@ export const momentWords = (at, today) => hour(at) + (indiaDay(at) === today ? "
 export const Wait = ({ error, t }) =>
   error ? <ApiState error={error} t={t} /> : <p role="status">{t("Loading")}</p>;
 // These pages are of one site. Under "Both projects" the header lets one choose.
-export function useSite(scope, t) {
+export function useSite(scope, t, source = "hse/workers") {
   const every = scope === "all" || !scope,
     [chosen, choose] = useState(""),
-    { data, error } = useServerData(every, "hse/workers", "", { projectId: "all", size: 1 }),
+    { data, error } = useServerData(every, source, "", { projectId: "all", size: 1 }),
     projects = data?.projects ?? [],
     project = every ? chosen || projects[0]?.code || "" : scope;
   return {

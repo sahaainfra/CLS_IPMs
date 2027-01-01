@@ -1,0 +1,156 @@
+/* The inspections, observations, scaffolds, equipment and check lines of Safety. Cards,
+   rows and forms come from Site work, the switches from Quality; sizes from
+   src/client/platform/layout.css. */
+.checkTag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.checkTag > i {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--error);
+}
+.checkTag[data-green="true"] > i {
+  background: var(--good);
+}
+.checkItem + .checkItem {
+  border-top: 1px solid var(--edge);
+}
+.checkItem .hseRow {
+  align-items: flex-start;
+}
+.checkItem > .siteButtons {
+  padding-top: 0;
+  padding-bottom: 8px;
+}
+.frame .content .checkPapers {
+  display: flex;
+  margin: 0;
+  padding: 0 6px 8px;
+}
+.hseChecks .siteTable td.siteButtons > button {
+  white-space: nowrap;
+}
+.hseChecks .siteTable td.siteButtons {
+  padding: 4px 8px;
+}
+/* ---------- one line at a time ---------- */
+.checkWalk {
+  display: grid;
+  align-content: start;
+  gap: var(--card-gap);
+  grid-template-columns: minmax(0, 1fr);
+}
+.frame .content .checkLine h2 {
+  margin: 2px 6px 8px;
+  color: var(--ink);
+  font-size: 18px;
+  font-weight: 700;
+}
+.checkLine .checkPhoto {
+  padding: 4px 6px;
+}
+.frame .checkValue {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 6px;
+  color: var(--muted);
+}
+.checkValue > span {
+  flex: 1 1 100%;
+}
+.frame.frame .checkValue input {
+  width: 110px;
+  margin: 0;
+  text-align: end;
+}
+.frame.frame .checkPick > button[aria-pressed="true"] {
+  --picked: var(--brand-desk-action);
+  color: var(--picked);
+  border-color: var(--picked);
+  background: color-mix(in srgb, var(--picked) 9%, var(--surface));
+}
+.frame.frame .checkPick > button[data-pick="YES"][aria-pressed="true"] {
+  --picked: var(--good);
+}
+.frame.frame .checkPick > button[data-pick="NO"][aria-pressed="true"] {
+  --picked: var(--error);
+}
+.checkRaise {
+  border-color: color-mix(in srgb, var(--error) 45%, var(--edge));
+}
+.checkRaise .siteForm,
+.checkFields {
+  padding: 8px 6px 4px;
+}
+.checkSteps {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 2px;
+  color: var(--muted);
+  font-size: var(--detail-size);
+  font-weight: 650;
+}
+.checkSteps > progress {
+  flex: 1;
+  height: 8px;
+  accent-color: var(--good);
+}
+.frame.frame .checkSteps > button {
+  --target-margin: 0;
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  color: var(--brand-desk-action);
+}
+.checkLines {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.checkLines [aria-current="step"] {
+  box-shadow: inset 3px 0 0 var(--brand-desk-action);
+}
+.checkAnswer + .checkAnswer {
+  border-top: 1px solid var(--edge);
+}
+.frame .checkFilter {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 6px;
+  color: var(--muted);
+  font-size: var(--detail-size);
+}
+.frame.frame .checkFilter select {
+  flex: 1;
+  margin: 0;
+  max-width: 100%;
+}
+@media (min-width: 768px) {
+  .checkWalk {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+  }
+}
+@media (min-width: 1000px) {
+  .checkGrid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 20px;
+  }
+  .checkGrid > .checkItem:nth-child(2) {
+    border-top: 0;
+  }
+}
