@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { parseEnv } from "node:util";
 import { expect } from "@playwright/test";
 import { cash } from "../src/shared/rupees.js";
 import { say } from "../src/shared/words/say.js";
@@ -22,7 +24,10 @@ let code;
 const sessions = new Map();
 usePersonalServer(
   ({ db, config }) => {
-    seedAccountsPeople(db, config);
+    seedAccountsPeople(db, {
+      ...config,
+      password: parseEnv(readFileSync(".env.example", "utf8")).DEMO_PASSWORD,
+    });
     seedPostings(db, config);
     seedPayables(db, config);
     seedBooks(db, config);

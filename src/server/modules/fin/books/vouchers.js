@@ -3,6 +3,7 @@ import {
   booksFlag,
   cfoOption,
   controlAccounts,
+  ledgerView,
   manualReasons,
   takenBack,
   voucherEntity,
@@ -16,6 +17,7 @@ import { workflow } from "../../../platform/workflow/service.js";
 import { isEnabled } from "../../core/flags.js";
 import { ensureSeries, issueNumber } from "../../core/numbering/index.js";
 import { check } from "../../eng/validators.js";
+import { projectRows } from "../../proj/index.js";
 import { date } from "../../hr/validators.js";
 import { atomic, instant, store, today } from "../../updates/store.js";
 import { costCodes } from "../directBills.js";
@@ -143,15 +145,11 @@ function readLine(g, project, on, l, i) {
 /** The whole voucher, checked. The same check runs when it is sent and again
  * when the last approver agrees, because masters and periods can change. */
 function read(g, b) {
-  const { s, deps, actor: a } = g,
+  const { s, deps } = g,
     wanted = text(b?.projectId),
     project = wanted ? g.projects.find((p) => p.code === wanted) : null,
     now = today(deps);
-  check(
-    wanted ? project : can(a, vouchersCreate, { projectId: null }),
-    403,
-    "Project access denied",
-  );
+  check(wanted ? project : g.company, 403, "Project access denied");
   check(date(b.day) && b.day <= now, 422, "Choose a day up to today");
   const closed = closedPeriod(s, project?.code ?? null, b.day);
   check(!closed, 409, "The period of " + b.day + " is closed");
@@ -177,7 +175,7 @@ function read(g, b) {
       wrong &&
         (wrong.project_id
           ? g.projects.some((p) => p.code === wrong.project_id)
-          : can(a, vouchersCreate, { projectId: null })),
+          : g.company),
       422,
       "Choose the voucher that is wrong",
     );
@@ -483,7 +481,7 @@ export function voucherChoices(deps, a, q = {}) {
     { s } = g,
     on = date(q.day) ? q.day : today(deps);
   return {
-    company: can(a, vouchersCreate, { projectId: null }),
+    company: g.company,
     paperFromPaise: attachFrom(s),
     projects: g.projects.map((p) => ({
       code: p.code,
@@ -521,9 +519,12 @@ export function wrongVoucher(deps, a, q = {}) {
   check(
     j &&
       salaryFree(a, j.module, j.project_id) &&
+      // Who does not read the books sees the lines of manual vouchers only.
+      (j.source_type === voucherType ||
+        can(a, ledgerView, { projectId: j.project_id })) &&
       (j.project_id
         ? g.projects.some((p) => p.code === j.project_id)
-        : can(a, vouchersCreate, { projectId: null })),
+        : g.company),
     404,
     "Voucher not found",
   );
@@ -550,13 +551,12 @@ export function wrongVoucher(deps, a, q = {}) {
   };
 }
 function post(deps, s, v) {
-  const maker = s.person(v.created_by);
-  // The maker may have lost the right since. The voucher itself is checked again.
+  // The voucher is checked again, not its maker, who may have left since.
   const g = {
       deps,
-      actor: maker,
       s,
-      projects: bookScope(deps, maker, null, vouchersCreate).projects,
+      company: true,
+      projects: projectRows(deps.db, s.c, () => true),
     },
     { lines } = read(g, bodyOf(s, v));
   return writeJournal(s, {

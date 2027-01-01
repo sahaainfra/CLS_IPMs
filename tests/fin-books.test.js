@@ -471,6 +471,14 @@ test("the maker never approves, and the last approval writes one journal", () =>
       409,
       /not open/,
     );
+    // The maker left the project before the last approval. The voucher stands.
+    const left = bill(createVoucher(deps, ramya(), electricity(), key()));
+    act(lakshmi(), left.id);
+    db.prepare(
+      "UPDATE iam_assignments SET deleted_at='2026-12-18' WHERE user_id=?",
+    ).run(ramya().userId);
+    act(suresh(), left.id);
+    assert.equal(readVoucher(deps, lakshmi(), left.id).state, "APPROVED");
     // The Accounts Manager makes one: only the CFO approves it.
     const own = createVoucher(deps, lakshmi(), electricity(), key());
     bill(own, lakshmi());
@@ -568,6 +576,20 @@ test("a correction names the wrong voucher and starts from its other side", () =
       }),
     );
     assert.equal(v.corrects.number, first.journal.number);
+    // The Site Accountant reads no book, so a voucher of a module stays closed.
+    const issue = row(
+      "SELECT number FROM fin_journals WHERE company_id='CLS' AND module='inv' AND project_id='LVR-A' LIMIT 1",
+    ).number;
+    refuses(
+      () => wrongVoucher(deps, ramya(), { number: issue }),
+      404,
+      /not found/,
+    );
+    assert.ok(
+      wrongVoucher(deps, naveen(), { number: issue }).lines.some(
+        (l) => l.keeper,
+      ),
+    );
     // The report counts what is in the books, by reason and person.
     const report = listVouchers(deps, lakshmi(), { month: "2026-12" });
     assert.deepEqual(
