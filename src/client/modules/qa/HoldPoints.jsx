@@ -61,7 +61,7 @@ export default function HoldPoints({ actor, go, scope, hasPath }) {
           filters={
             <div className="siteForm">
               <label>
-                {t("State")}
+                {t("Status")}
                 <select value={f.state} onChange={narrow("state")}>
                   <option value="">{t("All")}</option>
                   {Object.entries(holdStates).map(([k, label]) => (

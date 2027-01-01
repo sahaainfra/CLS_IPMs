@@ -340,7 +340,7 @@ function Lots({ actor, project, version, id, phone, open, detail, refresh, t }) 
           />
         }
         tabs={
-          <DeskTabs label={t("State")}>
+          <DeskTabs label={t("Status")}>
             {[["", "All"], ...Object.entries(lotStates)].map(([k, label]) => (
               <button key={k} type="button" aria-pressed={filter.state === k} onClick={() => change({ state: k })}>
                 {t(label)}

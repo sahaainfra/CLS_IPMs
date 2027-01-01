@@ -19415,21 +19415,5 @@
   "seen_te": [],
   "seen_hi": [],
   "review": "not_reviewed"
- },
- {
-  "no": 1149,
-  "id": "from.source",
-  "en": "From",
-  "context": "where a record or a finding comes from",
-  "group": "Common words",
-  "te": "ఎక్కడి నుంచి",
-  "hi": "कहाँ से",
-  "te_short": "",
-  "hi_short": "",
-  "kind": "term",
-  "ask": "",
-  "seen_te": [],
-  "seen_hi": [],
-  "review": "not_reviewed"
  }
 ]

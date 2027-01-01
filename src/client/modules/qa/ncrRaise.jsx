@@ -71,7 +71,7 @@ export function RaiseNcr({ actor, projects, projectId, from, close, done, t }) {
       )}
       {error && <p role="alert">{t(error.message)}</p>}
       <label>
-        {t("From|source")}
+        {t("Came from")}
         <select name="source" value={origin} onChange={(e) => pick(e.target.value)}>
           <option value="">{t("No inspection and no test")}</option>
           {data?.sources.map((s) => (

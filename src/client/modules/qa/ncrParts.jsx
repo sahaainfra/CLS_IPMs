@@ -8,7 +8,7 @@ import "./ncr.css";
 export const ncrsApi = ncrsPath.slice(1);
 export { rupees };
 // "Open" is also the word of a button. Here it is a state.
-export const openWord = "Open|state";
+export const openWord = "Open|status";
 export const ncrWord = (word) => (word === "Open" ? openWord : word);
 const tones = { CLOSED: "good", CONCESSION_APPROVED: "good", OPEN: "bad" };
 export const NcrWord = ({ d, t, big = false }) => (

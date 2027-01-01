@@ -493,7 +493,7 @@ function During({ d, t }) {
                   <th>{t("Load")}</th>
                   <th className="num">{t("m³")}</th>
                   <th className="num">{t("Slump")}</th>
-                  <th>{t("State")}</th>
+                  <th>{t("Status")}</th>
                 </tr>
               </thead>
               <tbody>

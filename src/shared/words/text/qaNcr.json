@@ -93,6 +93,5 @@
   "man-days": {"en": "man-days", "te": "మ్యాన్-డేస్", "hi": "मैन-डे", "state": "new"},
   "{count}-day cubes": {"en": "{count}-day cubes", "te": "{count} రోజుల క్యూబ్‌లు", "hi": "{count} दिन के क्यूब", "state": "new"},
   "NCR raised": {"en": "NCR raised", "te": "NCR వేశారు", "hi": "NCR डाला गया", "state": "new"},
-  "Repaired again": {"en": "Repaired again", "te": "మళ్లీ సరిచేశాం", "hi": "फिर से ठीक किया", "state": "new"},
-  "From|source": {"en": "From", "term": "from.source", "state": "new"}
+  "Repaired again": {"en": "Repaired again", "te": "మళ్లీ సరిచేశాం", "hi": "फिर से ठीक किया", "state": "new"}
 }

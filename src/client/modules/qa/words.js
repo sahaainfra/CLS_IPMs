@@ -12,7 +12,7 @@ const sentence = sentences({ ...qa, ...rfi, ...look, ...portal, ...tests, ...che
 export const qaText = (lang) => {
   const common = siteText(lang);
   return Object.assign(
-    (key) => (lang === "en" ? key : (sentence(lang, key) ?? common(key))),
+    (key) => (lang === "en" ? String(key).split("|")[0] : (sentence(lang, key) ?? common(key))),
     { lang },
   );
 };
