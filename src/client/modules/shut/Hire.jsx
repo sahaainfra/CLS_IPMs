@@ -230,7 +230,7 @@ function Bill({ actor, route, go, scope, t }) {
       {...{ t, error }}
     >
       {d && (
-        <div className="shutRecord hireRecord">
+        <div className="shutRecord hireRecord" data-alone={d.docType ? undefined : ""}>
           <div>
             <section className="enggCard">
               <div className="shutBig">
@@ -317,8 +317,8 @@ function Bill({ actor, route, go, scope, t }) {
               </DeskSection>
             </section>
           </div>
-          <div>
-            {d.docType && (
+          {d.docType && (
+            <div>
               <section className="enggCard">
                 <DeskSection title={t("Approval")} icon={FileText}>
                   <div className="shutApproval">
@@ -326,8 +326,8 @@ function Bill({ actor, route, go, scope, t }) {
                   </div>
                 </DeskSection>
               </section>
-            )}
-          </div>
+            </div>
+          )}
           {phone && buttons.length > 0 && <PhoneActionBar t={t}>{buttons}</PhoneActionBar>}
         </div>
       )}
@@ -428,7 +428,8 @@ function Returns({ actor, go, scope, t, bar }) {
               />
               {chosen && (
                 <section className="enggCard" data-papers>
-                  <DeskSection title={t("Returns and losses") + " · " + chosen.item} icon={Boxes} count={chosen.papers.length}>
+                  <DeskSection title={t("Returns and losses")} icon={Boxes} count={chosen.papers.length}>
+                    <h3 className="hireItem">{chosen.item}</h3>
                     {chosen.papers.length ? (
                       <Papers rows={chosen.papers} {...{ go, t, unit: chosen.unitLabel, project: chosen.project }} />
                     ) : (
