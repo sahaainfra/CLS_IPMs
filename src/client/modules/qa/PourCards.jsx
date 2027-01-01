@@ -288,7 +288,7 @@ function CardPage({ actor, d, phone, go, hasPath, refresh, t }) {
       d.can.finish && press("finish", "End the pour", { main: false }),
       d.can.curing && press("curing", "Start of the curing", { main: false }),
     ].filter(Boolean),
-    at = { HELD: 0, TO_CHECK: d.state === "DRAFT" ? 0 : 1, TO_RELEASE: 2, RELEASED: 3, POURING: 4, POURED: 5 }[d.place];
+    at = { HELD: 0, TO_CHECK: d.state === "DRAFT" ? 0 : 1, TO_RELEASE: 2, RELEASED: 3, POURING: 3, POURED: 5 }[d.place];
   return (
     <>
       <div className="siteScroll rfiGrid" data-card={d.reference}>
@@ -339,7 +339,9 @@ function CardPage({ actor, d, phone, go, hasPath, refresh, t }) {
                   [t("Pouring permission"), d.releasedAt && moment(d.releasedAt) + " · " + d.releasedBy],
                 ]}
               />
-              <ApprovalProtocol quiet docType={d.docType} docId={d.id} language={actor.language} />
+              {(d.state !== "DRAFT" || d.sentBack) && (
+                <ApprovalProtocol quiet docType={d.docType} docId={d.id} language={actor.language} />
+              )}
             </DeskSection>
           </section>
         </div>
