@@ -19,12 +19,12 @@ import { paperResolver, sendForApproval } from "../engg/papers.js";
 import { own } from "../proj/provision.js";
 import { atomic, instant, offset } from "../updates/store.js";
 import {
+  choiceOf,
   chosenByHand,
   claimedOf,
-  earlierOf,
   entriesOf,
+  gatesOfItem,
   heldBy,
-  lineOfItem,
   periodOf,
   planLines,
   readHold,
@@ -33,13 +33,12 @@ import {
 } from "./billLines.js";
 import { keepPaper } from "./billPapers.js";
 import { readBill } from "./billView.js";
-import { shareOf, sum } from "./calc.js";
+import { sum } from "./calc.js";
 import { checklist, refuseMissing, releasedLines } from "./checklist.js";
 import { fillDeductions } from "./deductions.js";
 import { postMoney, tell } from "./events.js";
 import { registersEvery } from "../qa/contractRules.js";
 import { openStep } from "./followups.js";
-import { eligibility } from "./gates.js";
 import { contractRules } from "./options.js";
 import {
   billNumber,
@@ -49,6 +48,7 @@ import {
   recordScope,
   textOf,
 } from "./service.js";
+import { typeOf, typeOfKind } from "./types/index.js";
 const table = "bill_bills",
   items = "bill_client_bill_items",
   log = "bill_gate_log";
@@ -134,45 +134,12 @@ export const placedHolds = (g, billId) =>
 // The client may have certified an earlier bill at less since the draft was
 // made: what was billed before is read again when the bill leaves.
 function refreshPrevious(g, billId) {
-  const seen = new Map(),
-    { period_to: to, reference } = g.s.find(table, billId);
-  for (const i of itemsOf(g, billId)) {
-    if (i.item_kind === "MILESTONE") continue;
-    if (i.stage_id) {
-      const before = i.held ? i.previous_bp : claimedOf(g, i.stage_id, billId);
-      if (before === i.previous_bp) continue;
-      const { amount_paise: whole } = g.s.find("proj_payment_stages", i.stage_id),
-        paid = shareOf(whole, before),
-        done = shareOf(whole, before + i.stage_pct_claimed_bp);
-      g.s.save(
-        items,
-        {
-          previous_bp: before,
-          previous_paise: paid,
-          amount_paise: done - paid,
-          cumulative_paise: done,
-        },
-        i,
-      );
-      continue;
-    }
+  const { period_to: to, reference } = g.s.find(table, billId),
     // A second line of the same item goes on where the first one ends.
-    const item = i.boq_line_id ?? "code:" + i.item_code,
-      before = seen.get(item) ?? earlierOf(g, { boqLineId: i.boq_line_id, code: i.item_code }, { id: billId, to, reference });
-    if (!i.held)
-      seen.set(item, { milli: before.milli + i.this_milli, paise: before.paise + i.amount_paise });
-    if (before.milli === i.previous_milli && before.paise === i.previous_paise)
-      continue;
-    g.s.save(
-      items,
-      {
-        previous_milli: before.milli,
-        cumulative_milli: before.milli + i.this_milli,
-        previous_paise: before.paise,
-        cumulative_paise: before.paise + i.amount_paise,
-      },
-      i,
-    );
+    ctx = { at: { id: billId, to, reference }, seen: new Map() };
+  for (const i of itemsOf(g, billId)) {
+    const now = (typeOfKind(i.item_kind) ?? typeOf("BOQ")).refresh(g, i, ctx);
+    if (now) g.s.save(items, now, i);
   }
 }
 // The totals of a draft, after its lines changed.
@@ -214,7 +181,7 @@ export const stageWise = (contract) => /stage payment/i.test(contract.bill_cycle
 // RA for measured items, STAGE, MILESTONE, and MIXED when a bill has more than one.
 export function kindOf(list, final) {
   if (final) return "FINAL";
-  const kinds = new Set(list.map((i) => (["BOQ", "EXTRA"].includes(i.item_kind) ? "RA" : i.item_kind)));
+  const kinds = new Set(list.map((i) => typeOfKind(i.item_kind)?.billKind ?? i.item_kind));
   return kinds.size > 1 ? "MIXED" : ([...kinds][0] ?? "RA");
 }
 // The last bill of work of this contract. Registers go with every other bill
@@ -558,12 +525,7 @@ export function reviseBill(deps, r) {
   return atomic(deps.db, () => {
     const lines = itemsOf(g, old.id).filter((i) => !i.held),
       kept = placedHolds(g, old.id),
-      chosen = {
-        mbEntryIds: lines.flatMap((i) => entriesOf(g, i.id).map((e) => e.id)),
-        stages: lines.filter((i) => i.stage_id).map((i) => ({ stageId: i.stage_id, claimedBp: i.stage_pct_claimed_bp })),
-        milestoneIds: lines.filter((i) => i.milestone_id).map((i) => i.milestone_id),
-        final: old.bill_kind_detail === "FINAL",
-      };
+      chosen = { ...choiceOf(g, lines), final: old.bill_kind_detail === "FINAL" };
     for (const i of lines) freeEntries(g, i.id);
     closeHolds(g, old.id);
     g.s.save(table, { state: "SUPERSEDED", superseded_reason: reason }, old);
@@ -599,7 +561,7 @@ function holdLeft(g, { opt }, item) {
         )
         .map((r) => r.gate),
     ),
-    gates = eligibility(g, opt, lineOfItem(g, item));
+    gates = gatesOfItem(g, opt, item);
   return { gates, hold: heldBy(gates, released) };
 }
 export function askOverride(deps, r, key) {

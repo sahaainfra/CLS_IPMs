@@ -61,4 +61,5 @@ export const issuedNumbers = sum([
   [1, "ERP-107: the debit note SDN-0003 of NCR-0019"],
   [2, "ERP-111: the quality audits of November"],
   [10, "ERP-109: two contract rules, two method statements, two cube sets and four samples for the laboratory"],
+  [1, "ERP-146: the change of the billing type BTC-0001"],
 ]);

@@ -16,6 +16,9 @@ import { checklistResolver } from "./billPapers.js";
 import { checklistType } from "../../../shared/billRa.js";
 import { advanceResolver } from "./advances.js";
 import { clientDeductionResolver } from "./clientDeductions.js";
+import { typeChangeResolver } from "./partTypes.js";
+import { typeChangeType } from "../../../shared/billTypes.js";
+import "../../../shared/words/billTypes.js";
 import { termsResolver } from "./contractTerms.js";
 import { termsType } from "../../../shared/billTerms.js";
 import "../../../shared/words/billTerms.js";
@@ -38,6 +41,7 @@ const resolvers = {
   [checklistType]: checklistResolver,
   [advanceType]: advanceResolver,
   [deductionType]: clientDeductionResolver,
+  [typeChangeType]: typeChangeResolver,
 };
 // The papers of Client billing in the approval engine, and the client's papers.
 // A decision that a phone kept while it was offline is refused here for all.
@@ -92,6 +96,7 @@ export const bill = {
     "checklist_changes",
     "papers",
     "advance_receipts",
+    "type_changes",
   ].map((t) => "bill_" + t),
   mount(api, deps) {
     for (const [method, path, , answer, created = 200] of billRoutes)

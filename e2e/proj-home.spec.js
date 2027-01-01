@@ -102,7 +102,8 @@ everySize("Projects dashboard", async (page, w) => {
     "0",
     (w < 768 ? "₹0.00" : cash(0)),
     "0",
-    (w < 768 ? "₹67.49 Cr" : cash(67488000000)),
+    // Every part is paid by its items since BTC-0001 (ERP-146): no stage is claimed.
+    (w < 768 ? "₹0.00" : cash(0)),
     "76",
   ]);
   await chooseProject(page, 2);

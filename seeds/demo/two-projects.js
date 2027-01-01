@@ -456,6 +456,7 @@ import {seedEnggRows} from "./engg.js";
 import {seedBdRows} from "./bd.js";
 import {seedBillRows} from "./bill.js";
 import {seedBillDeductions} from "./billDeductions.js";
+import {seedBillingTypes,seedTypeRows} from "./bill-types.js";
 import {seedShutRows} from "./shut.js";
 import {seedBimRows} from "./bim.js";
 import {seedQaRows} from "./qa.js";
@@ -504,7 +505,9 @@ export const moduleRows = [
   seedSiteRows,
   seedSiteDeskRows,
   seedBdRows,
+  seedBillingTypes,
   seedBillRows,
+  seedTypeRows,
   seedShutRows,
   seedBimRows,
   seedQaRows,

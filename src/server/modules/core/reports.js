@@ -104,8 +104,7 @@ function chains(db, companyId) {
     }),
   );
 }
-export const reportPermissions = {...planPermissions,...budgetPermissions,...setupReportPermissions,...partyReportKeys,...bookReportKeys,...alertReportKeys,...projectPermissions,...Object.fromEntries(planningReports.map(k=>[k,"plan.baseline.view"])),"plan-weekly":"plan.weekly_plan.view","plan-ppc":"plan.weekly_plan.view","plan-programme":"plan.schedule.print","plan-dashboard":"plan.schedule.view","bud-dashboard":"bud.budget.view",...estimatePermissions,...bplantPermissions,...rmcReports,...plantPermissions,...fleetReports,
-export const reportPermissions = {...planPermissions,...budgetPermissions,...setupReportPermissions,...partyReportKeys,...bookReportKeys,...bcaReportKeys,...projectPermissions,...Object.fromEntries(planningReports.map(k=>[k,"plan.baseline.view"])),"plan-weekly":"plan.weekly_plan.view","plan-ppc":"plan.weekly_plan.view","plan-programme":"plan.schedule.print","plan-dashboard":"plan.schedule.view","bud-dashboard":"bud.budget.view",...estimatePermissions,...bplantPermissions,...rmcReports,...plantPermissions,...fleetReports,
+export const reportPermissions = {...planPermissions,...budgetPermissions,...setupReportPermissions,...partyReportKeys,...bookReportKeys,...bcaReportKeys,...alertReportKeys,...projectPermissions,...Object.fromEntries(planningReports.map(k=>[k,"plan.baseline.view"])),"plan-weekly":"plan.weekly_plan.view","plan-ppc":"plan.weekly_plan.view","plan-programme":"plan.schedule.print","plan-dashboard":"plan.schedule.view","bud-dashboard":"bud.budget.view",...estimatePermissions,...bplantPermissions,...rmcReports,...plantPermissions,...fleetReports,
  ...payPermissions, ...itemPermissions,
   "pay-dashboard":"pay.payroll.view",
   "mdm-dashboard":"mdm.record.view",
