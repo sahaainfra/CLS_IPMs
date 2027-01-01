@@ -147,6 +147,8 @@ test("templates match seeded versions, module visibility and skipped steps", () 
     else if(row.id==="PROC_ORDER:1")assert.deepEqual(row.steps,chains.PROC_ORDER.map(s=>s.when?.any?{...s,when:s.when.any[0]}:s))
     // Version 2 gives the labour of a Site Supervisor to the Site Engineer (ERP-094).
     else if(row.id==="SITE_DAILY_LABOUR:1")assert.deepEqual(row.steps,chains.SITE_DAILY_LABOUR.slice(1).map(({when,reason,...step})=>step))
+    // Version 2 shows the document check and the client's answer as steps (ERP-087).
+    else if(["ENGG_DRAWING_IFC:1","ENGG_TRANSMITTAL:1"].includes(row.id))assert.deepEqual(row.steps,chains[row.chain].filter(step=>!step.recorded))
     else if(row.id==="PROC_RELEASE:1")assert.deepEqual(row.steps,chains.PROC_RELEASE.slice(0,2))
     else if(row.id==="FIN_MASTER:1")assert.deepEqual(row.steps.map(s=>[s.code,s.role,s.label,s.when]),[["FIN","ACCMGR","Accounts Manager",{field:"makerRole",except:"ACCMGR"}],["CFO","CFO","Chief Financial Officer",undefined]])
     else if(["BUD_BUDGET:2","BUD_CONTINGENCY:2","BUD_CHANGE:2"].includes(row.id)) assert.deepEqual(row.steps,chains[row.chain].filter(s=>row.chain!=="BUD_CHANGE"||!s.when).map(({dueHours,...step})=>step))
