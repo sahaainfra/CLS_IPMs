@@ -293,7 +293,7 @@ Check `can(actor, key, { projectId })` in `src/server/platform/authz/index.js`. 
 | proj.wbs.create | PLAN, PCMGR | Current |
 | rmc.batch.create | BPIC | Current |
 | rmc.register.view | BPIC, PLANTMGR, PM, PD, DIR, PLAN, PMSUP | Current |
-| site.dpr.create | SE | Reserved |
+| site.dpr.create | SUPERVISOR, SE | Current |
 | site.workhome.view | SUPERVISOR, SE, CM, PM, PD, DIR, PCMGR, PLAN, QS | Reserved |
 | site.desk.view | SUPERVISOR, SE, CM, PM, PD, DIR, PLAN, SK | Current |
 | site.desk.create | SUPERVISOR, SE, CM, PM | Current |
@@ -369,15 +369,19 @@ Check `can(actor, key, { projectId })` in `src/server/platform/authz/index.js`. 
 | hse.cost.view | HSEMGR, PM, PD, DIR | Current |
 | hse.report.view | HSEE, HSEMGR, CM, PM, PD, DIR | Reserved |
 | hse.settings.edit | PM, PD | Current |
+| hse.gate.scan | SUPERVISOR, SE, HSEE, HSEMGR | Current |
+| hse.talk.create | SUPERVISOR, SE, HSEE, HSEMGR | Current |
+| hse.labour_document.view | HSEE, HSEMGR, CM, PM, PD | Current |
+| hse.labour_document.edit | HSEMGR, PM | Current |
 | site.quantity.view | SUPERVISOR, SE, CM, PM, PD, DIR, PLAN, QS | Current |
 | site.quantity.create | SE, QS | Current |
 | qa.lot.approve | QCMGR | Current |
 | qa.test.plan.edit | QCMGR | Current |
-| qa.inspection.create | QCE, PM (the PM only at a step where the ITP says so) | Current |
-| qa.hold_point.decide | QCMGR | Current |
 | qa.template.view | QCE, QCMGR, LABTECH, SE, CM, PM, PD | Current |
 | qa.template.edit | QCE, QCMGR, SE, PM | Current |
 | qa.template.approve | QCMGR | Current |
+| qa.inspection.create | QCE, PM (the PM only at a step where the ITP says so) | Current |
+| qa.hold_point.decide | QCMGR | Current |
 | ui.agentic.configure | DIR | Current |
 | ui.agentic.project | PM, PD, DIR | Current |
 | ui.agentic.team | PM, PD, DIR, HRMGR | Current |
@@ -491,14 +495,20 @@ Add each dashboard at `/<module>/home`. Migrate its existing row in `ui_navigati
 | /site/planning | site | ERP-092; one work item with `id`, another day with `q=2026-12-19` | site.desk.view | ff.site.p1903 |
 | /site/quantities | site | ERP-092; one sheet with `id`, a new one with `q=<revision>` | site.quantity.view | ff.site.p1903 |
 | /site/labour | site | ERP-094; one paper with `id`, its form with `id` and `q=edit`, a new one with `q=2026-12-18` | site.labour.view | ff.site.p1905 |
+| /site/dprs | site | ERP-097; one report with `id`, the words of a day without signal with `q=2026-12-18`. The older `/site` opens the same register | site.workhome.view | ff.site.p1908 |
 | /site/settings | site | ERP-090 | site.settings.edit | ff.site.p1901 |
 | /qa/settings | qa | ERP-101 | qa.settings.edit | ff.qa.p2001 |
 | /qa/test-tracker (the prompt: /qa/tests, /qa/lots/:id) | qa | ERP-108 | qa.test.view | ff.qa.p2008 |
+| /qa/checklists | qa | ERP-110 | qa.template.view | ff.qa.p2010 |
 | /qa/inspection-requests/inspect (the prompt: /qa/inspection-requests/:id/inspect), the request with `id` | qa | ERP-104 | qa.inspection.create | ff.qa.p2004 |
 | /qa/pour-cards, one card with `id` (the prompt: /qa/pour-cards/:id) | qa | ERP-105 | qa.pour_card.view | ff.qa.p2005 |
 | /qa/hold-points | qa | ERP-105 | qa.pour_card.view | ff.qa.p2005 |
-| /qa/checklists | qa | ERP-110 | qa.template.view | ff.qa.p2010 |
 | /hse/settings | hse | ERP-115 | hse.settings.edit | ff.hse.p2101 |
+| /hse/workers | hse | ERP-119 | hse.worker.view | ff.hse.p2105 |
+| /hse/gate | hse | ERP-119 | hse.worker.view | ff.hse.p2105 |
+| /hse/induction | hse | ERP-119 | hse.worker.view | ff.hse.p2105 |
+| /hse/toolbox | hse | ERP-119 | hse.worker.view | ff.hse.p2105 |
+| /hse/labour-documents | hse | ERP-119 | hse.labour_document.view | ff.hse.p2105 |
 | /bill/settings | bill | ERP-130 | bill.settings.edit | ff.bill.p2210 |
 | /bill/terms | bill | ERP-132 | bill.home.view to read, bill.terms.edit to change | ff.bill.p2212 |
 | /site | site | 223 | site.dpr.create | ff.ui.p0307 |
@@ -881,7 +891,11 @@ Accounts: use `src/server/modules/fin/`. Read an option with `optionValue(s, "fi
 
 Daily measurement: the rows are in `site_daily_measures` and nowhere else. Only `saveSheet`, `sendSheet` of `src/server/modules/site/measures.js` and `writeActual` of `deskMeasure.js` write them. What a row is compared with is in `measureChecks.js`, the reads are in `measurePages.js`. Listen to `site.dailymeasure.approved` for approved work: `items` holds `{ rowId, activityId, quantityMilli, unit }`. The progress of an activity from quantities goes through `takeQuantity` of `src/server/modules/plan/quantityProgress.js`. The measurement book against the daily rows: `dailyBook` of `src/server/modules/ctr/dailyBook.js`.
 
+Daily progress report: `src/server/modules/site/dprSources.js` reads the records of a day, `dprs.js` keeps the report and its approval (`SITE_DPR`), `dprPages.js` answers the pages, `dprPrint.js` the paper `CLS/SIT/F-01`. Every row of `site_dpr_work`, `site_dpr_labour`, `site_dpr_materials`, `site_dpr_equipment` and `site_dpr_photos` names its record; nobody types a figure there. The events `site.dpr.submitted`, `site.dpr.approved` and `site.dpr.returned` carry `rowIds` (the ids of `site_dpr_work`, the same all the way) and `items` with `{ rowId, measureId, activityId, quantityMilli, unit }`. Done against planned is summed for each work only (`workSums` in `src/shared/siteDpr.js`).
+
 Safety: use `src/server/modules/hse/`. The menu says Safety, the module is `hse`. `hseScope`, `hseRecord`, the numbers, `refuse` and `logGate` are in `service.js`, `option` in `options.js`, permits in `permits.js`, the hard gate in `permitGate.js` (`permitGate`, `stopWithoutPermit`, `heldWork`), plans, HIRA and JSA in `risk.js` (`permitNeeds`), workers and what a worker may do in `workers.js` (`workerFaults`), scaffolds, equipment, crane papers and check lines in `checks.js`, observations and penalties in `violations.js`, incidents in `incidents.js`, the client's side and drills in `client.js`, the safety budget in `budget.js`. The built pages stand in `src/shared/hsePages.js`. `observations.js` is the older door of Subcontracts. The interface for ERP-116 to ERP-129 is in `prompt-log/ERP-115.md`.
+
+Safety: use `src/server/modules/hse/`. The menu says Safety, the module is `hse`. `hseScope`, `hseRecord`, the numbers, `refuse` and `logGate` are in `service.js`, `option` in `options.js`, permits in `permits.js`, the hard gate in `permitGate.js` (`permitGate`, `stopWithoutPermit`, `heldWork`), plans, HIRA and JSA in `risk.js` (`permitNeeds`), workers and what a worker may do in `workers.js` (`workerFaults`), scaffolds, equipment, crane papers and check lines in `checks.js`, observations and penalties in `violations.js`, incidents in `incidents.js`, the client's side and drills in `client.js`, the safety budget in `budget.js`. The built pages stand in `src/shared/hsePages.js`. `observations.js` is the older door of Subcontracts. The interface for ERP-116 to ERP-129 is in `prompt-log/ERP-115.md`. The gate is `gate.js` (`scanGate`, `inductionCover`, `dayCounts`), the induction `induction.js`, talks `talks.js`, the register of the workers with the papers that end soon `workerRegister.js` (`certificateAlerts`), our labour papers `labourDocuments.js` (`labourAlerts`, and the gate LABOUR_DOCUMENTS of the client bill); their constants are in `src/shared/hseWorkers.js`.
 
 Accounts: use `src/server/modules/fin/`. Read an option with `optionValue(s, "fin.opt.<name>", { projectId, gstin })` of `options.js`; the list and the first values stand in `src/shared/finOptions.js`, and `waits: false` is set on an option when the first service reads it. Only an approved change request of the kind `ACCOUNTS_OPTION` writes `fin_options`. A party ledger joins the daily check with `registerSubledger`, a dated tax master with `registerTaxFigure`, both in `health.js`. Parts 23.03 to 23.15, which the prompts name as built, are not in this repository. The rules of the books are in `ACCOUNTS_RULES.md`.
 
@@ -900,3 +914,19 @@ The prompts say `gl.js`, `posting.js`, `EVENTS`, `fin_posting_rules` with versio
 | /site/requisitions, the work desk at its Requests | ff.site.p1904 and the option `site.opt.desk_requisition` | site.desk.view; to ask `inv.req.create` |
 
 Requisitions from the desk: the paper is in `inv_requisitions` with `source_work_item_id`, and nowhere in Site work. Only `askMaterial` of `src/server/modules/site/requisitions.js` sets it; it calls `createRequisition` of Stores. The elements of a line are in `inv_requisition_elements`, written by the same call. `coverage.js` answers the planning (`coverageOf`), holds the norm of an activity (`normsOf`), used against allowed (`materialUse`), and the place for the module that takes concrete (`registerConcreteDesk`, for ERP-105). The prompt says `inv.requisition.create`; the right here is `inv.req.create`. Listen to `inv.requisition.moved` (only for requisitions of the desk) and `inv.issue.acknowledged`.
+
+### Hindrance register (ERP-096)
+
+| Page | Gate | Permission |
+| --- | --- | --- |
+| /site/hindrances; a new one with `q=new`, from a blocked work item with `q=new:<work item id>`, one with `id` | ff.site.p1907 and the option `site.opt.hindrance` of the project (off: no menu entry, routes 404) | site.hindrance.view |
+
+Hindrances: only `src/server/modules/site/hindrances.js` writes them (`raiseHindrance`, `editHindrance`, `sendAgain`, `closeHindrance`, `addPhotos`), the reads and papers are in `hindrancePages.js`, idle labour and machines with their approved rates in `hindranceIdle.js`, the draft delay, the debit note and the letter in `hindranceLinks.js`. The days come from `stopDays` of `src/shared/siteHindrance.js` through `daysOf`; add days of several with `onceDays`, because two stops on one day are one day lost. Subcontracts reads `hindrancesOf` of `src/server/modules/ctr/hindranceDays.js`: `causedMilli` counts against the subcontractor, `otherMilli` is left out of its progress. A delay that came from the register has `payload.hindrance`.
+
+### Chain of the papers (ERP-160)
+
+| Page | Gate | Permission |
+| --- | --- | --- |
+| /finance/trace/KIND/ID | ff.fin.p2319 | fin.trace.view, and the view right of each paper |
+
+A module names its papers and its links in `src/server/modules/<module>/doc-links.js` (`defineDocument`, `defineLinks` of `fin/docLinks.js`) and adds its file to `fin/documents.js`. No other code writes `fin_doc_links`. The money line under the heading comes from the shell for the paths of `paperPages` in `src/shared/finTrace.js`; a page never draws it itself. Any figure of Accounts opens its lines with `DrillPanel` of `src/client/modules/fin/DrillPanel.jsx`, which reads `fin/drill`. The edit log is `core_audit`; the objects of the books are the lists in `fin/auditTrail.js`.

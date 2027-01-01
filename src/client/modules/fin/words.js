@@ -14,6 +14,7 @@ const keys = {
   Coverage: "Coverage|rule",
   Covered: "Covered|rule",
   "Not covered": "Not covered|rule",
+  "Not yet": "Not yet|step",
 };
 export const finText = (lang) => (key) => {
   if (lang === "en" || typeof key !== "string") return key;

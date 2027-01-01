@@ -1,0 +1,13 @@
+DELETE FROM wf_definitions WHERE id='SITE_HINDRANCE:2' AND created_by='migration' AND NOT EXISTS (SELECT 1 FROM wf_instances i WHERE i.definition_id=wf_definitions.id);
+UPDATE wf_definitions SET active=0 WHERE id='SITE_HINDRANCE:2';
+UPDATE wf_definitions SET active=1 WHERE id='SITE_HINDRANCE:1' AND NOT EXISTS (SELECT 1 FROM wf_definitions d WHERE d.chain=wf_definitions.chain AND d.active=1);
+DROP TABLE IF EXISTS site_hindrance_idle;
+DROP TABLE IF EXISTS site_hindrance_works;
+DROP INDEX IF EXISTS site_hindrances_from_idx;
+DROP INDEX IF EXISTS site_hindrances_work_item_id_idx;
+ALTER TABLE site_hindrances DROP COLUMN full_day_hours;
+ALTER TABLE site_hindrances DROP COLUMN working_milli;
+ALTER TABLE site_hindrances DROP COLUMN days_milli;
+ALTER TABLE site_hindrances DROP COLUMN idle_note;
+ALTER TABLE site_hindrances DROP COLUMN evidence_json;
+ALTER TABLE site_hindrances DROP COLUMN work_item_id;

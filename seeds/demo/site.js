@@ -156,12 +156,16 @@ export function seedSiteRows(db, config) {
       detail:
         "The client has drawing LVR-ARC-TB-401 Rev A since 8 Dec. The gang moved to other work.",
       cause: "CLIENT",
-      partyName: "Lakeview Housing LLP",
       from: "2026-12-10T08:00:00+05:30",
+      wbsCode: lake + ".05",
       location: "Tower B lobby",
+      idleNote: "None: the gang moved to other work",
     });
     at("2026-12-10 16:00");
     d.approve("ramya.d", hindranceType, lobby);
+    // A cause of the client also needs the Project Manager.
+    at("2026-12-10 17:30");
+    d.approve("ramesh.p", hindranceType, lobby);
     at("2026-12-15 09:15");
     d.number("HND", 7);
     const rig = raise("gopal.k", {

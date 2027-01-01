@@ -1,0 +1,330 @@
+/* Supplier bills: the match desk, the bill and its form. Cards, rows and
+   tables come from accountSettings.css, the figures from postings.css. */
+.payPage .payFigures {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.payFigures dd[data-tone="wait"],
+.accState[data-tone="wait"] {
+  color: var(--desk-warning);
+}
+.accState[data-tone="wait"] {
+  background: color-mix(in srgb, var(--desk-warning) 11%, var(--surface));
+}
+.payPage .accState {
+  max-width: 100%;
+}
+.payWords {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.frame .content .payEmpty {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 14px 12px;
+}
+/* ---------- the bill on the desk ---------- */
+.payHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 4px 6px 8px;
+}
+.frame .payHead h2 {
+  flex: 1 1 280px;
+  margin: 0;
+  font-size: var(--title-size, 16px);
+}
+.frame.frame .payHead h2 .accLink {
+  margin: 0;
+  padding-inline: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font-size: inherit;
+  white-space: normal;
+  text-align: start;
+}
+.payHead h2 small {
+  font-weight: 400;
+}
+.payActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.frame.frame .content .payActions > button {
+  margin: 0;
+}
+.payEndActions {
+  justify-content: flex-end;
+}
+.payNotes {
+  display: grid;
+  gap: 4px;
+  padding: 8px 10px;
+  border-radius: 9px;
+  background: var(--brand-desk-section);
+}
+.frame .content .payNotes > p {
+  margin: 0;
+}
+.paySelected .payNotes {
+  margin: 0 6px 8px;
+}
+.payAnswer {
+  display: block;
+}
+.payMatch tbody + tbody > tr:first-child > * {
+  border-top-width: 2px;
+}
+.payMatch tbody tr > th {
+  font-weight: 400;
+}
+.payMatch tbody tr:first-child > th,
+.payMatch .postTotal > th {
+  font-weight: 650;
+}
+.payMatch .payLog {
+  height: auto;
+}
+.payMatch .postTotal > * {
+  background: var(--brand-desk-section);
+}
+.payMatch .accState,
+.payTable .accState {
+  display: inline-block;
+}
+.frame.frame .payTable .accLink {
+  margin: 0;
+}
+/* ---------- the list ---------- */
+.payList {
+  display: grid;
+  gap: 8px;
+}
+.payBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 2px 4px;
+}
+.frame.frame .content .payBar > input {
+  flex: 1 1 220px;
+  width: auto;
+  max-width: 340px;
+  margin: 0;
+}
+.frame .content .payTotal,
+.frame .content .paySum {
+  margin: 0;
+}
+.frame .content .paySum {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 4px 20px;
+  padding: 6px 8px;
+  border-top: 1px solid var(--edge);
+}
+.frame .content .payPages {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin: 0;
+}
+.payLine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 8px;
+  margin-top: 3px;
+}
+.accLevels .payEnd {
+  text-align: end;
+}
+.payReceipts > li {
+  flex-wrap: nowrap;
+  align-items: flex-start;
+}
+.frame .content .payReceipts > li > :first-child {
+  flex: 1 1 0;
+}
+/* ---------- one bill ---------- */
+.payTitle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 12px;
+}
+.payBig {
+  display: block;
+  font-size: 18px;
+}
+.paySplit {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: var(--card-gap);
+}
+.payStack {
+  display: grid;
+  align-content: start;
+  gap: var(--card-gap);
+}
+.payFacts {
+  margin: 0;
+  padding: 4px 6px;
+}
+.payFacts > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 4px 0;
+}
+.payFacts > div + div {
+  border-top: 1px solid var(--edge);
+}
+.payFacts dt {
+  color: var(--muted);
+}
+.payFacts dd {
+  /* A GSTIN stays in one piece. The word before it takes a second line. */
+  min-width: min-content;
+  margin: 0;
+  overflow-wrap: break-word;
+  text-align: end;
+  font-weight: 600;
+}
+.frame .content :is(.payNet, .payDue) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0;
+  padding: 7px 6px;
+  border-top: 1px solid var(--edge);
+}
+.payNet b {
+  font-size: 17px;
+}
+.payTds {
+  padding: 7px 6px;
+  border-top: 1px solid var(--edge);
+}
+.payPhoto .proofGrid {
+  grid-template-columns: minmax(0, 1fr);
+}
+.frame.frame .payPhoto .proofThumb {
+  width: 100%;
+  height: auto;
+  max-height: 260px;
+}
+.frame.frame .payPhoto .proofThumb img {
+  width: 100%;
+  height: 100%;
+  max-height: 260px;
+  object-fit: contain;
+}
+/* ---------- forms ---------- */
+.accForm.paySheet {
+  display: grid;
+  gap: 10px;
+}
+.accCard.paySheet,
+.payConfirm {
+  padding: 10px;
+}
+.payAsk {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 650;
+}
+.payFields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: end;
+  gap: 10px;
+  padding: 10px;
+}
+.payFields :is(input, select, textarea) {
+  width: 100%;
+}
+.payFields .payFacts {
+  padding-inline: 0;
+}
+.frame .content .payFields > p {
+  margin: 0;
+}
+.frame .payFields .payLineHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0;
+  font-size: var(--body-size);
+}
+.payFields .payCheck {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.frame.frame .content .payFields .payCheck > input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  min-height: 0;
+  margin: 0;
+}
+.payPhotos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.payAdd {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+@media (min-width: 520px) {
+  .payFields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .payWide {
+    grid-column: 1 / -1;
+  }
+}
+@media (min-width: 1000px) {
+  .payBill > .paySplit,
+  .payForm > .paySplit {
+    grid-template-columns: minmax(0, 1.7fr) minmax(300px, 1fr);
+  }
+}
+@media (min-width: 900px) {
+  .payTable .num,
+  .payMatch .num {
+    white-space: nowrap;
+  }
+}
+@media (max-width: 520px) {
+  .payPage .payFigures {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .payPage .payFigures > div {
+    border-top: 0;
+  }
+  .payPage .payFigures > div + div {
+    border-inline-start: 1px solid var(--edge);
+  }
+}

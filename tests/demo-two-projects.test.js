@@ -26,6 +26,8 @@ import {
 } from "../seeds/demo/two-projects.js";
 import { assignments, titles } from "../seeds/demo/catalog.js";
 import { seedFixture } from "../e2e/two-projects-fixture.js";
+import { loadDemo } from "./helpers/seeded.js";
+import { issuedNumbers } from "./helpers/demoCounts.js";
 import { seedDemo } from "../seeds/demo/index.js";
 const env = {
   NODE_ENV: "development",
@@ -37,6 +39,12 @@ function setup(t) {
   t.after(() => db.close());
   migrateUp(db);
   return db;
+}
+// The first test makes the rows in full, the others start from a copy of them.
+function seeded(t) {
+  const db = openDatabase(":memory:");
+  t.after(() => db.close());
+  return loadDemo(db, { mode: env.NODE_ENV, password: env.DEMO_PASSWORD }, "two-projects");
 }
 test("two-project fixture refuses unsafe environments and replays without writes", (t) => {
   const db = setup(t);
@@ -125,7 +133,7 @@ test("two-project fixture refuses unsafe environments and replays without writes
     ["inv_issues", 114, 214],
     ["rmc_batches", 60, 180],
     ["rmc_tickets", 7, 14],
-    ["core_number_issues", 747], // 6 for the changes of check lines (ERP-110). 35 for Safety: the welding item, permits, observations, incidents, plans, HIRA, JSA, talks, inspections and the client's penalty (ERP-115). 6 for the cube sets of ERP-108. 4 for four daily measurement sheets (ERP-095). 3 for fifteen numbers of client billing, twelve site work items and three hindrances. 36 of Quality: seventeen inspection requests, four pour cards, three NCRs, eleven cube sets and a test order (ERP-101). 21 for twenty-one of the sample BOQ part of the BIM model. 11 for eleven shuttering papers. 152 for the papers of tenders and the numbers between them (ERP-356). Includes fifteen numbers of client billing, twelve site work items and three hindrances, seventeen transmittal, two technical query and eight design submittal numbers, two work packages, three subcontractors and their work orders placed before the ERP, a material reconciliation, a stock count and its adjustment, a site transfer, a gate pass, sixty-six issue slips, five site requisitions, three goods receipts, three purchase orders, a hire and a service order, two orders and two stocks from before the ERP, both project delays, budgets and changes, five service visits, three service bills and six finance changes
+    ["core_number_issues", issuedNumbers],
     ["fin_accounts", 116],
     ["fin_cost_heads", 32],
     ["fin_cost_codes", 20],
@@ -246,8 +254,7 @@ test("two-project fixture refuses unsafe environments and replays without writes
   }
 });
 test("every development account signs in and project reads respect assignments", async (t) => {
-  const db = setup(t);
-  seedTwoProjects(db, env);
+  const db = seeded(t);
   let code;
   const server = createApp({
     db,
@@ -638,11 +645,10 @@ test("every development account signs in and project reads respect assignments",
   }
 });
 test("company setup records use project series, calendars, GST items and the approval protocol", (t) => {
-  const db = setup(t),
+  const db = seeded(t),
     config = loadConfig(env),
     deps = { db, config };
   assert.throws(() => seedCoreRows(db, { ...config, demo: false }));
-  seedTwoProjects(db, env);
   const actor = (login) =>
     identity(
       db,
@@ -763,10 +769,9 @@ test("company setup records use project series, calendars, GST items and the app
 });
 
 test("IAM access records, real approvals, security observations and replay", (t) => {
-  const db = setup(t),
+  const db = seeded(t),
     config = loadConfig(env);
   assert.throws(() => seedIamRows(db, { ...config, demo: false }));
-  seedTwoProjects(db, env);
   assert.equal(seedIamRows(db, config), 0);
   assert.equal(seedTwoProjects(db, env), 0);
   const admin = identity(
@@ -857,9 +862,8 @@ test("IAM access records, real approvals, security observations and replay", (t)
 });
 
 test("project managers can only review assigned access requests and replay preserves decisions", (t) => {
-  const db = setup(t),
+  const db = seeded(t),
     config = loadConfig(env);
-  seedTwoProjects(db, env);
   const actor = (login) =>
     identity(
       db,
@@ -909,12 +913,11 @@ test("project managers can only review assigned access requests and replay prese
 });
 
 test("HR register counts people and dated attendance and preserves project approval decisions", (t) => {
-  const db = setup(t),
+  const db = seeded(t),
     config = loadConfig(env),
     deps = { db, config };
   assert.throws(() => seedHrRows(db, { ...config, demo: false }));
   assert.throws(() => seedHrRows(db, { ...config, mode: "production" }));
-  seedTwoProjects(db, env);
   assert.equal(seedHrRows(db, config), 0);
   const actor = (login) =>
     identity(
@@ -1053,11 +1056,10 @@ test("HR register counts people and dated attendance and preserves project appro
 });
 
 test("payroll replay, approval history, permission checks and flag", (t) => {
-  const db = setup(t);
+  const db = seeded(t);
   const config = loadConfig(env);
   assert.throws(() => seedPayRows(db, { ...config, demo: false }));
   assert.throws(() => seedPayRows(db, { ...config, mode: "production" }));
-  seedTwoProjects(db, env);
   const before = db.prepare("SELECT total_changes() AS n").get().n;
   assert.equal(seedPayRows(db, config), 0);
   assert.equal(db.prepare("SELECT total_changes() AS n").get().n, before);
@@ -1111,8 +1113,7 @@ test("payroll replay, approval history, permission checks and flag", (t) => {
 });
 
 test("Item Master work, approval states, missing tax codes and counts survive replay", async (t) => {
-  const db = setup(t);
-  seedTwoProjects(db, env);
+  const db = seeded(t);
   assert.equal(seedTwoProjects(db, env), 0);
   const { register } = await import("../src/server/modules/mdm/index.js");
   const actor = (login) =>
@@ -1206,8 +1207,7 @@ test("Item Master work, approval states, missing tax codes and counts survive re
 });
 
 test("Machinery snapshot preserves the six owned jobs, measured values, approval trails and scoped counts", (t) => {
-  const db = setup(t);
-  seedTwoProjects(db, env);
+  const db = seeded(t);
   const config = loadConfig(env);
   const deps = withPlant({ db, config });
   const actor = (login) =>
@@ -1356,8 +1356,7 @@ test("Machinery snapshot preserves the six owned jobs, measured values, approval
 });
 
 test("Estimates, released resource prices, open items and stale references are derived by project",t=>{
-const db=setup(t);
-seedTwoProjects(db,env);
+const db=seeded(t);
 const deps={db,config:loadConfig(env)};
 const read=(p)=>register(estScope(deps,identity(db,db.prepare("SELECT * FROM iam_users WHERE login='lakshmi.k'").get()),p));
 const a=read("LVR-A"),b=read("NH44-B");
@@ -1376,10 +1375,9 @@ assert.equal(seedTwoProjects(db,env),0);
 
 test("Projects seed imports all six assignments once and refuses non-demo environments",async(t)=>{
  const {seedProjRows}=await import("../seeds/demo/proj.js");
- const db=setup(t), config=loadConfig(env);
+ const db=seeded(t), config=loadConfig(env);
  assert.throws(()=>seedProjRows(db,{...config,demo:false}));
  assert.throws(()=>seedProjRows(db,{...config,mode:"production"}));
- seedTwoProjects(db,env);
  const data=db.prepare(`SELECT r.project_id,r.reference,r.title,r.category,r.description,r.due_on,u.name,r.stage
    FROM proj_records r JOIN ui_work_items i ON r.id=i.id AND r.project_id=i.project_id AND r.company_id=i.company_id AND r.owner_id=i.user_id
    JOIN iam_users u ON u.company_id=r.company_id AND u.id=r.owner_id
@@ -1400,10 +1398,9 @@ test("Projects seed imports all six assignments once and refuses non-demo enviro
 test("Project setup provisions approved contracts, mapped quantities, defects and stage payments once",async t=>{
  const {seedProjSetupRows,demoContract}=await import("../seeds/demo/proj-setup.js");
  const {fromClauses}=await import("../src/client/modules/proj/contractTerms.js");
- const db=setup(t),config=loadConfig(env);
+ const db=seeded(t),config=loadConfig(env);
  assert.throws(()=>seedProjSetupRows(db,{...config,demo:false}));
  assert.throws(()=>seedProjSetupRows(db,{...config,mode:"production"}));
- seedTwoProjects(db,env);
  for(const [i,id] of ["LVR-A","NH44-B"].entries()){
  const data=demoContract(i,18);
  const contract=db.prepare("SELECT * FROM proj_contracts c JOIN proj_projects p ON p.company_id=c.company_id AND p.code=c.project_id WHERE c.project_id=?").get(id);
@@ -1442,8 +1439,7 @@ test("Project setup provisions approved contracts, mapped quantities, defects an
 test("Tenders: the rows of both projects, the bid capacity, the opening and the schedule sets", async (t) => {
   const { withBd } = await import("../src/server/modules/bd/index.js");
   const { tenderList, tenderRecord, tenderWork } = await import("../src/server/modules/bd/tenderRead.js");
-  const db = setup(t), config = loadConfig(env);
-  seedTwoProjects(db, env);
+  const db = seeded(t), config = loadConfig(env);
   const deps = withBd({ db, config, clock: () => Date.parse("2026-12-20T04:30:00Z") });
   const ravi = identity(db, db.prepare("SELECT * FROM iam_users WHERE login='ravi.s'").get());
   const tenders = tenderList(deps, ravi).rows, id = (ref) => tenders.find((r) => r.reference === ref).id;

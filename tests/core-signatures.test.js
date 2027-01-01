@@ -1,10 +1,13 @@
-import test from "node:test";
+import test, { after } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { mkdtempDisposableSync, readFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import sharp from "sharp";
 import { TOTP, Secret } from "otpauth";
-import { client, clock, advance } from "./helpers/auth.js";
+import { client, clock, advance, config as served } from "./helpers/auth.js";
 import { login, db, actor } from "./helpers/catchup.js";
+import { demoFiles } from "./helpers/seeded.js";
 import { withProc } from "../src/server/modules/proc/index.js";
 import { withBudget } from "../src/server/modules/bud/service.js";
 import { workflow } from "../src/server/platform/workflow/service.js";
@@ -15,7 +18,12 @@ import {
 } from "../src/server/modules/core/signatures.js";
 import { store } from "../src/server/modules/updates/store.js";
 import { consentWords, signatureOption } from "../src/shared/signatures.js";
-const config = { mode: "test", demo: true, origin: "https://cls.example" },
+// This file takes two signatures of the demo off the disk: it has its own store.
+const files = mkdtempDisposableSync(join(tmpdir(), "cls-signatures-"));
+after(() => files.remove());
+demoFiles(files.path);
+served.fileRoot = files.path;
+const config = { mode: "test", demo: true, origin: "https://cls.example", fileRoot: files.path },
   deps = withProc(withBudget({ db, config, clock })),
   flow = workflow(deps),
   mine = "core/signature/mine";

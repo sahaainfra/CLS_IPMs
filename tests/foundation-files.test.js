@@ -5,11 +5,11 @@ import { randomUUID } from "node:crypto";
 import { mkdtempDisposableSync, mkdirSync } from "node:fs";
 import sharp from "sharp";
 import { createApp } from "../src/server/app.js";
-import { openDatabase, migrateUp } from "../src/server/platform/db/index.js";
+import { openDatabase } from "../src/server/platform/db/index.js";
 import { audit, verifyAudit } from "../src/server/platform/audit/index.js";
 import { files } from "../src/server/modules/core/files/service.js";
 import { identity } from "../src/server/platform/authz/index.js";
-import { seedDemo } from "../seeds/demo/index.js";
+import { loadDemo } from "./helpers/seeded.js";
 const db = openDatabase(":memory:");
 mkdirSync("data", { recursive: true });
 const temp = mkdtempDisposableSync("data/test-files-");
@@ -105,8 +105,7 @@ function multipart(data = input) {
   return form;
 }
 before(async () => {
-  migrateUp(db);
-  seedDemo(db, config);
+  loadDemo(db, config);
   actor = identity(
     db,
     db.prepare("SELECT * FROM iam_users WHERE login='ramesh.p'").get(),
@@ -389,6 +388,12 @@ test("record timeline masks private fields, enforces scope and detects tampering
   await other("ui/qr/resolve?code=TEST_RECEIPT:9", 403);
   assert.equal(verifyAudit(db, "CLS"), true);
   db.exec("SAVEPOINT changed");
+  // The database refuses it. Someone who takes the lock away is still found.
+  assert.throws(
+    () => db.exec("UPDATE core_audit SET after_json='{}'"),
+    /never changed/,
+  );
+  db.exec("DROP TRIGGER core_audit_no_update");
   db.prepare("UPDATE core_audit SET after_json='{}' WHERE id=?").run(
     history[0].id,
   );

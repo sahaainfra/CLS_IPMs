@@ -491,6 +491,13 @@ export function Registers({ go, path, g, actor, run, retry, Protocol, t }) {
                   <p>
                     {day(p.from)} – {day(p.to)}
                   </p>
+                  {p.hindrance && (
+                    <p data-hindrance={p.hindrance.reference}>
+                      {t("From the hindrance register")} · {p.hindrance.reference}
+                      {p.hindrance.photos > 0 &&
+                        " · " + t("Photos") + " " + p.hindrance.photos}
+                    </p>
+                  )}
                   {row.maker &&
                     g.manage &&
                     ["DRAFT", "RETURNED"].includes(row.state) && (

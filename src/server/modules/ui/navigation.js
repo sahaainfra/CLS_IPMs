@@ -1,6 +1,8 @@
 import {pageBuilt} from "../../../shared/enggPages.js";
 import {followsSubmittals} from "../engg/options.js";
 import {sitePageBuilt} from "../../../shared/sitePages.js";
+import {hindrancePath} from "../../../shared/siteHindrance.js";
+import {registerKept} from "../site/options.js";
 import {billPageBuilt} from "../../../shared/billPages.js";
 import {qaPageBuilt} from "../../../shared/qaPages.js";
 import {hsePageBuilt} from "../../../shared/hsePages.js";
@@ -76,6 +78,7 @@ export function workspace(deps, actor, projectId) {
         pageBuilt(p.path) &&
         (p.path!=="/engg/design-submittals" || followsSubmittals(deps,actor,scope)) &&
         sitePageBuilt(p.path) &&
+        (p.path!==hindrancePath || registerKept(deps,actor,scope)) &&
         billPageBuilt(p.path) &&
         qaPageBuilt(p.path) &&
         hsePageBuilt(p.path) &&

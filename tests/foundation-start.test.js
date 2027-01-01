@@ -18,6 +18,7 @@ import {
 import { createApp } from "../src/server/app.js";
 import { homeFeature } from "../src/client/modules/ui/home/homeConfig.js";
 import { flags, isEnabled } from "../src/server/modules/core/flags.js";
+import { loadDemo } from "./helpers/seeded.js";
 import { seedDemo } from "../seeds/demo/index.js";
 import { core } from "../src/client/modules/core/index.js";
 import { iam } from "../src/client/modules/iam/index.js";
@@ -60,6 +61,8 @@ test("every home module keeps its own path and icon", () => {
     ["/payroll", "/work", "/console"],
   );
 });
+// The database with the first migration alone, after every other one was undone.
+let firstAlone;
 test("fresh migration, no-op second pass, down and up", (t) => {
   const { db } = setup(t);
   assert.equal(migrateUp(db).length, migrationFiles);
@@ -71,14 +74,19 @@ test("fresh migration, no-op second pass, down and up", (t) => {
     db.prepare("SELECT count(*) n FROM core_feature_flags").get().n,
     0,
   );
+  firstAlone = db.serialize();
   migrateDown(db);
   assert.equal(migrationCount(db), 0);
   assert.equal(migrateUp(db).length, migrationFiles);
 });
 test("flag migration preserves existing overrides and rolls back its own rows only", (t) => {
   const { db } = setup(t);
-  migrateUp(db);
-  while (migrationCount(db) > 1) migrateDown(db);
+  if (firstAlone) db.deserialize(firstAlone);
+  else {
+    migrateUp(db);
+    while (migrationCount(db) > 1) migrateDown(db);
+  }
+  assert.equal(migrationCount(db), 1);
   db.prepare(
     "INSERT INTO core_feature_flags(id,flag,scope,target,enabled,created_at,created_by,updated_at,updated_by) VALUES('existing',?,'environment','development',0,'2026-01-01','operator','2026-01-01','operator')",
   ).run(flags[0]);
@@ -245,6 +253,7 @@ test("seed refusal, audit and repeatability", (t) => {
     19 + // ERP-105: eighteen loads of pile cap P7, and the slump that was asked for
     51 + // ERP-110: two locks, two added lines with their approvals and versions, two changes that wait, and their numbers
     94 + // ERP-108: six cube sets with their results, checks and approvals, two sent to a laboratory, and three machines
+    650 + // ERP-119: 141 more workers with their induction and medical check, 189 cards at the gate, two refused with their booking, the induction of two sites, a time, a topic, two refreshers and twelve labour papers with their steps
     771 + // ERP-115: people of Safety, permits with their steps, observations, incidents, findings, HIRA, JSA, talks and inspections, their approvals, news and numbers
     888 + // ERP-101: six people of Quality, a laboratory, three ITPs with 23 points, seventeen inspection requests with their photos and answers, four pour cards, eleven cube sets, three NCRs, their approvals, news and numbers
     1141 + // ERP-356: nine tenders with their leads, parts, papers and approvals, 184 BOQ items, eight files, two credentials and one client
@@ -263,6 +272,7 @@ test("seed refusal, audit and repeatability", (t) => {
     22 + // Planning revision snapshots, decisions and submission calculations
     1584 + // Planning activities, reviews, files and demo actors
     74 + // The work desk (ERP-092): two older items with ten steps and two photos, seven photos that belong to their items, six columns, a sheet of nine quantities with its approval, and three numbers
+    6 + // The hindrance register (ERP-096): the work of three hindrances, the step of the Project Manager on the one of the client, and the closing of two in two saves
     151 + // Twelve site work items with 26 steps, five photos and three drawings, three hindrances with their approvals, their numbers, counters and series
     487 + // Revision register, reason codes, reinforcement nodes and lines, billing plans, reason codes, pack snapshots, Budget documents, controls, phasing, approvals and project EOT
     41 + // Eight typed equipment classes, 33 additional machine links
@@ -322,6 +332,7 @@ test("seed refusal, audit and repeatability", (t) => {
       9 +
       10 +
       6 + // workflow, demo versions, reasons, register and line snapshots
+      19 + // ERP-160: the links between the papers of the demo: orders with receipts, measurements, client bills, certificates, receipts, hire bills
       66 + // ERP-159: every posted issue slip waits in the posting queue
       numberSeries.length +
       flags.length + 1 + 2 + // IT and Super Admin users
@@ -363,8 +374,7 @@ test("health, structured errors, headers and request size", async (t) => {
 });
 test("seeded development credential check and disabled production route", async (t) => {
   const deps = setup(t);
-  migrateUp(deps.db);
-  seedDemo(deps.db, deps.config);
+  loadDemo(deps.db, deps.config);
   const request = await api(t, { ...deps, deliver: () => {} });
   const check = (fn, body) =>
     fn("iam/auth/login", {

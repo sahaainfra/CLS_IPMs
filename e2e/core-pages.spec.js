@@ -5,6 +5,35 @@ import { test, expect } from "@playwright/test";
 import { core } from "../src/client/modules/core/index";
 import { review } from "./frame-review";
 import { projectServer } from "./two-projects-fixture";
+// The signature lists of the print settings in their order. A new module adds one line.
+const signatureLists = [
+  "Budget reports",
+  "Head-office budget reports",
+  "Estimate reports",
+  "Rate analysis reports",
+  "Machinery reports",
+  "Batching plant reports",
+  "Payroll reports",
+  "Staff and HR",
+  "Item Master",
+  "Purchase and stores",
+  "Stores reports",
+  "Subcontract reports",
+  "Drawings reports",
+  "Site work reports",
+  "Quality reports",
+  "Safety reports",
+  "Projects",
+  "Billing",
+  "Client billing reports",
+  "Finance",
+  "Finance set-up reports",
+  "Project reports",
+  "Project money reports",
+  "Planning",
+  "Weekly plans",
+  "Delays",
+];
 
 // Isolate logins and writes from the shared server's rate limits and dashboard counts.
 test.describe("Company pages", () => {
@@ -49,7 +78,7 @@ test.describe("Company pages", () => {
       await expect(page.locator(".adminView h1").first()).toHaveText(label);
       await expect(page.locator(".setupRegister")).toBeVisible();
       if (path.includes("print"))
-        await expect(page.locator(".chainGrid>div")).toHaveCount(26);
+        await expect(page.locator(".chainGrid>div")).toHaveCount(signatureLists.length);
       else if (path.includes("company-settings"))
         await expect(page.locator("[name=name]")).toHaveValue("CLS Infra");
       else await expect(page.locator(".setupGroup")).toHaveCount(2);
@@ -63,34 +92,9 @@ test.describe("Company pages", () => {
       await check();
       if (path.includes("print")) {
         const editor = page.locator(".chainEditor").first();
-        await expect(page.locator(".chainGrid>div>b")).toHaveText([
-          "Budget reports",
-          "Head-office budget reports",
-          "Estimate reports",
-          "Rate analysis reports",
-          "Machinery reports",
-          "Batching plant reports",
-          "Payroll reports",
-          "Staff and HR",
-          "Item Master",
-          "Purchase and stores",
-          "Stores reports",
-          "Subcontract reports",
-          "Drawings reports",
-          "Site work reports",
-          "Quality reports",
-          "Safety reports",
-          "Projects",
-          "Billing",
-          "Client billing reports",
-          "Finance",
-          "Finance set-up reports",
-          "Project reports",
-          "Project money reports",
-          "Planning",
-          "Weekly plans",
-          "Delays",
-        ]);
+        await expect(page.locator(".chainGrid>div>b")).toHaveText(
+          signatureLists,
+        );
         await editor.locator("summary").click();
         await check();
         if (process.env.PRINT_SHOTS)
@@ -236,7 +240,7 @@ test.describe("Company pages", () => {
     await page.goto(
       base + "/?w=" + w + "#/admin/company-settings?tab=print&project=all",
     );
-    await expect(page.locator(".chainGrid>div")).toHaveCount(26);
+    await expect(page.locator(".chainGrid>div")).toHaveCount(signatureLists.length);
     await expect(page.locator(".chainEditor")).toHaveCount(0);
     if (process.env.PRINT_SHOTS)
       await page.evaluate(() => window.scrollTo(0, 0));

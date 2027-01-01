@@ -2,10 +2,12 @@ import { seedMaterial } from "../seeds/demo/subMaterial.js";
 import { loadConfig } from "../src/server/platform/config/index.js";
 import { openDatabase } from "../src/server/platform/db/index.js";
 import { seedDemo } from "../seeds/demo/index.js";
+import { seedSiteDprRows } from "../seeds/demo/siteDpr.js";
 import { seedSiteLabourRows } from "../seeds/demo/siteLabour.js";
 import { seedAccountsPeople } from "../seeds/demo/users.js";
 import { seedSiteRequestRows } from "../seeds/demo/siteRequests.js";
 import { seedPostings } from "../seeds/demo/postings.js";
+import { seedPayables } from "../seeds/demo/payables.js";
 const config = loadConfig();
 if (!config.demo)
   throw Error(
@@ -18,7 +20,9 @@ try {
     seedDemo(db, config) +
       seedAccountsPeople(db, config) +
       // The books open last: they post the papers of every step before.
-      seedPostings(db, config),
+      seedPostings(db, config) +
+      // Supplier bills, on the receipts and the books of the steps before.
+      seedPayables(db, config),
   );
   if (process.argv.includes("--subcontractor-dashboard"))
     console.log(
@@ -35,6 +39,11 @@ try {
   console.log(
     "Requisitions of the desk, rows including audit:",
     seedSiteRequestRows(db, config),
+  );
+  // They gather the labour and the measurement, so they come last.
+  console.log(
+    "Daily progress report rows including audit:",
+    seedSiteDprRows(db, config),
   );
 } finally {
   db.close();

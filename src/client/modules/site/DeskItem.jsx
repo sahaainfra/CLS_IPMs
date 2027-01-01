@@ -10,6 +10,7 @@ import {
   MessageSquare,
   Plus,
   Ruler,
+  TriangleAlert,
 } from "lucide-react";
 import { evidenceKinds, itemPriorities } from "../../../shared/site";
 import {
@@ -17,6 +18,7 @@ import {
   blockerKinds,
   planningPath,
 } from "../../../shared/siteDesk";
+import { hindrancePath } from "../../../shared/siteHindrance";
 import { fullDate } from "../../../shared/longDate";
 import { Overlay } from "../../platform/shell/ShellParts";
 import { useServerData } from "../../platform/shell/useNavigation";
@@ -200,6 +202,26 @@ export function DeskItem({ actor, d, phone, go, refresh, t }) {
                     {t("Open")}
                   </button>
                 )}
+                {d.pages.hindrance && !d.hindrance && (
+                  <button
+                    type="button"
+                    onClick={() => go(hindrancePath, "All", "", d.projectId, { q: "new:" + d.id })}
+                  >
+                    <TriangleAlert size={15} aria-hidden="true" />
+                    {t("Raise hindrance")}
+                  </button>
+                )}
+              </p>
+            )}
+            {d.hindrance && (
+              <p className="siteWarn" role="note" data-hindrance={d.hindrance.reference}>
+                <b>{t("Hindrance")}</b> · {d.hindrance.reference}
+                <button
+                  type="button"
+                  onClick={() => go(hindrancePath, "All", d.hindrance.id, d.projectId)}
+                >
+                  {t("Open")}
+                </button>
               </p>
             )}
             {d.drawingRefs.length > 0 && (

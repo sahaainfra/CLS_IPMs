@@ -1,0 +1,381 @@
+{
+  "Bill in Accounts": {
+    "en": "Bill in Accounts",
+    "te": "అకౌంట్స్‌లో బిల్లు",
+    "hi": "अकाउंट्स में बिल",
+    "state": "new"
+  },
+  "Client receipt": {
+    "en": "Client receipt",
+    "te": "క్లయింట్ నుంచి డబ్బు",
+    "hi": "क्लाइंट से मिला पैसा",
+    "state": "new"
+  },
+  "No paper": {
+    "en": "No paper",
+    "te": "పేపర్ లేదు",
+    "hi": "कागज़ नहीं",
+    "state": "new"
+  },
+  "Not shown to you": {
+    "en": "Not shown to you",
+    "te": "మీకు చూపడం లేదు",
+    "hi": "आपको नहीं दिखता",
+    "state": "new"
+  },
+  "Not posted: failed": {
+    "en": "Not posted: failed",
+    "te": "పోస్ట్ కాలేదు: ఆగిపోయింది",
+    "hi": "पोस्ट नहीं हुआ: रुक गया",
+    "state": "new"
+  },
+  "Posts within a minute": {
+    "en": "Posts within a minute",
+    "te": "ఒక నిమిషంలో పోస్ట్ అవుతుంది",
+    "hi": "एक मिनट में पोस्ट होगा",
+    "state": "new"
+  },
+  "Noted, no journal": {
+    "en": "Noted, no journal",
+    "te": "నమోదైంది, జర్నల్ లేదు",
+    "hi": "दर्ज है, जर्नल नहीं",
+    "state": "new"
+  },
+  "Not in the books": {
+    "en": "Not in the books",
+    "te": "పుస్తకాల్లో లేదు",
+    "hi": "बही में नहीं",
+    "state": "new"
+  },
+  "Accounts and cost codes": {
+    "en": "Accounts and cost codes",
+    "te": "ఖాతాలు, కాస్ట్ కోడ్‌లు",
+    "hi": "खाते और कॉस्ट कोड",
+    "state": "new"
+  },
+  "Tax masters": {
+    "en": "Tax masters",
+    "te": "పన్ను మాస్టర్‌లు",
+    "hi": "टैक्स मास्टर",
+    "state": "new"
+  },
+  "Bank and GST details of partners": {
+    "en": "Bank and GST details of partners",
+    "te": "పార్ట్‌నర్‌ల బ్యాంక్, GST వివరాలు",
+    "hi": "पार्टनर के बैंक और GST की जानकारी",
+    "state": "new"
+  },
+  "Where this money went": {
+    "en": "Where this money went",
+    "te": "ఈ డబ్బు ఎక్కడికి వెళ్లింది",
+    "hi": "यह पैसा कहां गया",
+    "state": "new"
+  },
+  "Steps of the money": {
+    "en": "Steps of the money",
+    "te": "డబ్బు దశలు",
+    "hi": "पैसे के चरण",
+    "state": "new"
+  },
+  "Material return": {
+    "en": "Material return",
+    "te": "మెటీరియల్ రిటర్న్",
+    "hi": "मटेरियल वापसी",
+    "state": "new"
+  },
+  "Stock transfer": {
+    "en": "Stock transfer",
+    "te": "స్టాక్ ట్రాన్స్‌ఫర్",
+    "hi": "स्टॉक ट्रांसफ़र",
+    "state": "new"
+  },
+  "Stock reconciliation": {
+    "en": "Stock reconciliation",
+    "te": "స్టాక్ లెక్క సరిపోల్చడం",
+    "hi": "स्टॉक का मिलान",
+    "state": "new"
+  },
+  "Receipt closed without an order": {
+    "en": "Receipt closed without an order",
+    "te": "ఆర్డర్ లేకుండా ముగిసిన రసీదు",
+    "hi": "बिना ऑर्डर बंद हुई रसीद",
+    "state": "new"
+  },
+  "Subcontractor bill": {
+    "en": "Subcontractor bill",
+    "te": "సబ్ కాంట్రాక్టర్ బిల్లు",
+    "hi": "सब-ठेकेदार का बिल",
+    "state": "new"
+  },
+  "Subcontractor advance": {
+    "en": "Subcontractor advance",
+    "te": "సబ్ కాంట్రాక్టర్ అడ్వాన్స్",
+    "hi": "सब-ठेकेदार का एडवांस",
+    "state": "new"
+  },
+  "Measurement for the client": {
+    "en": "Measurement for the client",
+    "te": "క్లయింట్ కోసం కొలత",
+    "hi": "क्लाइंट के लिए माप",
+    "state": "new"
+  },
+  "Client bill": {
+    "en": "Client bill",
+    "te": "క్లయింట్ బిల్లు",
+    "hi": "क्लाइंट का बिल",
+    "state": "new"
+  },
+  "Client certificate": {
+    "en": "Client certificate",
+    "te": "క్లయింట్ సర్టిఫికేట్",
+    "hi": "क्लाइंट का सर्टिफ़िकेट",
+    "state": "new"
+  },
+  "Receipt from the client": {
+    "en": "Receipt from the client",
+    "te": "క్లయింట్ నుంచి వచ్చిన డబ్బు",
+    "hi": "क्लाइंट से मिली रकम",
+    "state": "new"
+  },
+  "Client bill in the ledger": {
+    "en": "Client bill in the ledger",
+    "te": "లెడ్జర్‌లో క్లయింట్ బిల్లు",
+    "hi": "लेजर में क्लाइंट का बिल",
+    "state": "new"
+  },
+  "Salary run": {
+    "en": "Salary run",
+    "te": "జీతాల రన్",
+    "hi": "सैलरी रन",
+    "state": "new"
+  },
+  "Wage run": {
+    "en": "Wage run",
+    "te": "కూలి రన్",
+    "hi": "मज़दूरी रन",
+    "state": "new"
+  },
+  "Contractor wages": {
+    "en": "Contractor wages",
+    "te": "కాంట్రాక్టర్ కూలి",
+    "hi": "ठेकेदार की मज़दूरी",
+    "state": "new"
+  },
+  "Statutory filing": {
+    "en": "Statutory filing",
+    "te": "చట్టం ప్రకారం ఫైలింగ్",
+    "hi": "कानूनी फ़ाइलिंग",
+    "state": "new"
+  },
+  "Bonus or gratuity": {
+    "en": "Bonus or gratuity",
+    "te": "బోనస్ లేదా గ్రాట్యుటీ",
+    "hi": "बोनस या ग्रैच्युटी",
+    "state": "new"
+  },
+  "Salary payment": {
+    "en": "Salary payment",
+    "te": "జీతం పేమెంట్",
+    "hi": "सैलरी का पेमेंट",
+    "state": "new"
+  },
+  "Repair or service bill": {
+    "en": "Repair or service bill",
+    "te": "రిపేర్ లేదా సర్వీస్ బిల్లు",
+    "hi": "रिपेयर या सर्विस बिल",
+    "state": "new"
+  },
+  "Hire bill of a machine": {
+    "en": "Hire bill of a machine",
+    "te": "మెషిన్ అద్దె బిల్లు",
+    "hi": "मशीन के किराये का बिल",
+    "state": "new"
+  },
+  "Shuttering movement": {
+    "en": "Shuttering movement",
+    "te": "సెంట్రింగ్ కదలిక",
+    "hi": "शटरिंग की आवाजाही",
+    "state": "new"
+  },
+  "Material lot": {
+    "en": "Material lot",
+    "te": "మెటీరియల్ లాట్",
+    "hi": "मटेरियल का लॉट",
+    "state": "new"
+  },
+  "Safety observation": {
+    "en": "Safety observation",
+    "te": "సేఫ్టీ అబ్జర్వేషన్",
+    "hi": "सेफ़्टी ऑब्ज़र्वेशन",
+    "state": "new"
+  },
+  "Work done of the day": {
+    "en": "Work done of the day",
+    "te": "ఆ రోజు చేసిన పని",
+    "hi": "दिन का किया काम",
+    "state": "new"
+  },
+  "Advance of the client": {
+    "en": "Advance of the client",
+    "te": "క్లయింట్ ఇచ్చిన అడ్వాన్స్",
+    "hi": "क्लाइंट का एडवांस",
+    "state": "new"
+  },
+  "Milestone money": {
+    "en": "Milestone money",
+    "te": "మైల్‌స్టోన్ డబ్బు",
+    "hi": "माइलस्टोन का पैसा",
+    "state": "new"
+  },
+  "Tender deposit or fee": {
+    "en": "Tender deposit or fee",
+    "te": "టెండర్ డిపాజిట్ లేదా ఫీజు",
+    "hi": "टेंडर की जमा या फ़ीस",
+    "state": "new"
+  },
+  "Concrete batch": {
+    "en": "Concrete batch",
+    "te": "కాంక్రీట్ బ్యాచ్",
+    "hi": "कंक्रीट बैच",
+    "state": "new"
+  },
+  "Receipt in the ledger": {
+    "en": "Receipt in the ledger",
+    "te": "లెడ్జర్‌లో వచ్చిన డబ్బు",
+    "hi": "लेजर में मिली रकम",
+    "state": "new"
+  },
+  "Payment in the ledger": {
+    "en": "Payment in the ledger",
+    "te": "లెడ్జర్‌లో పేమెంట్",
+    "hi": "लेजर में पेमेंट",
+    "state": "new"
+  },
+  "Overhead allocation": {
+    "en": "Overhead allocation",
+    "te": "ఓవర్‌హెడ్ పంపకం",
+    "hi": "ओवरहेड का बंटवारा",
+    "state": "new"
+  },
+  "Lines in the books": {
+    "en": "Lines in the books",
+    "te": "పుస్తకాల్లో లైన్లు",
+    "hi": "बही की लाइनें",
+    "state": "new"
+  },
+  "Other papers": {
+    "en": "Other papers",
+    "te": "ఇతర పేపర్లు",
+    "hi": "दूसरे कागज़",
+    "state": "new"
+  },
+  "Received before the order": {
+    "en": "Received before the order",
+    "te": "ఆర్డర్ కంటే ముందు అందింది",
+    "hi": "ऑर्डर से पहले मिला",
+    "state": "new"
+  },
+  "Nothing is posted here yet": {
+    "en": "Nothing is posted here yet",
+    "te": "ఇక్కడ ఇంకా ఏమీ పోస్ట్ కాలేదు",
+    "hi": "यहां अभी कुछ पोस्ट नहीं हुआ",
+    "state": "new"
+  },
+  "due {day}": {
+    "en": "due {day}",
+    "te": "గడువు {day}",
+    "hi": "देय {day}",
+    "state": "new"
+  },
+  "Open {amount}": {
+    "en": "Open {amount}",
+    "te": "బాకీ {amount}",
+    "hi": "बाकी {amount}",
+    "state": "new"
+  },
+  "Up to {day}": {
+    "en": "Up to {day}",
+    "te": "{day} వరకు",
+    "hi": "{day} तक",
+    "state": "new"
+  },
+  "Lines: {n}": {
+    "en": "Lines: {n}",
+    "te": "లైన్లు: {n}",
+    "hi": "लाइनें: {n}",
+    "state": "new"
+  },
+  "Approved: {name}": {
+    "en": "Approved: {name}",
+    "te": "అప్రూవ్: {name}",
+    "hi": "मंज़ूर: {name}",
+    "state": "new"
+  },
+  "Total debit": {
+    "en": "Total debit",
+    "te": "మొత్తం డెబిట్",
+    "hi": "कुल डेबिट",
+    "state": "new"
+  },
+  "Total credit": {
+    "en": "Total credit",
+    "te": "మొత్తం క్రెడిట్",
+    "hi": "कुल क्रेडिट",
+    "state": "new"
+  },
+  "Party name": {
+    "en": "Party name",
+    "te": "పార్టీ పేరు",
+    "hi": "पार्टी का नाम",
+    "state": "new"
+  },
+  "This kind of paper is not known": {
+    "en": "This kind of paper is not known",
+    "te": "ఈ రకం పేపర్ తెలియదు",
+    "hi": "इस तरह का कागज़ पता नहीं",
+    "state": "new"
+  },
+  "Paper not found": {
+    "en": "Paper not found",
+    "te": "పేపర్ దొరకలేదు",
+    "hi": "कागज़ नहीं मिला",
+    "state": "new"
+  },
+  "You may not open this paper": {
+    "en": "You may not open this paper",
+    "te": "ఈ పేపర్ తెరవడానికి మీకు పర్మిషన్ లేదు",
+    "hi": "यह कागज़ खोलने की आपको अनुमति नहीं है",
+    "state": "new"
+  },
+  "Choose an account": {
+    "en": "Choose an account",
+    "te": "ఖాతా ఎంచుకోండి",
+    "hi": "खाता चुनें",
+    "state": "new"
+  },
+  "Choose dimensions of the books": {
+    "en": "Choose dimensions of the books",
+    "te": "పుస్తకాల వివరాలు ఎంచుకోండి",
+    "hi": "बही की जानकारी चुनें",
+    "state": "new"
+  },
+  "Choose a shorter period for the file": {
+    "en": "Choose a shorter period for the file",
+    "te": "ఫైల్ కోసం తక్కువ రోజులు ఎంచుకోండి",
+    "hi": "फ़ाइल के लिए कम दिन चुनें",
+    "state": "new"
+  },
+  "Choose what to read": {
+    "en": "Choose what to read",
+    "te": "ఏది చూడాలో ఎంచుకోండి",
+    "hi": "क्या देखना है, चुनें",
+    "state": "new"
+  },
+  "A posted journal is never changed. Reverse it": {
+    "en": "A posted journal is never changed. Reverse it",
+    "te": "పోస్ట్ అయిన జర్నల్ మారదు. రివర్స్ చేయండి",
+    "hi": "पोस्ट हुआ जर्नल नहीं बदलता. उलटा करें",
+    "state": "new"
+  },
+  "Not yet|step": {"en": "Not yet", "te": "ఇంకా లేదు", "hi": "अभी नहीं", "state": "new"}
+}

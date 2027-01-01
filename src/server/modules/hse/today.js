@@ -15,9 +15,18 @@ import {
   permitFlag,
   permitIssue,
   permitView,
+  workerEdit,
   workerFlag,
   workerView,
 } from "../../../shared/hse.js";
+import {
+  inductionPath,
+  labourEdit,
+  labourPath,
+  labourView,
+  talksPath,
+  workersPath,
+} from "../../../shared/hseWorkers.js";
 import { hsePageBuilt } from "../../../shared/hsePages.js";
 import { say } from "../../../shared/words/say.js";
 import { can } from "../../platform/authz/index.js";
@@ -26,10 +35,12 @@ import { registerAgenticSource } from "../ui/agentic.js";
 import { registerMyDaySection } from "../ui/myDaySections.js";
 import { instant, offset, store, today } from "../updates/store.js";
 import { scaffoldView } from "./checks.js";
+import { labourAlerts } from "./labourDocuments.js";
 import { heldWork } from "./permitGate.js";
 import { permitRow } from "./permits.js";
-import { indiaDay } from "./service.js";
+import { dateWords, indiaDay } from "./service.js";
 import { observationRow } from "./violations.js";
+import { certificateAlerts } from "./workerRegister.js";
 const on = (deps, actor, projectId, right, flag) =>
   can(actor, right, { projectId }) && isEnabled(deps.db, flag, deps.config.mode, actor.companyId);
 const scopeOf = (deps, actor, projectId) => ({
@@ -103,7 +114,33 @@ registerMyDaySection("hseTalks", (deps, actor, projectId, day) => {
         title: t.reference + " · " + t.topic,
         project: projectId,
         detail: words([time(t.held_at), `${say(actor.language, "Present")} ${t.present_count}`]),
-        link: link("/hse/workers", t.id, projectId),
+        link: link(talksPath, t.id, projectId),
+      })),
+    }
+  );
+});
+registerMyDaySection("hseInductions", (deps, actor, projectId, day) => {
+  if (!on(deps, actor, projectId, workerView, workerFlag)) return null;
+  const g = scopeOf(deps, actor, projectId),
+    rows = g.s
+      .all(
+        `SELECT x.*,(SELECT count(*) FROM hse_induction_bookings b WHERE b.session_id=x.id AND b.deleted_at IS NULL) booked FROM hse_induction_sessions x
+         WHERE x.company_id=? AND x.project_id=? AND x.held_at>=? AND x.state='PLANNED' AND x.deleted_at IS NULL ORDER BY x.held_at LIMIT 20`,
+        g.s.c,
+        projectId,
+        offset(day, -1),
+      )
+      .filter((x) => indiaDay(x.held_at) === day);
+  return (
+    rows.length && {
+      title: "Safety induction",
+      permission: workerView,
+      rows: rows.map((x) => ({
+        id: x.id,
+        title: time(x.held_at) + " · " + x.place,
+        project: projectId,
+        detail: `${say(actor.language, "Workers to induct")} ${x.booked}`,
+        link: link(inductionPath, x.id, projectId),
       })),
     }
   );
@@ -158,6 +195,8 @@ registerMyDaySection("hseChecks", (deps, actor, projectId, day) => {
   );
 });
 // ---------- My work ----------
+const endWords = (x) =>
+  x.alert === "OVER" ? "Its time is over" : x.renewalAppliedOn ? "Renewal applied" : "Its time ends soon";
 export function workRows(deps, actor, projectId) {
   const g = scopeOf(deps, actor, projectId),
     has = (right, flag) => on(deps, actor, projectId, right, flag),
@@ -247,6 +286,27 @@ export function workRows(deps, actor, projectId) {
       });
     }
   }
+  // Certificates that end together are one row: one refresher answers them.
+  if (has(workerEdit, workerFlag))
+    for (const [first, ...more] of Map.groupBy(certificateAlerts(g), (c) => c.kind + c.validTo).values())
+      add(workersPath, workerView, {
+        id: first.workerId,
+        title: `${say(actor.language, first.words)} · ${first.code}${more.length ? " + " + more.length : ""}`,
+        word: endWords(first),
+        detail: dateWords(first.validTo),
+        due: first.validTo,
+        stage: "Plan",
+      });
+  if (has(labourEdit, workerFlag))
+    for (const x of labourAlerts(g))
+      add(labourPath, labourView, {
+        id: x.id,
+        title: `${say(actor.language, x.words)} · ${x.code}`,
+        word: endWords(x),
+        detail: dateWords(x.validTo),
+        due: x.validTo,
+        stage: x.renewalAppliedOn ? "Waiting" : "Plan",
+      });
   if (has(checkCreate, checkFlag))
     for (const x of checksDue(g, g.day))
       add("/hse/observations", checkCreate, {

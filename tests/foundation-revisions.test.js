@@ -6,12 +6,11 @@ import { createApp } from "../src/server/app.js";
 import { identity } from "../src/server/platform/authz/index.js";
 import {
   openDatabase,
-  migrateUp,
   transaction,
 } from "../src/server/platform/db/index.js";
 import { workflow } from "../src/server/platform/workflow/service.js";
 import { revisions } from "../src/server/platform/revisions/index.js";
-import { seedDemo } from "../seeds/demo/index.js";
+import { loadDemo } from "./helpers/seeded.js";
 const db = openDatabase(":memory:"),
   config = { mode: "test", demo: true, password: randomUUID() };
 const documents = new Map(),
@@ -64,8 +63,7 @@ function draft(key, n) {
   return service.openRevision(maker, input(key, id), randomUUID());
 }
 before(async () => {
-  migrateUp(db);
-  seedDemo(db, config);
+  loadDemo(db, config);
   [maker, pm, finance, pd, wrong] = [
     "kavitha.n",
     "ramesh.p",

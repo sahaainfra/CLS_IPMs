@@ -106,9 +106,10 @@ everySize(
     await projectSession(page, "ramesh.p", () => code);
     const groups = await menu(page),
       titles = groups.map((g) => g.title);
-    expect(groups.find((g) => g.title === "Safety").pages).toMatchObject([
-      { path: "/hse/settings", name: "Safety options" },
-    ]);
+    // The other pages of Safety come with their own prompts.
+    expect(groups.find((g) => g.title === "Safety").pages).toContainEqual(
+      expect.objectContaining({ path: "/hse/settings", name: "Safety options" }),
+    );
     expect(titles.indexOf("More safety pages")).toBe(
       titles.indexOf("Safety") + 1,
     );

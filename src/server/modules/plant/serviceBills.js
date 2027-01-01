@@ -670,6 +670,16 @@ function refuseTwice(s, r, id) {
           (r.firm_gstin && b.firm_gstin === r.firm_gstin)),
     );
   check(!twin, 409, "This invoice is already entered: " + twin?.number);
+  // A bill of the firm that Accounts entered.
+  const other = s.one(
+    "SELECT number FROM fin_ap_bills WHERE company_id=? AND invoice_key=? AND financial_year=? AND (lower(partner_name)=lower(trim(?)) OR partner_gstin=?) AND state NOT IN ('REJECTED','WITHDRAWN') AND deleted_at IS NULL",
+    s.c,
+    r.invoice_key,
+    r.financial_year,
+    r.firm_name,
+    r.firm_gstin ?? "",
+  );
+  check(!other, 409, "This invoice is already entered: " + other?.number);
 }
 const taskName = (...parts) => parts.join(":");
 function closeTasks(s, prefix) {

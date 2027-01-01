@@ -145,7 +145,8 @@ export const chains = {
   // Site work, provisional until Step 24. The rows of wf_definitions decide.
   SITE_DAILY_LABOUR: [{"code": "SE", "role": "SE", "label": "Site Engineer check", "when": {"field": "makerRole", "equals": ""}, "reason": "maker is not the Site Supervisor"}, {"code": "CM", "role": "CM", "label": "Construction Manager check", "when": {"field": "makerRole", "except": ""}, "reason": "the Site Engineer checks it"}],
   SITE_DAILY_MEASURES: [{"code": "SE", "role": "SE", "label": "Site Engineer check", "when": {"field": "makerRole", "except": "SE"}, "reason": "maker is the Site Engineer"}, {"code": "CM", "role": "CM", "label": "Construction Manager check", "when": {"field": "makerRole", "equals": "SE"}, "reason": "the Site Engineer checks it"}, {"code": "PM", "role": "PM", "label": "Project Manager", "when": {"field": "pmApproval", "equals": true}, "reason": "The option is switched off"}],
-  SITE_HINDRANCE: [{"code": "CM", "role": "CM", "label": "Construction Manager"}],
+  SITE_DPR: [{"code": "SE", "role": "SE", "label": "Site Engineer check", "when": {"field": "scope", "equals": "SUPERVISOR"}, "reason": "the report of the site"}, {"code": "CM", "role": "CM", "label": "Construction Manager", "when": {"field": "scope", "equals": "SITE"}, "reason": "it goes into the report of the site"}],
+  SITE_HINDRANCE: [{"code": "CM", "role": "CM", "label": "Construction Manager"}, {"code": "PM", "role": "PM", "label": "Project Manager", "when": {"field": "cause", "equals": "CLIENT"}, "reason": "The cause is not the client"}],
   // Quality, provisional until ERP-112. The rows of wf_definitions decide.
   QA_ITP: [{"code": "QCMGR", "role": "QCMGR", "label": "Quality Manager"}],
   QA_INSPECTION_REQUEST: [{"code": "QCE", "role": "QCE", "label": "Quality Engineer"}],
@@ -174,6 +175,9 @@ export const chains = {
   BILL_RECEIPT: [{"code":"ACCMGR","role":"ACCMGR","label":"Accounts Manager"}],
   BILL_TERMS: [{"code":"PM","role":"PM","label":"Project Manager","when":{"field":"makerIsPm","equals":false},"reason":"The Project Manager made the change"},{"code":"PD","role":"PD","label":"Project Director","when":{"any":[{"field":"billed","equals":true},{"field":"makerIsPm","equals":true}]},"reason":"No bill follows these terms yet"}],
   CLIENT_BILL: [{"code":"BILLMGR","role":"BILLMGR","label":"Billing and Commercial Manager"},{"code":"PM","role":"PM","label":"Project Manager"},{"code":"PD","role":"PD","label":"Project Director","when":{"any":[{"field":"final","equals":true},{"field":"override","equals":true}]},"reason":"Not a final bill and no gate override"}],
+  // Supplier bills. The rows of wf_definitions decide.
+  FIN_AP_BILL: [{"code": "ACCMGR", "role": "ACCMGR", "label": "Accounts Manager", "when": {"field": "makerRole", "except": "ACCMGR"}, "reason": "The Accounts Manager made the bill"}, {"code": "CFO", "role": "CFO", "label": "CFO", "when": {"any": [{"field": "cfo", "equals": true}, {"field": "makerRole", "equals": "ACCMGR"}]}, "reason": "Below the limit of the CFO"}],
+  FIN_AP_DIRECT: [{"code": "HEAD", "role": "PM", "label": "Project Manager", "when": {"field": "place", "equals": "PROJECT"}, "reason": "A bill of the head office"}, {"code": "HOHEAD", "role": "DIR", "label": "Director", "when": {"field": "place", "equals": "HO"}, "reason": "A bill of a project"}, {"code": "ACCMGR", "role": "ACCMGR", "label": "Accounts Manager", "when": {"field": "makerRole", "except": "ACCMGR"}, "reason": "The Accounts Manager made the bill"}, {"code": "CFO", "role": "CFO", "label": "CFO", "when": {"any": [{"field": "cfo", "equals": true}, {"field": "makerRole", "equals": "ACCMGR"}]}, "reason": "Below the limit of the CFO"}],
   STANDARD_PROJECT_NO_MONEY: [pm, noMoney, pd],
   // Tenders and rate schedules. The rows of wf_definitions decide.
   ...matrix10,

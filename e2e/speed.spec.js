@@ -29,18 +29,21 @@ test.use({
       server = await projectServer(
         DEMO_PASSWORD,
         (m) => messages.push(m),
-        (db, password, fileRoot) => {
-          seedDemo(db, { mode: "test", demo: true, password, fileRoot });
-          fill(db, fileRoot, {
-            approvals: 1000,
-            events: 100,
-            postings: 10,
-            messages: 150,
-            audits: 0,
-            files: 8,
-            fileBytes: 1024,
-          });
-        },
+        Object.assign(
+          (db, password, fileRoot) => {
+            seedDemo(db, { mode: "test", demo: true, password, fileRoot });
+            fill(db, fileRoot, {
+              approvals: 1000,
+              events: 100,
+              postings: 10,
+              messages: 150,
+              audits: 0,
+              files: 8,
+              fileBytes: 1024,
+            });
+          },
+          { startsFrom: "demo" },
+        ),
         Date.now,
         {
           databasePath: join(local, "cls.sqlite"),

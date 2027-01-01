@@ -60,9 +60,9 @@ import {
   addCertificate,
   addInduction,
   addMedical,
-  holdTalk,
   saveWorker,
 } from "../../src/server/modules/hse/workers.js";
+import { holdTalk } from "../../src/server/modules/hse/talks.js";
 import { withQa } from "../../src/server/modules/qa/index.js";
 import { series as siteSeries } from "../../src/server/modules/site/service.js";
 import { actOnItem, createItem } from "../../src/server/modules/site/workItems.js";
@@ -74,6 +74,7 @@ const lake = "LVR-A",
 const india = (time) => new Date(Date.parse(time.replace(" ", "T") + ":00+05:30")).toISOString();
 const must = { stop: true, locked: true },
   line = (key, text, more = {}) => ({ key, text, ...more });
+const names = { "BHV-W-087": "Srinu M", "BHV-W-101": "Narsimha K", "CLS-W-231": "Balaji T" };
 // [code, title, high risk, certificates, hours, checklist, more]
 const types = [
   ["WAH", "Work at height above 2 m", true, ["HEIGHT"], 12, [
@@ -255,17 +256,27 @@ export function seedHseRows(db, config) {
         const w = call(saveWorker, login, {
           projectId,
           code,
+          name: names[code],
           trade,
           subcontractorId: workOrderId && firmOf(workOrderId),
         });
         call(addInduction, login, { from: "2026-11-10", validTo: "2027-11-09" }, { id: w.id });
-        call(addMedical, login, { from: "2026-11-10", validTo: "2027-05-09", result: "FIT" }, { id: w.id });
+        call(addMedical, login, {
+          from: "2026-11-10",
+          validTo: "2027-05-09",
+          // One worker of ours works on the ground only.
+          ...(code === "CLS-W-057" ? { result: "RESTRICTED", notTypes: ["WAH"] } : { result: "FIT" }),
+        }, { id: w.id });
         // The height training of these two ended on 12 Dec.
         if (kind)
           call(addCertificate, login, {
             kind,
             from: "2025-12-13",
-            validTo: ["BHV-W-114", "BHV-W-121"].includes(code) ? "2026-12-12" : "2027-06-30",
+            validTo: ["BHV-W-114", "BHV-W-121"].includes(code)
+              ? "2026-12-12"
+              : kind === "CRANE_OPERATOR"
+                ? "2027-01-09"
+                : "2027-06-30",
           }, { id: w.id });
         return w.id;
       });
@@ -275,7 +286,20 @@ export function seedHseRows(db, config) {
       liftGang = gang(lake, "CLS", 1, 4, "Rigger", "RIGGER"),
       capGang = gang(bridge, "CLS", 201, 8, "Concrete gang", null),
       stagingGang = gang(bridge, "CLS", 221, 6, "Scaffolder", "HEIGHT"),
-      weldGang = gang(bridge, "KRP", 1, 3, "Welder", "WELDER", krishna);
+      weldGang = gang(bridge, "KRP", 1, 3, "Welder", "WELDER", krishna),
+      // The rest of the people on site: 126 of 128 at Lakeview, 61 at NH-44.
+      others = {
+        [lake]: [
+          ...gang(lake, "BHV", 125, 6, "Concrete gang", null, bhavani),
+          ...gang(lake, "BHV", 133, 38, "Concrete gang", null, bhavani),
+          ...gang(lake, "CLS", 5, 53, "Helper", null),
+        ],
+        [bridge]: [
+          ...gang(bridge, "KRP", 4, 22, "Piling crew", null, krishna),
+          ...gang(bridge, "CLS", 231, 1, "Crane operator", "CRANE_OPERATOR"),
+          ...gang(bridge, "CLS", 232, 21, "Helper", null),
+        ],
+      };
     // ---------- scaffolds and equipment ----------
     const scaffold = (projectId, tag, location, kind, days) => {
       const login = engineer[projectId];
@@ -592,7 +616,7 @@ export function seedHseRows(db, config) {
     });
     issue(today, "2026-12-18 07:35");
     authorise(today, "ramya.d", "2026-12-18 07:50");
-    const talk = (no, projectId, time, topic, present, wbs) => {
+    const talk = (no, projectId, time, topic, workers, wbs, source) => {
       at(time);
       number("TBT", no);
       call(holdTalk, engineer[projectId], {
@@ -600,12 +624,16 @@ export function seedHseRows(db, config) {
         heldAt: india(time),
         topic,
         location: wbs,
-        present,
+        workerIds: workers,
+        source,
         photoIds: photos(engineer[projectId], projectId, "TBT-" + no, time, 1),
       }, undefined, "demo-tbt-" + no);
     };
-    talk(236, bridge, "2026-12-18 07:30", "Working near excavations", 58, "Site office");
-    talk(418, lake, "2026-12-18 08:00", "Edge protection", 118, "Main gate");
+    talk(236, bridge, "2026-12-18 07:30", "Working near excavations", [...capGang, ...stagingGang, ...weldGang, ...others[bridge]].slice(0, 58), "Site office");
+    talk(418, lake, "2026-12-18 08:00", "Edge protection", [barBender, ...slabGang, ...liftGang, ...others[lake]].slice(0, 118), "Main gate", {
+      type: "INCIDENT",
+      id: sheet,
+    });
     // The welding of the cages is a work item of its own: it waits for its permit.
     at("2026-12-18 08:05");
     number("WI", 207);

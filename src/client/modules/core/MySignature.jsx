@@ -33,7 +33,7 @@ function trimmed(canvas) {
   c.drawImage(canvas, pad - left, pad - top);
   return out.toDataURL("image/jpeg", 0.92);
 }
-function Pad({ t, change }) {
+export function Pad({ t, change }) {
   const ref = useRef(null),
     last = useRef(null);
   const at = (e) => {

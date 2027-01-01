@@ -1,0 +1,18 @@
+UPDATE core_number_series SET create_permission='hse.worker.create' WHERE series='TBT' AND create_permission='hse.talk.create';
+DELETE FROM ui_navigation_entries WHERE id IN ('/hse/gate','/hse/induction','/hse/toolbox','/hse/labour-documents') AND created_by='migration';
+DROP INDEX IF EXISTS hse_workers_party_idx;
+DROP INDEX IF EXISTS hse_inductions_session_id_idx;
+DROP INDEX IF EXISTS hse_inductions_content_id_idx;
+DROP TABLE IF EXISTS hse_induction_bookings;
+DROP TABLE IF EXISTS hse_gate_scans;
+ALTER TABLE hse_toolbox_talks DROP COLUMN source_id;
+ALTER TABLE hse_toolbox_talks DROP COLUMN source_type;
+ALTER TABLE hse_toolbox_talks DROP COLUMN crew;
+ALTER TABLE hse_worker_certs DROP COLUMN refresher_on;
+ALTER TABLE hse_inductions DROP COLUMN score_percent;
+ALTER TABLE hse_inductions DROP COLUMN content_id;
+ALTER TABLE hse_inductions DROP COLUMN session_id;
+DROP TABLE IF EXISTS hse_induction_sessions;
+DROP TABLE IF EXISTS hse_induction_contents;
+DROP TABLE IF EXISTS hse_toolbox_topics;
+DROP TABLE IF EXISTS hse_labour_documents;

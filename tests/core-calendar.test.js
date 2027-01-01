@@ -4,7 +4,7 @@ import { randomUUID } from "node:crypto";
 import { once } from "node:events";
 import { createApp } from "../src/server/app.js";
 import { migrateUp, openDatabase } from "../src/server/platform/db/index.js";
-import { seedDemo } from "../seeds/demo/index.js";
+import { loadDemo } from "./helpers/seeded.js";
 import { holidays2027 } from "../seeds/base/holidays-2027.js";
 import { workflow } from "../src/server/platform/workflow/service.js";
 import { atomic, store } from "../src/server/modules/updates/store.js";
@@ -93,8 +93,7 @@ function decide(rows, weeks = []) {
   return batches[0];
 }
 before(async () => {
-  migrateUp(db);
-  seedDemo(db, config);
+  loadDemo(db, config);
   deps.workflowResolvers.CORE_HOLIDAY = holidayResolver(deps);
   server = createApp({ db, config, clock, deliver() {} }).listen(
     0,

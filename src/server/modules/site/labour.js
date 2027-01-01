@@ -74,7 +74,7 @@ export const committed = (g, orderId, trade, day) =>
     day,
     day,
   ).n;
-const committedAll = (g, orderId, day) =>
+export const committedAll = (g, orderId, day) =>
   g.s.one(
     "SELECT sum(workers) n FROM ctr_labour_commitments WHERE company_id=? AND project_id=? AND work_order_id=? AND from_on<=? AND to_on>=? AND deleted_at IS NULL",
     g.s.c,

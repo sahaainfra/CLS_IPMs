@@ -116,12 +116,16 @@ test("a second seeding adds nothing, and the seed needs its switch", () => {
   assert.equal(one("SELECT total_changes() n").n, before);
   assert.throws(() => seedSiteRows(db, { ...base.config, demo: false }), /disabled/);
 });
+// The next number after `last`, in four digits.
+const after = (last) => last.slice(0, -4) + String(Number(last.slice(-4)) + 1).padStart(4, "0");
+let givenItem;
 test("the number series have four digits, and a repeated request keeps its number", () => {
   const g = siteScope(deps, actor("kiran.j"), "LVR-A", "site.desk.create", "ff.site.p1903");
   transaction(db, () => {
     const k = key();
-    assert.equal(nextNumber(g, "WI", k), "WI-0208");
-    assert.equal(nextNumber(g, "WI", k), "WI-0208");
+    givenItem = after(one("SELECT max(reference) last FROM site_work_items").last);
+    assert.equal(nextNumber(g, "WI", k), givenItem);
+    assert.equal(nextNumber(g, "WI", k), givenItem);
     assert.equal(nextNumber(g, "HND"), "HND-0009");
     assert.equal(nextNumber(g, "DLR"), "DLR-0001");
     assert.equal(nextNumber(g, "DMS"), "DMS-0063");
@@ -144,6 +148,7 @@ test("the options: the first value, the value of the company, the own value of a
       ["site.measure_min_photos", 1, false],
       ["site.opt.hindrance", true, false],
       ["site.opt.hindrance_to_delay", true, false],
+      ["site.hindrance_full_day_hours", 8, false],
       ["site.opt.dpr_from_entries", true, false],
       ["site.offline_max_days", 3, false],
     ],
@@ -237,7 +242,7 @@ test("an offline create sent twice makes one record", () => {
   assert.equal(count(), before + 1);
   fails(() => send({ ...body, title: "Another text" }), 409, "Key already used");
   const row = item1(first.body.data);
-  assert.deepEqual([row.reference, row.entered_offline, row.made_at], ["WI-0209", 1, "2026-12-17T10:00:00.000Z"]);
+  assert.deepEqual([row.reference, row.entered_offline, row.made_at], [after(givenItem), 1, "2026-12-17T10:00:00.000Z"]);
   assert.equal(one("SELECT entered_offline n FROM site_work_item_events WHERE item_id=?", row.id).n, 1);
 });
 test("an entry of the phone has a limit of days", () => {
@@ -668,23 +673,26 @@ test("hindrances: cause, order, days, option and claim", () => {
   fails(() => raise({ to: "2026-12-16T08:00:00+05:30" }), 422);
   fails(() => raise({}, "ramya.d"), 403);
   fails(() => raise({}, "gopal.k"), 403);
-  const id = raise({ idleCostPaise: 450000, idleLabourMilli: 6000 });
+  const id = raise({ idle: [{ kind: "LABOUR", trade: "Bar bender", skill: "Skilled", count: 6, daysMilli: 1000 }] });
   fails(() => closeHindrance(deps, { actor: actor("kiran.j"), params: { id }, body: { version: 1, to: "2026-12-18T06:00:00Z" } }), 409);
   act("ramya.d", "SITE_HINDRANCE", id);
+  // A cause of the client also needs the Project Manager (ERP-096).
+  assert.equal(row(id).state, "SUBMITTED");
+  act("ramesh.p", "SITE_HINDRANCE", id);
   assert.equal(row(id).state, "OPEN");
   const closed = closeHindrance(deps, { actor: actor("ramya.d"), params: { id }, body: { version: row(id).version, to: "2026-12-18T06:00:00Z" } });
   assert.deepEqual([closed.state, closed.days_lost], ["CLOSED", 2]);
   assert.equal("idle_cost_paise" in closed, false);
-  assert.deepEqual(all("SELECT doc_id,amount_paise FROM core_posting_queue WHERE event_name='site.post.hindrance_claim'"), [[id, 450000]]);
+  assert.deepEqual(all("SELECT doc_id,amount_paise FROM core_posting_queue WHERE event_name='site.post.hindrance_claim'"), [[id, 510000]]);
   // A cause that is not the client's asks no money from the client.
-  const rain = raise({ cause: "WEATHER", idleCostPaise: 100, to: "2026-12-18T05:00:00Z" });
+  const rain = raise({ cause: "WEATHER", idle: [{ kind: "LABOUR", trade: "Bar bender", count: 1 }], to: "2026-12-18T05:00:00Z" });
   act("ramya.d", "SITE_HINDRANCE", rain);
   assert.equal(row(rain).state, "CLOSED");
   assert.equal(one("SELECT count(*) n FROM core_posting_queue WHERE event_name='site.post.hindrance_claim'").n, 1);
   const off = store(deps, actor("ramesh.p")).save("site_options", { key: "site.opt.hindrance", project_id: "LVR-A", value: "false", reason: "Not used here" });
-  fails(() => raise({}), 422, "The hindrance register is switched off for this project");
+  fails(() => raise({}), 404, "The hindrance register is switched off for this project");
   db.prepare("DELETE FROM site_options WHERE id=?").run(off);
-  assert.deepEqual(daysLost(scope("LVR-A"), "2026-12-12T03:00:00Z", "2026-12-14T03:00:00Z"), { days_lost: 3, working_days: 2 });
+  assert.deepEqual(daysLost(scope("LVR-A"), "2026-12-12T03:00:00Z", "2026-12-14T03:00:00Z"), { days_lost: 3, working_days: 2, days_milli: 3000, working_milli: 2000 });
 });
 
 test("what a person owes today, and the menu and My work before and after the pages", async () => {
@@ -697,8 +705,8 @@ test("what a person owes today, and the menu and My work before and after the pa
   assert.deepEqual(day.sections.filter((x) => x.code === "site").flatMap((x) => x.rows.map((r) => r.link)), []);
   const nav = await (await as("mahesh.r"))("ui/navigation"),
     group = nav.groups.find((g) => g.title === "Site work");
-  assert.deepEqual(group.pages.map((p) => p.path), ["/site/desk", "/site/planning", "/site/requisitions", "/site/labour", "/site/measure", "/site/settings", "/site/quantities"]);
-  assert.deepEqual(["/site/settings", "/site/desk", "/site/labour", "/site/measure", "/site/requisitions", "/site/hindrances", "/work"].map(sitePageBuilt), [true, true, true, true, true, false, true]);
+  assert.deepEqual(group.pages.map((p) => p.path), ["/site/desk", "/site/planning", "/site/requisitions", "/site/labour", "/site/measure", "/site/hindrances", "/site/dprs", "/site/settings", "/site/quantities"]);
+  assert.deepEqual(["/site/settings", "/site/desk", "/site/labour", "/site/measure", "/site/requisitions", "/site/hindrances", "/work"].map(sitePageBuilt), [true, true, true, true, true, true, true]);
   assert.deepEqual(
     all("SELECT label FROM ui_navigation_entries WHERE group_name='Site work' ORDER BY position").flat(),
     ["Site work dashboard", "My work desk", "Daily planning", "Requisitions from site", "Daily labour", "Daily measurement", "Hindrances", "Daily progress report", "Site work approvals", "Site work reports", "Site options", "Element quantities", "Site diary (DPR)"],

@@ -30,8 +30,11 @@ test.use({
       server = await projectServer(
         DEMO_PASSWORD,
         (m) => messages.push(m),
-        (db, password, fileRoot) =>
-          seedDemo(db, { mode: "test", demo: true, password, fileRoot }),
+        Object.assign(
+          (db, password, fileRoot) =>
+            seedDemo(db, { mode: "test", demo: true, password, fileRoot }),
+          { startsFrom: "demo" },
+        ),
         Date.now,
         {
           backupKeyFile: join(local, "key"),

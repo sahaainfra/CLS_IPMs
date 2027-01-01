@@ -2,13 +2,14 @@ import { before, after, test } from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { once } from "node:events";
-import { openDatabase, migrateUp } from "../src/server/platform/db/index.js";
+import { openDatabase } from "../src/server/platform/db/index.js";
 import { createApp } from "../src/server/app.js";
 import { identity } from "../src/server/platform/authz/index.js";
 import { workflow } from "../src/server/platform/workflow/service.js";
 import { mkdtempDisposableSync, mkdirSync } from "node:fs";
 import sharp from "sharp";
-import { seedDemo } from "../seeds/demo/index.js";
+import { loadDemo } from "./helpers/seeded.js";
+import { waitsForManager } from "./helpers/demoCounts.js";
 import { uiHome } from "../src/server/modules/ui/home.js";
 import { putItem } from "../src/server/modules/ui/items.js";
 import { buildHome } from "../src/server/platform/widgets/home.js";
@@ -37,8 +38,7 @@ let pm, maker, pd, server, base;
 const home = uiHome(deps),
   flow = workflow(deps);
 before(async () => {
-  migrateUp(db);
-  seedDemo(db, config);
+  loadDemo(db, config);
   [pm, maker, pd] = ["ramesh.p", "kavitha.n", "mahesh.r"].map((login) =>
     identity(
       db,
@@ -128,7 +128,7 @@ test("both routes enforce session, project and query validation", async () => {
     const response = await fetch(url, { headers });
     assert.equal(response.status, 200);
     const { data } = await response.json();
-    assert.equal(data.totals.needsYou, 23); // Includes the penalty of the client CSP-0001 (ERP-115), the stock adjustment ADJ-0001, the pump that is not back from its repair, the pending Lakeview extension and PO-0398 Rev 1
+    assert.equal(data.totals.needsYou, waitsForManager);
     if (data.items) assert.equal(data.items.filter((r) => r.docType === "RMC_POUR").length, 2);
     assert.equal(
       (data.items ?? data.work).filter((r) => r.docType === "PLANT_RECORD")

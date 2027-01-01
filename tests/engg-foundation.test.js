@@ -264,6 +264,21 @@ test("the settings show every option with the value of the company and of each p
     ],
   );
   assert.equal(options.length, enggOptions.length);
+  // One option a line. The browser test counts the rows of the page against the same list.
+  assert.deepEqual(
+    enggOptions.map((o) => o.key),
+    [
+      "engg.opt.block_superseded",
+      "engg.opt.client_approval_before_ifc",
+      "engg.opt.reflag_on_new_revision",
+      "engg.opt.design_submittals",
+      "engg.opt.proof_check",
+      "engg.opt.pm_release",
+      "engg.copy_ack_hours",
+      "engg.tq_sla_days",
+      "engg.dsp_sla_days",
+    ],
+  );
   assert.deepEqual([projects.map((p) => [p.code, p.canChange]), canChangeCompany], [[["NH44-B", true]], false]);
   const own = options[1].projects[0];
   assert.deepEqual([own.own, own.changedBy, own.changedAt.slice(0, 10)], [true, "Venkat S", "2026-11-19"]);

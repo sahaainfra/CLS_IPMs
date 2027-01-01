@@ -15,7 +15,7 @@ import {
   migrateDown,
 } from "../src/server/platform/db/index.js";
 import { createApp } from "../src/server/app.js";
-import { seedDemo } from "../seeds/demo/index.js";
+import { openDemo } from "./helpers/seeded.js";
 import { active, idle } from "../src/server/modules/ops/queue.js";
 import { scheduledOps } from "../src/server/modules/ops/index.js";
 import { beforeClose } from "../src/server/modules/ops/companyBackups.js";
@@ -37,9 +37,7 @@ const config = {
   backupTargets: { second },
 };
 fs.writeFileSync(config.backupKeyFile, randomBytes(32), { mode: 0o600 });
-const db = openDatabase(join(root, "cls.sqlite"));
-migrateUp(db);
-seedDemo(db, config);
+const db = openDemo(join(root, "cls.sqlite"), config);
 fill(db, config.fileRoot, { fileBytes: 32 * 1024 });
 const deps = { db, config, deliver: (m) => messages.push(m) };
 const server = createApp({

@@ -21,7 +21,7 @@ import {
   numbering,
   validateCode,
 } from "../src/server/modules/core/numbering/index.js";
-import { seedDemo } from "../seeds/demo/index.js";
+import { loadDemo } from "./helpers/seeded.js";
 import { seedNumbering, numberSeries } from "../seeds/demo/numbering.js";
 const companyId = "CLS",
   config = { mode: "test", demo: true, password: randomUUID() };
@@ -202,8 +202,7 @@ test("category change refuses existing items, collisions and prior issues", (t) 
 test("preview HTTP requires sign-in, owner create rights, flag, valid series and project scope", async (t) => {
   const db = openDatabase(":memory:");
   t.after(() => db.close());
-  migrateUp(db);
-  seedDemo(db, config);
+  loadDemo(db, config);
   const server = createApp({ db, config }).listen(0, "127.0.0.1");
   t.after(() => server.close());
   await once(server, "listening");

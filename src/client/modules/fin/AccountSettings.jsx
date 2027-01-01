@@ -50,6 +50,7 @@ const words = {
   CHOICE: (v, f, t) => t(f.choices[v]),
   SHARE: (v) => (v / 100).toFixed(2) + " %",
   MONEY: (v) => cash(v),
+  DAYS: (v) => String(v),
 };
 const fieldWord = (name, v, t) =>
   words[optionFields[name].type](v, optionFields[name], t);
@@ -630,10 +631,10 @@ function Fields({ values, t }) {
               type="number"
               inputMode="decimal"
               min="0"
-              max={f.type === "SHARE" ? 100 : 10000000}
-              step="0.01"
+              max={{ SHARE: 100, DAYS: 3650 }[f.type] ?? 10000000}
+              step={f.type === "DAYS" ? "1" : "0.01"}
               required
-              defaultValue={(v / 100).toFixed(2)}
+              defaultValue={f.type === "DAYS" ? v : (v / 100).toFixed(2)}
             />
           )}
         </label>
@@ -651,7 +652,7 @@ const readFields = (standard, form) =>
           ? v === "on"
           : type === "CHOICE"
             ? v
-            : Math.round(Number(v) * 100),
+            : Math.round(Number(v) * (type === "DAYS" ? 1 : 100)),
       ];
     }),
   );

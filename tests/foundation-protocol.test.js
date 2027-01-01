@@ -2,12 +2,12 @@ import { before, after, test } from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { once } from "node:events";
-import { openDatabase, migrateUp } from "../src/server/platform/db/index.js";
+import { openDatabase } from "../src/server/platform/db/index.js";
 import { createApp } from "../src/server/app.js";
 import { identity } from "../src/server/platform/authz/index.js";
 import { workflow } from "../src/server/platform/workflow/service.js";
 import { chains } from "../src/server/platform/workflow/chains.js";
-import { seedDemo } from "../seeds/demo/index.js";
+import { loadDemo } from "./helpers/seeded.js";
 const db = openDatabase(":memory:"),
   config = { mode: "test", demo: true, password: randomUUID() };
 const events = [];
@@ -20,8 +20,7 @@ const actor = (login) =>
   identity(db, db.prepare("SELECT * FROM iam_users WHERE login=?").get(login));
 let maker, pm, finance, pd, dir, server;
 before(async () => {
-  migrateUp(db);
-  seedDemo(db, config);
+  loadDemo(db, config);
   [maker, pm, finance, pd, dir] = [
     "kavitha.n",
     "ramesh.p",
@@ -147,6 +146,8 @@ test("templates match seeded versions, module visibility and skipped steps", () 
     else if(row.id==="PROC_ORDER:1")assert.deepEqual(row.steps,chains.PROC_ORDER.map(s=>s.when?.any?{...s,when:s.when.any[0]}:s))
     // Version 2 gives the labour of a Site Supervisor to the Site Engineer (ERP-094).
     else if(row.id==="SITE_DAILY_LABOUR:1")assert.deepEqual(row.steps,chains.SITE_DAILY_LABOUR.slice(1).map(({when,reason,...step})=>step))
+    // Version 2 also asks the Project Manager when the client is the cause (ERP-096).
+    else if(row.id==="SITE_HINDRANCE:1")assert.deepEqual(row.steps,chains.SITE_HINDRANCE.slice(0,1))
     else if(row.id==="PROC_RELEASE:1")assert.deepEqual(row.steps,chains.PROC_RELEASE.slice(0,2))
     else if(row.id==="FIN_MASTER:1")assert.deepEqual(row.steps.map(s=>[s.code,s.role,s.label,s.when]),[["FIN","ACCMGR","Accounts Manager",{field:"makerRole",except:"ACCMGR"}],["CFO","CFO","Chief Financial Officer",undefined]])
     else if(["BUD_BUDGET:2","BUD_CONTINGENCY:2","BUD_CHANGE:2"].includes(row.id)) assert.deepEqual(row.steps,chains[row.chain].filter(s=>row.chain!=="BUD_CHANGE"||!s.when).map(({dueHours,...step})=>step))

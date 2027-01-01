@@ -4,7 +4,7 @@ import { once } from "node:events";
 import { Secret, TOTP } from "otpauth";
 import { createApp } from "../src/server/app.js";
 import { routes } from "../src/server/modules/iam/index.js";
-import { openDatabase, migrateUp } from "../src/server/platform/db/index.js";
+import { openDatabase } from "../src/server/platform/db/index.js";
 import { can } from "../src/server/platform/authz/index.js";
 import { token } from "../src/server/platform/auth/crypto.js";
 import {
@@ -12,7 +12,8 @@ import {
   day,
   securityCookies,
 } from "../src/server/platform/auth/index.js";
-import { seedDemo } from "../seeds/demo/index.js";
+import { loadDemo } from "./helpers/seeded.js";
+import { demoRoles, demoUsers } from "./helpers/demoCounts.js";
 import baseline from "../docs/erp/PERMISSION_BASELINE.json" with { type: "json" };
 const db = openDatabase(":memory:"),
   password = token(),
@@ -20,14 +21,13 @@ const db = openDatabase(":memory:"),
 let now = Date.now(),
   server;
 before(async () => {
-  migrateUp(db);
   const config = {
     mode: "test",
     password,
     demo: true,
     origin: "https://cls.example",
   };
-  seedDemo(db, config);
+  loadDemo(db, config);
   server = createApp({
     db,
     config,
@@ -71,8 +71,8 @@ function client() {
   };
 }
 test("all IAM routes explicitly public or protected by registered permissions", async () => {
-  assert.equal(db.prepare("select count(*) n from iam_users").get().n, 63);
-  assert.equal(db.prepare("select count(*) n from iam_roles").get().n, 47);
+  assert.equal(db.prepare("select count(*) n from iam_users").get().n, demoUsers);
+  assert.equal(db.prepare("select count(*) n from iam_roles").get().n, demoRoles);
   const request = client();
   for (const [, url, action, access] of routes) {
     const path = url.replace(/^\/(auth\/)?/, "");

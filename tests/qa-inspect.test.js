@@ -57,7 +57,7 @@ const photos = (who, project, n) =>
     x.lines.length
       ? call(saveAnswers, who, {
           version: x.version,
-          answers: x.lines.map((l) => ({ key: l.key, answer: "OK", ...(l.kind === "VALUE" && { valueMilli: l.most }), ...(l.photo && { photoIds: photos(who, one("SELECT project_id FROM qa_inspections WHERE id=?", x.id).project_id, 1) }), ...more[l.key] })),
+          answers: x.lines.map((l) => ({ key: l.key, answer: "OK", ...(l.kind === "VALUE" && { valueMilli: l.most }), ...(l.photo && { photoIds: photos(who, s.find("qa_inspections", x.id).project_id, 1) }), ...more[l.key] })),
         }, { id: x.id })
       : x,
   judge = (who, id, more = {}, k = key()) => {

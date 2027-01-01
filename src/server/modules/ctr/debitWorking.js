@@ -300,12 +300,24 @@ const work = {
     const late = days(o.ends_on, day);
     check(late > 0, 422, "The work order has not passed its end date");
     check(whole(b.daysLate, late), 422, "Not more than the days gone by");
+    // The hindrance that the days come from, when there is one.
+    const h = b.hindranceId ? g.s.find("site_hindrances", b.hindranceId) : null;
+    check(
+      !b.hindranceId ||
+        (h?.work_order_id === o.id && ["OPEN", "CLOSED"].includes(h.state)),
+      422,
+      "Choose an approved hindrance of this work order",
+    );
     const cap = delayLeft(g, capBp) ?? Number.MAX_SAFE_INTEGER;
     check(cap > 0, 409, "The delay limit of the work order is reached");
     const full = Math.round((o.amount_paise * weekBp * b.daysLate) / 70000),
       amount = Math.min(full, cap);
     return {
-      detail: { daysLate: b.daysLate },
+      ...(h && { source: ["HINDRANCE", h.id] }),
+      detail: {
+        daysLate: b.daysLate,
+        ...(h && { hindranceId: h.id, hindranceNo: h.reference }),
+      },
       lines: [
         {
           name: "Delay after " + o.ends_on,

@@ -1098,11 +1098,8 @@ test("the coverage names each event with its rule, and an event nobody registere
     assert.equal(find("site.post.hindrance_claim").state, "MEMO");
     assert.equal(find("pay.contractor.approved").state, "NOT_COVERED");
     assert.deepEqual(
-      [find("ap.invoice.matched").state, find("ap.invoice.matched").act],
-      [
-        "AWAITED",
-        "Accounts matches the invoice with the order and the receipt",
-      ],
+      [find("proc.advance.paid").state, find("proc.advance.paid").act],
+      ["AWAITED", "Accounts pays the advance of the order"],
     );
     defineEvent("test.money.moved", { module: "test", money: true });
     const q = sent("test.money.moved", { amountPaise: 5 });

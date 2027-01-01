@@ -16,6 +16,12 @@ import {
   postingsPath,
   postingsView,
 } from "../../../shared/finPostings.js";
+import { traceFlag, tracePath, traceView } from "../../../shared/finTrace.js";
+import {
+  apAnswer,
+  payablesFlag,
+  payablesPath,
+} from "../../../shared/payables.js";
 const Master = lazy(() => import("./MasterPage"));
 const WbsMapping = lazy(() => import("./WbsMapping"));
 const [accounts] = financePages;
@@ -49,12 +55,28 @@ export const finPages = [
   },
   // The Accounts step (ERP-157 onwards)
   {
+    path: payablesPath,
+    label: "Supplier bills",
+    permission: apAnswer,
+    flag: payablesFlag,
+    icon: "folder",
+    Page: lazy(() => import("./Payables")),
+  },
+  {
     path: postingsPath,
     label: "Postings",
     permission: postingsView,
     flag: postingsFlag,
     icon: "folder",
     Page: lazy(() => import("./Postings")),
+  },
+  {
+    path: tracePath,
+    label: "Where this money went",
+    permission: traceView,
+    flag: traceFlag,
+    icon: "folder",
+    Page: lazy(() => import("./Trace")),
   },
   {
     path: settingsPath,

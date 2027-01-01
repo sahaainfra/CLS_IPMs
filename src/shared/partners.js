@@ -89,6 +89,7 @@ export const gstinStates = {
   ACTIVE: "Active",
   SUSPENDED: "Suspended",
   CANCELLED: "Cancelled",
+  COMPOSITION: "Composition scheme",
 };
 export const msmeCategories = {
   MICRO: "Micro|msme",

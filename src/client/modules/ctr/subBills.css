@@ -48,6 +48,10 @@
     );
     grid-template-rows: auto minmax(0, 1fr) auto;
   }
+  /* The money line has a row of its own under the heading. */
+  .raPage:has(> .docBar):has(> .phoneAction) {
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+  }
   .raPage:has(> .phoneAction) .raScroll {
     overflow-y: auto;
     scroll-padding-block: var(--section-gap);

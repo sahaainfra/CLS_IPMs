@@ -8,6 +8,7 @@ import { tmpdir } from "node:os";
 import { once } from "node:events";
 
 import { seedTwoProjects } from "../seeds/demo/two-projects.js";
+import { loadDemo, openDemo } from "../tests/helpers/seeded.js";
 export function seedFixture(db, password,fileRoot=undefined) {
   return seedTwoProjects(db, {
     NODE_ENV: "test",
@@ -15,6 +16,10 @@ export function seedFixture(db, password,fileRoot=undefined) {
     DEMO_PASSWORD: password,
   },fileRoot);
 }
+
+// The rows that a kept copy already holds. A seed that starts with seedDemo says
+// "demo": it then runs on a database that has those rows and adds only its own.
+seedFixture.startsFrom = "two-projects";
 
 // Browser tests share the real seeded Express server started by test-dev.
 export async function projectSession(page, user, otp = null) {
@@ -39,7 +44,12 @@ export async function projectServer(
   const shared = process.env.TEST_WORKER_INDEX !== undefined && process.env.CLS_E2E_CLIENT;
   let local;
   const files = mkdtempDisposableSync(join(tmpdir(), "cls-file-test-"));
-  const db = openDatabase(databasePath);
+  const ready = { password, fileRoot: files.path },
+    inFile = databasePath !== ":memory:";
+  const db =
+    inFile && seed.startsFrom
+      ? openDemo(databasePath, ready, seed.startsFrom)
+      : openDatabase(databasePath);
   let server;
   function close() {
     server?.close();
@@ -49,8 +59,9 @@ export async function projectServer(
   }
   try {
     if (!shared) local = await buildClient();
-    migrateUp(db);
-    seed(db, password,files.path);
+    if (!seed.startsFrom) migrateUp(db);
+    else if (!inFile) loadDemo(db, ready, seed.startsFrom);
+    if (seed !== seedFixture) seed(db, password, files.path);
     const app = createApp({
       clock,
       db,

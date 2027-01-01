@@ -20,10 +20,13 @@ export function usePersonalServer(
         const fixture = await projectServer(
           DEMO_PASSWORD,
           deliver,
-          (db, password, fileRoot) => {
-            seedDemo(db, { mode: "test", demo: true, password, fileRoot });
-            setup({ db, config: { mode: "test", demo: true, fileRoot }, clock });
-          },
+          Object.assign(
+            (db, password, fileRoot) => {
+              seedDemo(db, { mode: "test", demo: true, password, fileRoot });
+              setup({ db, config: { mode: "test", demo: true, fileRoot }, clock });
+            },
+            { startsFrom: "demo" },
+          ),
           clock,
         );
         try {
