@@ -5,6 +5,8 @@ import { defineEvent, emit } from "../../platform/events/index.js";
 const events = {
   "mb.approved": ["projectId", "docId", "docNo", "quantityMilli"],
   "client_bill.submitted": ["projectId", "docId", "docNo", "grossPaise", "on"],
+  // Corrected before the certification: the next revision is a draft again.
+  "client_bill.revised": ["projectId", "docId", "docNo", "revision", "reason"],
   // One step of the client: checked, recommended or certified.
   "client_bill.step": ["projectId", "docId", "docNo", "step", "on"],
   "certification.accepted": ["projectId", "docId", "docNo", "certifiedPaise"],

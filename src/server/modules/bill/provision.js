@@ -9,6 +9,7 @@ import {
   certificationRecord,
   receiptRecord,
 } from "../../../shared/bill.js";
+import { checkLine } from "../../../shared/billRa.js";
 import { check } from "../eng/validators.js";
 import { own } from "../proj/provision.js";
 import { atomic } from "../updates/store.js";
@@ -48,6 +49,20 @@ function beforeTheErp(g) {
 // `state` is where the bill stood: SUBMITTED, CERTIFIED or DRAFT. The lines are
 // as on the paper; the deductions are filled in as for every other bill, unless
 // the client's own net is given.
+// The checklist as it stood on the paper file of the bill: what was there, not worked out
+// again. A line that the contract did not ask for says so.
+const paperChecklist = (given) =>
+  given === undefined
+    ? []
+    : listOf(given, "Check the checklist", 40).map((l) => {
+        const line = checkLine(l?.key);
+        check(line && ["DONE", "NOT_NEEDED"].includes(l.word), 422, "Check the checklist");
+        return {
+          ...line,
+          word: l.word,
+          evidence: l.evidence ? [[null, textOf(l.evidence, "Check the checklist", { most: 120 })]] : [],
+        };
+      });
 export function recordEarlierBill(deps, r) {
   const { actor, body: b = {} } = r,
     g = billScope(deps, actor, b.projectId, billPrepare, flag),
@@ -81,6 +96,7 @@ export function recordEarlierBill(deps, r) {
       ledger_bill_id: b.state === "CERTIFIED" ? ledger.id : null,
       note: textOf(b.note, "The note is too long", { most: 500 }),
       terms_id: b.state === "DRAFT" ? null : rules.terms.termsId,
+      checklist_json: JSON.stringify(paperChecklist(b.checklist)),
     });
     lines.forEach((l, i) => {
       const stage = l.stageId && own(g, "proj_payment_stages", l.stageId),

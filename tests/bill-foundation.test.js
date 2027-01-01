@@ -306,7 +306,7 @@ test("a draft leaves only with its checklist, and a register that is not there i
     submit = (body = {}) => submitBill(deps, ask("pavan.r", body, draft.id), key());
   fails(() => submit({ queuedAt: "2026-12-17T11:06:00Z" }), 409, "Decisions are made online, as per the protocol");
   assert.throws(submit, (e) => {
-    assert.deepEqual([e.status, e.iamDetails.missing.map((l) => [l.key, l.reason])], [422, [["REGISTERS", "This register is not in the ERP yet"]]]);
+    assert.deepEqual([e.status, e.iamDetails.missing.map((l) => [l.key, l.reason])], [422, [["REGISTERS", "Attach the registers of the period"]]]);
     return true;
   });
   assert.equal(billOf("LVR-A/RA-19").state, "DRAFT");
@@ -388,7 +388,8 @@ test("a held stage is released by the Project Director, and the bill then runs t
   const bill = draft();
   assert.deepEqual([ledger().n, ledger().paise - before.paise, bill.state, bill.payment_due_on], [before.n + 1, 774000000, "CERTIFIED", "2027-01-17"]);
   assert.equal(advances() - recovered, done.deductions.filter((l) => l.kind === "ADVANCE").reduce((n, l) => n + l.amountPaise, 0));
-  assert.equal(queued().length, 1);
+  // The note of the submission (ERP-134), and the certified money once.
+  assert.deepEqual(queued(), [["bill.post.wip_memo", 1548000000], ["bill.post.client_bill_certified", 774000000]]);
   // The half that the client did not certify can be claimed again.
   assert.equal(one("SELECT claimed_bp n FROM bill_client_lines WHERE bill_id=? AND deleted_at IS NULL", bill.ledger_bill_id).n, 5000);
   const figures = billingFigures(scope(bridge));
@@ -469,8 +470,8 @@ test("the menu has the pages in order, and opens only those that are there", asy
   const { groups } = await (await as("ramesh.p"))("ui/navigation"),
     paths = (title) => groups.find((x) => x.title === title)?.pages.map((p) => p.path);
   // ERP-131 opens the dashboard and the desk of the QS, ERP-132 the billing terms and
-  // ERP-133 the measurement book.
-  assert.deepEqual(paths("Client billing"), ["/bill/home", "/bill/qs", "/bill/terms", "/bill/mb-entries", "/bill/settings"]);
+  // ERP-133 the measurement book, ERP-134 the bills.
+  assert.deepEqual(paths("Client billing"), ["/bill/home", "/bill/qs", "/bill/terms", "/bill/mb-entries", "/bill/client-bills", "/bill/settings"]);
   assert.deepEqual(paths("More billing pages")?.sort(), ["/bill/advances", "/bill/retention"]);
   assert.deepEqual(
     all("SELECT label FROM ui_navigation_entries WHERE group_name='Client billing' AND menu=1 ORDER BY position").flat(),

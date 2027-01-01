@@ -133,12 +133,12 @@ function readiness(g, next) {
       counted("photos", "Photos", papers, (p) => p.photos.length),
       // The lines that the bill itself asks for before it can leave.
       ...next.lines
-        .filter((l) => l.key !== "MEASURED" && l.word !== "NOT_NEEDED")
+        .filter((l) => !["MEASURED", "GATES", "DEDUCTIONS"].includes(l.key) && l.word !== "NOT_NEEDED")
         .map((l) =>
           line(
             l.key,
             l.label,
-            { DONE: "READY", MISSING: "NOT_READY" }[l.word] ?? "NOT_CHECKED",
+            { DONE: "READY", OVERRIDDEN: "READY", MISSING: "NOT_READY" }[l.word] ?? "NOT_CHECKED",
             { reason: l.reason ?? null, minimumPaise: l.minimumPaise ?? null },
           ),
         ),

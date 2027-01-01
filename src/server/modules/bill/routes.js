@@ -2,6 +2,9 @@
 // its own list at the end of its file.
 import { routes as comparison } from "./billingComparison.js";
 import { routes as bills } from "./bills.js";
+import { routes as billPreview } from "./billPreview.js";
+import { routes as billView } from "./billView.js";
+import { routes as billPapers } from "./billPapers.js";
 import { routes as certifications } from "./certifications.js";
 import { routes as dashboard } from "./dashboard.js";
 import { routes as measurements } from "./measurements.js";
@@ -20,6 +23,9 @@ export const billRoutes = [
   ...siteBook,
   ...clientChecks,
   ...bookPages,
+  ...billPreview,
+  ...billView,
+  ...billPapers,
   ...bills,
   ...certifications,
   ...receipts,

@@ -10,10 +10,13 @@ import { billResolver, overrideResolver } from "./bills.js";
 import { certificationResolver } from "./certifications.js";
 import { measureResolver } from "./measurements.js";
 import { receiptResolver } from "./receipts.js";
+import { checklistResolver } from "./billPapers.js";
+import { checklistType } from "../../../shared/billRa.js";
 import { termsResolver } from "./contractTerms.js";
 import { termsType } from "../../../shared/billTerms.js";
 import "../../../shared/words/billTerms.js";
 import "../../../shared/words/billBook.js";
+import "../../../shared/words/billRa.js";
 import { billRoutes } from "./routes.js";
 import { online, paperFiles } from "./service.js";
 import "./events.js";
@@ -27,6 +30,7 @@ const resolvers = {
   [certificationType]: certificationResolver,
   [receiptType]: receiptResolver,
   [termsType]: termsResolver,
+  [checklistType]: checklistResolver,
 };
 // The papers of Client billing in the approval engine, and the client's papers.
 // A decision that a phone kept while it was offline is refused here for all.
@@ -79,13 +83,14 @@ export const bill = {
     "consumption_checks",
     "gate_log",
     "checklist_changes",
+    "papers",
   ].map((t) => "bill_" + t),
   mount(api, deps) {
     for (const [method, path, , answer, created = 200] of billRoutes)
       api[method](path, (req, res) => {
         res.set("Cache-Control", "no-store");
-        // A read saves nothing and needs no key.
-        if (method === "get") return res.json({ data: answer(deps, req) });
+        // A read saves nothing and needs no key. The preview of a bill is one too.
+        if (method === "get" || path.endsWith("/preview")) return res.json({ data: answer(deps, req) });
         const { status, body } = replay(deps, req, () => ({
           status: created,
           body: { data: answer(deps, req, req.get("Idempotency-Key")) },

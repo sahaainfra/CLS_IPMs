@@ -63,7 +63,7 @@ export function drawingOf(g, line) {
 export function limitOf(g, line) {
   const entries = line.entries ?? [],
     boqId = entries[0]?.boq_line_id ?? line.boqLineId;
-  if (line.stage) return { word: "NOT_NEEDED" };
+  if (line.stage || line.milestone) return { word: "NOT_NEEDED" };
   if (!boqId) return { word: "NOT_CHECKED", reason: "The item is not in the BOQ of the ERP" };
   const boq = g.s.find("proj_boq_lines", boqId),
     all = g.s.all(

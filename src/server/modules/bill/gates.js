@@ -12,11 +12,16 @@ export const gateNames = [
   "LABOUR_DOCUMENTS",
   "REGISTERS",
   "CONSUMPTION",
+  // Lines of the checklist (checklist.js), which a later prompt can answer better.
+  "MATERIAL_BILLS",
+  "DEVIATION",
+  "PRICE_VARIATION",
+  "GUARANTEES",
 ];
 // find(g, line): null when nothing holds the line, or { id, no, reason }. With a
 // `word` it answers that word instead: NOT_NEEDED or NOT_CHECKED with the reason, or
-// ELIGIBLE with the record that says so. For LABOUR_DOCUMENTS, REGISTERS and
-// CONSUMPTION the line is the bill itself. The last source of a gate is asked; the
+// ELIGIBLE with the record that says so. From LABOUR_DOCUMENTS on the line is the bill
+// itself, as its checklist asks. The last source of a gate is asked; the
 // answer of this function takes it away again.
 export function registerGate(name, find) {
   check(
@@ -51,11 +56,15 @@ export function eligibility(g, opt, line) {
     answer("NCR", opt("ncr_gate"), () => ask(g, "NCR", line)),
     answer("PERMIT", true, () => ask(g, "PERMIT", line)),
     answer("DRAWING", true, () => ({ known: true, found: drawingOf(g, line) })),
-    answer("PROOF_MISSING", line.stage && opt("proof_gate"), () => ({
+    answer("PROOF_MISSING", (line.stage || line.milestone) && opt("proof_gate"), () => ({
       known: true,
-      found: line.stage.proof_file_id || photosOfStage(g, line)
-        ? null
-        : { id: line.stage.id, no: line.code, reason: "The stage has no proof yet" },
+      found: line.milestone
+        ? line.milestone.proof
+          ? null
+          : { id: line.milestone.id, no: line.code, reason: "The milestone has no proof yet" }
+        : line.stage.proof_file_id || photosOfStage(g, line)
+          ? null
+          : { id: line.stage.id, no: line.code, reason: "The stage has no proof yet" },
     })),
     answer("EXTRA_NOT_APPROVED", line.extra && !opt("extra_on_account"), () => ({
       known: true,

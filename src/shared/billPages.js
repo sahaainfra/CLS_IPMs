@@ -16,7 +16,9 @@ export const billPages = {
   "/bill/mb-entries": true,
   "/bill/client-check": true,
   // ERP-134
-  "/bill/client-bills": false,
+  "/bill/client-bills": true,
+  "/bill/client-bill-new": true,
+  "/bill/bills": true,
   // ERP-135
   "/bill/deductions": false,
   // ERP-136

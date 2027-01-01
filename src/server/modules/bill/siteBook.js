@@ -180,6 +180,20 @@ const uniqueRefs = (rows) => [
 ];
 export const refsShown = (g, refs) =>
   shownRefs({ deps: g.deps, actor: g.actor, projectId: g.projectId, refs });
+// The approved measurements up to a day that no entry has, in short, for the preview of a
+// bill: they are not in it until they stand in the book.
+export function openSite(g, to) {
+  const list = proposals(g, siteRows(g, "m.day<=?", to).filter((r) => !r.used_in));
+  return list.map((x) => ({
+    itemCode: x.boq?.code ?? null,
+    description: x.boq?.title ?? null,
+    place: x.rows[0].location,
+    unit: x.rows[0].unit,
+    quantityMilli: x.quantity,
+    amountPaise: x.amount,
+    stop: x.stop,
+  }));
+}
 // ---------- making the entries ----------
 // rowIds: the rows of the site that the Quantity Surveyor chose. The server groups and
 // adds up again; a quantity in the request is not read.

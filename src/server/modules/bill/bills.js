@@ -1,8 +1,7 @@
-// The bill to the client: made from approved measurements and achieved stages,
-// with previous, this and cumulative figures, the lines that a gate holds, and
-// the deductions that the server fills in. Approved through CLIENT_BILL, sent to
-// the client, and frozen from then on. ERP-134 adds the preview, the checklist
-// page, the milestone and area lines and the revision of a sent bill.
+// The bill to the client: its draft, its approval through CLIENT_BILL, the day it goes to
+// the client, its revisions, and the releases of what a gate holds. billLines.js decides
+// what stands in a bill, checklist.js what has to be there before it leaves, billView.js
+// shows it, billPapers.js keeps what is attached.
 import {
   billCheck,
   billFlag as flag,
@@ -11,203 +10,58 @@ import {
   billsPath,
   billSubmit,
   billType,
-  holdSources,
   homeView,
   overrideType,
 } from "../../../shared/bill.js";
-import { check, valid } from "../eng/validators.js";
+import { check } from "../eng/validators.js";
 import { paperResolver, sendForApproval } from "../engg/papers.js";
-import { own, rows } from "../proj/provision.js";
+import { own } from "../proj/provision.js";
 import { atomic, instant, offset } from "../updates/store.js";
-import { priced, shareOf, sum } from "./calc.js";
+import {
+  chosenByHand,
+  claimedOf,
+  earlierOf,
+  entriesOf,
+  heldBy,
+  lineOfItem,
+  periodOf,
+  planLines,
+  readHold,
+  seriesOf,
+  seriesPart,
+} from "./billLines.js";
+import { keepPaper } from "./billPapers.js";
+import { readBill } from "./billView.js";
+import { shareOf, sum } from "./calc.js";
+import { checklist, refuseMissing, releasedLines } from "./checklist.js";
 import { fillDeductions } from "./deductions.js";
-import { tell } from "./events.js";
+import { postMoney, tell } from "./events.js";
 import { openStep } from "./followups.js";
-import { ask, eligibility, holdSourceOf } from "./gates.js";
+import { eligibility } from "./gates.js";
 import { contractRules } from "./options.js";
 import {
   billNumber,
   billScope,
   dayOf,
-  listOf,
   online,
   recordScope,
   textOf,
 } from "./service.js";
 const table = "bill_bills",
   items = "bill_client_bill_items",
-  log = "bill_gate_log",
-  // The states in which the lines of a bill are taken.
-  taken = "('DRAFT','IN_APPROVAL','APPROVED','SUBMITTED','CERTIFIED')";
+  log = "bill_gate_log";
 // The measurements of a line go back to the book, for another bill.
 export function freeEntries(g, itemId) {
   for (const e of entriesOf(g, itemId))
     g.s.save("bill_mb_entries", { item_id: null }, e);
 }
-const entriesOf = (g, itemId) =>
-  g.s.all(
-    "SELECT * FROM bill_mb_entries WHERE company_id=? AND item_id=? AND deleted_at IS NULL",
-    g.s.c,
-    itemId,
-  );
 export const itemsOf = (g, billId) =>
   g.s.all(
     "SELECT * FROM bill_client_bill_items WHERE company_id=? AND bill_id=? AND deleted_at IS NULL ORDER BY position",
     g.s.c,
     billId,
   );
-// ---------- the lines ----------
-// What earlier bills took of an item, as certified where the client decided.
-// The key is the item of the BOQ, or its code for a bill from before the ERP.
-function earlierOf(g, { boqLineId, code }, exceptId) {
-  return g.s.one(
-    `SELECT coalesce(sum(coalesce(i.certified_milli,i.this_milli)),0) milli,coalesce(sum(coalesce(i.certified_paise,i.amount_paise)),0) paise
-     FROM bill_client_bill_items i JOIN bill_bills b ON b.id=i.bill_id
-     WHERE i.company_id=? AND i.project_id=? AND i.held=0 AND i.deleted_at IS NULL AND b.deleted_at IS NULL AND b.id<>? AND b.state IN ${taken}
-      AND CASE WHEN ? IS NOT NULL THEN i.boq_line_id=? ELSE i.boq_line_id IS NULL AND i.item_kind='BOQ' AND i.item_code=? END`,
-    g.s.c,
-    g.projectId,
-    exceptId ?? "",
-    boqLineId ?? null,
-    boqLineId ?? null,
-    code ?? null,
-  );
-}
-const twice = (list) => new Set(list).size !== list.length;
-// The approved entries of the book, one line for each item, rate and part.
-function measuredLines(g, ids, exceptId) {
-  const chosen = listOf(ids, "Choose the measurements", 500);
-  check(!twice(chosen), 409, "This measurement is in a bill already");
-  const entries = chosen.map((id) => {
-    const e = own(g, "bill_mb_entries", id);
-    check(!e.stage_id, 422, "A stage is claimed as a stage");
-    check(e.state === "APPROVED", 422, "Only an approved measurement is billed");
-    check(!e.item_id, 409, "This measurement is in a bill already");
-    check(e.rate_paise, 422, "This item has no rate in the contract");
-    return e;
-  });
-  const groups = Map.groupBy(entries, (e) =>
-    JSON.stringify([e.boq_line_id ?? e.item_code, e.rate_paise, e.part_id]),
-  );
-  return [...groups.values()].map((group) => {
-    const [e] = group,
-      milli = sum(group, "quantity_milli"),
-      before = earlierOf(g, { boqLineId: e.boq_line_id, code: e.item_code }, exceptId);
-    return {
-      entries: group,
-      code: e.item_code,
-      wbsCode: e.wbs_code,
-      fields: {
-        item_kind: e.extra_item_id ? "EXTRA" : "BOQ",
-        part_id: e.part_id,
-        boq_line_id: e.boq_line_id,
-        extra_item_id: e.extra_item_id,
-        item_code: e.item_code,
-        description: e.description,
-        unit: e.unit,
-        rate_paise: e.rate_paise,
-        previous_milli: before.milli,
-        this_milli: milli,
-        cumulative_milli: before.milli + milli,
-        previous_paise: before.paise,
-        amount_paise: priced(milli, e.rate_paise),
-        wbs_code: e.wbs_code,
-        drawing_refs_json: JSON.stringify([
-          ...new Set(group.map((x) => x.drawing_ref).filter(Boolean)),
-        ]),
-        photo_ids_json: JSON.stringify(
-          group.flatMap((x) => JSON.parse(x.photo_ids_json)),
-        ),
-      },
-      extra: e.extra_item_id && g.s.find("bill_extra_items", e.extra_item_id),
-    };
-  });
-}
-// How much of a stage the ledger and the bills on their way have.
-function claimedOf(g, stageId, exceptId) {
-  return (
-    g.s.one(
-      "SELECT coalesce(sum(claimed_bp),0) n FROM bill_client_lines WHERE company_id=? AND stage_id=? AND deleted_at IS NULL",
-      g.s.c,
-      stageId,
-    ).n +
-    g.s.one(
-      `SELECT coalesce(sum(i.stage_pct_claimed_bp),0) n FROM bill_client_bill_items i JOIN bill_bills b ON b.id=i.bill_id
-       WHERE i.company_id=? AND i.stage_id=? AND i.held=0 AND i.deleted_at IS NULL AND b.deleted_at IS NULL AND b.id<>?
-        AND b.state IN ('DRAFT','IN_APPROVAL','APPROVED','SUBMITTED')`,
-      g.s.c,
-      stageId,
-      exceptId ?? "",
-    ).n
-  );
-}
-function stageLines(g, { opt }, claims, exceptId) {
-  const parts = rows(g.s, "proj_payment_parts", g.projectId),
-    stages = rows(g.s, "proj_payment_stages", g.projectId);
-  const chosen = listOf(claims, "Choose the stages", 200);
-  check(!twice(chosen.map((c) => c?.stageId)), 409, "This stage is in a bill already");
-  return chosen.map((c) => {
-    const stage = own(g, "proj_payment_stages", c?.stageId);
-    check(
-      stage.amount_paise > 0 && !stages.some((x) => x.parent_code === stage.code),
-      422,
-      "Choose a stage that is paid",
-    );
-    // A held line may name a stage that is still with the client in another bill.
-    const before = c.hold ? 0 : claimedOf(g, stage.id, exceptId),
-      claimed = c.claimedBp ?? 10000 - before,
-      part = parts.find((p) => p.name === stage.part);
-    check(before < 10000, 409, "This stage is in a bill already");
-    check(
-      Number.isSafeInteger(claimed) && claimed > 0 && before + claimed <= 10000,
-      422,
-      "Check the share of the stage",
-    );
-    check(
-      stage.achieved_bp >= before + claimed,
-      422,
-      "Only an achieved stage is billed",
-    );
-    check(
-      before + claimed === 10000 || opt("stage_part_claim"),
-      422,
-      "The contract pays a stage only when it is complete",
-    );
-    const paid = shareOf(stage.amount_paise, before);
-    return {
-      stage,
-      code: stage.code,
-      wbsCode: stage.wbs,
-      hold: c.hold,
-      fields: {
-        item_kind: "STAGE",
-        part_id: part?.id ?? null,
-        stage_id: stage.id,
-        item_code: stage.code,
-        description: stage.name,
-        previous_bp: before,
-        stage_pct_claimed_bp: claimed,
-        previous_paise: paid,
-        amount_paise: shareOf(stage.amount_paise, before + claimed) - paid,
-        wbs_code: stage.wbs || null,
-        photo_ids_json: JSON.stringify(
-          stage.proof_file_id ? [stage.proof_file_id] : [],
-        ),
-      },
-    };
-  });
-}
-// A hold that a person places: the source, its number and the reason in words.
-function readHold(h) {
-  check(Object.hasOwn(holdSources, h?.source ?? ""), 422, "Choose what holds the line");
-  return {
-    gate: h.source,
-    id: null,
-    no: textOf(h.no, "Name the record", { most: 60 }),
-    reason: textOf(h.reason, "Give a reason", { needed: true, most: 300 }),
-  };
-}
-function noteGate(g, bill, item, gate, action, state, reason) {
+export function noteGate(g, bill, item, gate, action, state, reason) {
   return g.s.save(log, {
     project_id: g.projectId,
     bill_id: bill.id,
@@ -217,7 +71,8 @@ function noteGate(g, bill, item, gate, action, state, reason) {
     state,
     source_id: gate.id ?? null,
     source_no: gate.no ?? null,
-    amount_paise: item?.amount_paise ?? 0,
+    line_key: gate.line ?? null,
+    amount_paise: item?.amount_paise ?? gate.amountPaise ?? 0,
     reason,
   });
 }
@@ -242,42 +97,45 @@ function putHold(g, bill, item, hold) {
     amountPaise: item.amount_paise,
   });
 }
-// The first gate that holds a line, under the source that a bill knows.
-const heldBy = (gates, released = new Set()) =>
-  gates
-    .filter((x) => x.word === "HELD")
-    .map((x) => ({ ...x, gate: holdSourceOf(x.gate) }))
-    .find((x) => !released.has(x.gate));
-function writeLines(g, rules, bill, b) {
-  const lines = [
-    ...measuredLines(g, b.mbEntryIds, bill.id),
-    ...stageLines(g, rules, b.stages, bill.id),
-  ];
-  check(lines.length, 422, "Choose measurements or stages");
+// Writes the planned lines of a draft. The plan has decided and priced them.
+function writeLines(g, bill, lines) {
   for (const [i, line] of lines.entries()) {
     const f = line.fields,
-      gates = eligibility(g, rules.opt, line),
-      hold = line.hold ? readHold(line.hold) : heldBy(gates),
       id = g.s.save(items, {
         project_id: g.projectId,
         bill_id: bill.id,
         position: i + 1,
         ...f,
+        gates_json: JSON.stringify(line.gates),
         cumulative_paise: f.previous_paise + f.amount_paise,
       });
     for (const e of line.entries ?? [])
       g.s.save(
         "bill_mb_entries",
-        { item_id: id, eligibility_json: JSON.stringify(gates) },
-        e,
+        { item_id: id, eligibility_json: JSON.stringify(line.gates) },
+        g.s.find("bill_mb_entries", e.id),
       );
-    if (hold) putHold(g, bill, g.s.find(items, id), hold);
+    if (line.hold) putHold(g, bill, g.s.find(items, id), line.hold);
   }
 }
+// The holds that a person placed in this draft, by the item that they hold. They stay
+// when the lines are made again; what Quality holds is asked anew.
+export const placedHolds = (g, billId) =>
+  new Map(
+    (billId ? itemsOf(g, billId) : [])
+      .filter((i) => i.held && !i.held_source_id)
+      .map((i) => [
+        i.stage_id ?? i.milestone_id ?? i.boq_line_id ?? "code:" + i.item_code,
+        { gate: i.held_source_type, id: null, no: i.held_source_no, reason: i.held_reason },
+      ]),
+  );
 // The client may have certified an earlier bill at less since the draft was
 // made: what was billed before is read again when the bill leaves.
 function refreshPrevious(g, billId) {
+  const seen = new Map(),
+    { period_to: to, reference } = g.s.find(table, billId);
   for (const i of itemsOf(g, billId)) {
+    if (i.item_kind === "MILESTONE") continue;
     if (i.stage_id) {
       const before = i.held ? i.previous_bp : claimedOf(g, i.stage_id, billId);
       if (before === i.previous_bp) continue;
@@ -296,7 +154,11 @@ function refreshPrevious(g, billId) {
       );
       continue;
     }
-    const before = earlierOf(g, { boqLineId: i.boq_line_id, code: i.item_code }, billId);
+    // A second line of the same item goes on where the first one ends.
+    const item = i.boq_line_id ?? "code:" + i.item_code,
+      before = seen.get(item) ?? earlierOf(g, { boqLineId: i.boq_line_id, code: i.item_code }, { id: billId, to, reference });
+    if (!i.held)
+      seen.set(item, { milli: before.milli + i.this_milli, paise: before.paise + i.amount_paise });
     if (before.milli === i.previous_milli && before.paise === i.previous_paise)
       continue;
     g.s.save(
@@ -347,37 +209,44 @@ export function settle(g, rules, billId, materials) {
   );
   return g.s.find(table, billId);
 }
-const stageWise = (contract) => /stage payment/i.test(contract.bill_cycle ?? "");
-function kindOf(g, billId, final) {
+export const stageWise = (contract) => /stage payment/i.test(contract.bill_cycle ?? "");
+// RA for measured items, STAGE, MILESTONE, and MIXED when a bill has more than one.
+export function kindOf(list, final) {
   if (final) return "FINAL";
-  const kinds = new Set(itemsOf(g, billId).map((i) => i.item_kind));
-  if (kinds.size > 1 && kinds.has("STAGE")) return "MIXED";
-  return kinds.has("STAGE") ? "STAGE" : "RA";
-}
-function periodOf(g, b) {
-  const from = dayOf(b.periodFrom, "Check the period", { needed: true }),
-    to = dayOf(b.periodTo, "Check the period", { needed: true });
-  check(from <= to, 422, "Check the period");
-  return { period_from: from, period_to: to };
+  const kinds = new Set(list.map((i) => (["BOQ", "EXTRA"].includes(i.item_kind) ? "RA" : i.item_kind)));
+  return kinds.size > 1 ? "MIXED" : ([...kinds][0] ?? "RA");
 }
 // The last bill of work of this contract. Registers go with every other bill
-// where the contract says so.
-export const lastBill = (g, exceptId = "") =>
+// where the contract says so. partId: the last one of the series of this part.
+export const lastBill = (g, exceptId = "", partId = null) =>
   g.s.one(
-    "SELECT * FROM bill_bills WHERE company_id=? AND project_id=? AND id<>? AND bill_kind_detail<>'ESCALATION' AND state NOT IN ('WITHDRAWN','SUPERSEDED') AND deleted_at IS NULL ORDER BY period_to DESC,reference DESC LIMIT 1",
+    "SELECT * FROM bill_bills WHERE company_id=? AND project_id=? AND id<>? AND (? IS NULL OR billing_part_id=?) AND bill_kind_detail<>'ESCALATION' AND state NOT IN ('WITHDRAWN','SUPERSEDED') AND deleted_at IS NULL ORDER BY period_to DESC,reference DESC LIMIT 1",
     g.s.c,
     g.projectId,
     exceptId,
+    partId,
+    partId,
   );
-function registersDue(g, terms) {
+export function registersDue(g, terms, partId = null) {
   if (terms.registersRule === "EVERY") return 1;
   return terms.registersRule === "ALTERNATE" &&
-    lastBill(g)?.alternate_registers_due === 0
+    lastBill(g, "", partId)?.alternate_registers_due === 0
     ? 1
     : 0;
 }
-// Makes a draft, or makes the lines of a draft again. Whatever the request says
-// of a deduction, a rate or an amount is not read.
+// The draft of work of this contract, or of one part that has its own bills.
+export const openDraft = (g, partId = null) =>
+  g.s.one(
+    "SELECT * FROM bill_bills WHERE company_id=? AND project_id=? AND (? IS NULL OR billing_part_id=?) AND state='DRAFT' AND bill_kind_detail<>'ESCALATION' AND deleted_at IS NULL ORDER BY period_to DESC LIMIT 1",
+    g.s.c,
+    g.projectId,
+    partId,
+    partId,
+  );
+export const nextReference = (g, contract, part) =>
+  billNumber(g, billPrefix(null, stageWise(contract)) + (part ? "-" + part.prefix : ""));
+// Makes a draft, or makes the lines of a draft again, from the plan of billLines.js.
+// Whatever the request says of a deduction, a rate or an amount is not read.
 export function saveBill(deps, r) {
   const { actor, body: b = {}, params } = r,
     old = params?.id
@@ -385,54 +254,62 @@ export function saveBill(deps, r) {
       : null,
     g = old ?? billScope(deps, actor, b.projectId, billPrepare, flag),
     rules = contractRules(g),
-    period = periodOf(g, b);
+    period = periodOf(g, b),
+    part = old ? partOfDraft(g, rules, old.row) : seriesPart(g, rules.terms, b.partId);
   if (old) {
     check(old.row.state === "DRAFT", 409, "A bill that was sent does not change");
     check(b.version === old.row.version, 409, "Record changed");
     // An escalation bill has no measured lines.
     check(old.row.bill_kind_detail !== "ESCALATION", 409, "Choose a bill");
-  }
+  } else check(!openDraft(g, part?.id), 409, "Finish the draft of this contract first");
   return atomic(deps.db, () => {
     let id = old?.row.id;
+    const kept = placedHolds(g, id);
     if (old) {
       for (const i of itemsOf(g, id)) {
         freeEntries(g, i.id);
         g.s.save(items, { deleted_at: instant(deps) }, i);
       }
       closeHolds(g, id);
+      // A release was for the bill as it stood: the new lines ask for it again.
+      for (const x of releasedLines(g, id).values())
+        g.s.save(log, { action: "CLEARED" }, x);
       g.s.save(table, { ...period, override_id: null }, old.row);
-    } else {
-      check(
-        !g.s.one(
-          "SELECT 1 FROM bill_bills WHERE company_id=? AND project_id=? AND state='DRAFT' AND bill_kind_detail<>'ESCALATION' AND deleted_at IS NULL",
-          g.s.c,
-          g.projectId,
-        ),
-        409,
-        "Finish the draft of this contract first",
-      );
+    } else
       id = g.s.save(table, {
         project_id: g.projectId,
         contract_id: rules.contract.id,
-        reference: billNumber(g, billPrefix(null, stageWise(rules.contract))),
+        billing_part_id: part?.id ?? null,
+        reference: nextReference(g, rules.contract, part),
         bill_kind_detail: "RA",
         ...period,
-        alternate_registers_due: registersDue(g, rules.terms),
+        alternate_registers_due: registersDue(g, rules.terms, part?.id),
         note: textOf(b.note, "The note is too long", { most: 500 }),
       });
-    }
-    writeLines(g, rules, g.s.find(table, id), b);
-    const parts = new Set(itemsOf(g, id).map((i) => i.part_id));
-    g.s.save(
-      table,
-      {
-        bill_kind_detail: kindOf(g, id, b.final === true),
-        billing_part_id: parts.size === 1 ? [...parts][0] : null,
-      },
-      g.s.find(table, id),
-    );
-    return readBill(g, settle(g, rules, id).id);
+    fillLines(g, rules, id, b, { part, kept });
+    return readBill(g, id);
   });
+}
+// The part of a draft that has its own series. Another bill names a part only to say that
+// all its lines are of it, and one from before the series keeps all its parts.
+export const partOfDraft = (g, rules, bill) =>
+  seriesOf(g, rules.terms).find((p) => p.id === bill.billing_part_id && bill.reference.includes("-" + p.prefix + "-")) ?? null;
+function fillLines(g, rules, id, b, { part, kept }) {
+  const bill = g.s.find(table, id),
+    { lines } = planLines(g, rules, b, { to: bill.period_to, part, exceptId: id, kept });
+  check(lines.length, 422, chosenByHand(b) ? "Choose measurements or stages" : "Nothing is ready to be billed up to this day");
+  writeLines(g, bill, lines);
+  const all = itemsOf(g, id),
+    parts = new Set(all.map((i) => i.part_id));
+  g.s.save(
+    table,
+    {
+      bill_kind_detail: kindOf(all, b.final === true),
+      billing_part_id: part?.id ?? (parts.size === 1 ? [...parts][0] : null),
+    },
+    g.s.find(table, id),
+  );
+  settle(g, rules, id);
 }
 const closeHolds = (g, billId) => {
   for (const h of g.s.all(
@@ -465,61 +342,15 @@ export function holdLine(deps, r) {
     return readBill(g, settle(g, contractRules(g), bill.id).id);
   });
 }
-// ---------- the checklist ----------
-// DONE, MISSING, NOT_NEEDED or NOT_CHECKED. A missing line stops the bill.
-export function checklist(g, { terms, opt }, bill) {
-  const outside = (key, label, needed) => {
-    if (!needed) return { key, label, word: "NOT_NEEDED" };
-    const { known, found } = ask(g, key, bill);
-    return {
-      key,
-      label,
-      word: known && !found ? "DONE" : "MISSING",
-      reason: known ? found?.reason : "This register is not in the ERP yet",
-    };
-  };
-  const least = terms.partMinimum[bill.billing_part_id] ?? terms.minimumPaise,
-    minimum =
-      opt("min_interim_bill") &&
-      least &&
-      !["FINAL", "ESCALATION"].includes(bill.bill_kind_detail);
-  return [
-    {
-      key: "MEASURED",
-      label: "Measured and approved",
-      locked: true,
-      word: bill.gross_paise ? "DONE" : "MISSING",
-    },
-    {
-      key: "MIN_INTERIM_BILL",
-      label: "Minimum interim bill",
-      word: !minimum
-        ? "NOT_NEEDED"
-        : bill.gross_paise >= least
-          ? "DONE"
-          : "MISSING",
-      ...(minimum && { minimumPaise: least }),
-    },
-    {
-      ...outside(
-        "LABOUR_DOCUMENTS",
-        "Labour documents with the client",
-        terms.labourDocuments && opt("labour_documents_gate"),
-      ),
-      locked: true,
-    },
-    outside(
-      "REGISTERS",
-      "Test, material and hindrance registers",
-      opt("registers_with_bill") &&
-        (bill.alternate_registers_due || bill.bill_kind_detail === "FINAL"),
-    ),
-    opt("consumption_check") && !ask(g, "CONSUMPTION", bill).known
-      ? { key: "CONSUMPTION", label: "Material consumption check", word: "NOT_CHECKED" }
-      : outside("CONSUMPTION", "Material consumption check", opt("consumption_check")),
-  ];
-}
 // ---------- approval and sending ----------
+// Every gate of every live line is asked again. What is held since stays out from now on.
+function askGates(g, rules, bill) {
+  for (const i of itemsOf(g, bill.id).filter((x) => !x.held)) {
+    const { gates, hold } = holdLeft(g, rules, i);
+    g.s.save(items, { gates_json: JSON.stringify(gates) }, i);
+    if (hold) putHold(g, bill, g.s.find(items, i.id), hold);
+  }
+}
 export function submitBill(deps, r, key) {
   online(r.body);
   const { row: bill, ...g } = recordScope(
@@ -534,20 +365,12 @@ export function submitBill(deps, r, key) {
   const rules = contractRules(g);
   return atomic(deps.db, () => {
     // A record that was opened after the draft was made holds its line too.
-    for (const i of itemsOf(g, bill.id).filter((x) => !x.held)) {
-      const hold = holdLeft(g, rules, i);
-      if (hold) putHold(g, bill, i, hold);
-    }
+    askGates(g, rules, bill);
     // The figures of this moment: another bill may have been certified since.
     refreshPrevious(g, bill.id);
     const fresh = settle(g, rules, bill.id),
-      lines = checklist(g, rules, fresh),
-      missing = lines.filter((l) => l.word === "MISSING");
-    if (missing.length)
-      throw Object.assign(Error("The bill checklist is not complete"), {
-        status: 422,
-        iamDetails: { missing },
-      });
+      lines = checklist(g, rules, fresh);
+    refuseMissing(lines);
     g.s.save(
       table,
       {
@@ -606,8 +429,10 @@ export function billResolver(deps) {
       recordScope(deps, actor, table, x.doc_id, homeView, flag).row.gross_paise,
   };
 }
-// The Project Manager sends the approved bill. From now on it is frozen.
-export function sendToClient(deps, r) {
+// The Project Manager sends the approved bill. From now on it is frozen. The gates are
+// asked once more: what happened after the approval stops the bill, it is never sent
+// with less than what was approved.
+export function sendToClient(deps, r, key = r.params.id) {
   online(r.body);
   const { body: b = {} } = r,
     { row: bill, ...g } = recordScope(
@@ -619,11 +444,29 @@ export function sendToClient(deps, r) {
       flag,
     ),
     on = dayOf(b.on, "Check the day", { needed: true, latest: g.day }),
-    { terms, opt } = contractRules(g);
+    rules = contractRules(g),
+    { terms, opt } = rules;
   check(bill.state === "APPROVED", 409, "Only an approved bill goes to the client");
   check(on >= bill.period_from, 422, "Check the day");
+  const held = itemsOf(g, bill.id)
+    .filter((i) => !i.held)
+    .map((i) => ({ i, hold: holdLeft(g, rules, i).hold }))
+    .filter((x) => x.hold);
+  if (held.length)
+    throw Object.assign(Error("A line is held since the approval. Revise the bill first"), {
+      status: 422,
+      iamDetails: {
+        missing: held.map(({ i, hold }) => ({ key: i.item_code, label: i.description, no: hold.no, reason: hold.reason })),
+      },
+    });
   return atomic(deps.db, () => {
-    const due = offset(on, terms.certificationDays ?? opt("certification_days"));
+    const due = offset(on, terms.certificationDays ?? opt("certification_days")),
+      lines = checklist(g, rules, bill),
+      format = b.formatId ? own(g, "bill_client_formats", b.formatId) : null;
+    refuseMissing(lines);
+    check(!format || format.state === "APPROVED", 422, "Choose an approved format of the client");
+    if (b.letterFileId)
+      keepPaper(g, bill, { kind: "COVERING_LETTER", fileId: b.letterFileId, number: b.letterNo }, key + "-letter");
     g.s.save(
       table,
       {
@@ -635,6 +478,9 @@ export function sendToClient(deps, r) {
         submission_ref: textOf(b.submissionRef, "Check the inward number", {
           most: 80,
         }),
+        // Without a format of the client the bill goes in the format of the company.
+        client_format_id: format?.id ?? null,
+        checklist_json: JSON.stringify(lines),
         certification_due_on: due,
       },
       bill,
@@ -649,7 +495,65 @@ export function sendToClient(deps, r) {
       grossPaise: bill.gross_paise,
       on,
     });
+    memo(g, bill, terms, on, bill.gross_paise);
     return readBill(g, bill.id);
+  });
+}
+// Billed and not certified: a note for Accounts, which posts nothing by itself. The real
+// posting follows the accepted certification.
+const memo = (g, bill, terms, on, amountPaise) =>
+  amountPaise &&
+  postMoney(g, "wip_memo", {
+    docType: billType,
+    docId: bill.id,
+    docNo: bill.reference,
+    postingDate: on,
+    amountPaise,
+    party: terms.client,
+  });
+// A bill that is approved or with the client, and not certified yet, is corrected by its
+// next revision. The old one stays as it was sent, with the reason.
+export function reviseBill(deps, r) {
+  online(r.body);
+  const { row: old, ...g } = recordScope(deps, r.actor, table, r.params.id, billSubmit, flag),
+    reason = textOf(r.body?.reason, "Give a reason", { needed: true, most: 300 }),
+    rules = contractRules(g);
+  check(old.source === "ERP", 409, "A bill from before the ERP is corrected by a credit or debit note");
+  check(
+    ["APPROVED", "SUBMITTED"].includes(old.state) && old.client_state !== "CERTIFIED",
+    409,
+    "Only a bill that the client has not certified is revised",
+  );
+  check(reason.length >= 5, 422, "Give a reason");
+  return atomic(deps.db, () => {
+    const lines = itemsOf(g, old.id).filter((i) => !i.held),
+      kept = placedHolds(g, old.id),
+      chosen = {
+        mbEntryIds: lines.flatMap((i) => entriesOf(g, i.id).map((e) => e.id)),
+        stages: lines.filter((i) => i.stage_id).map((i) => ({ stageId: i.stage_id, claimedBp: i.stage_pct_claimed_bp })),
+        milestoneIds: lines.filter((i) => i.milestone_id).map((i) => i.milestone_id),
+        final: old.bill_kind_detail === "FINAL",
+      };
+    for (const i of lines) freeEntries(g, i.id);
+    closeHolds(g, old.id);
+    g.s.save(table, { state: "SUPERSEDED", superseded_reason: reason }, old);
+    const id = g.s.save(table, {
+      project_id: g.projectId,
+      contract_id: old.contract_id,
+      billing_part_id: old.billing_part_id,
+      reference: old.reference,
+      revision: old.revision + 1,
+      supersedes_id: old.id,
+      bill_kind_detail: old.bill_kind_detail,
+      period_from: old.period_from,
+      period_to: old.period_to,
+      alternate_registers_due: old.alternate_registers_due,
+      note: old.note,
+    });
+    fillLines(g, rules, id, chosen, { part: null, kept });
+    if (old.state === "SUBMITTED") memo(g, old, rules.terms, g.day, -old.gross_paise);
+    tell(g, "client_bill.revised", { docId: id, docNo: old.reference, revision: old.revision + 1, reason });
+    return readBill(g, id);
   });
 }
 // ---------- the release of a held line ----------
@@ -657,24 +561,16 @@ export function sendToClient(deps, r) {
 // too, the line stays held and names that one next.
 function holdLeft(g, { opt }, item) {
   const released = new Set(
-    g.s
-      .all(
-        "SELECT gate FROM bill_gate_log WHERE company_id=? AND item_id=? AND action='OVERRIDDEN' AND deleted_at IS NULL",
-        g.s.c,
-        item.id,
-      )
-      .map((r) => r.gate),
-  );
-  return heldBy(
-    eligibility(g, opt, {
-      entries: entriesOf(g, item.id),
-      code: item.item_code,
-      wbsCode: item.wbs_code,
-      stage: item.stage_id && g.s.find("proj_payment_stages", item.stage_id),
-      extra: item.extra_item_id && g.s.find("bill_extra_items", item.extra_item_id),
-    }),
-    released,
-  );
+      g.s
+        .all(
+          "SELECT gate FROM bill_gate_log WHERE company_id=? AND item_id=? AND action='OVERRIDDEN' AND deleted_at IS NULL",
+          g.s.c,
+          item.id,
+        )
+        .map((r) => r.gate),
+    ),
+    gates = eligibility(g, opt, lineOfItem(g, item));
+  return { gates, hold: heldBy(gates, released) };
 }
 export function askOverride(deps, r, key) {
   online(r.body);
@@ -722,6 +618,70 @@ export function askOverride(deps, r, key) {
     return { id, state: "SUBMITTED" };
   });
 }
+// A line of the checklist that is missing: the Billing Manager asks the Project Director,
+// with the reason. Two lines are never released: the labour documents (clause 7A) and
+// that nothing is billed that is not measured and approved.
+const gateOfLine = (key) => (["MIN_INTERIM_BILL", "REGISTERS"].includes(key) ? key : "CHECKLIST");
+export function askLineOverride(deps, r, key) {
+  online(r.body);
+  const { row: bill, ...g } = recordScope(deps, r.actor, table, r.params.id, billCheck, flag),
+    rules = contractRules(g),
+    reason = textOf(r.body?.reason, "Give a reason", { most: 300 }) ?? "",
+    line = checklist(g, rules, bill).find((l) => l.key === r.body?.key);
+  check(bill.state === "DRAFT", 409, "Only a draft can get a release");
+  check(line, 422, "Choose a line of the checklist");
+  check(!line.never, 422, "This line cannot be released");
+  check(line.word === "MISSING", 409, "This line is not missing");
+  check(reason.length >= 20, 422, "Give a reason of at least 20 characters");
+  check(!openRequest(g, bill.id, line.key), 409, "The release waits for approval already");
+  return atomic(deps.db, () => {
+    const id = noteGate(
+      g,
+      bill,
+      null,
+      { gate: gateOfLine(line.key), line: line.key, no: line.no ?? null, amountPaise: bill.gross_paise },
+      "ASKED",
+      "SUBMITTED",
+      reason,
+    );
+    sendForApproval(
+      g,
+      { type: overrideType, id, number: bill.reference + " · " + line.label, amount: bill.gross_paise },
+      key,
+    );
+    return { id, state: "SUBMITTED" };
+  });
+}
+export const openRequest = (g, billId, lineKey) =>
+  g.s.one(
+    "SELECT * FROM bill_gate_log WHERE company_id=? AND bill_id=? AND line_key=? AND action='ASKED' AND state='SUBMITTED' AND deleted_at IS NULL",
+    g.s.c,
+    billId,
+    lineKey,
+  );
+function releaseLine(deps, g, row) {
+  const full = billScope(deps, g.actor, g.projectId, homeView, flag),
+    bill = g.s.find(table, row.bill_id),
+    line = checklist(full, contractRules(full), bill).find((l) => l.key === row.line_key);
+  check(
+    bill.state === "DRAFT" && line?.word === "MISSING" && bill.gross_paise === row.amount_paise,
+    409,
+    "The bill changed after this request",
+  );
+  g.s.save(
+    log,
+    { state: "CLOSED", action: "OVERRIDDEN", closed_at: instant(deps), closed_by: g.s.me },
+    row,
+  );
+  g.s.save(table, { override_id: row.id }, bill);
+  tell(g, "gate.released", {
+    docId: bill.id,
+    docNo: bill.reference,
+    gate: row.gate,
+    sourceNo: row.source_no,
+    amountPaise: row.amount_paise,
+  });
+}
 export const overrideResolver = (deps) =>
   paperResolver(deps, {
     type: overrideType,
@@ -736,6 +696,7 @@ export const overrideResolver = (deps) =>
       return billsPath + "?id=" + row?.bill_id;
     },
     approved(g, row) {
+      if (!row.item_id) return releaseLine(deps, g, row);
       const full = billScope(deps, g.actor, g.projectId, homeView, flag),
         item = g.s.find(items, row.item_id),
         bill = g.s.find(table, row.bill_id);
@@ -759,7 +720,7 @@ export const overrideResolver = (deps) =>
         row,
       );
       g.s.save(table, { override_id: row.id }, bill);
-      const next = holdLeft(full, rules, g.s.find(items, item.id));
+      const { hold: next } = holdLeft(full, rules, g.s.find(items, item.id));
       if (next) putHold(full, bill, g.s.find(items, item.id), next);
       settle(full, rules, bill.id);
       tell(g, "gate.released", {
@@ -797,65 +758,13 @@ const closeOne = (g, itemId) => {
       h,
     );
 };
-// ---------- reading ----------
-export function readBill(g, id) {
-  const b = g.s.find(table, id);
-  return {
-    id: b.id,
-    version: b.version,
-    projectId: b.project_id,
-    reference: b.reference,
-    revision: b.revision,
-    kind: b.bill_kind_detail,
-    periodFrom: b.period_from,
-    periodTo: b.period_to,
-    state: b.state,
-    clientState: b.client_state,
-    sentBack: b.sent_back,
-    grossPaise: b.gross_paise,
-    heldPaise: b.held_paise,
-    netPaise: b.net_paise,
-    certifiedPaise: b.certified_paise,
-    certifiedNetPaise: b.certified_net_paise,
-    submittedOn: b.submitted_on,
-    certificationDueOn: b.certification_due_on,
-    paymentDueOn: b.payment_due_on,
-    registersDue: !!b.alternate_registers_due,
-    deductions: JSON.parse(b.deductions_json),
-    checklist: JSON.parse(b.checklist_json),
-    lines: itemsOf(g, id).map((i) => ({
-      id: i.id,
-      kind: i.item_kind,
-      code: i.item_code,
-      description: i.description,
-      unit: i.unit,
-      ratePaise: i.rate_paise,
-      previousMilli: i.previous_milli,
-      thisMilli: i.this_milli,
-      cumulativeMilli: i.cumulative_milli,
-      previousBp: i.previous_bp,
-      claimedBp: i.stage_pct_claimed_bp,
-      previousPaise: i.previous_paise,
-      amountPaise: i.amount_paise,
-      cumulativePaise: i.cumulative_paise,
-      certifiedPaise: i.certified_paise,
-      held: i.held
-        ? { source: i.held_source_type, no: i.held_source_no, reason: i.held_reason }
-        : null,
-    })),
-  };
-}
-export function getBill(deps, r) {
-  check(valid(r.params.id), 422, "Choose a bill");
-  const g = recordScope(deps, r.actor, table, r.params.id, homeView, flag);
-  return readBill(g, g.row.id);
-}
 export const routes = [
   ["post", "/bill/client-bills", billPrepare, saveBill, 201],
-  ["get", "/bill/client-bills/:id", homeView, getBill],
   ["put", "/bill/client-bills/:id", billPrepare, saveBill],
   ["post", "/bill/client-bills/:id/submit", billPrepare, submitBill],
   ["post", "/bill/client-bills/:id/submit-to-client", billSubmit, sendToClient],
+  ["post", "/bill/client-bills/:id/revise", billSubmit, reviseBill],
+  ["post", "/bill/client-bills/:id/override", billCheck, askLineOverride],
   ["post", "/bill/client-bill-items/:id/hold", billPrepare, holdLine],
   ["post", "/bill/client-bill-items/:id/override", billCheck, askOverride],
 ];

@@ -402,6 +402,19 @@ export function seedBillRows(db, config) {
       certificationDueOn: "2026-12-23",
       grossPaise: rupees(29236200),
       lines: ra18.map(line),
+      // As on the paper file of the bill. The registers go with every other bill.
+      checklist: [
+        ["MEASURED", "DONE", "Measurement book of November"],
+        ["GATES", "DONE", "RFIs of every line approved"],
+        ["MIN_INTERIM_BILL", "NOT_NEEDED"],
+        ["LABOUR_DOCUMENTS", "NOT_NEEDED"],
+        ["REGISTERS", "NOT_NEEDED"],
+        ["DEVIATION", "DONE"],
+        ["CONSUMPTION", "DONE", "MCC-03"],
+        ["PRICE_VARIATION", "NOT_NEEDED"],
+        ["GUARANTEES", "DONE"],
+        ["DEDUCTIONS", "DONE"],
+      ].map(([key, word, evidence]) => ({ key, word, evidence })),
       // TMT at site and not built in, 96.500 t at the contract rate.
       materials: [{ quantityMilli: 96500, ratePaise: rupees(58400) }],
     });
