@@ -253,7 +253,6 @@ test("seed refusal, audit and repeatability", (t) => {
     3 + // ERP-103: the Construction Manager is told of two urgent requests, and one of them is decided
     51 + // ERP-110: two locks, two added lines with their approvals and versions, two changes that wait, and their numbers
     23 + // ERP-104: the sixteen decisions of the inspection requests, one of them signed by the client, and two more photos of lines that were not OK
-    21 + // ERP-105: eighteen loads of pile cap P7 with their two photos, and the slump that was asked for
     72 + // ERP-133: five checks of the client with their sheets, seven entries of the measurement book, and the approvals of two stage records
     19 + // ERP-105: eighteen loads of pile cap P7, and the slump that was asked for
     94 + // ERP-108: six cube sets with their results, checks and approvals, two sent to a laboratory, and three machines
