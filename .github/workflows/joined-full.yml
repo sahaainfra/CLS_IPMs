@@ -143,6 +143,7 @@ jobs:
         run: |
           days=$(echo "$MESSAGE" | sed -n 's/.*\[shift \([0-9]*\)\].*/\1/p')
           echo "const ms=$days*864e5,D=Date;globalThis.Date=class extends D{constructor(...a){a.length?super(...a):super(D.now()+ms)}static now(){return D.now()+ms}};" > /tmp/shift.mjs
+          export CLS_FRESH_SEED=true # the kept copy is dated by the real clock
           node --import /tmp/shift.mjs --test --test-shard=${{ matrix.part }}/4 tests/*.test.js src/client/platform/print/__tests__/*.js
   # The `routes` cases run with their own spec files in a to d, so they have no parts of their own.
   # The unit suite runs in the four parts of Checks, on every push of this branch.

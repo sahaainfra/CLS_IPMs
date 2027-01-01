@@ -124,7 +124,7 @@ function Concession({ id, phone, t }) {
     <>
       <div className="siteScroll siteList" data-conceded={d.reference}>
         <section className="siteCard">
-          <DeskSection title={t("Work that may stay as it is")} icon={HardHat} summary={fullDate(d.foundOn)}>
+          <DeskSection title={t("Work")} icon={HardHat} summary={fullDate(d.foundOn)}>
             <div className="siteHead">
               <h3>{d.title}</h3>
               <StateWord state={d.toSign ? "" : "APPROVED"} word={d.toSign ? "Waiting for your signature" : "Signed"} t={t} />
