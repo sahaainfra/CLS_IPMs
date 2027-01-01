@@ -246,6 +246,17 @@
 .bookLines > li + li {
   border-top: 1px solid var(--edge);
 }
+/* The places that the account of a line asks for. */
+.bookPlaces {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr));
+  align-items: end;
+  gap: 8px 10px;
+}
+.bookPlaces:empty {
+  display: none;
+}
 .bookWrong {
   display: flex;
   flex-wrap: wrap;
@@ -295,12 +306,6 @@
   }
   .bookLines > li > .bookRemove {
     grid-area: 1 / 4;
-  }
-  .bookLines > li > label:nth-of-type(n + 4) {
-    grid-column: span 1;
-  }
-  .bookLines > li > label:nth-of-type(5) {
-    grid-column: 2 / 4;
   }
 }
 @media (min-width: 1100px) {
