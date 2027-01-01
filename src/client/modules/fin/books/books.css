@@ -1,0 +1,302 @@
+/* The books, the ledger, the trial balance and the manual vouchers. Cards, rows
+   and tables come from accountSettings.css, the figures from postings.css. */
+.bookPage .accState {
+  max-width: 100%;
+}
+.bookPage .accState[data-tone="off"] {
+  color: var(--muted);
+  background: var(--brand-desk-section);
+}
+/* ---------- the days, the filters and the files ---------- */
+.bookBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 8px;
+  padding: 4px 6px;
+}
+.bookBar > label {
+  display: grid;
+  gap: 3px;
+  color: var(--muted);
+  font-size: var(--detail-size);
+}
+.frame.frame .content .bookBar :is(input, select) {
+  width: auto;
+  max-width: 100%;
+  margin: 0;
+}
+.bookBar > .bookAccount {
+  flex: 1 1 240px;
+  max-width: 420px;
+}
+.frame.frame .content .bookBar > .bookAccount select {
+  width: 100%;
+}
+.bookFiles {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-inline-start: auto;
+}
+.frame.frame .content :is(.bookBar, .bookAdd, .bookPages, .bookWrong) button {
+  --target-margin: 0;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 0;
+}
+/* Without .content: on a tablet the edge of the touch area stays unpainted. */
+.frame.frame :is(.bookBar, .bookAdd, .bookPages, .bookWrong) button,
+.frame.frame .bookSend > button:not(.primary) {
+  border-radius: 9px;
+  font-weight: 650;
+  color: var(--brand-desk-action);
+  border-color: var(--brand-desk-icon-edge);
+  background-color: var(--surface);
+}
+.frame.frame .content .bookBar button[aria-pressed="true"] {
+  background-color: var(--brand-desk-section);
+}
+.frame .content :is(.bookEmpty, .bookTold) {
+  margin: 0;
+  padding: 10px 8px;
+}
+.bookTold {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+.bookPages {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 8px 6px 2px;
+}
+/* ---------- the tables ---------- */
+.bookTable .num {
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+.bookTable th[scope="row"] small,
+.bookTable td small {
+  font-weight: 400;
+}
+.bookTable .bookEnd > * {
+  background: var(--brand-desk-section);
+  font-weight: 650;
+}
+.bookSchedule > th {
+  color: var(--brand-desk-heading);
+  background: var(--brand-desk-section);
+}
+.bookPage .bookSchedule small {
+  display: inline;
+  margin-inline-start: 6px;
+  font-weight: 400;
+}
+/* The number of a voucher and the code of an account are links in the text. */
+.frame.frame .content .bookLink {
+  --target-margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin: 0;
+  margin-inline-end: 6px;
+  padding-inline: 0;
+  border-inline: 0;
+  background-color: transparent;
+  box-shadow: none;
+  color: var(--brand-desk-action);
+  font-size: inherit;
+  font-weight: 650;
+  white-space: nowrap;
+}
+@media (min-width: 900px) {
+  .bookTable thead th,
+  .bookTable th[scope="row"] {
+    white-space: nowrap;
+  }
+  .bookTrial th[scope="row"],
+  .bookTax th[scope="row"] {
+    white-space: normal;
+  }
+  .bookTax :is(th, td) {
+    padding-inline: 6px;
+  }
+}
+@media (min-width: 1024px) and (pointer: fine) {
+  .frame.frame .content .bookLink {
+    border-color: transparent;
+  }
+}
+@media (max-width: 899px) {
+  .accTable.bookTable tr {
+    display: grid;
+    padding: 8px 6px;
+  }
+  .bookTable tbody th[scope="row"] {
+    order: -1;
+  }
+  .bookTable .bookWords::before {
+    display: none;
+  }
+  .accTable.bookTable .bookSchedule {
+    padding-block: 2px;
+    background: var(--brand-desk-section);
+  }
+  .bookTable .bookEnd > * {
+    background: none;
+  }
+}
+/* ---------- the sums of a ledger ---------- */
+.bookSums {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 6px 12px;
+  margin: 0;
+  padding: 8px;
+}
+.bookSums dt {
+  color: var(--muted);
+  font-size: var(--detail-size);
+}
+.bookSums dd {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  overflow-wrap: normal;
+}
+/* ---------- a manual voucher ---------- */
+.bookVouchers > li > :first-child {
+  display: grid;
+  justify-items: start;
+  flex: 1 1 200px;
+}
+.bookHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+}
+.bookHead > span:first-child {
+  flex: 1 1 220px;
+}
+.bookHead b {
+  display: block;
+  font-size: 15px;
+}
+.bookTwo,
+.bookStack {
+  display: grid;
+  align-content: start;
+  align-items: start;
+  gap: var(--card-gap);
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 1000px) {
+  .bookTwo {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  }
+}
+.frame .content .bookBalance {
+  margin: 8px 4px 2px;
+  padding: 8px 12px;
+  border-radius: 9px;
+  font-weight: 700;
+  color: var(--good);
+  background: color-mix(in srgb, var(--good) 9%, var(--surface));
+}
+.frame .content .bookBalance[data-tone="bad"] {
+  color: var(--error);
+  background: color-mix(in srgb, var(--error) 9%, var(--surface));
+}
+/* ---------- the form ---------- */
+.bookForm,
+.bookLines > li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: end;
+  gap: 8px 10px;
+  padding: 8px 6px;
+}
+.bookForm :is(input, select, textarea),
+.bookLines :is(input, select) {
+  width: 100%;
+}
+.bookLines {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.bookLines > li + li {
+  border-top: 1px solid var(--edge);
+}
+.bookWrong {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 8px;
+}
+.bookWrong > label {
+  flex: 1 1 160px;
+}
+.bookAdd,
+.bookPhoto {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 4px 6px;
+}
+.bookPhoto > [role="status"] {
+  color: var(--muted);
+}
+.frame.frame .content .bookLines .bookRemove {
+  --target-margin: 0;
+  width: auto;
+  margin: 0;
+  justify-self: end;
+}
+.bookSend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.frame.frame .content .bookSend > button {
+  --target-margin: 0;
+  width: auto;
+  margin: 0;
+}
+@media (min-width: 620px) {
+  .bookForm {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .bookWide {
+    grid-column: 1 / -1;
+  }
+  .bookLines > li {
+    grid-template-columns: minmax(0, 1fr) 110px minmax(0, 170px) 44px;
+  }
+  .bookLines > li > .bookRemove {
+    grid-area: 1 / 4;
+  }
+  .bookLines > li > label:nth-of-type(n + 4) {
+    grid-column: span 1;
+  }
+  .bookLines > li > label:nth-of-type(5) {
+    grid-column: 2 / 4;
+  }
+}
+@media (min-width: 1100px) {
+  .bookForm {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}

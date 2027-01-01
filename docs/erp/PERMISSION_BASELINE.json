@@ -495,5 +495,8 @@
   "fin.balconf.send": ["ACCMGR", "ACC"],
   "fin.centre.view": ["CFO", "ACCMGR", "ACC", "DIR", "PD", "PM", "PCMGR"],
   "fin.centre.create": ["ACCMGR", "ACC"],
-  "fin.pl.view_overheads": ["CFO", "ACCMGR", "ACC", "DIR"]
+  "fin.pl.view_overheads": ["CFO", "ACCMGR", "ACC", "DIR"],
+  "fin.ledger.view": ["CFO", "ACCMGR", "ACC", "DIR"],
+  "fin.journal.view": ["CFO", "ACCMGR", "ACC", "DIR", "SACC"],
+  "fin.journal.create": ["ACCMGR", "ACC", "SACC"]
 }

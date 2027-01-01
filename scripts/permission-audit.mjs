@@ -121,6 +121,7 @@ for(const [method,path] of plantRoutes)expected.add(method+" "+path);
 import {visitRoutes} from "../src/server/modules/plant/visitRoutes.js";
 import {billRoutes} from "../src/server/modules/plant/billRoutes.js";
 import { payableRoutes } from "../src/server/modules/fin/apRoutes.js";
+import { bookRoutes } from "../src/server/modules/fin/books/routes.js";
 import {procRoutes} from "../src/server/modules/proc/routes.js";
 import {vendorRoutes} from "../src/server/modules/proc/index.js";
 // The page of a vendor has no login: its secret address is the only key.
@@ -143,6 +144,7 @@ import {invRoutes} from "../src/server/modules/inv/routes.js";
 const moduleRoutes=[
   payableRoutes,
   centreRoutes,
+  bookRoutes,
   procRoutes,
   invRoutes,
   ctrRoutes,

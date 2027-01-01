@@ -975,3 +975,12 @@ Centres are not a table. `centreBook(s)` in `fin/centres/places.js` gives each l
 | /finance/payables | ff.fin.p2323 | fin.ap.view; to enter fin.ap.create, to hold and ask fin.ap.hold, to answer fin.ap.answer |
 
 The prompts say vendor invoices of 22.06 and `ap.js` of part 23.03. Here: `fin/ap.js` keeps the bill (`createBill`, `stand`, `assertPayable` before any payment), `apMatch.js` matches it (`hireEvidence(basis)`, `registerHireSource`), `apTax.js` reads the dated masters (`tdsOf`, `advanceTds`, `registerGstStatement` for GSTR-2B), `apFlow.js` approves and posts (`ap.invoice.matched`, `ap.expense.approved`, `ap.debit_note.approved`). `PO-0412` and `GRN-0003` of the prompt are not in the demo; `PO-0398` and `GRN-0002` stand for them.
+
+### Books, ledger and manual vouchers (ERP-161)
+
+| Page | Gate | Permission |
+| --- | --- | --- |
+| /finance/books, /finance/ledger | ff.fin.p2320 | fin.ledger.view |
+| /finance/journals | ff.fin.p2320 | fin.journal.view; to enter a voucher fin.journal.create |
+
+The prompts say `gl.js`. Here: `fin/journals.js` writes every journal, and `fin/books/` reads them: `books.js` (day book, registers; `registerSalesPapers` for the tax invoices), `ledger.js` (`accountLines`, cash book, bank book), `trial.js`. `vouchers.js` keeps the manual voucher (`fin_vouchers`) and writes its journal with the last approval. `typeOfVoucher` and `controlAccounts` in `src/shared/finBooks.js` say what a voucher is and which accounts only a module writes.

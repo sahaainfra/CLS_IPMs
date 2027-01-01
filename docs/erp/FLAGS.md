@@ -171,7 +171,7 @@ The API checks the IAM flag on sign-in and on authenticated IAM requests. Root a
 | ff.fin.p2317 | Accounts, the step of ERP-158 | OFF | ON | ON | ON | OFF | OFF |
 | ff.fin.p2318 | Postings: the posting engine, failed postings, coverage, module match and replay (ERP-159) | OFF | ON | ON | ON | OFF | OFF |
 | ff.fin.p2319 | Links between entries and papers, the edit log | OFF | ON | ON | ON | OFF | OFF |
-| ff.fin.p2320 | Accounts, the step of ERP-161 | OFF | ON | ON | ON | OFF | OFF |
+| ff.fin.p2320 | Books of account, ledger and trial balance, manual vouchers (ERP-161) | OFF | ON | ON | ON | OFF | OFF |
 | ff.fin.p2321 | Party ledgers and balance confirmations | OFF | ON | ON | ON | OFF | OFF |
 | ff.fin.p2322 | Cost centres and head office costs | OFF | ON | ON | ON | OFF | OFF |
 | ff.fin.p2323 | Supplier bills with the three-way match, bills of hire and services, bills without an order, debit notes to suppliers (ERP-164) | OFF | ON | ON | ON | OFF | OFF |

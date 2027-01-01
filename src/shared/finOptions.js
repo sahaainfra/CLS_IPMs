@@ -40,6 +40,8 @@ export const accountOptions = [
   option("drilldown_everywhere", "BOOKS", "Open every figure", "Every figure on an Accounts report opens its lines and the papers behind them. On the final statements it cannot be off."),
   option("balance_confirmation", "BOOKS", "Balance confirmation letters", "Letters that ask each party to confirm its balance are made every quarter."),
   option("anomaly_checks", "BOOKS", "Checks for unusual entries", "Bills entered twice, the same amount on the same day, round amounts, entries on a holiday and a bank change just before a payment are shown."),
+  option("manual_jv_attach_from", "BOOKS", "Paper of a manual voucher", "A manual voucher above this amount needs a photo or a PDF of its paper.", { fromPaise: 5000000 }, { waits: false }),
+  option("journal_cfo_limit", "BOOKS", "Manual vouchers the CFO approves", "The CFO approves a manual voucher from this amount. With zero the CFO approves every one.", { fromPaise: 0 }, { key: "fin.journal.cfo_limit", levels: everywhere, waits: false }),
   option("tally_export", "BOOKS", "Day book for Tally", "The day book can be taken out in the format of Tally, for the chartered accountant.", false),
   option("three_way_match", "PAYABLE", "Match order, receipt and bill", "A supplier bill is compared with the purchase order and the goods received. A difference above the tolerance holds the bill.", { on: true, quantityBp: 50, ratePaise: 0 }, { levels: everywhere, waits: false }),
   option("ap_cfo_limit", "PAYABLE", "Bills the CFO approves", "The CFO approves a supplier bill from this amount. With zero the CFO approves every bill.", { fromPaise: 0 }, { key: "fin.ap.cfo_limit", levels: everywhere, waits: false }),

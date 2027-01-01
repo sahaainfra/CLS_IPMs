@@ -86,8 +86,8 @@ everySize(
       if (phone) await page.keyboard.press("Escape");
       await expect(dialog).toHaveCount(0);
     };
-    // The Accounts Manager sees the 55 options and the health of the rules.
-    expect(accountOptions).toHaveLength(55);
+    // The Accounts Manager sees the 57 options and the health of the rules.
+    expect(accountOptions).toHaveLength(57);
     await as("lakshmi.v");
     await open();
     for (const { key, label } of accountOptions)
@@ -197,6 +197,9 @@ everySize(
       paths = (title) =>
         nav.groups.find((g) => g.title === title)?.pages.map((p) => p.path);
     expect(paths("Accounts")).toEqual([
+      "/finance/books",
+      "/finance/ledger",
+      "/finance/journals",
       "/finance/payables",
       "/finance/postings",
       "/finance/cost-centres",

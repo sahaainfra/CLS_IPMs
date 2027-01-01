@@ -5,16 +5,19 @@ import { payableFiles, payableResolvers } from "./apFlow.js";
 import { mountPayables } from "./apRoutes.js";
 import { centreResolvers } from "./centres/transfers.js";
 import { mountCentres } from "./centres/routes.js";
+import { mountBooks } from "./books/routes.js";
+import { voucherFiles, voucherResolvers } from "./books/vouchers.js";
 // The papers of Accounts beside the change request of its masters.
 export const withFinance = (input) => {
   const deps = withMasters(input);
   return {
     ...deps,
-    fileResolvers: { ...deps.fileResolvers, ...payableFiles(deps) },
+    fileResolvers: { ...deps.fileResolvers, ...payableFiles(deps), ...voucherFiles(deps) },
     workflowResolvers: {
       ...deps.workflowResolvers,
       ...payableResolvers(deps),
       ...centreResolvers(deps),
+      ...voucherResolvers(deps),
     },
   };
 };
@@ -47,10 +50,13 @@ export const fin = {
     "fin_balance_confirmations",
     "fin_machine_charges",
     "fin_centre_transfers",
+    "fin_vouchers",
+    "fin_voucher_lines",
   ],
   mount(api, deps) {
     mount(api, deps);
     mountPayables(api, deps);
     mountCentres(api, deps);
+    mountBooks(api, deps);
   },
 };

@@ -36,6 +36,14 @@ import {
   overheadsPath,
   profitCentresPath,
 } from "../../../shared/finCentres.js";
+import {
+  booksFlag,
+  booksPath,
+  ledgerPath,
+  ledgerView,
+  vouchersPath,
+  vouchersView,
+} from "../../../shared/finBooks.js";
 const Master = lazy(() => import("./MasterPage"));
 const WbsMapping = lazy(() => import("./WbsMapping"));
 const [accounts] = financePages;
@@ -80,6 +88,30 @@ export const finPages = [
     icon: "folder",
     Page,
   })),
+  {
+    path: booksPath,
+    label: "Books of account",
+    permission: ledgerView,
+    flag: booksFlag,
+    icon: "folder",
+    Page: lazy(() => import("./books/Books")),
+  },
+  {
+    path: ledgerPath,
+    label: "Ledger and trial balance",
+    permission: ledgerView,
+    flag: booksFlag,
+    icon: "folder",
+    Page: lazy(() => import("./books/Ledger")),
+  },
+  {
+    path: vouchersPath,
+    label: "Manual vouchers",
+    permission: vouchersView,
+    flag: booksFlag,
+    icon: "folder",
+    Page: lazy(() => import("./books/Vouchers")),
+  },
   {
     path: payablesPath,
     label: "Supplier bills",

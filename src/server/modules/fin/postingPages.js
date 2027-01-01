@@ -363,7 +363,10 @@ export function oneJournal(deps, a, id) {
       ...new Set([j.project_id, ...lines.map((l) => l.project_id)]),
     ].filter(Boolean);
   check(
-    places.some((p) => codes.includes(p)),
+    places.length
+      ? places.some((p) => codes.includes(p))
+      : // A voucher of the company itself names no project.
+        can(a, postingsView, { projectId: null }),
     403,
     "Project access denied",
   );

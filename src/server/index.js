@@ -13,6 +13,7 @@ import {scheduledInv} from "./modules/inv/reminders.js";
 import {scheduledTests} from "./modules/qa/lots.js";
 import { escalate } from "./modules/qa/inspect.js";
 import {scheduledCalendar} from "./modules/core/holidaySources.js";
+import {scheduledTakeBack} from "./modules/fin/books/vouchers.js";
 import {scheduledPostings} from "./modules/fin/engine.js";
 import {completeLinks} from "./modules/fin/documents.js";
 import {scheduledPartyCheck} from "./modules/fin/parties/check.js";
@@ -53,6 +54,7 @@ try {
     ["Requests that wait too long failed", () => escalate({db,config})],
     ["Calendar update failed", () => scheduledCalendar({db,config})],
     ["Monthly charge of own machines failed", () => scheduledCharges({db,config})],
+    ["Accruals to take back failed", () => scheduledTakeBack({db,config})],
     ["Postings failed", () => scheduledPostings({db,config})],
     ["Check of the party ledgers failed", () => scheduledPartyCheck({db,config})],
     ["Balance letters of Accounts failed", () => scheduledPartyLetters({db,config})],
