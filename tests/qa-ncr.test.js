@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { mkdtempDisposableSync } from "node:fs";
 import { actor, db, deps as base, login } from "./helpers/catchup.js";
 import { advance, clock } from "./helpers/auth.js";
-import { qaDesk } from "../seeds/demo/qa.js";
+import { cubeLabels, qaDesk } from "../seeds/demo/qa.js";
 import { seedDashboard } from "../seeds/demo/ctrDashboard.js";
 import { withCtr } from "../src/server/modules/ctr/index.js";
 import { withEngg } from "../src/server/modules/engg/index.js";
@@ -185,7 +185,7 @@ test("a failed cube of our concrete is the cost of the plant", () => {
     advance(28 * 86400000);
     const machine = one("SELECT id FROM qa_lab_equipment WHERE reference='CTM-2'").id;
     db.prepare("UPDATE qa_lab_equipment SET valid_to='2027-12-31' WHERE id=?").run(machine);
-    const r = call(enterCubeResult, "yusuf.m", { version: t.version, strengthsMilli: [29000, 29500, 30000], testedOn: "2027-01-15", equipmentId: machine }, { id: t.id });
+    const r = call(enterCubeResult, "yusuf.m", { version: t.version, strengthsMilli: [29000, 29500, 30000], testedOn: "2027-01-15", equipmentId: machine, labels: cubeLabels(desk.s, t.id) }, { id: t.id });
     assert.equal(r.tests.find((x) => x.ageDays === 28).ncrId, null);
     const from = { projectId: bridge, originKind: "TEST", originId: t.id },
       made = call(openNcr, "rajesh.v", { ...from, severity: "MAJOR", defect: "28-day cubes below the limit" }),

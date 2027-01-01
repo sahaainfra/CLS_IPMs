@@ -3,7 +3,7 @@
 // cubes that were not scanned is refused.
 import { sampleCreate, testEnter, testFlag, testView } from "../../../shared/qa.js";
 import { cubesOfSet, labelSizes, labelTable, readCubeLabel } from "../../../shared/qaAdditions.js";
-import { fullDate, longDateTime } from "../../../shared/longDate.js";
+import { fullDate } from "../../../shared/longDate.js";
 import { createFaces, renderPdf } from "../../../shared/print/renderPdf.js";
 import { testsPath } from "../../../shared/qaTests.js";
 import { printFonts } from "../../platform/print/fonts.js";
@@ -122,7 +122,7 @@ export async function labelSheet(deps, { actor, query: q = {} }) {
             [`Cube ${r.cube_no} · ${r.age_days} days`, true],
             [`${r.grade} · ${r.sample_no}`],
             [r.location],
-            ["Cast " + (size === "roll" ? shortTime(r.cast_at) : longDateTime(r.cast_at))],
+            ["Cast " + shortTime(r.cast_at)],
             ["Test " + fullDate(r.due_on), true],
           ];
         return [
