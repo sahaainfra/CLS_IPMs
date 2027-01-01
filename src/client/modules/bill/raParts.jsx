@@ -81,7 +81,6 @@ function Lines({ lines, tool = undefined, t }) {
             <th className="bookNumber">{t("This bill")}</th>
             <th className="bookNumber">{t("Cumulative")}</th>
             <th className="bookNumber">{t("Amount")}</th>
-            {tool && <th aria-label={t("Actions")} />}
           </tr>
         </thead>
         <tbody>
@@ -96,6 +95,7 @@ function Lines({ lines, tool = undefined, t }) {
                       .filter(Boolean)
                       .join(" · ")}
                   </small>
+                  {tool?.(l)}
                 </th>
                 <td className="bookNumber">
                   {before}
@@ -109,7 +109,6 @@ function Lines({ lines, tool = undefined, t }) {
                 <td className="bookNumber">
                   <b>{money(l.amountPaise)}</b>
                 </td>
-                {tool && <td>{tool(l)}</td>}
               </tr>
             );
           })}

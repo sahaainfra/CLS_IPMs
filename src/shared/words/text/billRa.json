@@ -21,7 +21,7 @@
   "Own checklist lines are switched off for this contract": {"en": "Own checklist lines are switched off for this contract", "te": "ఈ కాంట్రాక్ట్‌కి సొంత చెక్‌లిస్ట్ లైన్లు ఆఫ్ చేసి ఉన్నాయి", "hi": "इस कॉन्ट्रैक्ट के लिए अपनी चेकलिस्ट लाइनें बंद हैं", "state": "new"},
   "Proposed by": {"en": "Proposed by", "te": "ప్రతిపాదించినవారు", "hi": "प्रस्ताव देने वाले", "state": "new"},
   "Draft bill": {"en": "Draft bill", "te": "డ్రాఫ్ట్ బిల్లు", "hi": "ड्राफ़्ट बिल", "state": "new"},
-  "Make the draft again": {"en": "Make the draft again", "te": "డ్రాఫ్ట్ మళ్లీ చేయండి", "hi": "ड्राफ़्ट फिर बनाएं", "state": "new"},
+  "Update the draft": {"en": "Update the draft", "te": "డ్రాఫ్ట్ అప్‌డేట్", "hi": "ड्राफ़्ट अपडेट करें", "state": "new"},
   "Make the draft": {"en": "Make the draft", "te": "డ్రాఫ్ట్ చేయండి", "hi": "ड्राफ़्ट बनाएं", "state": "new"},
   "Open the draft": {"en": "Open the draft", "te": "డ్రాఫ్ట్ తెరవండి", "hi": "ड्राफ़्ट खोलें", "state": "new"},
   "Leave for later": {"en": "Leave for later", "te": "తర్వాతి బిల్లుకి ఉంచండి", "hi": "अगले बिल के लिए छोड़ें", "state": "new"},

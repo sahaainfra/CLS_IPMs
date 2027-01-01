@@ -154,12 +154,11 @@ function List({ go, project, t }) {
                 ))}
               </ul>
             ) : (
-              <div className="rfiTable raTable">
+              <div className="rfiTable raTable raBills">
                 <table>
                   <thead>
                     <tr>
                       <th>{t("Bill")}</th>
-                      <th>{t("Period")}</th>
                       <th className="bookNumber">{t("Gross")}</th>
                       <th className="bookNumber">{t("Held")}</th>
                       <th className="bookNumber">{t("Net of this bill")}</th>
@@ -174,9 +173,10 @@ function List({ go, project, t }) {
                           <button type="button" className="rfiOpen" onClick={() => open(b)}>
                             {revisionOf(b)}
                           </button>
-                          <small>{t(billKinds[b.kind])}</small>
+                          <small>
+                            {t(billKinds[b.kind])} · {period(b)}
+                          </small>
                         </th>
-                        <td>{period(b)}</td>
                         <td className="bookNumber">{money(b.grossPaise)}</td>
                         <td className="bookNumber" data-tone={b.heldLines ? "bad" : undefined}>
                           {b.heldLines ? money(b.heldPaise) : "—"}
