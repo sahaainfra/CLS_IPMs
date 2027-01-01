@@ -459,40 +459,41 @@ function Line({ l, i, c, place, t, line, remove }) {
           <Trash2 size={16} aria-hidden="true" />
         </button>
       )}
-      {open("WBS") &&
-        pick(
-          "wbs",
-          "Work",
-          (place?.works ?? []).map((w) => [w.code, w.code + " · " + w.name]),
-          must("WBS"),
-          "bookAccount",
+      <div className="bookPlaces">
+        {open("WBS") &&
+          pick(
+            "wbs",
+            "Work",
+            (place?.works ?? []).map((w) => [w.code, w.code + " · " + w.name]),
+            must("WBS"),
+          )}
+        {open("WBS") &&
+          pick(
+            "costCode",
+            "Cost code",
+            c.costCodes.map((x) => [x.code, x.code + " · " + t(x.name)]),
+            must("WBS"),
+          )}
+        {open("COST_CENTRE") &&
+          pick(
+            "costCentre",
+            "Cost centre",
+            (place?.costCentres ?? []).map((x) => [x.code, x.name]),
+            must("COST_CENTRE"),
+          )}
+        {open("DEPARTMENT") && (
+          <label>
+            {t("Department")}
+            <input
+              required={must("DEPARTMENT")}
+              minLength={2}
+              maxLength={80}
+              value={l.department}
+              onChange={(e) => line(i, { department: e.target.value })}
+            />
+          </label>
         )}
-      {open("WBS") &&
-        pick(
-          "costCode",
-          "Cost code",
-          c.costCodes.map((x) => [x.code, x.code + " · " + t(x.name)]),
-          must("WBS"),
-        )}
-      {open("COST_CENTRE") &&
-        pick(
-          "costCentre",
-          "Cost centre",
-          (place?.costCentres ?? []).map((x) => [x.code, x.name]),
-          must("COST_CENTRE"),
-        )}
-      {open("DEPARTMENT") && (
-        <label>
-          {t("Department")}
-          <input
-            required={must("DEPARTMENT")}
-            minLength={2}
-            maxLength={80}
-            value={l.department}
-            onChange={(e) => line(i, { department: e.target.value })}
-          />
-        </label>
-      )}
+      </div>
     </li>
   );
 }

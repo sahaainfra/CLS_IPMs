@@ -13,7 +13,6 @@
   "Vouchers": {"en": "Vouchers", "te": "వోచర్లు", "hi": "वाउचर", "state": "new"},
   "Vouchers: {n}": {"en": "Vouchers: {n}", "te": "వోచర్లు: {n}", "hi": "वाउचर: {n}", "state": "new"},
   "By reason and person": {"en": "By reason and person", "te": "కారణం, వ్యక్తి వారీగా", "hi": "कारण और व्यक्ति के हिसाब से", "state": "new"},
-  "In the books, by reason and person": {"en": "In the books, by reason and person", "te": "పుస్తకాల్లో ఉన్నవి, కారణం, వ్యక్తి వారీగా", "hi": "बही में, कारण और व्यक्ति के हिसाब से", "state": "new"},
   "Contra": {"en": "Contra", "te": "కాంట్రా", "hi": "कॉन्ट्रा", "state": "new"},
   "Sales": {"en": "Sales", "te": "అమ్మకం", "hi": "बिक्री", "state": "new"},
   "Opening|voucher": {"en": "Opening", "te": "ఓపెనింగ్", "hi": "शुरुआती बैलेंस", "state": "new"},

@@ -241,7 +241,7 @@ everySize(
       await expect(
         pick(row(1), "Account").locator('option[value="230001"]'),
       ).toHaveCount(0);
-      await root.getByLabel("Date").fill("2026-12-17");
+      await root.getByLabel("Date", { exact: true }).fill("2026-12-17");
       await root
         .getByLabel("Narration")
         .fill("Accrual of the water bill of the labour camp for November");

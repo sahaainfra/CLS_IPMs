@@ -126,7 +126,7 @@ function List({ lang, t, go, scope, q }) {
           q ? (
             <section className="accCard">
               <DeskSection
-                title={t("In the books, by reason and person")}
+                title={t("In the books")}
                 icon={Scale}
                 count={x.reasons.length}
               >
