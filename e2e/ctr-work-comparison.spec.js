@@ -96,12 +96,12 @@ everySize("Work RFQs and comparisons", async (page, w) => {
     const prices = firm.locator('input[inputmode="decimal"]');
     for (const [i, n] of ["650", "980", "4700"].entries())
       await prices.nth(i).fill(n);
-    await firm.locator('[name="validTo"]').fill("2027-01-05");
+    await firm.locator('[name="validTo"]').fill("2027-06-05");
     await firm.locator('[name="days"]').fill("4");
     await firm.locator('[name="manpower"]').fill("12");
     await review("quote");
     await firm.getByRole("button", { name: "Save quote" }).click();
-    await expect(firm).toContainText("5 Jan 2027");
+    await expect(firm).toContainText("5 Jun 2027");
     await button("Close request").click();
     await button("Compare quotes").click();
     await expect(main).toContainText(w === 390 ? "CS-0026" : "CS-0025");

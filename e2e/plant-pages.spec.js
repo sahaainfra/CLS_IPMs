@@ -131,8 +131,8 @@ everySize("Machinery operations", async (page, w) => {
     if (w === 360) {
       await page.goto("/#/plant/requisitions/new?project=LVR-A");
       await root.locator("[name=note]").fill("Offline hoist");
-      await root.locator("[name=day]").fill("2027-01-02");
-      await root.locator("[name=through]").fill("2027-01-05");
+      await root.locator("[name=day]").fill("2027-06-02");
+      await root.locator("[name=through]").fill("2027-06-05");
       await page.context().setOffline(true);
       await root
         .getByRole("button", { name: "Save draft", exact: true })
