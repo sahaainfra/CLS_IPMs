@@ -9,7 +9,7 @@ import { StartVisit } from "./ServiceVisits";
 import { Master } from "./Master";
 import { PlanForm, Bill } from "./Plans";
 import { MachineBadge } from "../../platform/design/MachineBadge";
-import RentDraft, { RentFacts } from "./RentDraft";
+import RentDraft, { NameWork, RentFacts } from "./RentDraft";
 import { ShiftHistory, FuelPanels } from "./MeterPanels";
 import { fleetPage, fleetReports } from "../../../shared/fleet";
 
@@ -153,6 +153,7 @@ function Detail({
   open,
   refresh,
   hasPath,
+  works = undefined,
 }) {
   const [busy, wait] = useState(false),
     [message, set] = useState("");
@@ -209,6 +210,9 @@ function Detail({
           fault: r.note,
         })}
       {r.rent && <RentFacts q={r.rent} t={t} />}
+      {r.needsWork && works?.length > 0 && !preview && (
+        <NameWork {...{ row: r, works, t, refresh }} />
+      )}
       {r.kind === "logs" && !preview && (
         <ShiftHistory row={r} t={t} actor={actor} refresh={refresh} />
       )}
@@ -392,7 +396,11 @@ export default function Operations(props) {
       </section>
     );
   const details = row && (
-    <Detail key={row.id} {...{ ...props, row, t, refresh, open }} />
+    <Detail
+      key={row.id}
+      {...{ ...props, row, t, refresh, open }}
+      works={data.choices.find((c) => c.projectId === row.projectId)?.works}
+    />
   );
   return (
     <section

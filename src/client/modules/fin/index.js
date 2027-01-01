@@ -45,6 +45,10 @@ import {
   vouchersView,
 } from "../../../shared/finBooks.js";
 import {
+  payrollPlantFlag,
+  payrollPlantPath,
+} from "../../../shared/finPayrollPlant.js";
+import {
   cashView,
   paymentsFlag,
   paymentsPath,
@@ -93,6 +97,14 @@ export const finPages = [
     icon: "folder",
     Page,
   })),
+  {
+    path: payrollPlantPath,
+    label: "Payroll and plant in the books",
+    permission: ledgerView,
+    flag: payrollPlantFlag,
+    icon: "folder",
+    Page: lazy(() => import("./payrollPlant/PayrollPlant")),
+  },
   {
     path: booksPath,
     label: "Books of account",

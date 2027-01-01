@@ -189,7 +189,7 @@ The API checks the IAM flag on sign-in and on authenticated IAM requests. Root a
 | ff.fin.p2333 | GST credit and the e-way bill check | OFF | ON | ON | ON | OFF | OFF |
 | ff.fin.p2334 | TDS and Form 26AS | OFF | ON | ON | ON | OFF | OFF |
 | ff.fin.p2335 | Statutory dues and labour cess | OFF | ON | ON | ON | OFF | OFF |
-| ff.fin.p2336 | Machines as profit centres | OFF | ON | ON | ON | OFF | OFF |
+| ff.fin.p2336 | Payroll and plant in the books: the employer share, concrete charged to the works, own and hired machines, diesel of the store against the log (ERP-177) | OFF | ON | ON | ON | OFF | OFF |
 | ff.fin.p2337 | Accounts, the step of ERP-178 | OFF | ON | ON | ON | OFF | OFF |
 | ff.fin.p2338 | Fixed assets and depreciation | OFF | ON | ON | ON | OFF | OFF |
 | ff.fin.p2339 | Revenue over time | OFF | ON | ON | ON | OFF | OFF |

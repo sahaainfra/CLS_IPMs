@@ -18,6 +18,9 @@ export function RentFacts({ q, t }) {
             hours(q.breakdownMilli) + " · " + rule(q.paidBreakdown),
           ],
           ["Diesel", t(q.diesel)],
+          ...(q.dieselPaise
+            ? [["Diesel of our store taken back", money(q.dieselPaise)]]
+            : []),
           [
             "Minimum guarantee",
             q.minimumMilli / 1000 +
@@ -48,6 +51,7 @@ export function RentFacts({ q, t }) {
           <p key={r.id}>
             {r.day} · {t(r.shift)} · {hours(r.working)} · {money(r.ratePaise)} ·{" "}
             {r.certifier}
+            {r.wbs && " · " + r.wbs}
           </p>
         ))}
         {q.basis === "MONTH" && (
@@ -71,6 +75,65 @@ export function RentFacts({ q, t }) {
     </>
   );
 }
+const WorkChoice = ({ label, works, value, choose, busy, t }) => (
+  <label className="rentWork">
+    {t(label)}
+    <select
+      value={value}
+      disabled={busy}
+      onChange={(e) => choose(e.target.value)}
+    >
+      <option value="">{t("Choose")}</option>
+      {(works ?? []).map((w) => (
+        <option key={w.id} value={w.id}>
+          {w.name}
+        </option>
+      ))}
+    </select>
+  </label>
+);
+/** A bill that was approved without its work waits outside the books. The maker of
+ * hire bills names the work once; the amount stays. */
+export function NameWork({ row, works, t, refresh }) {
+  const [wbsCode, choose] = useState(""),
+    [busy, wait] = useState(false),
+    [message, say] = useState("");
+  async function save() {
+    wait(true);
+    try {
+      await api("plant/hire-bills/" + row.id + "/work", {
+        method: "POST",
+        body: { version: row.version, wbsCode },
+      });
+      refresh();
+    } catch (e) {
+      say(e.message);
+    } finally {
+      wait(false);
+    }
+  }
+  return (
+    <div className="stack">
+      <p className="plantWarning">
+        {t("The books need the work (WBS) of this bill")}
+      </p>
+      <WorkChoice
+        label="Work (WBS)"
+        value={wbsCode}
+        {...{ works, choose, busy, t }}
+      />
+      {message && <p role="alert">{t(message)}</p>}
+      <button
+        type="button"
+        className="primary"
+        disabled={!wbsCode || busy}
+        onClick={save}
+      >
+        {t("Save the work")}
+      </button>
+    </div>
+  );
+}
 export default function RentDraft({
   choices,
   t,
@@ -85,6 +148,11 @@ export default function RentDraft({
   const current = choices.find((c) => c.projectId === projectId) ?? choices[0];
   const [month, setMonth] = useState((edit?.day ?? current.day).slice(0, 7));
   const [agreementId, select] = useState(edit?.fields?.agreementId ?? "all");
+  const [works, name] = useState(
+    edit?.fields?.wbsCode
+      ? { [edit.fields.agreementId]: edit.fields.wbsCode }
+      : {},
+  );
   const [rows, set] = useState(null),
     [busy, wait] = useState(false),
     [message, say] = useState("");
@@ -117,6 +185,7 @@ export default function RentDraft({
         projectId,
         agreementId: row.agreementId,
         month,
+        wbsCode: works[row.agreementId] ?? "",
         ...(edit
           ? { id: edit.id, version: edit.version, note: edit.note }
           : {}),
@@ -204,6 +273,15 @@ export default function RentDraft({
               {q.supplier} · {q.day} – {q.through}
             </small>
             <RentFacts q={q} t={t} />
+            {q.unplaced && q.totalPaise > 0 && (!q.existingId || edit) && (
+              <WorkChoice
+                label="Work (WBS) of the shifts that name none"
+                works={current.works}
+                value={works[q.agreementId] ?? ""}
+                choose={(v) => name({ ...works, [q.agreementId]: v })}
+                {...{ t, busy }}
+              />
+            )}
             {q.existingId && !edit ? (
               <button
                 className="primary"
