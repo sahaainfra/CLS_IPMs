@@ -170,6 +170,7 @@
   white-space: nowrap;
 }
 .frame .content .billHome .billChips {
+  max-width: calc(100% - 14px);
   margin: 6px 7px 0;
   overflow-x: auto;
 }
