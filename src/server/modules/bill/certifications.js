@@ -36,6 +36,7 @@ import {
   textOf,
   whole,
 } from "./service.js";
+import { typeOf, typeOfKind } from "./types/index.js";
 const table = "bill_certifications",
   bills = "bill_bills",
   order = ["NOT_SENT", "SUBMITTED", "CHECKED", "RECOMMENDED", "CERTIFIED", "PAID"],
@@ -267,16 +268,7 @@ function accept(deps, x, row) {
       kind: escalation ? "ESCALATION" : undefined,
       lines: itemsOf(g, bill.id)
         .filter((i) => !i.held && i.certified_paise)
-        .map((i) =>
-          i.stage_id
-            ? { kind: "STAGE", stageId: i.stage_id, claimedBp: i.certified_bp }
-            : {
-                kind: i.item_kind === "MILESTONE" ? "MILESTONE" : "RA",
-                boqLineId: i.boq_line_id,
-                certifiedMilli: i.certified_milli,
-                amountPaise: i.certified_paise,
-              },
-        ),
+        .map((i) => (typeOfKind(i.item_kind) ?? typeOf("BOQ")).ledgerLine(i)),
       deductions: Object.entries(ledgerKinds)
         .map(([kind, name]) => ({
           kind: name,
