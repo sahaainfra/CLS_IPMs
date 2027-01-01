@@ -46,6 +46,7 @@ import {
   table,
 } from "./hindrances.js";
 import { optionOf } from "./options.js";
+import { noted } from "./protocol.js";
 import { may, nameOf, siteProjects, siteRecord, siteScope } from "./service.js";
 import { openItem } from "./workItems.js";
 const pageSize = 50;
@@ -701,8 +702,8 @@ export const routes = [
   ["get", root + "/:id", hindranceView, getHindrance],
   ["put", root + "/:id", hindranceCreate, shown(editHindrance)],
   ["get", root + "/:id/history", hindranceView, getHistory],
-  ["get", root + "/:id/print", hindranceView, printRecord],
-  ["get", root + "/:id/letter", hindranceView, getLetter],
+  ["get", root + "/:id/print", hindranceView, noted(table, printRecord)],
+  ["get", root + "/:id/letter", hindranceView, noted(table, getLetter)],
   ["post", root + "/:id/send", hindranceCreate, shown(sendAgain)],
   ["post", root + "/:id/close", hindranceView, shown(closeHindrance)],
   ["post", root + "/:id/photos", hindranceView, shown(addPhotos)],

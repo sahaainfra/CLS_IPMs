@@ -626,7 +626,7 @@ export function postDesk(deps, { actor, body: b = {} }, key) {
         b.action === "comment"
           ? listOf(b.mentions ?? [], "Choose the persons", 20).map(String)
           : [];
-    actOnItem(deps, { actor, params: { id: item.id }, body });
+    actOnItem(deps, { actor, params: { id: item.id }, body }, key);
     // Who does something on the item has seen the call to it.
     g.s.finish(mentionTask(item.id, actor.userId));
     const now = g.s.find("site_work_items", item.id);

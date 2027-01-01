@@ -1,5 +1,6 @@
 import {
   hindranceType,
+  itemType,
   labourType,
   measureType,
 } from "../../../shared/site.js";
@@ -14,7 +15,9 @@ import { sheetFiles } from "./measurePages.js";
 import { quantityType } from "../../../shared/siteDesk.js";
 import { itemFiles } from "./desk.js";
 import { quantityResolver } from "./quantities.js";
+import { withHistory, withProtocol } from "./protocol.js";
 import { siteRoutes } from "./routes.js";
+import { itemResolver } from "./workItems.js";
 import "./coverage.js";
 import "./drawingUses.js";
 import "./deskNotices.js";
@@ -27,14 +30,17 @@ export function withSite(deps) {
   const out = { ...deps };
   // The resolvers know each other: a paper that is sent again goes through its
   // own door and comes back to the engine.
-  out.workflowResolvers = {
-    ...deps.workflowResolvers,
+  const papers = {
+    [itemType]: itemResolver(out),
     [labourType]: labourResolver(out),
     [measureType]: measureResolver(out),
     [hindranceType]: hindranceResolver(out),
     [quantityType]: quantityResolver(out),
     [dprType]: dprResolver(out),
   };
+  out.workflowResolvers = { ...deps.workflowResolvers };
+  for (const [type, resolver] of Object.entries(papers))
+    out.workflowResolvers[type] = withProtocol(out, type, resolver);
   // The photos of a work item open for everybody who sees the item.
   out.fileResolvers = {
     ...deps.fileResolvers,
@@ -42,6 +48,7 @@ export function withSite(deps) {
     site_daily_measure_sheets: sheetFiles(out),
     site_hindrances: hindranceFiles(out),
   };
+  withHistory(out);
   return out;
 }
 export const site = {

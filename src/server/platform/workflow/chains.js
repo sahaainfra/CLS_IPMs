@@ -168,6 +168,7 @@ export const chains = {
   HSE_INCIDENT_CLOSURE: [{"code": "HSEMGR", "role": "HSEMGR", "label": "Safety Manager"}, {"code": "PM", "role": "PM", "label": "Project Manager"}, {"code": "PD", "role": "PD", "label": "Project Director", "when": {"field": "serious", "equals": true}, "reason": "No lost-time injury or fatality"}],
   HSE_CHECKLIST_CHANGE: [{"code": "HSEMGR", "role": "HSEMGR", "label": "Safety Manager"}],
   SITE_QUANTITIES: [{"code": "QS", "role": "QS", "label": "Quantity Surveyor check", "when": {"field": "makerRole", "except": "QS"}, "reason": "maker is the Quantity Surveyor"}, {"code": "PM", "role": "PM", "label": "Project Manager"}],
+  SITE_WORK_ITEM: [{"code": "REVIEWER", "role": "CM,PM,SE,SUPERVISOR,PD,DIR,PLAN,SK", "label": "Reviewer check"}],
   // Client billing, provisional until Step 24. The rows of wf_definitions decide.
   BILL_CERTIFICATION: [{"code":"BILLMGR","role":"BILLMGR","label":"Billing and Commercial Manager"},{"code":"PM","role":"PM","label":"Project Manager"}],
   BILL_MB: [{"code":"SE","role":"SE","label":"Site Engineer"},{"code":"BILLMGR","role":"BILLMGR","label":"Billing and Commercial Manager"}],

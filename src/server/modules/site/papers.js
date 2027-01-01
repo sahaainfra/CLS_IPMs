@@ -34,6 +34,12 @@ export function sitePaper(deps, { context = () => ({}), ...paper }) {
   return {
     ...base,
     submitContext: facts,
+    // What the chain of a draft will ask, for the page of a paper that is not
+    // sent yet. The reader is not its maker, so the maker's role counts.
+    draftContext: (maker, projectId, id) => ({
+      makerRole: ["SE", "CM"].find((r) => hasRole(maker, r, projectId)) ?? "",
+      ...context(maker, projectId, id),
+    }),
     resubmitContext: (actor, d) => facts(actor, d.project_id, d.doc_id),
   };
 }

@@ -10,13 +10,19 @@ import {
   evidenceKinds,
   itemKinds,
   itemPriorities,
+  itemType,
 } from "../../../shared/site.js";
+import { deskPath } from "../../../shared/siteDesk.js";
+import { can } from "../../platform/authz/index.js";
 import { emit } from "../../platform/events/index.js";
+import { workflow } from "../../platform/workflow/service.js";
 import { check } from "../eng/validators.js";
 import { checkDrawingRefs } from "../engg/drawingRefs.js";
+import { instanceOf } from "../engg/papers.js";
 import { dayOf, textOf } from "../engg/service.js";
 import { stopWithoutPermit } from "../hse/permitGate.js";
-import { atomic, instant, today } from "../updates/store.js";
+import { atomic, instant, store, today } from "../updates/store.js";
+import { sendPaper, sitePaper } from "./papers.js";
 import {
   activityOf,
   may,
@@ -271,7 +277,103 @@ const proven = (g, item) =>
      AND e.sequence>(SELECT coalesce(max(sequence),0) FROM site_work_item_events WHERE item_id=e.item_id AND action='return')`,
     item.id,
   );
-export function actOnItem(deps, { actor, params, body: b = {} }) {
+// The reviewer decides in the approval engine, from the desk or from a list of
+// approvals. What came with a decision of the desk waits here until the engine
+// has written it.
+const deciding = new Map(),
+  decisions = { close: "approve", return: "return", reject: "reject" };
+function decide(g, item, action, facts, key) {
+  const flow = workflow(g.deps),
+    { taskId } = flow.protocol(g.actor, { docType: itemType, docId: item.id });
+  deciding.set(item.id, facts);
+  try {
+    flow.transition(
+      g.actor,
+      taskId,
+      "act",
+      { action: decisions[action], comment: facts.note ?? "" },
+      key,
+    );
+  } finally {
+    deciding.delete(item.id);
+  }
+}
+// The engine decided: the item goes to its next state and its history says why.
+function decided(g, item, paper) {
+  const action = { APPROVED: "close", RETURNED: "return", REJECTED: "reject" }[
+    paper.status
+  ];
+  if (!action) return;
+  const facts = deciding.get(item.id) ?? {
+      note: g.s.one(
+        "SELECT comment FROM wf_history WHERE instance_id=? ORDER BY ordinal DESC LIMIT 1",
+        paper.id,
+      )?.comment,
+    },
+    next = { state: itemActions[action].to };
+  if (action === "return")
+    Object.assign(next, {
+      holder_id: senderOf(g, item),
+      delegated_from: null,
+      delegate_until: null,
+    });
+  else next.closed_at = instant(g.deps);
+  g.s.save(items, next, item);
+  record(g, g.s.find(items, item.id), { ...facts, action, from: item.state });
+}
+// It goes back to the person who sent it.
+const senderOf = (g, item) =>
+  g.s.one(
+    "SELECT actor_id FROM site_work_item_events WHERE item_id=? AND action='submit' ORDER BY sequence DESC LIMIT 1",
+    item.id,
+  )?.actor_id ?? item.owner_id;
+// The work item in the approval engine (SITE_WORK_ITEM): one step, and the person
+// who is named as its reviewer takes it, or who stands in for that person.
+export function itemResolver(deps) {
+  const paper = sitePaper(deps, {
+      type: itemType,
+      table: items,
+      right: deskView,
+      flag,
+      waiting: "REVIEW",
+      link: (x) => deskPath + "?id=" + x.doc_id + "&project=" + x.project_id,
+      sees: seesItem,
+    }),
+    read = (actor, id) => store(deps, actor).find(items, id);
+  return {
+    ...paper,
+    assignee: (x) =>
+      read({ companyId: x.company_id }, x.doc_id)?.reviewer_id ?? null,
+    // It is sent from the desk, with its proof, also after it came back. Whoever
+    // has the work by then sends it.
+    resend: undefined,
+    enrich(actor, x, result) {
+      result.canWithdraw = false;
+      result.canResubmit =
+        x.status === "RETURNED" &&
+        read(actor, x.doc_id)?.state === "REVIEW" &&
+        can(actor, "workflow.protocol.act", { projectId: x.project_id });
+    },
+    beforeAction(actor, x, task, action) {
+      const item = read(actor, x.doc_id);
+      check(
+        item?.state === "REVIEW" && Object.values(decisions).includes(action),
+        409,
+        "This is not possible in the present state",
+      );
+    },
+    onDecision(actor, x) {
+      const item = read(actor, x.doc_id);
+      if (item.state === "REVIEW")
+        decided(
+          { deps, actor, s: store(deps, actor), projectId: item.project_id },
+          item,
+          x,
+        );
+    },
+  };
+}
+export function actOnItem(deps, { actor, params, body: b = {} }, key) {
   const { item, ...g } = openItem(deps, actor, params?.id),
     { s } = g,
     step = Object.hasOwn(itemActions, b.action) && itemActions[b.action];
@@ -306,6 +408,16 @@ export function actOnItem(deps, { actor, params, body: b = {} }) {
   }
   // High-risk work goes on only with an active permit.
   if (step.to === "WORKING") stopWithoutPermit(deps, actor, item);
+  const request = key ?? "item-" + item.id + "-" + item.version;
+  if (
+    decisions[b.action] &&
+    instanceOf(g, itemType, item.id)?.status === "SUBMITTED"
+  )
+    return atomic(deps.db, () => {
+      const offline = offlineFacts(g, b.offline);
+      decide(g, item, b.action, { note, proof, photos, actual, offline }, request);
+      return itemView(g, s.find(items, item.id));
+    });
   const next = { state: step.to ?? item.state };
   if (step.actual && actual !== null) next.actual_milli = actual;
   if (b.action === "block")
@@ -321,13 +433,8 @@ export function actOnItem(deps, { actor, params, body: b = {} }) {
     });
   if (["unblock", "hold"].includes(b.action)) next.blocked_by_json = null;
   if (b.action === "submit") next.holder_id = item.reviewer_id;
-  // It goes back to the person who sent it.
-  if (b.action === "return")
-    next.holder_id =
-      s.one(
-        "SELECT actor_id FROM site_work_item_events WHERE item_id=? AND action='submit' ORDER BY sequence DESC LIMIT 1",
-        item.id,
-      )?.actor_id ?? item.owner_id;
+  // Below: an item that was sent before it had a paper in the engine.
+  if (b.action === "return") next.holder_id = senderOf(g, item);
   if (b.action === "close" || b.action === "reject")
     next.closed_at = instant(deps);
   if (b.action === "delegate") {
@@ -359,7 +466,13 @@ export function actOnItem(deps, { actor, params, body: b = {} }) {
       actual,
       offline,
     });
-    return itemView(g, now);
+    if (b.action === "submit")
+      sendPaper(
+        g,
+        { type: itemType, id: item.id, number: item.reference },
+        request,
+      );
+    return itemView(g, s.find(items, item.id));
   });
 }
 // A delegation ends with its last day: the work goes back to the person who had
