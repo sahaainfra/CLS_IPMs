@@ -4,12 +4,25 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import { Secret, TOTP } from "otpauth";
 import { actor, db, login } from "./helpers/catchup.js";
-import { all, inside, key, moment, refuses, row } from "./helpers/receipts.js";
+import {
+  all,
+  inside,
+  itemRow,
+  key,
+  moment,
+  photo,
+  postIt,
+  receive,
+  refuses,
+  row,
+  storeId,
+} from "./helpers/receipts.js";
 import { entry, openBooks, run as postAll } from "./helpers/books.js";
 import { digest } from "../src/server/platform/auth/crypto.js";
 import { workflow } from "../src/server/platform/workflow/service.js";
 import { files } from "../src/server/modules/core/files/service.js";
 import { createBill, readBillPage, submitBill } from "../src/server/modules/fin/ap.js";
+import { registerGstStatement } from "../src/server/modules/fin/apTax.js";
 import { createChange } from "../src/server/modules/fin/changes.js";
 import {
   askException,
@@ -499,8 +512,8 @@ test("the release enters the books once: the supplier is settled and our bank go
     // The match of the month: the module against the books.
     const check = moduleMatch(deps, actor(lakshmi), { month: "2026-12" });
     assert.ok(!JSON.stringify(check).includes('"PRP/26-27/' + line.id));
-    // The project ledger shows the money that went out.
-    assert.equal(row("SELECT amount_paise n FROM fin_payments WHERE reference=?", r.number + "-1").n, 7654321);
+    // A bill of the head office is not in the ledger of the project.
+    assert.equal(row("SELECT 1 x FROM fin_payments WHERE reference=?", r.number + "-1"), undefined);
   }));
 test("the bank sends the money back: reversed with its reason, owed again, and paid by the next run", () =>
   inside(() => {
@@ -519,7 +532,6 @@ test("the bank sends the money back: reversed with its reason, owed again, and p
     postAll();
     assert.equal(Math.abs(balance("150002") - bankNow), 5000000);
     assert.deepEqual(toPay(deps, actor(naveen)).rows.map((x) => [x.id, x.leftPaise]), [[b.id, 5000000]]);
-    assert.equal(row("SELECT 1 x FROM fin_payments WHERE reference=? AND deleted_at IS NULL", r.number + "-1"), undefined);
     assert.equal(proposeIt().lines[0].paidPaise, 5000000);
   }));
 test("the UTR comes once, and never stands on two payments", () =>
@@ -642,19 +654,38 @@ test("a subcontractor bill is held by its compliance, and its payment stands on 
     act(lakshmi, runType, r.id);
     const line = release(r.id, suresh).lines[0];
     assert.deepEqual({ ...row("SELECT paid_paise,paid_on FROM ctr_bills WHERE id=?", id) }, { paid_paise: 27336400, paid_on: day });
+    // The ledger of the project shows the money that went out for it.
+    const ledger = () => row("SELECT amount_paise n FROM fin_payments WHERE reference=? AND deleted_at IS NULL", r.number + "-1")?.n;
+    assert.equal(ledger(), 27336400);
     assert.equal(toPay(deps, actor(naveen)).rows.length, 0);
     returnLine(deps, actor(suresh), line.id, { reason: "The name did not match" });
     assert.deepEqual({ ...row("SELECT paid_paise,paid_on FROM ctr_bills WHERE id=?", id) }, { paid_paise: 0, paid_on: null });
+    assert.equal(ledger(), undefined);
   }));
 // ---------- GST ----------
-test("GST that is not in GSTR-2B is kept back by the option, and the rest is paid", () =>
+test("GST that is not in GSTR-2B is kept back by the option, and goes out when the statement has it", () =>
   scene(() => {
     bank("SVT");
-    db.exec("UPDATE mdm_catalog SET details=json_set(details,'$.statutory.gstins',json('[{\"gstin\":\"36AAAAA0000A1Z5\",\"status\":\"ACTIVE\",\"stateCode\":\"36\",\"tradeName\":\"\",\"checkedOn\":\"\"}]')) WHERE page='partners' AND code='SVT' AND json_extract(details,'$.statutory') IS NOT NULL");
+    db.exec(
+      "UPDATE mdm_catalog SET details=json_set(details,'$.statutory',json_patch(coalesce(json_extract(details,'$.statutory'),'{}'),'{\"gstins\":[{\"gstin\":\"36AAAAA0000A1Z5\",\"status\":\"ACTIVE\",\"stateCode\":\"36\",\"tradeName\":\"\",\"checkedOn\":\"\"}]}')) WHERE page='partners' AND code='SVT'",
+    );
     const b = bill("SVT", 10000000, { line: { gstCode: "GST18" }, bill: { totalPaise: 11800000 } });
-    if (b.reverseCharge) return;
+    assert.equal(b.gstPaise, 1800000);
     const r = proposeIt();
     assert.equal(r.lines[0].paidPaise, 10000000);
+    refuses(() => changeLine(deps, actor(naveen), r.id, r.lines[0].id, { amountPaise: 11800000 }), 422, /more than what is left/);
+    send(r.id);
+    act(lakshmi, runType, r.id);
+    release(r.id, suresh);
+    // The rest is owed and waits with its word.
+    const queue = toPay(deps, actor(naveen)).rows;
+    assert.deepEqual(queue.map((x) => [x.leftPaise, x.readyPaise]), [[1800000, 0]]);
+    const end = registerGstStatement(() => true);
+    try {
+      assert.equal(proposeIt().lines[0].paidPaise, 1800000);
+    } finally {
+      end();
+    }
   }));
 // ---------- cash ----------
 const cash = (amountPaise, more = {}, who = naveen) =>
@@ -742,6 +773,34 @@ test("a module asks before its paper pays cash: the step is refused, the try is 
     db.exec("ROLLBACK TO guard;RELEASE guard");
   }
 });
+test("a cash purchase of Stores above the limit is not posted, and one below it is counted for its supplier", async () => {
+  db.exec("SAVEPOINT stores");
+  try {
+    setLimits();
+    const buy = (deliveredMilli) => {
+      const { id } = receive(deps, "naresh.p", {
+        storeId: storeId("LVR-YD"),
+        withoutOrder: true,
+        kind: "CASH",
+        supplierName: "Sample Hardware",
+        reason: "Small purchase at the shop",
+        lines: [{ itemCode: itemRow("M-sand").code, deliveredMilli, ratePaise: 120000, wbsCode: "LVR-A.01" }],
+      });
+      photo(deps, "naresh.p", id, "CHALLAN");
+      return id;
+    };
+    const big = buy(12000);
+    refuses(() => postIt(deps, "naresh.p", big), 409, /may not be allowed/);
+    await Promise.resolve();
+    assert.equal(row("SELECT state FROM fin_cash_entries WHERE source_id=?", big).state, "BLOCKED");
+    const small = buy(5000);
+    postIt(deps, "naresh.p", small);
+    assert.equal(row("SELECT state FROM fin_cash_entries WHERE source_id=?", small).state, "ALLOWED");
+    assert.equal(cash(500000, { payee: "Sample Hardware", day }).split, true);
+  } finally {
+    db.exec("ROLLBACK TO stores;RELEASE stores");
+  }
+});
 // ---------- the routes ----------
 test("the routes answer from the server, with a real code of the authenticator, by right and replay-safe", async () => {
   quiet();
@@ -790,7 +849,7 @@ test("the routes answer from the server, with a real code of the authenticator, 
   assert.equal(done.state, "RELEASED");
   // The same press again is answered from the first answer and posts nothing.
   await cfo(P + "proposals/" + made.id + "/release", "POST", c, 200, k);
-  assert.equal(all("SELECT id FROM fin_payments WHERE reference LIKE 'PRP/%'").length, 1);
+  assert.equal(all("SELECT id FROM core_posting_queue WHERE doc_type='FIN_PAYMENT_LINE'").length, 1);
   for (const kind of ["voucher", "advice"]) {
     const pdf = await maker(P + done.lines[0].id + "/" + kind);
     assert.equal(pdf.subarray(0, 4).toString(), "%PDF");

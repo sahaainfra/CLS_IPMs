@@ -569,6 +569,8 @@ function cheques(g, r, n) {
 }
 const eventOf = (l) =>
   ({ PO_ADVANCE: supplierAdvanceEvent, CTR_ADVANCE: subAdvanceEvent })[l.source] ?? releasedEvent;
+const ofHeadOffice = (s, l) =>
+  l.source === "FIN_AP_BILL" && s.find("fin_ap_bills", l.source_id).place === "HO";
 const post = (g, name, l, no, day) => {
   const payload = {
       projectId: l.project_id,
@@ -633,8 +635,9 @@ export function releaseRun(deps, a, id) {
         l,
       );
       settle(g, l, 1, day);
-      // The ledger of the project shows the money that went out for it.
-      if (l.paid_paise)
+      // The ledger of the project shows the money that went out for it. A bill of
+      // the head office is no cost of the project that it is filed under.
+      if (l.paid_paise && !ofHeadOffice(s, l))
         s.save("fin_payments", {
           project_id: l.project_id,
           reference: no,
