@@ -78,8 +78,9 @@ test("home contract, descending due dates, project totals, chart and spend of th
   assert.ok(Date.parse(data.asOf));
   assert.deepEqual(
     data.tiles.slice(0, 3).map((t) => t.value),
-    // With ADJ-0001, which waits for more than two days with the Project Manager.
-    [3, 1, 0],
+    // With ADJ-0001 and, since ERP-122, SDN-0005, which wait for more than two days with the
+    // Project Managers.
+    [4, 2, 0],
   );
   // The amount belongs to the month of the run.
   assert.ok(Number.isSafeInteger(data.tiles.at(-1).value));

@@ -2,7 +2,8 @@
 // their paths to true in src/shared/hsePages.js.
 import { lazy } from "react";
 import { ppeIssuePath, ppeIssueRight, ppeRegisterPath } from "../../../shared/hsePpe.js";
-import { checkFlag, checkView, hseFlag, observationView, ppeFlag, settingsEdit, settingsPath, workerFlag, workerView } from "../../../shared/hse.js";
+import { checkFlag, checkView, hseFlag, observationView, penaltyFlag, penaltyView, ppeFlag, settingsEdit, settingsPath, workerFlag, workerView } from "../../../shared/hse.js";
+import { clientPenaltiesPath, penaltiesPath, schedulePath } from "../../../shared/hsePenalties.js";
 import { checklistsPath, equipmentPath, inspectionsPath, observationsPath, scaffoldsPath } from "../../../shared/hseChecks.js";
 import { gatePath, inductionPath, labourPath, labourView, talksPath, workersPath } from "../../../shared/hseWorkers.js";
 /** @type {{path:string,label:string,permission:string,flag:string,icon:string,Page:any}[]} */
@@ -119,6 +120,30 @@ export const hseModulePages = [
     Page: lazy(() => import("./SafetyChecklists")),
   },
   // ERP-122
+  {
+    path: penaltiesPath,
+    label: "Violations and penalties",
+    permission: penaltyView,
+    flag: penaltyFlag,
+    icon: "site",
+    Page: lazy(() => import("./Penalties")),
+  },
+  {
+    path: schedulePath,
+    label: "Penalty schedule",
+    permission: penaltyView,
+    flag: penaltyFlag,
+    icon: "site",
+    Page: lazy(() => import("./PenaltySchedule")),
+  },
+  {
+    path: clientPenaltiesPath,
+    label: "Client penalties",
+    permission: penaltyView,
+    flag: penaltyFlag,
+    icon: "site",
+    Page: lazy(() => import("./ClientPenalties")),
+  },
   // ERP-123
   // ERP-124
   // ERP-125

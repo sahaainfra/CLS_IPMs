@@ -368,7 +368,7 @@ export const penaltyResolver = (deps) => ({
     right: penaltyView,
     flag: penaltyFlag,
     waiting: "PROPOSED",
-    link: (x) => `/hse/penalties?id=${x.doc_id}&project=${x.project_id}`,
+    link: (x) => `/hse/observations?id=${x.doc_id}&project=${x.project_id}`,
     approved(g, row) {
       const w = JSON.parse(row.penalty_working_json);
       recover(g, row.id, row.proposed_paise, `${w.rule} · ${w.words}`);

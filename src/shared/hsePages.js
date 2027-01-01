@@ -24,7 +24,9 @@ export const hsePages = {
   "/hse/equipment": true,
   "/hse/checklist-settings": true,
   // ERP-122
-  "/hse/penalties": false,
+  "/hse/penalties": true,
+  "/hse/penalty-schedule": true,
+  "/hse/client-penalties": true,
   // ERP-123
   "/hse/incidents": false,
   // ERP-124
