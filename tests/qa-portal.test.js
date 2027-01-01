@@ -328,6 +328,15 @@ test("nobody came: the Project Manager writes it down when the time of the contr
   });
 });
 
+test("the QR code of a cube set and of a request opens its page", async () => {
+  const sunitha = await as("sunitha.k"),
+    set = one("SELECT s.id,t.id test FROM qa_cube_samples s JOIN qa_cube_tests t ON t.sample_id=s.id WHERE s.project_id=? AND t.state='PLANNED' ORDER BY t.due_on LIMIT 1", lake),
+    scan = async (code) => (await sunitha("ui/qr/resolve?code=" + encodeURIComponent(code))).link;
+  assert.match(await scan("qa_cube_samples:" + set.id), /^\/qa\/test-tracker\?id=cube_[\w-]+&project=LVR-A$/);
+  assert.equal(await scan("qa_inspection_requests:" + request("RFI-0144").id), `/qa/inspection-requests?id=${request("RFI-0144").id}&project=LVR-A`);
+  await sunitha("ui/qr/resolve?code=" + encodeURIComponent("qa_inspection_requests:" + request("RFI-0213").id), "GET", undefined, 404);
+});
+
 test("every other door of the ERP is closed to the consultant", async () => {
   const jar = new Map(),
     auth = client(jar),

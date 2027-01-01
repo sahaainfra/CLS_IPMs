@@ -12,6 +12,7 @@ import {
   testView,
 } from "../../../shared/qa.js";
 import { changeType } from "../../../shared/qaChecklists.js";
+import { qaPageBuilt } from "../../../shared/qaPages.js";
 import { mountRoutes } from "../core/mountRoutes.js";
 import { changeResolver } from "./checklists.js";
 import { inspections } from "./inspections.js";
@@ -28,6 +29,8 @@ import { samples } from "./tests.js";
 import "./clearance.js";
 import "./events.js";
 import "./today.js";
+const pageOf = (path) => (row) =>
+  qaPageBuilt(path) ? path + "?id=" + row.id + "&project=" + row.project_id : null;
 // The papers of Quality in the approval engine, and the photos of its records.
 export function withQa(deps) {
   const out = { ...deps };
@@ -43,10 +46,18 @@ export function withQa(deps) {
   };
   out.fileResolvers = {
     ...deps.fileResolvers,
-    [requests]: photoRule(out, requests, requestView, [requestCreate, inspectCreate]),
+    [requests]: photoRule(out, requests, requestView, [requestCreate, inspectCreate], pageOf("/qa/inspection-requests")),
     [inspections]: photoRule(out, inspections, requestView, [inspectCreate]),
-    [cards]: photoRule(out, cards, cardView, [cardCheck]),
-    [samples]: photoRule(out, samples, testView, [sampleCreate]),
+    [cards]: photoRule(out, cards, cardView, [cardCheck], pageOf("/qa/pour-cards")),
+    [samples]: photoRule(out, samples, testView, [sampleCreate], (row, s) => {
+      // The cube set opens its next test.
+      const next = s.one(
+        "SELECT id FROM qa_cube_tests WHERE company_id=? AND sample_id=? AND deleted_at IS NULL ORDER BY state<>'PLANNED',due_on LIMIT 1",
+        s.c,
+        row.id,
+      );
+      return next && pageOf("/qa/test-tracker")({ ...row, id: "cube_" + next.id });
+    }),
     ...Object.fromEntries(
       [lots, kinds.cube.table, kinds.material.table].map((t) => [t, testFiles(out, t)]),
     ),
