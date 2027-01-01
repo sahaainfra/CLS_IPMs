@@ -108,12 +108,7 @@ function Book({ book, lang, t, go, hasPath, scope }) {
           from={q.from ?? d?.from}
           to={q.to ?? d?.to}
           set={(more) =>
-            // The day book is read day by day: another first day moves the last one.
-            set(
-              book === "day" && more.from && (q.to ?? d?.to) < more.from
-                ? { ...more, to: more.from }
-                : { from: q.from ?? d?.from, to: q.to ?? d?.to, ...more },
-            )
+            set({ from: q.from ?? d?.from, to: q.to ?? d?.to, ...more })
           }
           t={t}
         >

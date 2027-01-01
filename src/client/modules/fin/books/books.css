@@ -82,6 +82,10 @@
   white-space: nowrap;
   overflow-wrap: normal;
 }
+.bookTable td:not(.bookWords),
+.bookTable td:not(.bookWords) * {
+  overflow-wrap: normal;
+}
 .bookTable .accState {
   display: inline-block;
   white-space: nowrap;
