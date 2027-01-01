@@ -40,7 +40,6 @@ export function useCheckForm(actor, path, project, enabled, refresh = 0) {
 }
 export const TagWord = ({ x, t }) => (
   <span className="siteState checkTag" data-tone={x.green ? "good" : "bad"} data-green={x.green}>
-    <i aria-hidden="true" />
     {x.green ? `${t("Green to")} ${shortDay(x.greenUntil)}` : t("Red")}
   </span>
 );
