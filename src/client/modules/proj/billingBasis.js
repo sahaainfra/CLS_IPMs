@@ -165,7 +165,8 @@ export function checkSchedule(parts, contractValue) {
         Math.round((p.areaMilli * p.ratePaise) / 1000) !== p.valuePaise)
     )
       errors.push("Check area and rate");
-    if (["STAGE", "MILESTONE"].includes(p.basis)) parents.add("");
+    // A part that is paid by its items may keep its stages: the plan of its progress.
+    if (["STAGE", "MILESTONE"].includes(p.basis) || (p.basis === "BOQ" && p.stages.length)) parents.add("");
     else if (p.stages.length)
       errors.push("Only scheduled parts can have stages");
     for (const r of p.stages) {
@@ -215,7 +216,8 @@ export function claimable(stages, claimed = {}) {
       ...s,
       achievedPaise,
       claimedPaise,
-      claimablePaise: Math.max(0, achievedPaise - claimedPaise),
+      // The stages of a part that is paid by its items only plan the progress.
+      claimablePaise: s.planOnly ? 0 : Math.max(0, achievedPaise - claimedPaise),
     };
   });
   const totals = { achievedPaise: 0, claimedPaise: 0, claimablePaise: 0 };

@@ -17,6 +17,7 @@ import { checkPath } from "../../../shared/billBook.js";
 import { billNewPath, billSheetPath } from "../../../shared/billRa.js";
 import { homeFlag, homePath, qsFlag, qsPath, qsView } from "../../../shared/billHome.js";
 import { termsFlag, termsPath } from "../../../shared/billTermPaths.js";
+import { typesFlag, typesPath } from "../../../shared/billTypes.js";
 /** @type {{path:string,label:string,permission:string,flag:string,icon:string,Page:any}[]} */
 export const billPages = [
   // ERP-130
@@ -107,4 +108,13 @@ export const billPages = [
   // ERP-143
   // ERP-144
   // ERP-145
+  // ERP-146
+  {
+    path: typesPath,
+    label: "Billing type",
+    permission: homeView,
+    flag: typesFlag,
+    icon: "files",
+    Page: lazy(() => import("./Types")),
+  },
 ];

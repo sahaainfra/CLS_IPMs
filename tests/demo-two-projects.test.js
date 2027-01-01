@@ -94,7 +94,7 @@ test("two-project fixture refuses unsafe environments and replays without writes
     ["ctr_subcontractors", 3],
     ["ctr_work_orders", 3, 6], // Entered, then approved
     ["ctr_work_order_items", 5, 10],
-    ["proj_records",162,230],
+    ["proj_records",163,230], // One more: the amendment that BTC-0001 made (ERP-146)
     ["proj_boq_locations",16],
     ["proj_boq_lines",36],
     ["proj_progress", 2],
@@ -1405,8 +1405,10 @@ test("Project setup provisions approved contracts, mapped quantities, defects an
  const data=demoContract(i,18);
  const contract=db.prepare("SELECT * FROM proj_contracts c JOIN proj_projects p ON p.company_id=c.company_id AND p.code=c.project_id WHERE c.project_id=?").get(id);
  assert.deepEqual([contract.contract_type,contract.value_paise,contract.start_date,contract.end_date,contract.retention_bp,contract.advance_bp,contract.dlp_months,contract.tender_id,contract.approval,contract.lifecycle],i?["EPC",86000000000,"2025-06-15","2027-12-31",500,1000,48,null,"APPROVED","Execution"]:["ITEM_RATE",148000000000,"2025-03-01","2027-09-30",500,500,12,null,"APPROVED","Execution"]);
- const clauses=fromClauses(db.prepare("SELECT * FROM proj_clauses WHERE project_id=?").all(id));
- assert.deepEqual(clauses,data.terms);
+ // The signed baseline stays as it was. BTC-0001 (ERP-146) amends Lakeview: every part is paid by its items.
+ const clausesOf=(reference)=>fromClauses(db.prepare("SELECT c.* FROM proj_clauses c JOIN proj_records r ON r.id=c.pack_id WHERE c.project_id=? AND r.reference=?").all(id,reference));
+ assert.deepEqual(clausesOf("BL-01"),data.terms);
+ if(!i)assert.deepEqual(clausesOf("BL-REV-2"),{...data.terms,"Billing basis":data.terms["Billing basis"].map(r=>({...r,Basis:"BOQ item rate"}))});
  assert.deepEqual(db.prepare("SELECT part FROM proj_payment_stages WHERE project_id=? GROUP BY part,parent_code HAVING sum(weight_bp)<>10000").all(id),[]);
  assert.equal(db.prepare("SELECT sum(amount_paise) n FROM proj_payment_stages WHERE project_id=? AND achieved_bp=10000").get(id).n,i?34142000000:67488000000);
  assert.equal(db.prepare("SELECT sum(amount_paise) n FROM proj_payment_parts WHERE project_id=?").get(id).n,contract.value_paise);

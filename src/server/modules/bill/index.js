@@ -12,6 +12,9 @@ import { measureResolver } from "./measurements.js";
 import { receiptResolver } from "./receipts.js";
 import { checklistResolver } from "./billPapers.js";
 import { checklistType } from "../../../shared/billRa.js";
+import { typeChangeResolver } from "./partTypes.js";
+import { typeChangeType } from "../../../shared/billTypes.js";
+import "../../../shared/words/billTypes.js";
 import { termsResolver } from "./contractTerms.js";
 import { termsType } from "../../../shared/billTerms.js";
 import "../../../shared/words/billTerms.js";
@@ -31,6 +34,7 @@ const resolvers = {
   [receiptType]: receiptResolver,
   [termsType]: termsResolver,
   [checklistType]: checklistResolver,
+  [typeChangeType]: typeChangeResolver,
 };
 // The papers of Client billing in the approval engine, and the client's papers.
 // A decision that a phone kept while it was offline is refused here for all.
@@ -84,6 +88,7 @@ export const bill = {
     "gate_log",
     "checklist_changes",
     "papers",
+    "type_changes",
   ].map((t) => "bill_" + t),
   mount(api, deps) {
     for (const [method, path, , answer, created = 200] of billRoutes)

@@ -13,6 +13,7 @@ import { routes as clientChecks } from "./clientChecks.js";
 import { routes as bookPages } from "./bookPages.js";
 import "./siteGates.js";
 import { routes as settings } from "./options.js";
+import { routes as partTypes } from "./partTypes.js";
 import { routes as qs } from "./qsDashboard.js";
 import { routes as receipts } from "./receipts.js";
 import { routes as terms } from "./termTemplates.js";
@@ -32,4 +33,5 @@ export const billRoutes = [
   ...comparison,
   ...dashboard,
   ...qs,
+  ...partTypes,
 ];
