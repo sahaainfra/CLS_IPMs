@@ -6,6 +6,7 @@ import {
   subAdvanceEvent,
   supplierAdvanceEvent,
 } from "../../../shared/payments.js";
+import { sources } from "./paySources.js";
 import { creditor } from "./posting-events.js";
 import { definePostingCheck, definePostingEvent } from "./posting/registry.js";
 // The account that the payment takes down, by the kind of paper.
@@ -13,6 +14,7 @@ function partyOf(s, l) {
   if (l.source === "FIN_AP_BILL")
     return creditor(s, s.find("fin_ap_bills", l.source_id)).accounts.PARTY;
   return (
+    sources.get(l.source)?.account ??
     { PO_ADVANCE: "160001", CTR_ADVANCE: "160002" }[l.source] ??
     (l.source.startsWith("CTR_") ? "230003" : null)
   );

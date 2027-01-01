@@ -135,5 +135,5 @@ defineDocument(lineType, {
 defineLinks(
   "fin_pay_lines",
   `SELECT l.id source_id,l.project_id,CASE l.source WHEN 'PO_ADVANCE' THEN 'PROC_ORDER' ELSE l.source END from_type,l.source_id from_id,'FIN_PAYMENT_LINE' to_type,l.id to_id,l.settled_paise amount_paise
-   FROM fin_pay_lines l WHERE l.company_id=?1 AND (?2 IS NULL OR l.id=?2) AND l.state='PAID' AND l.source IN ('FIN_AP_BILL','CTR_SUB_BILL','PO_ADVANCE') AND l.deleted_at IS NULL`,
+   FROM fin_pay_lines l WHERE l.company_id=?1 AND (?2 IS NULL OR l.id=?2) AND l.state='PAID' AND l.source IN ('FIN_AP_BILL','CTR_SUB_BILL','SHUT_HIRE_BILL','PO_ADVANCE') AND l.deleted_at IS NULL`,
 );

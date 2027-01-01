@@ -44,6 +44,7 @@ import {
   publicRow,
   readOne,
 } from "./payments.js";
+import { givesBack } from "./paySources.js";
 // Payment runs: proposed in the order of priority within the cash of the day,
 // approved by the bands of the master, released by a third person with a bank
 // file or cheques, and posted at the release. This application pays nobody: the
@@ -174,7 +175,7 @@ function choose(g, rows, { day, dueTo, limitPaise, bank }) {
     }
     const key = r.partner.code + "|" + r.project,
       pool = used.get(key) ?? advanceLeft(s, r.partner.code, r.project),
-      back = r.source === "FIN_AP_BILL" ? Math.min(pool, r.readyPaise) : 0,
+      back = givesBack(r.source) ? Math.min(pool, r.readyPaise) : 0,
       out = r.readyPaise - back;
     if (total + out > limitPaise) {
       rest.push(kept(r, "LEFT", "LIMIT"));
@@ -328,7 +329,7 @@ export function addLine(deps, a, id, b) {
         "The amount is more than what is left",
       );
       const back =
-        x.source === "FIN_AP_BILL"
+        givesBack(x.source)
           ? Math.min(advanceLeft(s, x.partner.code, x.project), settled)
           : 0;
       row = lineFrom(s, x, settled, back, r.pay_on);
@@ -362,7 +363,7 @@ export function changeLine(deps, a, id, lineId, b) {
       "The amount is more than what is left",
     );
     const back =
-      l.source === "FIN_AP_BILL"
+      givesBack(l.source)
         ? Math.min(advanceLeft(s, l.partner_code, l.project_id) + l.recovered_paise, settled)
         : 0;
     within(s, r, settled - back - l.paid_paise);
