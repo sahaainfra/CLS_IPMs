@@ -11,9 +11,9 @@
 // first test of tests/demo-two-projects.test.js. CLS_FRESH_SEED=true runs it in
 // full everywhere.
 import {
-  constants,
   copyFileSync,
   existsSync,
+  linkSync,
   mkdirSync,
   readdirSync,
   readFileSync,
@@ -58,7 +58,7 @@ const kinds = {
 let code;
 function codeOf() {
   if (code) return code;
-  const sum = createHash("sha256").update(process.version + todayIST() + root);
+  const sum = createHash("sha256").update(process.version + root);
   for (const name of ["package-lock.json", "docs/erp/PERMISSION_BASELINE.json"])
     sum.update(readFileSync(join(root, name)));
   for (const folder of [
@@ -126,7 +126,9 @@ function make(target, kind, mode) {
 }
 // The folder of the kept copy: rows.sqlite and the files that its rows name.
 function kept(kind, mode) {
-  const target = join(shelf, [kind, mode, codeOf()].join("-")),
+  // The day is asked every time: a test process may live past midnight in India, and
+  // rows that were due "tomorrow" in yesterday's copy are late in it.
+  const target = join(shelf, [kind, mode, todayIST(), codeOf()].join("-")),
     lock = target + ".lock",
     rows = join(target, "rows.sqlite");
   mkdirSync(shelf, { recursive: true, mode: 0o700 });
@@ -165,13 +167,19 @@ function filesTo(folder, fileRoot = "data/files") {
     const from = join(folder, "files", name),
       to = join(fileRoot, name);
     if (statSync(from).isDirectory()) mkdirSync(to, { recursive: true });
-    else if (!existsSync(to))
+    else if (!existsSync(to)) {
+      // The file gets its name when it is whole: other test files read this folder too.
+      const part = to + "." + process.pid;
+      copyFileSync(from, part);
       try {
-        copyFileSync(from, to, constants.COPYFILE_EXCL);
+        linkSync(part, to);
       } catch (e) {
         // Another test file was a moment earlier.
         if (e.code !== "EEXIST") throw e;
+      } finally {
+        rmSync(part);
       }
+    }
   }
 }
 /** A folder of its own for a test file that takes stored files of the demo away. */

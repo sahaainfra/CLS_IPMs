@@ -118,7 +118,14 @@ everySize(
     await expect(rig).toContainText("2 days");
     await expect(rig.locator("[data-links]")).toContainText("The work order has no delay terms");
     // The same days on the work order and the dashboard of the subcontractor.
-    await page.goto("/#/ctr/sub-dashboard?project=NH44-B");
+    const firm = data
+      .prepare("SELECT s.id FROM ctr_subcontractors s JOIN mdm_catalog p ON p.id=s.partner_id WHERE p.name='Krishna Piling'")
+      .get();
+    await page.goto("/#/ctr/sub-dashboard?project=NH44-B&id=" + firm.id);
+    await expect(page.locator(".subOverview")).toContainText("Krishna Piling");
+    // A phone shows the site records behind "Show all".
+    const all = page.getByRole("button", { name: "Show all", exact: true });
+    if (await all.isVisible()) await all.click();
     await expect(page.locator('[data-hindrances="caused"]').first()).toContainText("HND-0007");
     await expect(page.locator('[data-hindrances="caused"]').first()).toContainText("2");
   },
