@@ -46,8 +46,10 @@ test("QS and blind PM, return, approval, abstract, daily differences and NCR gat
     await otherProject(u, "GET", undefined, 403);
     await qc(u, "GET", undefined, 403);
   }
-  for (const user of [qs, otherSite])
-    await user("qa/ncrs?projectId=" + id, "GET", undefined, 403);
+  await otherSite("qa/ncrs?projectId=" + id, "GET", undefined, 403);
+  // The Quantity Surveyor reads the register (ERP-107) and raises nothing.
+  await qs("qa/ncrs?projectId=" + id);
+  await qs("qa/ncrs", "POST", { projectId: id }, 403);
   const data = await qs(abs);
   assert.deepEqual(
     data.rows.map((x) => [x.measured, x.billed, x.balance, x.done]),
@@ -162,6 +164,12 @@ test("QS and blind PM, return, approval, abstract, daily differences and NCR gat
   await act(200);
   assert.equal((await qs(url)).state, "APPROVED");
   await se(url, "PATCH", {}, 409);
+  // Pile P8-3 has an NCR that waits for its closure: it holds the lines of its pier.
+  assert.deepEqual(
+    (await qs("ctr/ncr-holds" + order)).rows.map((r) => [r.reference, r.holds[0].reference]),
+    [["JMS-0003", "NCR-0022"], ["JMS-0003", "NCR-0022"]],
+  );
+  db.prepare("UPDATE qa_ncrs SET status='CLOSED' WHERE reference='NCR-0022'").run();
   assert.equal((await qs(ready)).rows.length, 2);
   const page = await qs(ready + "&limit=1");
   assert.equal(page.total, 2);
@@ -200,29 +208,35 @@ test("QS and blind PM, return, approval, abstract, daily differences and NCR gat
   await se(legacy + "/sign", "POST", { submitForReview: true });
   assert.equal((await qs(legacy)).step, "QS");
   await se(legacy + "/sign", "POST", { submitForReview: true }, 409);
-  const items = (await se("qa/ncrs?projectId=" + id)).items;
-  const item = items.find((x) => x.id === m.lines[0].work_order_item_id);
+  const item = (await se("qa/ncrs/draft?projectId=" + id)).works.find(
+    (x) => x.id === m.lines[0].work_order_item_id,
+  );
   const issue = {
-    reference: "NCR-068",
     projectId: id,
-    itemId: item.id,
+    originKind: "OTHER",
+    kind: "WORKMANSHIP",
+    workOrderItemId: item.id,
     location: m.location,
-    severity: "Major",
+    severity: "MAJOR",
     defect: "Inspection failed",
   };
   const raise = async (b) => se("qa/ncrs", "POST", b, 201);
-  const change = (n, status, extra = {}, expect = 200) =>
-    qc(
-      "qa/ncrs/" + n.id,
-      "POST",
-      { projectId: id, status, reason: "Checked evidence", ...extra },
-      expect,
-    );
-  const n = await raise(issue);
-  assert.equal((await qs(ready)).rows.length, 1);
+  // Its steps are in tests/qa-ncr.test.js. Here counts what each state does to the lines.
+  const change = (n, status, ratePaise = null) =>
+    db
+      .prepare("UPDATE qa_ncrs SET status=?,reduced_rate_paise=? WHERE id=?")
+      .run(status, ratePaise, n.id);
+  // A draft bill that took a part of the line before the NCR cannot be sent after it.
   db.prepare("UPDATE ctr_bills SET state='DRAFT' WHERE work_order_id=?").run(
     m.work_order_id,
   );
+  const billed = db
+    .prepare("SELECT * FROM ctr_bill_lines WHERE work_order_item_id=?")
+    .get(item.id);
+  db.prepare(
+    "UPDATE ctr_bill_lines SET measurement_id=?,quantity_milli=10 WHERE id=?",
+  ).run(m.id, billed.id);
+  const n = await raise(issue);
   assert.throws(
     () =>
       db
@@ -230,6 +244,10 @@ test("QS and blind PM, return, approval, abstract, daily differences and NCR gat
         .run(m.work_order_id),
     /not ready to bill/,
   );
+  db.prepare(
+    "UPDATE ctr_bill_lines SET measurement_id=?,quantity_milli=? WHERE id=?",
+  ).run(billed.measurement_id, billed.quantity_milli, billed.id);
+  assert.equal((await qs(ready)).rows.length, 1);
   assert.throws(
     () =>
       db
@@ -241,23 +259,25 @@ test("QS and blind PM, return, approval, abstract, daily differences and NCR gat
   );
   assert.equal(
     (await qs("ctr/ncr-holds" + order)).rows[0].holds[0].severity,
-    "Major",
+    "MAJOR",
   );
-  await change(n, "RECTIFIED");
+  change(n, "RECTIFIED");
   assert.equal((await qs(ready)).rows.length, 1);
-  await change(n, "CLOSED", {}, 422);
-  await change(n, "CLOSED", { reinspectionPassed: true });
+  change(n, "CLOSURE_REVIEW");
+  assert.equal((await qs(ready)).rows.length, 1);
+  change(n, "CLOSED");
   assert.equal((await qs(ready)).rows.length, 2);
   const n2 = await raise({
     ...issue,
-    itemId: null,
+    workOrderItemId: undefined,
     activityId: m.lines[0].activity_id,
-    partnerId: item.partner_id,
-    reference: "NCR-069",
+    subcontractorId: db
+      .prepare("SELECT subcontractor_id id FROM ctr_work_orders WHERE id=?")
+      .get(m.work_order_id).id,
   });
-  await change(n2, "CONCESSION_REVIEW");
+  change(n2, "CONCESSION_REVIEW");
   assert.ok((await qs(ready)).rows.length < 2);
-  await change(n2, "CONCESSION_APPROVED", { ratePaise: 100 });
+  change(n2, "CONCESSION_APPROVED", 100);
   assert.equal((await qs(ready)).rows[0].rate, 100);
   // ERP-103: approved work whose hold point is open waits for its RFI. The point stands
   // at the place of one approved line; the site name in front of the place does not hide it.

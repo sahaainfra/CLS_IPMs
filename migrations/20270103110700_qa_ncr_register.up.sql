@@ -87,11 +87,13 @@ CREATE VIEW ctr_jms_ncrs AS
   JOIN ctr_work_orders o ON o.id=i.work_order_id
   JOIN ctr_subcontractors s ON s.id=o.subcontractor_id
   WHERE l.deleted_at IS NULL) x
- JOIN qa_ncrs n ON n.company_id=x.company_id AND n.project_id=x.project_id AND n.deleted_at IS NULL
-  AND ((n.ctr_wo_item_id=x.item_id AND (n.activity_id IS NULL OR x.activity_id IS NULL OR n.activity_id=x.activity_id))
-   OR (n.activity_id=x.activity_id AND x.place<>'' AND n.responsible_type='SUBCONTRACTOR' AND n.responsible_id=x.partner_id))
-  AND (x.place=''
-   OR instr(trim(replace(replace(replace(replace(lower(n.location),',',' '),'·',' '),'  ',' '),'  ',' '))||' ',x.place||' ')=1
-   OR instr(x.place||' ',trim(replace(replace(replace(replace(lower(n.location),',',' '),'·',' '),'  ',' '),'  ',' '))||' ')=1);
+ JOIN (
+  SELECT q.id ncr_id,q.company_id,q.project_id,q.activity_id,q.ctr_wo_item_id,q.responsible_type,q.responsible_id,
+   trim(replace(replace(replace(replace(lower(coalesce((SELECT substr(q.location,length(t.name)+4) FROM proj_sites t WHERE t.company_id=q.company_id AND t.project_id=q.project_id AND t.deleted_at IS NULL AND substr(q.location,1,length(t.name)+3)=t.name||' · ' LIMIT 1),q.location,'')),',',' '),'·',' '),'  ',' '),'  ',' ')) place
+  FROM qa_ncrs q WHERE q.deleted_at IS NULL) y ON y.company_id=x.company_id AND y.project_id=x.project_id
+  AND ((y.ctr_wo_item_id=x.item_id AND (y.activity_id IS NULL OR x.activity_id IS NULL OR y.activity_id=x.activity_id))
+   OR (y.activity_id=x.activity_id AND x.place<>'' AND y.responsible_type='SUBCONTRACTOR' AND y.responsible_id=x.partner_id))
+  AND (x.place='' OR instr(y.place||' ',x.place||' ')=1 OR instr(x.place||' ',y.place||' ')=1)
+ JOIN qa_ncrs n ON n.id=y.ncr_id;
 INSERT INTO wf_definitions(id,chain,revision,steps,active,created_at,created_by,updated_at,updated_by) VALUES
 ('QA_NCR_CONCESSION:1','QA_NCR_CONCESSION',1,'[{"code": "PM", "role": "PM", "label": "Project Manager"}]',1,'2027-01-03','migration','2027-01-03','migration') ON CONFLICT DO NOTHING;

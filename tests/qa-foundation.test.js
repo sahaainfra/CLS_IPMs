@@ -14,7 +14,9 @@ import { withBudget, budgetScope } from "../src/server/modules/bud/service.js";
 import { withQa } from "../src/server/modules/qa/index.js";
 import { qualityBudget } from "../src/server/modules/qa/budget.js";
 import { inspectionPurposes, planPoints } from "../src/server/modules/qa/itps.js";
-import { decideClosure, ncrPage, openNcr, planRepair, rectify, sendClosure } from "../src/server/modules/qa/ncrWork.js";
+import { saveCost } from "../src/server/modules/qa/ncrCost.js";
+import { openNcr } from "../src/server/modules/qa/ncrs.js";
+import { decideNcr, ncrPage, planRepair, rectify, sendClosure } from "../src/server/modules/qa/ncrWork.js";
 import { optionOf, putSettings } from "../src/server/modules/qa/options.js";
 import { cardPage, checkCard, checksFor, holdsOf, holdWords, raiseCard, releaseCard, sendCard } from "../src/server/modules/qa/pourCards.js";
 import { pourStop } from "../src/server/modules/qa/pourPlant.js";
@@ -285,7 +287,7 @@ test("every decision of the chain is refused from the queue of the phone", () =>
     [sendCard, "kiran.j", card("PC-0053").id],
     [checkCard, "sunitha.k", card("PC-0053").id, { checks: [] }],
     [releaseCard, "ramesh.p", card("PC-0053").id],
-    [decideClosure, "murali.d", ncr("NCR-0022").id, { action: "approve" }],
+    [decideNcr, "murali.d", ncr("NCR-0022").id, { action: "approve" }],
   ])
     fails(() => call(fn, who, { ...body, offline }, { id }), 409, words);
   assert.equal(changes(), before);
@@ -526,7 +528,7 @@ test("cube results: three cubes, the right day, and an NCR when a set is below t
 });
 
 test("an NCR closes after a checked repair, with the Project Manager for a Major one, and posts once", () => {
-  const close = (who, id, action = "approve", comment) => call(decideClosure, who, { action, comment }, { id });
+  const close = (who, id, action = "approve", comment) => call(decideNcr, who, { action, comment }, { id });
   inside(() => {
     const { id } = ncr("NCR-0022");
     fails(() => close("rajesh.v", id), 403);
@@ -554,9 +556,10 @@ test("an NCR closes after a checked repair, with the Project Manager for a Major
       at = () => one("SELECT * FROM qa_ncrs WHERE id=?", row.id), params = { id: row.id },
       step = (fn, who, body) => call(fn, who, { version: at().version, ...body }, params);
     fails(() => step(planRepair, "sunitha.k", { disposition: "REPAIR" }), 403);
-    step(planRepair, "murali.d", { disposition: "REPAIR", costPaise: 500000 });
+    step(planRepair, "murali.d", { disposition: "REPAIR" });
+    step(saveCost, "kiran.j", { labour: [{ trade: "Mason", daysMilli: 2000 }] });
     fails(() => step(sendClosure, "sunitha.k", { reinspectionId: request("RFI-0138").id }), 409, "Repair the NCR first");
-    step(rectify, "kiran.j", { words: "Edge made good" });
+    step(rectify, "kiran.j", { words: "Edge made good", photoIds: photos("kiran.j", lake, 1) });
     fails(() => step(sendClosure, "sunitha.k", { reinspectionId: request("RFI-0138").id }), 422, "Choose the approved request that checked the repair");
     advance(60000);
     const [spot] = call(planPoints, "sunitha.k", { itpId: one("SELECT id FROM qa_itps WHERE project_id=?", lake).id, wbsCode: lake + ".03.004", location: "Tower B, slab 12 edge", steps: [{ no: 7 }] }),
@@ -569,9 +572,9 @@ test("an NCR closes after a checked repair, with the Project Manager for a Major
     step(sendClosure, "sunitha.k", { reinspectionId: again.id });
     // A Minor one needs the Quality Manager alone.
     close("murali.d", row.id);
-    assert.deepEqual([at().status, at().posted_cost_paise], ["CLOSED", 500000]);
-    assert.deepEqual(all("SELECT event_name,amount_paise,wbs_code,cost_code FROM core_posting_queue WHERE module='qa'"), [["qa.post.ncr_rework_cost", 500000, lake + ".03.004", "LAB-SKL"]]);
-    assert.deepEqual(all("SELECT kind,amount_paise,wbs_code,cost_code FROM bud_cost_entries WHERE doc_no=?", at().reference), [["ACTUAL", 500000, lake + ".03.004", "LAB-SKL"]]);
+    assert.deepEqual([at().status, at().posted_cost_paise], ["CLOSED", 190000]);
+    assert.deepEqual(all("SELECT event_name,amount_paise,wbs_code,cost_code FROM core_posting_queue WHERE module='qa'"), [["qa.post.ncr_rework_cost", 190000, lake + ".03.004", "LAB-SKL"]]);
+    assert.deepEqual(all("SELECT kind,amount_paise,wbs_code,cost_code FROM bud_cost_entries WHERE doc_no=?", at().reference), [["ACTUAL", 190000, lake + ".03.004", "LAB-SKL"]]);
   });
   // With the option off a Major one closes with the Quality Manager.
   inside(() => {
@@ -587,23 +590,24 @@ test("an NCR closes after a checked repair, with the Project Manager for a Major
   assert.deepEqual(["murali.d", "ramesh.p", "sunitha.k", "kiran.j"].map(view), [true, true, false, false]);
 });
 
-test("the older door of the NCRs gives the next number and respects a running closure", async () => {
-  const qce = await as("sunitha.k"), item = one("SELECT i.id FROM ctr_work_order_items i JOIN ctr_work_orders o ON o.id=i.work_order_id WHERE o.reference='WOP-0001' LIMIT 1").id;
-  await qce("qa/ncrs/" + ncr("NCR-0019").id, "POST", { projectId: lake, status: "CLOSED", reason: "Done", reinspectionPassed: true }, 409);
-  const body = { projectId: lake, itemId: item, location: "Slab 9", defect: "Cold joint", severity: "Minor" },
+test("the one door of the NCRs gives the next number and respects a running closure", async () => {
+  const qce = await as("sunitha.k"), item = one("SELECT i.id FROM ctr_work_order_items i JOIN ctr_work_orders o ON o.id=i.work_order_id WHERE o.reference='WOP-0001' LIMIT 1").id,
+    running = "qa/ncrs/" + ncr("NCR-0019").id, version = ncr("NCR-0019").version;
+  // What the older door of Subcontracts could do past the steps is gone with it.
+  await qce(running, "POST", { projectId: lake, status: "CLOSED", reason: "Done", reinspectionPassed: true }, 404);
+  const body = { projectId: lake, originKind: "OTHER", kind: "WORKMANSHIP", workOrderItemId: item, location: "Slab 9", defect: "Cold joint", severity: "MINOR" },
     made = await qce("qa/ncrs", "POST", body, 201);
   assert.equal(made.reference, "NCR-0023");
-  assert.equal((await qce("qa/ncrs", "POST", { ...body, reference: "NCR-LVR-7" }, 201)).reference, "NCR-LVR-7");
-  await qce("qa/ncrs/" + made.id, "POST", { projectId: lake, status: "RECTIFIED", reason: "Repaired" });
-  await qce("qa/ncrs/" + made.id, "POST", { projectId: lake, status: "CLOSED", reason: "Checked", reinspectionPassed: true, offline: { madeAt: new Date(clock()).toISOString() } }, 409);
-  // An NCR of the chain keeps its cost and its steps: the older door closes none.
-  await qce("qa/ncrs/" + ncr("NCR-0019").id, "POST", { projectId: lake, rectificationPaise: 100 }, 409);
+  // Nobody types a number.
+  assert.equal((await qce("qa/ncrs", "POST", { ...body, reference: "NCR-LVR-7" }, 201)).reference, "NCR-0024");
+  await qce("qa/ncrs/" + made.id + "/submit", "POST", {}, 409);
+  await qce(running + "/submit", "POST", {}, 409);
+  await qce(running + "/rectify", "POST", { version, words: "Again" }, 409);
+  await qce(running + "/cost", "PUT", { version }, 409);
   const plant = "qa/ncrs/" + ncr("NCR-0020").id, other = await as("rajesh.v");
-  await other(plant, "POST", { projectId: bridge, rectificationPaise: 100 }, 422);
-  await other(plant, "POST", { projectId: bridge, status: "RECTIFIED", reason: "Cores are taken" });
-  await other(plant, "POST", { projectId: bridge, status: "CLOSED", reason: "Checked", reinspectionPassed: true }, 409);
-  const done = await qce("qa/ncrs/" + made.id, "POST", { projectId: lake, status: "CLOSED", reason: "Checked", reinspectionPassed: true });
-  assert.ok(done.closed_at && done.rectified_at);
+  await other(plant + "/rectify", "POST", { version: ncr("NCR-0020").version, words: "Cores are taken" }, 409);
+  await other(plant + "/decide", "POST", { action: "approve" }, 409);
+  assert.equal(ncr("NCR-0020").status, "OPEN");
 });
 
 test("my day and my work say what waits today", () => {
@@ -692,14 +696,16 @@ test("the migration goes back and comes again on a database in use", () => {
       // with ERP-104.
       later103 = 2 + 1,
       // The changes of check lines came with ERP-110.
-      later110 = 1;
+      later110 = 1,
+      // The cost, the actions and the messages of an NCR came with ERP-107.
+      later107 = 3;
     while (copy.prepare("SELECT 1 FROM core_migrations WHERE id LIKE '%_qa_foundation'").get()) migrateDown(copy);
     // ERP-108 adds four tables, which go first and come last.
-    assert.deepEqual([tables(), ncrs()], [all - 17 - later103 - later110, kept]);
+    assert.deepEqual([tables(), ncrs()], [all - 17 - later103 - later110 - later107, kept]);
     assert.equal(copy.prepare("SELECT label FROM ui_navigation_entries WHERE id='/quality'").get().label, "Quality");
     for (const name of ["20261231110100_qa_foundation", "20270101110800_qa_tests"])
       copy.exec(readFileSync(`migrations/${name}.up.sql`, "utf8"));
-    assert.deepEqual([tables(), ncrs()], [all - later103 - later110, kept]);
+    assert.deepEqual([tables(), ncrs()], [all - later103 - later110 - later107, kept]);
     copy.close();
   } finally {
     rmSync(folder, { recursive: true });
