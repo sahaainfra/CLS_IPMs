@@ -532,10 +532,12 @@ function Critical({ row: r, day, t, close, done }) {
   );
 }
 // ---------- the dated limits ----------
-function Limits({ t, frame }) {
+function Limits({ lang, t, frame }) {
   const [changing, change] = useState(null),
     [sent, told] = useState(null),
-    { data, error } = useServerData(true, "fin/payments/limits", "", {}, "", true);
+    [version, refresh] = useState(0),
+    [adding, add] = useState(null),
+    { data, error } = useServerData(true, "fin/payments/limits", "", {}, String(version), true);
   if (!data) return frame(null, <Wait {...{ error, t }} />);
   return frame(
     null,
@@ -593,6 +595,41 @@ function Limits({ t, frame }) {
           </ul>
         </DeskSection>
       </section>
+      {data.accounts.length > 0 && (
+        <section className="accCard">
+          <DeskSection title={t("Cheques of our accounts")} icon={Banknote} count={data.accounts.length}>
+            <ul className="accLevels payReceipts prunRows">
+              {data.accounts.map((a) => (
+                <li key={a.id} data-account={a.code}>
+                  <span>
+                    <b>{a.code}</b>
+                    <small>{[a.bank, lastFour(a.last4)].join(" · ")}</small>
+                    <span className="prunActs">
+                      <button type="button" className="prunSmall" onClick={() => add(a)}>
+                        {t("Add cheques")}
+                      </button>
+                    </span>
+                  </span>
+                  <span className="payEnd">
+                    <b>{a.cheques.left}</b>
+                    {a.cheques.next && <small>{say(lang, "next {no}", { no: a.cheques.next })}</small>}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </DeskSection>
+        </section>
+      )}
+      {adding && (
+        <AddCheques
+          {...{ account: adding, t }}
+          close={() => add(null)}
+          done={() => {
+            add(null);
+            refresh((n) => n + 1);
+          }}
+        />
+      )}
       {changing && (
         <ChangeLimit
           {...{ row: changing, t }}
@@ -604,6 +641,30 @@ function Limits({ t, frame }) {
         />
       )}
     </>,
+  );
+}
+function AddCheques({ account: a, t, close, done }) {
+  const { busy, send, error } = useSend("fin/payments/", t);
+  return (
+    <FormSheet
+      heading="Add cheques"
+      help="The numbers of a new cheque book. A release takes them in order, each once."
+      label="Add"
+      {...{ close, t, busy, error }}
+      run={(f) =>
+        send("cheque-books", "POST", { bankAccountId: a.id, firstNo: Number(f.first), lastNo: Number(f.last) }, done)
+      }
+    >
+      <p className="accNote">{[a.code, a.bank, lastFour(a.last4)].join(" · ")}</p>
+      <label>
+        {t("First number")}
+        <input type="number" name="first" required min="1" max="999999" step="1" />
+      </label>
+      <label>
+        {t("Last number")}
+        <input type="number" name="last" required min="1" max="999999" step="1" />
+      </label>
+    </FormSheet>
   );
 }
 function ChangeLimit({ row: r, t, close, done }) {

@@ -1,4 +1,6 @@
 import { expect } from "@playwright/test";
+import { readFileSync } from "node:fs";
+import { parseEnv } from "node:util";
 import { Secret, TOTP } from "otpauth";
 import { seedAccountsPeople } from "../seeds/demo/users.js";
 import { seedPayables } from "../seeds/demo/payables.js";
@@ -10,7 +12,10 @@ import { projectSession } from "./two-projects-fixture";
 // What the two specs of payments share: the demo with its books, its bills and
 // its payments, one session for each person, and the check of a page.
 export const seedMoney = ({ db, config }) => {
-  seedAccountsPeople(db, config);
+  const { DEMO_PASSWORD: password } = parseEnv(
+    readFileSync(".env.example", "utf8"),
+  );
+  seedAccountsPeople(db, { ...config, password });
   seedPostings(db, config);
   seedPayables(db, config);
   seedPayments(db, config);

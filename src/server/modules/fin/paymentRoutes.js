@@ -29,6 +29,7 @@ import {
   approvalCode,
   bankFile,
   changeLine,
+  chequeAccounts,
   clearLine,
   confirmCode,
   decideRun,
@@ -53,6 +54,7 @@ export const paymentRoutes = [
     cashProjects(d, a);
     return {
       ...limitsPage(store(d, a), today(d)),
+      accounts: chequeAccounts(d, a),
       canPropose: can(a, payCreate) && can(a, "fin.change.create"),
     };
   }],

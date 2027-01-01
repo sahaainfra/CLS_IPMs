@@ -49,6 +49,7 @@ export function PaymentRun({ actor, id, back }) {
     [sheet, open] = useState(null),
     [print, show] = useState(null),
     { busy, send, error: wrong } = useSend(api, t),
+    own = useSend("", t),
     { data: r, error } = useServerData(true, api + "proposals/" + id, "", {}, String(version), true),
     done = () => {
       open(null);
@@ -73,6 +74,10 @@ export function PaymentRun({ actor, id, back }) {
       r.can.submit && button("submit", "Send for approval", () => send(root + "/submit", "POST", {}, done), true),
       r.approval.taskId && button("return", "Send back", () => open({ kind: "return" })),
       r.approval.taskId && button("reject", "Reject", () => open({ kind: "reject" })),
+      r.approval.instanceId &&
+        button("withdraw", "Withdraw", () =>
+          own.send("workflow/instances/" + r.approval.instanceId + "/withdraw", "POST", { action: "withdraw", comment: "" }, done),
+        ),
       r.can.edit && button("advance", "Add an advance", () => open({ kind: "advance" })),
       r.can.discard && button("discard", "Discard the draft", () => send(root + "/discard", "POST", {}, back)),
       r.can.file && (
@@ -130,7 +135,7 @@ export function PaymentRun({ actor, id, back }) {
           ]}
         />
       )}
-      {!sheet && wrong}
+      {!sheet && (wrong || own.error)}
       {r.problems.length > 0 && (
         <div className="accCard payNotes prunStop" role="status">
           <p>
@@ -310,6 +315,7 @@ const LineWord = ({ r, l, lang, t }) =>
   );
 const lineNotes = (l, lang, t) =>
   [
+    l.why,
     l.recoveredPaise > 0 && say(lang, "{amount} of an advance is taken back", { amount: cash(l.recoveredPaise) }),
     l.tdsPaise > 0 && "TDS " + cash(l.tdsPaise),
     l.chequeNo && say(lang, "Cheque {no}", { no: l.chequeNo }),

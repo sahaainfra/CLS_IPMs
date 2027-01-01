@@ -122,7 +122,10 @@ registerPayable(billType, {
   list: (g, codes) =>
     g.s
       .all(
-        "SELECT * FROM fin_ap_bills WHERE company_id=? AND project_id IN (SELECT value FROM json_each(?)) AND state IN ('SUBMITTED','APPROVED') AND deleted_at IS NULL ORDER BY invoice_date,number",
+        // What is paid in full is left out before anything of it is read.
+        `SELECT * FROM fin_ap_bills b WHERE company_id=? AND project_id IN (SELECT value FROM json_each(?)) AND deleted_at IS NULL AND (state='SUBMITTED' OR (state='APPROVED' AND total_paise-tds_paise
+           -coalesce((SELECT sum(n.total_paise) FROM fin_ap_debit_notes n WHERE n.bill_id=b.id AND n.state<>'CANCELLED' AND n.deleted_at IS NULL),0)
+           >coalesce((SELECT sum(l.settled_paise) FROM fin_pay_lines l WHERE l.company_id=b.company_id AND l.source='FIN_AP_BILL' AND l.source_id=b.id AND l.state='PAID' AND l.deleted_at IS NULL),0))) ORDER BY invoice_date,number`,
         g.s.c,
         inList(codes),
       )
@@ -188,7 +191,7 @@ registerPayable("CTR_SUB_BILL", {
   list: (g, codes) =>
     g.s
       .all(
-        "SELECT * FROM ctr_bills WHERE company_id=? AND project_id IN (SELECT value FROM json_each(?)) AND state IN ('SUBMITTED','APPROVED') AND net_paise>0 AND deleted_at IS NULL ORDER BY billed_on,reference",
+        "SELECT * FROM ctr_bills WHERE company_id=? AND project_id IN (SELECT value FROM json_each(?)) AND state IN ('SUBMITTED','APPROVED') AND net_paise>paid_paise AND deleted_at IS NULL ORDER BY billed_on,reference",
         g.s.c,
         inList(codes),
       )
@@ -231,7 +234,8 @@ const simple = (table, label, about, hold) => {
     list: (g, codes) =>
       g.s
         .all(
-          `SELECT * FROM ${table} WHERE company_id=? AND project_id IN (SELECT value FROM json_each(?)) AND state IN ('SUBMITTED','APPROVED') AND amount_paise>0 AND deleted_at IS NULL ORDER BY reference`,
+          `SELECT * FROM ${table} x WHERE company_id=? AND project_id IN (SELECT value FROM json_each(?)) AND state IN ('SUBMITTED','APPROVED') AND amount_paise>0 AND deleted_at IS NULL
+             AND NOT EXISTS(SELECT 1 FROM fin_pay_lines l WHERE l.company_id=x.company_id AND l.source_id=x.id AND l.state='PAID' AND l.settled_paise>=x.amount_paise AND l.deleted_at IS NULL) ORDER BY reference`,
           g.s.c,
           inList(codes),
         )

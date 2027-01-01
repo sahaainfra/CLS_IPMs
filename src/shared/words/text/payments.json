@@ -220,5 +220,10 @@
   "This reference stands on another payment": {"en": "This reference stands on another payment", "te": "ఈ రెఫరెన్స్ వేరే పేమెంట్ మీద ఉంది", "hi": "यह रेफ़रेंस दूसरे भुगतान पर है", "state": "new"},
   "This run is paid by cheques": {"en": "This run is paid by cheques", "te": "ఈ రన్ చెక్కులతో కడతారు", "hi": "यह रन चेक से चुकाया जाता है", "state": "new"},
   "This run was sent already. Reject it or send it again": {"en": "This run was sent already. Reject it or send it again", "te": "ఈ రన్ ఇప్పటికే పంపారు. రిజెక్ట్ చేయండి లేదా మళ్లీ పంపండి", "hi": "यह रन पहले ही भेजा जा चुका है। रिजेक्ट करें या फिर भेजें", "state": "new"},
-  "This supplier is not marked as critical": {"en": "This supplier is not marked as critical", "te": "ఈ సప్లయర్ ముఖ్యమైనదిగా గుర్తించలేదు", "hi": "यह सप्लायर ज़रूरी चिह्नित नहीं है", "state": "new"}
+  "This supplier is not marked as critical": {"en": "This supplier is not marked as critical", "te": "ఈ సప్లయర్ ముఖ్యమైనదిగా గుర్తించలేదు", "hi": "यह सप्लायर ज़रूरी चिह्नित नहीं है", "state": "new"},
+  "Cheques of our accounts": {"en": "Cheques of our accounts", "te": "మన అకౌంట్ల చెక్కులు", "hi": "हमारे खातों के चेक", "state": "new"},
+  "Add cheques": {"en": "Add cheques", "te": "చెక్కులు చేర్చండి", "hi": "चेक जोड़ें", "state": "new"},
+  "The numbers of a new cheque book. A release takes them in order, each once.": {"en": "The numbers of a new cheque book. A release takes them in order, each once.", "te": "కొత్త చెక్ బుక్ నంబర్లు. విడుదల చేసినప్పుడు వరుసగా, ఒక్కోటి ఒక్కసారే వాడతారు.", "hi": "नई चेक बुक के नंबर। जारी करते समय क्रम से, हर एक एक बार लगता है।", "state": "new"},
+  "First number": {"en": "First number", "te": "మొదటి నంబర్", "hi": "पहला नंबर", "state": "new"},
+  "Last number": {"en": "Last number", "te": "చివరి నంబర్", "hi": "आखिरी नंबर", "state": "new"}
 }

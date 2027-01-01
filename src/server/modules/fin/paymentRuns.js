@@ -36,6 +36,7 @@ import { bandsOf, limitOn } from "./payLimits.js";
 import {
   advanceLeft,
   advanceOf,
+  criticalMark,
   overRecovered,
   owed,
   payProjects,
@@ -772,6 +773,14 @@ export function addChequeBook(deps, a, b) {
   });
   return books(s, bank.id);
 }
+/** Our accounts with what is left of their cheques, for who releases. */
+export const chequeAccounts = (deps, a) =>
+  can(a, payRelease)
+    ? accountsOf(store(deps, a)).map((r) => ({
+        ...accountShow(r),
+        cheques: books(store(deps, a), r.id),
+      }))
+    : [];
 const books = (s, bankId) => {
   const r = s.one(
     "SELECT coalesce(sum(last_no-next_no+1),0) n,min(CASE WHEN next_no<=last_no THEN next_no END) next FROM fin_cheque_books WHERE company_id=? AND bank_account_id=? AND deleted_at IS NULL",
@@ -782,7 +791,12 @@ const books = (s, bankId) => {
 };
 // ---------- reading ----------
 const nameOf = (s, id) => (id && s.find("iam_users", id)?.name) || null;
-const lineShow = (l) => ({
+const lineShow = (s, r) => (l) => ({
+  // Who marked it as critical says why. The approvers read it on the run.
+  why:
+    l.priority === "CRITICAL"
+      ? (criticalMark(s, l.partner_code, l.project_id, r.pay_on)?.reason ?? null)
+      : null,
   id: l.id,
   position: l.position,
   number: l.number,
@@ -854,8 +868,8 @@ export function readRun(deps, a, id) {
     releasedOn: r.released_on,
     totalPaise: total,
     withinLimit: total <= r.limit_paise,
-    lines: list.map(lineShow),
-    dropped: all.filter((l) => l.state === "DROPPED").map(lineShow),
+    lines: list.map(lineShow(s, r)),
+    dropped: all.filter((l) => l.state === "DROPPED").map(lineShow(s, r)),
     held: rest.filter((x) => x.kind === "HELD"),
     left: rest.filter((x) => x.kind === "LEFT"),
     late: late.map(publicRow),
