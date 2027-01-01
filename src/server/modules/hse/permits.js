@@ -128,12 +128,15 @@ export function permitFaults(g, p, type, { deciding = false } = {}) {
     if (type.isolation && !JSON.parse(p.isolations_json).length)
       out.push("Enter the isolation with its lock number");
     if (at >= p.valid_to) out.push("The time of this permit is over");
-    const old = shownRefs({
-      deps: g.deps,
-      actor: g.actor,
-      projectId: g.projectId,
-      refs: JSON.parse(p.drawing_refs_json),
-    }).find((r) => r.supersededAt);
+    const named = shownRefs({
+        deps: g.deps,
+        actor: g.actor,
+        projectId: g.projectId,
+        refs: JSON.parse(p.drawing_refs_json),
+      }),
+      gone = named.find((r) => r.withdrawnAt),
+      old = named.find((r) => r.supersededAt);
+    if (gone) out.push("This drawing was withdrawn. Ask the Document Controller which one to use: " + gone.drawingNo);
     if (old) out.push("The drawing changed. Look at the new one before you decide: " + old.drawingNo);
   }
   return out;

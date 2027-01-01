@@ -30,6 +30,7 @@
   "Released for {codes}": {"en": "Released for {codes}", "te": "{codes} కోసం ఇచ్చారు", "hi": "{codes} के लिए दिया", "state": "new"},
   "Withdrawal asked for": {"en": "Withdrawal asked for", "te": "వెనక్కి తీసుకోవాలని అడిగారు", "hi": "वापस लेने की माँग की", "state": "new"},
   "Withdrawal sent back": {"en": "Withdrawal sent back", "te": "వెనక్కి తీసుకునే అడిగినది తిరిగి పంపారు", "hi": "वापसी की माँग लौटाई", "state": "new"},
+  "This drawing was withdrawn. Ask the Document Controller which one to use: {number}": {"en": "This drawing was withdrawn. Ask the Document Controller which one to use: {number}", "te": "ఈ డ్రాయింగ్‌ను వెనక్కి తీసుకున్నారు. ఏది వాడాలో డాక్యుమెంట్ కంట్రోలర్‌ను అడగండి: {number}", "hi": "यह ड्रॉइंग वापस ली गई है. कौन-सी इस्तेमाल करनी है, डॉक्यूमेंट कंट्रोलर से पूछें: {number}", "state": "new"},
   "Answer {code} recorded": {"en": "Answer {code} recorded", "te": "జవాబు {code} నమోదైంది", "hi": "जवाब {code} दर्ज हुआ", "state": "new"},
   "File opened or downloaded": {"en": "File opened or downloaded", "te": "ఫైల్ తెరిచారు లేదా డౌన్‌లోడ్ చేశారు", "hi": "फ़ाइल खोली या डाउनलोड की", "state": "new"}
 }

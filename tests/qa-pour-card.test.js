@@ -194,6 +194,20 @@ test("a newer revision of the drawing opens what was inspected on the old one", 
   });
 });
 
+test("a withdrawn drawing opens what was inspected on it, and no newer one is needed", () => {
+  inside(() => {
+    approve("sunitha.k", request("RFI-0144").id);
+    const p = () => point("Columns C1 to C24, level 12 shuttering and cover"),
+      [ref] = JSON.parse(request("RFI-0144").drawing_refs_json);
+    assert.equal(p().state, "DONE");
+    emit(deps, actor("ramesh.p"), "engg.revision.withdrawn", {
+      projectId: lake, drawingId: ref.drawingId, revisionId: ref.revisionId, drawingNo: ref.drawingNo, revision: ref.revision, reason: "The bars of the core are wrong", at: later(0),
+    });
+    assert.deepEqual([p().state, p().reopened_reason], ["PLANNED", `${ref.drawingNo} Rev ${ref.revision} was withdrawn`]);
+    assert.equal(call(getCard, "kiran.j", {}, { id: card("PC-0053").id }).stateWord, "Held");
+  });
+});
+
 test("a waiver: the Quality Manager with a reason, never for reinforcement or bore cleaning", () => {
   const steel = point("Slab 14 reinforcement"), inserts = point("Slab 14 embedments"),
     reason = "No inserts in this slab, the electrical drawing shows none";
@@ -401,6 +415,10 @@ test("three columns: two cleared ones are asked for, the third follows, and the 
     undone(() => {
       db.prepare("UPDATE engg_drawing_revisions SET superseded_at=? WHERE id=?").run(later(0), revision.id);
       fails(() => schedule("ravi.t", { id: first.id, project_id: lake }), 409, "C01: a newer revision of the drawing is in use");
+    });
+    undone(() => {
+      db.prepare("UPDATE engg_drawing_revisions SET state='WITHDRAWN',withdrawn_at=?,withdrawn_reason='Wrong bars' WHERE id=?").run(later(0), revision.id);
+      fails(() => schedule("ravi.t", { id: first.id, project_id: lake }), 409, "C01: its drawing was withdrawn");
     });
     schedule("ravi.t", { id: first.id, project_id: lake });
     // A draft that is given up can be asked for again.
