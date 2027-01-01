@@ -35,8 +35,11 @@
   gap: 4px 8px;
   text-align: end;
 }
-.payPlant .centreFacts .centreResult {
-  flex-wrap: nowrap;
+/* A word keeps its dot beside it: the pill takes the line that it needs. */
+.payPlant .centreFacts .accState,
+.payWord .accState {
+  flex: 0 0 auto;
+  max-width: 100%;
 }
 .payWorks {
   list-style: none;
