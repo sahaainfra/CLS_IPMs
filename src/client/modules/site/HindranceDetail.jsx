@@ -40,7 +40,7 @@ import {
 } from "./deskParts";
 const moment = (at) => at && fullDate(indiaDay(at)) + ", " + clock(at);
 export function HindranceDetail({ actor, d, t, go, hasPath, refresh, edit }) {
-  const phone = usePhone(1023),
+  const phone = usePhone(),
     [open, show] = useState(""),
     [told, tell] = useState(""),
     { busy, save, error } = useEntry(actor, t),

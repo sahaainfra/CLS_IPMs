@@ -972,3 +972,9 @@ The prompts say `subledger-balances.js`. Here: `src/server/modules/fin/parties/`
 | /finance/cost-centres, /finance/profit-centres, /finance/overheads | ff.fin.p2322 | fin.centre.view; to move a cost fin.centre.create; the head office fin.pl.view_overheads |
 
 Centres are not a table. `centreBook(s)` in `fin/centres/places.js` gives each line of cost or income its centre when `writeJournal` writes it: the code of the project, `EQ.<machine>`, `RMC.<project>`, `HO` and `HO.<department>`. FR-04 of part 23.10 is the event `bud.overhead.allocated` here, sent by the run of the budget (`POST /bud/alloc/runs`, now with its month). `chargeMachines` in `fin/centres/machines.js` sends `plant.internal_hire.month`. The close of a month asks `clearing(s, day)` in `fin/centres/transfers.js`.
+
+| Page | Gate | Permission |
+| --- | --- | --- |
+| /finance/payables | ff.fin.p2323 | fin.ap.view; to enter fin.ap.create, to hold and ask fin.ap.hold, to answer fin.ap.answer |
+
+The prompts say vendor invoices of 22.06 and `ap.js` of part 23.03. Here: `fin/ap.js` keeps the bill (`createBill`, `stand`, `assertPayable` before any payment), `apMatch.js` matches it (`hireEvidence(basis)`, `registerHireSource`), `apTax.js` reads the dated masters (`tdsOf`, `advanceTds`, `registerGstStatement` for GSTR-2B), `apFlow.js` approves and posts (`ap.invoice.matched`, `ap.expense.approved`, `ap.debit_note.approved`). `PO-0412` and `GRN-0003` of the prompt are not in the demo; `PO-0398` and `GRN-0002` stand for them.

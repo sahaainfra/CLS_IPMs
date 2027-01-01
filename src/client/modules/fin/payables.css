@@ -328,3 +328,8 @@
     border-inline-start: 1px solid var(--edge);
   }
 }
+/* The day of the list stands in one piece beside its name. */
+.payList .deskToggle small {
+  flex: none;
+  white-space: nowrap;
+}
