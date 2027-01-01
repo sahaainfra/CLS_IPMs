@@ -53,8 +53,10 @@ const released = "RELEASED",
   noCost = [released, replaced],
   // Slow stock lost this much of its value. Its cost stays what it was.
   reduced = "REDUCTION";
-export function entries(g) {
+// `until` is a moment: with it the ledger answers as it stood then.
+export function entries(g, until = null) {
   let rows = list(g, "bud_cost_entries");
+  if (until) rows = rows.filter((r) => r.created_at < until);
   if (rows.some((r) => r.line_ref)) {
     const codes = costCodes(g);
     rows = rows.map((r) => ({
@@ -333,6 +335,20 @@ export function availability(g, q) {
     ...figures(lines, rows),
   };
 }
+/** @type {Set<(g:any,place:{wbsCode:string,costCode:string,item:string|null,docNo:string})=>void>} */
+const watchers = new Set();
+/** Hears of each cost and commitment the moment it stands in the ledger. */
+export function onCost(fn) {
+  watchers.add(fn);
+  return () => watchers.delete(fn);
+}
+/** @type {(g:any,a:any)=>{paise:number,milli:number,number:string|null}} */
+let above = () => ({ paise: 0, milli: 0, number: null });
+/** What may be committed above the line of the budget in force, by the reason of
+ * the Project Manager and the approval of the Project Director (ERP-182). */
+export const registerRelease = (read) => {
+  above = read;
+};
 // `release` is the commitment that the document gives back when it is approved.
 // Stores gives out by quantity. What was ordered is the question of a purchase,
 // so an allocation and an issue count only what the work already has.
@@ -395,13 +411,25 @@ export function gate(
   const config = settings[0],
     mode =
       config?.[stage.toLowerCase()] || (stage === "OTHER" ? "Warn" : "Block");
-  const limit = (v) => v * (1 + (config?.tolerance || 0) / 100);
+  const limit = (v) => v * (1 + (config?.tolerance || 0) / 100),
+    // Only a commitment is released. What Stores gives out follows the budget.
+    more =
+      a.found && ["PR", "PO", "WO"].includes(stage)
+        ? above(g, a)
+        : { paise: 0, milli: 0, number: null };
   const shortQty =
     qty > 0 &&
     !a.budgetUnit &&
-    qty > limit(a.quantityMilli) - (a.quantityMilli - a.quantityLeft);
+    qty >
+      limit(a.quantityMilli) + more.milli - (a.quantityMilli - a.quantityLeft);
   const over =
-    !a.found || (!bySite && amount > limit(a.budget) - a.used) || shortQty;
+    !a.found ||
+    (!bySite && amount > limit(a.budget) + more.paise - a.used) ||
+    shortQty,
+    released =
+      !over && more.number && (amount > limit(a.budget) - a.used || qty > a.quantityLeft)
+        ? more.number
+        : null;
   const open = documents(g, "BUDGET").find(active);
   let waiting = null;
   if (over && open?.state === "SUBMITTED") {
@@ -432,7 +460,9 @@ export function gate(
       ? "Not in the approved budget"
       : over
         ? "Over budget: " + decision.toLowerCase()
-        : "Within budget";
+        : released
+          ? "Above the budget, approved on " + released
+          : "Within budget";
   const answer = {
     ...a,
     stage,
@@ -691,7 +721,11 @@ function commitment(p, actor, deps, stage, name) {
     consumes: p.consumes || null,
   });
   raise(g);
+  heard(g, query, p.docNo);
 }
+const heard = (g, { wbsCode, costCode, item = null }, docNo) => {
+  for (const fn of watchers) fn(g, { wbsCode, costCode, item, docNo });
+};
 // A receipt has brought the cost of the material. An issue or a transfer never
 // adds it again: it moves the cost only when it goes to another budget line.
 for (const name of [
@@ -780,6 +814,7 @@ function moveCost(p, actor, deps) {
       consumes: null,
     });
     raise(g);
+    if (sign > 0) heard(g, { ...x, item }, docNo);
   }
 }
 // The value that Finance takes off slow stock, and the part that comes back when
@@ -977,6 +1012,22 @@ for (const name of ["proc.po.amended", "proc.po.closed", "proc.po.cancelled","ct
       },
       amended,
     );
-    raise({ s: store(deps, actor), actor, deps, projectId });
+    const g = { s: store(deps, actor), actor, deps, projectId };
+    raise(g);
+    // An order that grew may take its line to the next level.
+    const line =
+      amended &&
+      amountPaise > 0 &&
+      g.s.one(
+        "SELECT wbs_code,cost_code,item FROM bud_cost_entries WHERE company_id=? AND event_id=?",
+        g.s.c,
+        p.consumes,
+      );
+    if (line)
+      heard(
+        g,
+        { wbsCode: line.wbs_code, costCode: line.cost_code, item: line.item },
+        p.docNo,
+      );
   });
 }

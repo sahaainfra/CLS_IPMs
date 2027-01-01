@@ -32,6 +32,10 @@ export const optionFields = {
   // Supplier bills (ERP-164)
   fromPaise: { type: "MONEY", label: "From this amount (₹)" },
   days: { type: "DAYS", label: "Days" },
+  // Budget alerts (ERP-182)
+  watchBp: { type: "SHARE", label: "Watch from (%)" },
+  warnBp: { type: "SHARE", label: "Warn from (%)" },
+  overBp: { type: "SHARE", label: "Over from (%)" },
   ...Object.fromEntries(
     Object.entries(expenseHeads).map(([key, { label }]) => [
       "itc" + key,

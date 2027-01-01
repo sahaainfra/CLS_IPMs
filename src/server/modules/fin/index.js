@@ -6,6 +6,8 @@ import { mountPayables } from "./apRoutes.js";
 import { centreResolvers } from "./centres/transfers.js";
 import { mountCentres } from "./centres/routes.js";
 import { mountBooks } from "./books/routes.js";
+import { mountBudgetActual } from "./budgetRoutes.js";
+import { releaseResolvers } from "./budgetAlerts.js";
 import { voucherFiles, voucherResolvers } from "./books/vouchers.js";
 import { exceptionResolver } from "./cashLimit.js";
 import { paymentResolver } from "./paymentRuns.js";
@@ -22,6 +24,7 @@ export const withFinance = (input) => {
       ...payableResolvers(deps),
       ...centreResolvers(deps),
       ...voucherResolvers(deps),
+      ...releaseResolvers(deps),
       [runType]: paymentResolver(deps),
       [exceptionType]: exceptionResolver(deps),
     },
@@ -65,6 +68,11 @@ export const fin = {
     "fin_cheque_books",
     "fin_pay_critical",
     "fin_cash_entries",
+    "fin_accrual_runs",
+    "fin_accruals",
+    "fin_spreads",
+    "fin_budget_alerts",
+    "fin_budget_releases",
   ],
   mount(api, deps) {
     mount(api, deps);
@@ -72,5 +80,6 @@ export const fin = {
     mountCentres(api, deps);
     mountBooks(api, deps);
     mountPayments(api, deps);
+    mountBudgetActual(api, deps);
   },
 };

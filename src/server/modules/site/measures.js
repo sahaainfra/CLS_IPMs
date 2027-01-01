@@ -566,6 +566,22 @@ function billed(p, actor, deps) {
     });
   }
 }
+/** The approved work of subcontractors that no approved bill has on a day, row by
+ * row, as the memo of each measurement valued it. */
+export const unbilledWork = (s, projectId, day) =>
+  s.all(
+    `SELECT r.id,r.day,r.sheet_id,r.wbs_code,r.unit,r.quantity_milli,r.accrued_paise,h.reference,
+       i.id item_id,i.description,i.cost_code,i.rate_paise,i.event_id,o.reference order_no,c.code partner_code,c.name partner_name
+     FROM site_daily_measures r JOIN site_daily_measure_sheets h ON h.id=r.sheet_id JOIN ctr_work_order_items i ON i.id=r.work_order_item_id
+     JOIN ctr_work_orders o ON o.id=i.work_order_id LEFT JOIN ctr_subcontractors p ON p.id=r.subcontractor_id LEFT JOIN mdm_catalog c ON c.id=p.partner_id
+     LEFT JOIN ctr_bills b ON b.id=r.accrual_bill_id
+     WHERE r.company_id=? AND r.project_id=? AND r.accrued_paise>0 AND h.approved_at<? AND (r.accrual_bill_id IS NULL OR b.approved_on>?) AND r.deleted_at IS NULL
+     ORDER BY r.day,h.reference,r.rowid`,
+    s.c,
+    projectId,
+    day + "T18:30:00.000Z",
+    day,
+  );
 on("ctr.post.bill_approved", billed);
 on("ctr.post.final_bill", billed);
 export const measureResolver = (deps) =>

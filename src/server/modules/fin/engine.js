@@ -83,7 +83,7 @@ function book(s) {
   };
 }
 // The dimension of a rule of an account, and the field of a line that holds it.
-const fields = {
+export const dimensionFields = {
   BRANCH: "branch",
   PROJECT: "project",
   SITE: "site",
@@ -175,7 +175,7 @@ export function buildLines(s, b, row) {
           ...p,
           gstin: p.gstin ?? b.gstin(p.project ?? row.project_id),
         };
-      for (const [dimension, field] of Object.entries(fields)) {
+      for (const [dimension, field] of Object.entries(dimensionFields)) {
         if (rules[dimension] === "MANDATORY" && !place[field])
           throw new PostingFault(
             "DIMENSION",
