@@ -222,7 +222,7 @@ const Table = ({ data, open, t }) => (
           <th>{t("Decision")}</th>
           <th className="num">{t("Cost")}</th>
           <th className="num">{t("Days")}</th>
-          <th>{t("State")}</th>
+          <th>{t("Status")}</th>
         </tr>
       </thead>
       <tbody>

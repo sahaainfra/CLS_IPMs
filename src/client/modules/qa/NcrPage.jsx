@@ -126,7 +126,7 @@ function Found({ d, actor, go, hasPath, look, t }) {
       <DeskSection title={t("What was found")} icon={FileWarning}>
         <Facts
           rows={[
-            [t("From|source"), request ? request.reference : s?.test ? s.test.reference + " · " + t(s.test.title) : t(ncrOriginWords[d.originKind ?? "OTHER"])],
+            [t("Came from"), request ? request.reference : s?.test ? s.test.reference + " · " + t(s.test.title) : t(ncrOriginWords[d.originKind ?? "OTHER"])],
             [t("Kind"), d.kind && t(ncrKinds[d.kind])],
             [t("Elements"), s?.elements.join(", ")],
             ["WBS", [d.wbsCode, d.wbsName].filter(Boolean).join(" · ")],

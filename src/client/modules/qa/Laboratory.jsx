@@ -115,7 +115,7 @@ export function Laboratory({ project, version, refresh, t }) {
                   <th>{t("Machine")}</th>
                   <th>{t("Calibrated on")}</th>
                   <th>{t("Valid until")}</th>
-                  <th>{t("State")}</th>
+                  <th>{t("Status")}</th>
                   {data.canEdit.length > 0 && <th>{t("Change")}</th>}
                 </tr>
               </thead>
@@ -128,7 +128,7 @@ export function Laboratory({ project, version, refresh, t }) {
                     </th>
                     <td data-name={t("Calibrated on")}>{fullDate(m.calibratedOn)}</td>
                     <td data-name={t("Valid until")}>{fullDate(m.validTo)}</td>
-                    <td data-name={t("State")}>
+                    <td data-name={t("Status")}>
                       <span
                         className="siteState"
                         data-tone={m.word === "Calibrated" ? "good" : m.word === "Calibration due" ? undefined : "bad"}
