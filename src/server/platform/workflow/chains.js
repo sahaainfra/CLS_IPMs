@@ -171,6 +171,7 @@ export const chains = {
   SITE_QUANTITIES: [{"code": "QS", "role": "QS", "label": "Quantity Surveyor check", "when": {"field": "makerRole", "except": "QS"}, "reason": "maker is the Quantity Surveyor"}, {"code": "PM", "role": "PM", "label": "Project Manager"}],
   // Client billing, provisional until Step 24. The rows of wf_definitions decide.
   BILL_CERTIFICATION: [{"code":"BILLMGR","role":"BILLMGR","label":"Billing and Commercial Manager"},{"code":"PM","role":"PM","label":"Project Manager"}],
+  BILL_CHECKLIST: [{"code":"PM","role":"PM","label":"Project Manager"}],
   BILL_MB: [{"code":"SE","role":"SE","label":"Site Engineer"},{"code":"BILLMGR","role":"BILLMGR","label":"Billing and Commercial Manager"}],
   BILL_OVERRIDE: [{"code":"PD","role":"PD","label":"Project Director"}],
   BILL_RECEIPT: [{"code":"ACCMGR","role":"ACCMGR","label":"Accounts Manager"}],

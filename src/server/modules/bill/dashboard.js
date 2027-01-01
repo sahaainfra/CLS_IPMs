@@ -23,7 +23,8 @@ import {
 import { can } from "../../platform/authz/index.js";
 import { buildHome } from "../../platform/widgets/home.js";
 import { workflow } from "../../platform/workflow/service.js";
-import { checklist, lastBill } from "./bills.js";
+import { lastBill } from "./bills.js";
+import { checklist } from "./checklist.js";
 import { monthRows, projectComparison, totalOf } from "./billingComparison.js";
 import { sum } from "./calc.js";
 import { daysAfter } from "./followups.js";

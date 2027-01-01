@@ -7,7 +7,7 @@ import { actor, db, deps as base, login } from "./helpers/catchup.js";
 import { advance, clock } from "./helpers/auth.js";
 import { hseDesk } from "../seeds/demo/hse.js";
 import { seedHseWorkerRows } from "../seeds/demo/hseWorkers.js";
-import { checklist } from "../src/server/modules/bill/bills.js";
+import { checklist } from "../src/server/modules/bill/checklist.js";
 import { optionsOf } from "../src/server/modules/bill/options.js";
 import { withCtr } from "../src/server/modules/ctr/index.js";
 import { withEngg } from "../src/server/modules/engg/index.js";

@@ -240,6 +240,15 @@ export function submitCertification(deps, r, key) {
     return readCertification(g, row.id);
   });
 }
+// The milestone of the contract behind a line is billed once the client took all of it.
+function milestoneBilled(g, recordId, on) {
+  const m = g.s.one(
+    "SELECT c.* FROM ctr_milestones c JOIN proj_milestone_tracking t ON t.ctr_milestone_id=c.id AND t.deleted_at IS NULL WHERE c.company_id=? AND t.record_id=? AND c.billed_on IS NULL AND c.deleted_at IS NULL",
+    g.s.c,
+    recordId,
+  );
+  if (m) g.s.save("ctr_milestones", { billed_on: on }, m);
+}
 // The last yes: the ledger, the advance, the withheld money and Accounts, once.
 function accept(deps, x, row) {
   const g = billScope(deps, x.actor, x.projectId, homeView, flag),
@@ -276,6 +285,8 @@ function accept(deps, x, row) {
         }))
         .filter((d) => d.amountPaise),
     });
+    for (const i of itemsOf(g, bill.id).filter((x) => !x.held && x.milestone_id && x.certified_paise === x.amount_paise))
+      milestoneBilled(g, i.milestone_id, on);
     if (of("ADVANCE")) recoverAdvance(g, of("ADVANCE"), on);
     const kept = new Set(
       lines.filter((l) => l.kind === "WITHHELD").map((l) => l.sourceId),

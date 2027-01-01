@@ -7,7 +7,7 @@ import { seedBillRows } from "../seeds/demo/bill.js";
 import { controls, ownFields, promptPages } from "../src/shared/billTerms.js";
 import { withBill } from "../src/server/modules/bill/index.js";
 import { putTerms } from "../src/server/modules/bill/contractTerms.js";
-import { checklist } from "../src/server/modules/bill/bills.js";
+import { checklist } from "../src/server/modules/bill/checklist.js";
 import { contractRules } from "../src/server/modules/bill/options.js";
 import { billScope } from "../src/server/modules/bill/service.js";
 import { nitClauses, nitPoints } from "../src/server/modules/bill/nitTemplate.js";
