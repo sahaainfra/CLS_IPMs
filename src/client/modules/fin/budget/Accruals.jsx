@@ -49,6 +49,17 @@ export function Accruals({ tools, project, frame }) {
   if (!d) return frame(null, <Loaded of={page} t={t} children={() => null} />);
   const counted = d.rows.filter((r) => r.state !== "DROPPED"),
     place = { projectId: d.project, month: d.month },
+    // A receipt of the last evening comes in with another reading.
+    read = d.can.run && (
+      <button
+        type="button"
+        className={d.run ? undefined : "primary"}
+        disabled={busy}
+        onClick={() => send("accruals/run", "POST", place, done)}
+      >
+        {t(d.run ? "Read the papers again" : "Run the accruals")}
+      </button>
+    ),
     main =
       d.can.confirm && counted.length > 0 ? (
         <button
@@ -59,15 +70,6 @@ export function Accruals({ tools, project, frame }) {
         >
           {t("Confirm the accruals")}
         </button>
-      ) : d.can.run ? (
-        <button
-          type="button"
-          className="primary"
-          disabled={busy}
-          onClick={() => send("accruals/run", "POST", place, done)}
-        >
-          {t(d.run ? "Read the papers again" : "Run the accruals")}
-        </button>
       ) : null,
     months = Array.from({ length: 12 }, (_, i) => monthFrom(d.newest, -i));
   return frame(
@@ -76,7 +78,10 @@ export function Accruals({ tools, project, frame }) {
       <div className="bcaBar">
         <label>
           {t("Month")}
-          <select value={d.month} onChange={(e) => pick(e.target.value)}>
+          <select value={d.month} onChange={(e) => {
+              set(null);
+              pick(e.target.value);
+            }}>
             {[...new Set([...months, d.month])].map((m) => (
               <option key={m} value={m}>
                 {monthWord(m, lang)}
@@ -155,7 +160,12 @@ export function Accruals({ tools, project, frame }) {
         </section>
       )}
       <Spreads {...{ d, tools, open, busy }} />
-      {phone && main && <PhoneActionBar t={t}>{main}</PhoneActionBar>}
+      {phone && (main || read) && (
+        <PhoneActionBar t={t}>
+          {read}
+          {main}
+        </PhoneActionBar>
+      )}
       {sheet?.confirm && (
         <Overlay title={t("Confirm the accruals")} close={close} t={t}>
           <div className="accForm">
@@ -231,7 +241,7 @@ export function Accruals({ tools, project, frame }) {
         </Overlay>
       )}
     </>,
-    { primary: main, phoneAction: true },
+    { primary: main || read || null, secondary: (main && read) || null, phoneAction: true },
   );
 }
 function Lines({ rows, tools, d, open }) {

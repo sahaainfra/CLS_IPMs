@@ -38,12 +38,13 @@ export default function BudgetActual(props) {
   const { actor, go, route, scope, hasPath } = props,
     lang = actor.language,
     t = budgetText(lang),
+    phone = usePhone(),
     tab = bcaTabs.some(([q]) => q === route.q) ? route.q : "",
     // Under Both projects this page shows one of them.
     [chosen, choose] = useState(route.project ?? ""),
     project = scope && scope !== "all" ? scope : chosen,
     tools = { actor, go, route, scope, hasPath, lang, t },
-    frame = (data, children, { primary = null, phoneAction = false } = {}) => (
+    frame = (data, children, { primary = null, secondary = null, phoneAction = false } = {}) => (
       <div className="accPage bcaPage">
         <PageHeader
           title={t("Budget and actual")}
@@ -72,6 +73,7 @@ export default function BudgetActual(props) {
               </select>
             )
           }
+          secondary={phoneAction && phone ? null : secondary}
           {...{ primary, phoneAction }}
         />
         <DeskTabs label={t("Budget and actual")}>
