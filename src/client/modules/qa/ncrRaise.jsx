@@ -107,7 +107,7 @@ export function RaiseNcr({ actor, projects, projectId, from, close, done, t }) {
           </label>
           <label>
             {t("Place")}
-            <select required value={place} onChange={(e) => put(e.target.value)}>
+            <select name="place" required value={place} onChange={(e) => put(e.target.value)}>
               <option value="">{t("Choose")}</option>
               {data.places.map((p, i) => (
                 <option key={i} value={i}>

@@ -193,7 +193,7 @@ function Cost({ d, go, hasPath, act, t }) {
       <DeskSection title={t("Cost and who pays")} icon={Banknote} summary={sees && d.cost.totalPaise !== null ? rupees(d.cost.totalPaise) : null}>
         <Facts rows={[[t("Who pays"), d.costOwner && t(costOwners[d.costOwner])]]} />
         {lines.length > 0 ? (
-          <div className="rfiTable">
+          <div className="rfiTable ncrFull">
             <table>
               <thead>
                 <tr>
@@ -289,7 +289,7 @@ const Held = ({ d, go, hasPath, t }) => (
                 </b>
                 <small>{[l.description, l.location].filter(Boolean).join(" · ")}</small>
               </span>
-              <span className="num">
+              <span className="num ncrHeld">
                 <b className="rfiLine">{amount(l.quantityMilli) + " " + l.unit}</b>
                 {"amountPaise" in l && <small className="rfiLine">{rupees(l.amountPaise)}</small>}
               </span>

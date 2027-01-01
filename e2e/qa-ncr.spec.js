@@ -59,6 +59,9 @@ function weak(w) {
   desk.call(planRepair, "murali.d", { version: made.version, disposition: "REPAIR", plan: "Cut back and cast again", planBy: "Our masons", dueOn: "2026-12-19" }, { id: made.id }, "e2e-plan-" + w);
   return made;
 }
+// A picture of the whole page: on a phone the page scrolls inside itself.
+const wholePage = `nav[aria-label=Main]{position:static!important}
+  @media (max-width:767px){.sitePage{max-height:none!important}.siteScroll{overflow:visible!important;flex:none!important}}`;
 async function review(page, w, name, { full = true, root = ".sitePage" } = {}) {
   for (const large of [true, false]) {
     await page.locator(".frame").evaluate((e, b) => e.classList.toggle("comfortable", b), large);
@@ -70,7 +73,7 @@ async function review(page, w, name, { full = true, root = ".sitePage" } = {}) {
   if (full) await page.evaluate(() => scrollTo(0, 0));
   await page.screenshot({
     path: pictures + name + "-" + w + ".png",
-    ...(full && { fullPage: true, style: "nav[aria-label=Main]{position:static!important}" }),
+    ...(full && { fullPage: true, style: wholePage }),
   });
 }
 everySize(
@@ -109,7 +112,10 @@ everySize(
     await expect(row("NCR-0020")).toContainText("Open");
     await review(page, w, "register");
     if (!phone) {
-      await root.getByLabel("Subcontractor", { exact: true }).selectOption({ label: "Bhavani Constructions" });
+      await root.locator(".kitToolbar .sheetToggle").click();
+      await review(page, w, "filters", { full: false, root: null });
+      await dialog.getByLabel("Subcontractor", { exact: true }).selectOption({ label: "Bhavani Constructions" });
+      await button(dialog, "Close").last().click();
       await expect(row("NCR-0022")).toHaveCount(0);
       await expect(row("NCR-0019")).toBeVisible();
     }
@@ -150,7 +156,7 @@ everySize(
     await button(dialog, "Close").last().click();
     await page.goto("/#/qa/ncrs?project=" + lake);
     await button(phone ? bar : page.locator(".pageHeader"), "Raise NCR").click();
-    await dialog.getByLabel("Place", { exact: true }).selectOption({ index: 1 });
+    await dialog.locator("select[name=place]").selectOption({ index: 1 });
     await dialog.getByLabel("What is wrong").fill("Cover block missing, " + w);
     await review(page, w, "raise-form", { full: false, root: null });
     await button(dialog, "Raise NCR").last().click();

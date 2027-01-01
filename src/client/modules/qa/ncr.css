@@ -10,20 +10,60 @@
 .ncrTotal th {
   font-weight: 700;
 }
-.ncrLine {
+/* One line of the cost: the kind and the name, and under them how much. */
+.frame .ncrLine {
   display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
   gap: 8px;
+  margin: 0;
   padding: 10px 0;
+  border: 0;
   border-top: 1px solid var(--edge);
 }
-.ncrLine:first-of-type {
-  border-top: 0;
+.ncrLine > label {
+  grid-column: 1 / -1;
+}
+.ncrLine > label.ncrMuch {
+  grid-column: 1;
+}
+.frame.frame .ncrLine > button {
+  --target-margin: 0;
+  grid-column: -2;
+  width: 44px;
+  margin: 0;
 }
 @media (min-width: 700px) {
-  .ncrLine {
-    grid-template-columns: 9rem minmax(0, 1fr) 8rem auto;
-    align-items: end;
+  .frame .ncrLine {
+    grid-template-columns: 8rem minmax(0, 1fr) auto;
   }
+  .ncrLine > label.ncrKind {
+    grid-column: 1;
+  }
+  .ncrLine > label.ncrWho {
+    grid-column: 2 / -1;
+  }
+}
+/* A long state stands under the words of its row on a phone. */
+.frame.frame .content .ncrRow {
+  flex-wrap: wrap;
+}
+.frame.frame .content .ncrRow > span:first-child {
+  flex: 1 0 100%;
+}
+.frame.frame .content .ncrRow > .siteState {
+  max-width: 100%;
+}
+/* The tables of one NCR show every column at each width. */
+.frame .ncrFull :is(th, td):is(:nth-child(3), :nth-child(5)) {
+  display: table-cell;
+}
+.ncrHeld {
+  flex: none;
+  text-align: end;
+}
+.ncrHeld > * {
+  display: block;
 }
 .ncrSay {
   margin: 0;

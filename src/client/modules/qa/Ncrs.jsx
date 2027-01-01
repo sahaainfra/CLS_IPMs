@@ -115,7 +115,7 @@ const monthName = (m, t) =>
 function Filters({ data, find, seek, t }) {
   const select = (key, label, all, options) => (
     <label>
-      <span className="sr-only">{t(label)}</span>
+      {t(label)}
       <select value={find[key] ?? ""} aria-label={t(label)} onChange={(e) => seek(key, e.target.value)}>
         <option value="">{t(all)}</option>
         {options.map(([value, name]) => (
@@ -127,11 +127,11 @@ function Filters({ data, find, seek, t }) {
     </label>
   );
   return (
-    <>
+    <div className="siteForm">
       {select("severity", "Severity", "Every severity", Object.entries(severities).map(([k, v]) => [k, t(v)]))}
       {select("subcontractorId", "Subcontractor", "Every subcontractor", (data?.firms ?? []).map((f) => [f.id, f.name]))}
       {select("month", "Month", "Every month", (data?.months ?? []).map((m) => [m, monthName(m, t)]))}
-    </>
+    </div>
   );
 }
 function List({ data, error, list, pick, find, seek, page, turn, go, phone, t }) {
@@ -140,6 +140,7 @@ function List({ data, error, list, pick, find, seek, page, turn, go, phone, t })
     <>
       <Toolbar
         t={t}
+        filterSheet
         active={Object.keys(find).some((k) => k !== "q")}
         search={
           <input
@@ -174,7 +175,7 @@ function List({ data, error, list, pick, find, seek, page, turn, go, phone, t })
             <ul className="siteRows">
               {data.rows.map((d) => (
                 <li key={d.id}>
-                  <button type="button" className="workRow sitePick deskRow" data-ncr={d.reference} onClick={() => open(d)}>
+                  <button type="button" className="workRow sitePick deskRow ncrRow" data-ncr={d.reference} onClick={() => open(d)}>
                     <span>
                       <small>{[d.reference, t(severities[d.severity] ?? d.severity), daysWord(d.daysOpen, t)].join(" · ")}</small>
                       <b>{d.defect}</b>
