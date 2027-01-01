@@ -2,6 +2,9 @@
 // and sets their paths to true in src/shared/billPages.js.
 import { lazy } from "react";
 import {
+  billFlag,
+  billPrepare,
+  billsPath,
   homeView,
   measureFlag,
   measurePath,
@@ -11,6 +14,7 @@ import {
   settingsPath,
 } from "../../../shared/bill.js";
 import { checkPath } from "../../../shared/billBook.js";
+import { billNewPath, billSheetPath } from "../../../shared/billRa.js";
 import { homeFlag, homePath, qsFlag, qsPath, qsView } from "../../../shared/billHome.js";
 import { termsFlag, termsPath } from "../../../shared/billTermPaths.js";
 /** @type {{path:string,label:string,permission:string,flag:string,icon:string,Page:any}[]} */
@@ -68,6 +72,30 @@ export const billPages = [
     Page: lazy(() => import("./ClientCheck")),
   },
   // ERP-134
+  {
+    path: billsPath,
+    label: "Bills (RA and stage)",
+    permission: homeView,
+    flag: billFlag,
+    icon: "files",
+    Page: lazy(() => import("./Bills")),
+  },
+  {
+    path: billNewPath,
+    label: "New bill",
+    permission: billPrepare,
+    flag: billFlag,
+    icon: "files",
+    Page: lazy(() => import("./BillNew")),
+  },
+  {
+    path: billSheetPath,
+    label: "Bill checklist",
+    permission: homeView,
+    flag: billFlag,
+    icon: "files",
+    Page: lazy(() => import("./BillChecklist")),
+  },
   // ERP-135
   // ERP-136
   // ERP-137

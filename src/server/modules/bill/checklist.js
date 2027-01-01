@@ -143,7 +143,7 @@ const answers = {
     outside(g, "LABOUR_DOCUMENTS", bill, terms.labourDocuments && opt("labour_documents_gate")),
   REGISTERS: (g, { opt }, bill) => outside(g, "REGISTERS", bill, registersAsked(opt, bill)),
   MATERIAL_BILLS: (g, { opt, terms }, bill) =>
-    outside(g, "MATERIAL_BILLS", bill, registersAsked(opt, bill) && namesMaterialBills(g, terms.contractId)),
+    outside(g, "MATERIAL_BILLS", bill, registersAsked(opt, bill) && namesMaterialBills(g, terms.contractId ?? null)),
   DEVIATION: (g, _, bill, { live }) =>
     outside(g, "DEVIATION", bill, live.some((i) => ["BOQ", "EXTRA"].includes(i.item_kind))),
   CONSUMPTION: (g, { opt }, bill) => outside(g, "CONSUMPTION", bill, opt("consumption_check")),
@@ -169,7 +169,7 @@ const namesMaterialBills = (g, contractId) =>
 export function checklist(g, rules, bill) {
   const all = linesOf(g, bill),
     seen = { live: all.filter((i) => !i.held), held: all.filter((i) => i.held) },
-    { off, own } = changesFor(g, rules.terms.contractId, bill.created_at),
+    { off, own } = changesFor(g, rules.terms.contractId ?? null, bill.created_at),
     released = releasedLines(g, bill.id),
     papers = papersOf(g, bill.id),
     custom = rules.opt("checklist_custom"),

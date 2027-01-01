@@ -142,6 +142,8 @@ function current() {
   if(financePaper){route.path=financePaper[1]==="advances"?"/ctr/advances":"/ctr/retention";route.id=financePaper[2];}
   const subBill=route.path.match(/^\/ctr\/sub-bills\/([\w-]+)$/);
   if(subBill && subBill[1]!=="new"){route.path="/ctr/sub-bills";route.id=subBill[1];}
+  const billSheet=route.path.match(/^\/bill\/bills\/([\w-]+)\/checklist$/);
+  if(billSheet){route.path="/bill/bills";route.id=billSheet[1];}
   const measurement=route.path.match(/^\/ctr\/measurements\/([\w-]+)$/);
   if(measurement && measurement[1]!=="new"){route.path="/ctr/measurements";route.id=measurement[1];}
   const order = route.path.match(/^\/ctr\/work-orders\/([\w-]+)$/);

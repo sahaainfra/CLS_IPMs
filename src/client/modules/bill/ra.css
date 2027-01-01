@@ -1,0 +1,146 @@
+/* The bill to the client and its checklist. Cards, rows and forms come from Site work and
+   the measurement book; sizes from src/client/platform/layout.css. */
+.raTiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+}
+.raTiles > div {
+  padding: 8px 10px;
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+  background: var(--surface);
+}
+.raTiles dt {
+  color: var(--muted);
+  font-size: var(--detail-size);
+}
+.raTiles dd {
+  margin: 2px 0 0;
+  font-weight: 650;
+}
+.raTiles > div[data-tone="bad"] dd {
+  color: var(--error);
+}
+.frame.frame .raDays {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: end;
+  gap: 8px;
+  margin: 0;
+}
+.frame.frame .raDays .raFinal {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  margin: 0;
+}
+.frame.frame .raDays .raFinal input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  min-height: 0;
+  margin: 0;
+}
+.raTable small {
+  display: block;
+  color: var(--muted);
+  font-size: var(--detail-size);
+  font-weight: 400;
+}
+.raTable td[data-tone="bad"],
+.raPage small[data-tone="bad"] {
+  color: var(--error);
+}
+.raLines .siteView,
+.raHeld .siteView {
+  justify-self: start;
+  margin-top: 6px;
+}
+.raClaim {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.frame.frame .raClaim input {
+  width: 96px;
+}
+.raCheck {
+  margin: 0;
+  padding: 0 6px;
+  list-style: none;
+}
+.raCheck > li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 2px 10px;
+  padding: 8px 0;
+  border-top: 1px solid var(--edge);
+}
+.raCheck > li:first-child {
+  border-top: 0;
+}
+.raCheck > li > .siteState {
+  grid-column: 2;
+  grid-row: 1;
+}
+.raCheckName b {
+  font-weight: 650;
+}
+.raCheckName svg {
+  margin-inline-start: 5px;
+  vertical-align: -2px;
+  color: var(--muted);
+}
+.raCheck small,
+.raOwner,
+.raEvidence {
+  display: block;
+  color: var(--muted);
+  font-size: var(--detail-size);
+}
+.raOwner,
+.raEvidence,
+.raTools {
+  grid-column: 1 / -1;
+}
+.raOwner:empty,
+.raEvidence:empty {
+  display: none;
+}
+.raTools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+@media (min-width: 768px) {
+  .raTiles {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .frame.frame .raDays {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .raCheck > li:has(> .raOwner) {
+    grid-template-columns: minmax(0, 2.4fr) minmax(0, 1fr) minmax(0, 1.6fr) 110px;
+  }
+  .raCheck > li:has(> .raOwner) > :is(.raOwner, .raEvidence) {
+    display: block;
+    grid-column: auto;
+  }
+  .raCheck > li:has(> .raOwner) > .siteState {
+    grid-column: 4;
+    justify-self: start;
+  }
+}
+/* The register of the RFIs leaves columns out on a tablet; every figure of a bill counts. */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .rfiTable.raTable tr > :is(th, td):nth-child(n) {
+    display: table-cell;
+    padding-inline: 5px;
+  }
+}
