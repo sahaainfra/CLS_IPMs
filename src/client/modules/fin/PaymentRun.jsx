@@ -21,7 +21,7 @@ import { PhoneActionBar } from "../../platform/workdesk/PhoneActionBar";
 import { PrintSheet } from "../../platform/print/PrintSheet";
 import { useSend } from "../proc/parts";
 import { Badge } from "./Payables";
-import { DueWord, Figures, FormSheet, Reason, paise } from "./Payments";
+import { DueWord, Figures, FormSheet, Reason, ownWords, paise } from "./Payments";
 import { finText, fullDate } from "./words";
 // One payment run: its lines by priority, what is held with its word, the steps
 // of the approval with the one-time code, and the release by a third person.
@@ -143,7 +143,7 @@ export function PaymentRun({ actor, id, back }) {
           </p>
           {r.problems.map((p) => (
             <p key={p.lineId + p.words}>
-              {p.no} · {p.name}: {p.words.split(" · ").map(t).join(" · ")}
+              {p.no} · {p.name}: {ownWords(lang, p.words)}
             </p>
           ))}
         </div>
@@ -165,9 +165,9 @@ export function PaymentRun({ actor, id, back }) {
                         <b>{h.partnerName}</b>
                         <small>
                           {h.no}
-                          {h.about && " · " + h.about}
+                          {h.about && " · " + ownWords(lang, h.about)}
                         </small>
-                        {h.words && <small>{h.words.split(" · ").map(t).join(" · ")}</small>}
+                        {h.words && <small>{ownWords(lang, h.words)}</small>}
                         <span className="prunActs">
                           <Badge tone={h.kind === "HELD" ? "bad" : "wait"}>
                             {t((h.kind === "HELD" ? holdLabels : leftWords)[h.key])}
@@ -348,7 +348,7 @@ function LineTable({ r, groups, lang, t, open, show }) {
                 </td>
                 <td>
                   {l.no}
-                  <small>{[t(l.about), l.project].filter(Boolean).join(" · ")}</small>
+                  <small>{[ownWords(lang, l.about), l.project].filter(Boolean).join(" · ")}</small>
                   {lineNotes(l, lang, t).map((x) => (
                     <small key={x}>{x}</small>
                   ))}
@@ -384,7 +384,7 @@ function LineList({ r, groups, lang, t, open, show }) {
               <b>{l.partnerName}</b>
               <small>
                 {l.no}
-                {l.about && " · " + t(l.about)}
+                {l.about && " · " + ownWords(lang, l.about)}
               </small>
               {lineNotes(l, lang, t).map((x) => (
                 <small key={x}>{x}</small>

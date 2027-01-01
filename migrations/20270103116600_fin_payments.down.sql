@@ -1,4 +1,4 @@
-DELETE FROM ui_navigation_entries WHERE id='/finance/payments' AND created_by='migration';
+DELETE FROM ui_navigation_entries WHERE id='/finance/payment-runs' AND created_by='migration';
 DELETE FROM wf_definitions WHERE id IN ('FIN_PAYMENT:1','FIN_CASH_EXCEPTION:1') AND created_by='migration' AND NOT EXISTS (SELECT 1 FROM wf_instances i WHERE i.definition_id=wf_definitions.id);
 ALTER TABLE ctr_bills DROP COLUMN paid_on;
 DROP TABLE IF EXISTS fin_cash_entries;
