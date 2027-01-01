@@ -68,9 +68,6 @@
   color: var(--muted);
   font-size: var(--detail-size);
 }
-.shutPage :is(.hireSides, .hireSums) .num {
-  text-align: start;
-}
 :is(.hireSides, .hireSums) > [data-tone="bad"] b {
   color: var(--error);
 }
@@ -79,12 +76,4 @@
   .shutRecord.hireRecord {
     grid-template-columns: minmax(0, 1fr);
   }
-}
-/* The cost of our own on the first page. */
-.shutCost {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 4px 12px;
 }
