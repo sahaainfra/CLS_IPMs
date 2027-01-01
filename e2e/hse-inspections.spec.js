@@ -72,7 +72,7 @@ everySize(
     await expect(line("EDGE").getByRole("switch")).toBeDisabled();
     await expect(line("EDGE")).toContainText("Stops the permit");
     await expect(line("WIND")).toContainText("At most 40 km/h");
-    await expect(list.locator("[data-coming]")).toContainText("Waiting");
+    await expect(list.locator("[data-coming]", { hasText: "Debris chute" })).toContainText("Waiting");
     if (phone) await review(page, w, "checklist");
     // The server refuses a locked line too.
     const refused = await page.request.post("/api/v1/hse/checklist-changes", {
@@ -122,7 +122,7 @@ everySize(
     await review(page, w, "scaffold-add", { full: false });
     await button(dialog, "Save").click();
     await expect(row("SCF-L-" + w)).toContainText("Not inspected yet");
-    await open(page, "/hse/equipment?project=LVR-A", "Safety equipment");
+    await open(page, "/hse/equipment?project=LVR-A", "Equipment");
     await expect(tool("FE-L-11")).toContainText("Valid to 26 Dec");
     await expect(page.locator('[data-machine="TC-2"]')).toContainText("Load test · valid to 31 Jan 2027");
     await review(page, w, "equipment");
@@ -131,7 +131,7 @@ everySize(
       await open(page, "/hse/scaffolds?project=LVR-A", say(l, "Scaffolds"));
       await expect(row("SCF-L-04")).toBeVisible();
       await review(page, w, "scaffolds-" + l);
-      await open(page, "/hse/equipment?project=LVR-A", say(l, "Safety equipment"));
+      await open(page, "/hse/equipment?project=LVR-A", say(l, "Equipment"));
       await expect(tool("FE-L-11")).toBeVisible();
       await review(page, w, "equipment-" + l);
     }

@@ -47,7 +47,7 @@ export default function Equipment({ actor, go, route, scope }) {
   return (
     <div className="sitePage hseChecks">
       <PageHeader
-        title={t("Safety equipment")}
+        title={t("Equipment")}
         parent={t("Safety")}
         glyph={<Flame />}
         t={t}

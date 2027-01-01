@@ -34,6 +34,7 @@ export default function Observations({ actor, go, route, scope }) {
     [version, bump] = useState(0),
     [list, pick] = useState("open"),
     [search, find] = useState(""),
+    [severity, narrow] = useState(""),
     [page, turn] = useState(1),
     [doing, act] = useState(""),
     [told, tell] = useState(""),
@@ -42,7 +43,7 @@ export default function Observations({ actor, go, route, scope }) {
       !!project && !route.id,
       api,
       "",
-      { projectId: project, list, page, ...(search && { q: search }) },
+      { projectId: project, list, page, ...(search && { q: search }), ...(severity && { severity }) },
       String(version),
       true,
     ),
@@ -131,6 +132,28 @@ export default function Observations({ actor, go, route, scope }) {
             <Toolbar
               t={t}
               filterSheet
+              active={!!severity}
+              filters={
+                <div className="siteForm">
+                  <label>
+                    {t("Severity")}
+                    <select
+                      value={severity}
+                      onChange={(e) => {
+                        turn(1);
+                        narrow(e.target.value);
+                      }}
+                    >
+                      <option value="">{t("All")}</option>
+                      {Object.entries(severities).map(([k, word]) => (
+                        <option key={k} value={k}>
+                          {t(word)}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                </div>
+              }
               search={
                 <input
                   type="search"
@@ -374,6 +397,7 @@ function NewOne({ actor, form, project, phone, equipmentId, close, done, t }) {
     </button>
   );
   return (
+    <>
     <form id="observation" className="siteList hseTwo siteScroll" onSubmit={submit}>
       <section className="siteCard checkPhotoFirst" data-photos={photos.length}>
         <DeskSection title={t("Photo")} icon={Camera} count={photos.length}>
@@ -399,7 +423,8 @@ function NewOne({ actor, form, project, phone, equipmentId, close, done, t }) {
           </div>
         </DeskSection>
       </section>
-      {phone && <PhoneActionBar t={t}>{press}</PhoneActionBar>}
     </form>
+    {phone && <PhoneActionBar t={t}>{press}</PhoneActionBar>}
+    </>
   );
 }

@@ -38,6 +38,9 @@
 .hseChecks .siteTable td.siteButtons {
   padding: 4px 8px;
 }
+.hseChecks .siteTable tbody th {
+  white-space: nowrap;
+}
 /* ---------- one line at a time ---------- */
 .checkWalk {
   display: grid;

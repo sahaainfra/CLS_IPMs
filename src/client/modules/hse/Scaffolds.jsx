@@ -17,13 +17,14 @@ export default function Scaffolds({ actor, go, route, scope }) {
     { project } = site,
     [version, bump] = useState(0),
     [search, find] = useState(""),
+    [colour, narrow] = useState(""),
     [doing, act] = useState(null),
     refresh = () => bump((n) => n + 1),
     { data, error } = useServerData(!!project, "hse/scaffolds", "", { projectId: project }, String(version), true),
     mine = useCheckForm(actor, "hse/inspections/form", project, !!data?.can.edit, version),
     type = mine.form?.schedules.find((x) => x.subject === "SCAFFOLD"),
     words = search.trim().toLowerCase(),
-    rows = (data?.rows ?? []).filter((x) => !x.removed && [x.tag, x.location, x.kind].join(" ").toLowerCase().includes(words)),
+    rows = (data?.rows ?? []).filter((x) => !x.removed && (!colour || (colour === "GREEN") === x.green) && [x.tag, x.location, x.kind].join(" ").toLowerCase().includes(words)),
     add = data?.can.edit && (
       <button type="button" className={phone ? "primary" : "siteView"} onClick={() => act("new")}>
         <Plus size={16} aria-hidden="true" />
@@ -64,6 +65,20 @@ export default function Scaffolds({ actor, go, route, scope }) {
       <div className="siteScroll hseStack">
         <Toolbar
           t={t}
+          filterSheet
+          active={!!colour}
+          filters={
+            <div className="siteForm">
+              <label>
+                {t("Colour of the tag")}
+                <select value={colour} onChange={(e) => narrow(e.target.value)}>
+                  <option value="">{t("All")}</option>
+                  <option value="GREEN">{t("Green")}</option>
+                  <option value="RED">{t("Red")}</option>
+                </select>
+              </label>
+            </div>
+          }
           search={
             <input type="search" placeholder={t("Search scaffolds")} aria-label={t("Search scaffolds")} value={search} onChange={(e) => find(e.target.value)} />
           }

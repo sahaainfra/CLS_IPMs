@@ -422,12 +422,13 @@ export function listObservations(deps, { actor, query: q }) {
     words = String(q.q ?? "").trim().slice(0, 100),
     now = instant(deps),
     list = q.list || null;
+  if (q.severity) oneOf(q.severity, severities, "Choose the severity");
   check(!list || Object.hasOwn(listRules, list), 422, "Choose a list");
   check(!state || Object.hasOwn(observationStates, state), 422, "Choose a state");
   check([size, skip].every(Number.isSafeInteger) && size > 0 && size <= 200 && skip >= 0, 422, "Check the page");
   const rows = g.s.all(
     `SELECT *,count(*) OVER() total FROM hse_observations WHERE company_id=?1 AND project_id=?2 AND deleted_at IS NULL AND (?3 IS NULL OR state=?3)
-       AND (?4='' OR instr(lower(reference||' '||finding||' '||location),lower(?4))>0) AND ${list ? listRules[list] : "?5 IS NOT NULL"}
+       AND (?8='' OR severity=?8) AND (?4='' OR instr(lower(reference||' '||finding||' '||location),lower(?4))>0) AND ${list ? listRules[list] : "?5 IS NOT NULL"}
      ORDER BY ${list === "overdue" ? "due_at," : ""}day DESC,reference DESC LIMIT ?6 OFFSET ?7`,
     g.s.c,
     g.projectId,
@@ -436,6 +437,7 @@ export function listObservations(deps, { actor, query: q }) {
     now,
     size,
     skip,
+    q.severity ?? "",
   );
   return {
     rows: rows.map((x) =>

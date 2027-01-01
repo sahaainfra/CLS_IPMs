@@ -148,6 +148,8 @@ test("templates match seeded versions, module visibility and skipped steps", () 
     else if(row.id==="SITE_DAILY_LABOUR:1")assert.deepEqual(row.steps,chains.SITE_DAILY_LABOUR.slice(1).map(({when,reason,...step})=>step))
     // Version 2 also asks the Project Manager when the client is the cause (ERP-096).
     else if(row.id==="SITE_HINDRANCE:1")assert.deepEqual(row.steps,chains.SITE_HINDRANCE.slice(0,1))
+    // Version 2 asks the Project Director about a company standard (ERP-121).
+    else if(row.id==="HSE_CHECKLIST_CHANGE:1")assert.deepEqual(row.steps,chains.HSE_CHECKLIST_CHANGE.slice(0,1))
     else if(row.id==="PROC_RELEASE:1")assert.deepEqual(row.steps,chains.PROC_RELEASE.slice(0,2))
     else if(row.id==="FIN_MASTER:1")assert.deepEqual(row.steps.map(s=>[s.code,s.role,s.label,s.when]),[["FIN","ACCMGR","Accounts Manager",{field:"makerRole",except:"ACCMGR"}],["CFO","CFO","Chief Financial Officer",undefined]])
     else if(["BUD_BUDGET:2","BUD_CONTINGENCY:2","BUD_CHANGE:2"].includes(row.id)) assert.deepEqual(row.steps,chains[row.chain].filter(s=>row.chain!=="BUD_CHANGE"||!s.when).map(({dueHours,...step})=>step))

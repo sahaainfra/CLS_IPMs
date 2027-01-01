@@ -139,6 +139,7 @@ export function InspectLines({ actor, form, schedule, thing, project, done, agai
     // After a No the observation stands on the page; then the next line.
     main = !line ? [saves] : answeredNo ? [buttons[1], next] : buttons;
   return (
+    <>
     <div className="siteScroll checkWalk" ref={top}>
       <div className="siteList">
         {line ? (
@@ -215,8 +216,10 @@ export function InspectLines({ actor, form, schedule, thing, project, done, agai
           </DeskSection>
         </section>
       )}
-      {phone && <PhoneActionBar t={t}>{main}</PhoneActionBar>}
     </div>
+    {/* The bar stands beside the page that scrolls, never over its last row. */}
+    {phone && <PhoneActionBar t={t}>{main}</PhoneActionBar>}
+    </>
   );
 }
 export const AnswerWord = ({ answer, t }) =>

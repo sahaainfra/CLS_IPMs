@@ -101,7 +101,11 @@ export default function Inspections({ actor, go, route, scope }) {
             </p>
           )}
           {!data ? <Wait error={list.error ?? site.error} t={t} /> : <div className="siteList hseTwo siteScroll">
+            <div className="siteList">
             <Due rows={data.due.filter((x) => x.now)} can={data.can.inspect} start={start} t={t} />
+            <Due rows={data.due.filter((x) => !x.now)} later can={data.can.inspect} start={start} t={t} />
+            </div>
+            <div className="siteList">
             <section className="siteCard" data-done={data.total}>
               <DeskSection title={t("Done")} icon={History} count={data.total}>
                 <label className="checkFilter">
@@ -140,7 +144,6 @@ export default function Inspections({ actor, go, route, scope }) {
                 <Pages {...{ data, page, turn, t }} />
               </DeskSection>
             </section>
-            <Due rows={data.due.filter((x) => !x.now)} later can={data.can.inspect} start={start} t={t} />
             <section className="siteCard" data-types={data.types.length}>
               <DeskSection title={t("Kinds of inspection")} icon={Settings2} count={data.types.length} initial={!phone || !data.types.length}>
                 {!data.types.length && (
@@ -172,6 +175,7 @@ export default function Inspections({ actor, go, route, scope }) {
                 )}
               </DeskSection>
             </section>
+            </div>
           </div>}
         </>
       )}
