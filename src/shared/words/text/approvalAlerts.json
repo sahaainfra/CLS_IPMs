@@ -15,6 +15,7 @@
   "Changed purchase order": {"en": "Changed purchase order", "te": "మార్చిన పర్చేజ్ ఆర్డర్", "hi": "बदला हुआ परचेज़ ऑर्डर", "state": "new"},
   "Chat access denied": {"en": "Chat access denied", "te": "చాట్ మీకు తెరవదు", "hi": "चैट आपके लिए नहीं खुलती", "state": "new"},
   "Choose a cycle": {"en": "Choose a cycle", "te": "ఎన్నోసారి అన్నది ఎంచుకోండి", "hi": "कौन सी बार, यह चुनें", "state": "new"},
+  "Choose a project of yours": {"en": "Choose a project of yours", "te": "మీ ప్రాజెక్ట్ ఒకటి ఎంచుకోండి", "hi": "अपना कोई प्रोजेक्ट चुनें", "state": "new"},
   "Choose the department": {"en": "Choose the department", "te": "డిపార్ట్‌మెంట్ ఎంచుకోండి", "hi": "विभाग चुनें", "state": "new"},
   "Choose the groups": {"en": "Choose the groups", "te": "గ్రూపులు ఎంచుకోండి", "hi": "ग्रुप चुनें", "state": "new"},
   "Choose the people": {"en": "Choose the people", "te": "మనుషులను ఎంచుకోండి", "hi": "लोग चुनें", "state": "new"},

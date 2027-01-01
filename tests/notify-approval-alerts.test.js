@@ -1,7 +1,12 @@
 import assert from "node:assert/strict";
 import { randomUUID as key } from "node:crypto";
-import test, { before } from "node:test";
+import { mkdtempDisposableSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import test, { after, before } from "node:test";
+import { config as served } from "./helpers/auth.js";
 import { actor, db, login } from "./helpers/catchup.js";
+import { demoFiles } from "./helpers/seeded.js";
 import { seedApprovalAlerts } from "../seeds/demo/approvalAlerts.js";
 import { seedAccountsPeople } from "../seeds/demo/users.js";
 import { seedPayables } from "../seeds/demo/payables.js";
@@ -24,7 +29,13 @@ import { withProc } from "../src/server/modules/proc/index.js";
 import { withQa } from "../src/server/modules/qa/index.js";
 // The alerts of final approvals in the group chats: who is told, what each reader
 // sees, and what never leaves a group.
-const config = { mode: "test", demo: true, password: process.env.DEMO_PASSWORD ?? "Alerts-test-1" },
+// The payments of the demo read the signatures of their approvers, so this file has
+// a store of its own that no other test file empties.
+const files = mkdtempDisposableSync(join(tmpdir(), "cls-alerts-"));
+after(() => files.remove());
+demoFiles(files.path);
+served.fileRoot = files.path;
+const config = { mode: "test", demo: true, password: "Alerts-test-1", fileRoot: files.path },
   lake = "LVR-A",
   road = "NH44-B",
   sys = { companyId: "CLS", userId: "system" };
@@ -488,6 +499,36 @@ test("the groups of a paper are changed with a reason, by the head of its depart
   // A card that was posted before keeps what its group was promised then.
   const [card] = await cardsOf("ramesh.p", group("PROJECT", lake), "PO-0412");
   assert.ok(card.amountPaise > 0);
+});
+test("a head of one project changes the alerts of that project only", async () => {
+  // Murali D leads Quality at both sites; here he keeps Lakeview.
+  const row = one("SELECT * FROM iam_assignments WHERE user_id='CLS:murali.d' AND project_id=? AND deleted_at IS NULL", road);
+  db.prepare("UPDATE iam_assignments SET deleted_at=? WHERE id=?").run(at, row.id);
+  const head = await as("murali.d"),
+    b = { groups: [{ kind: "DEPARTMENT", group: "QUALITY", showAmount: false, mode: "INSTANT" }], reason: "Quality reads it" };
+  await head("ntf/approval-routes/QA_POUR_CARD", "PUT", b, 403);
+  await head("ntf/approval-routes/QA_POUR_CARD", "PUT", { ...b, projectId: road }, 403);
+  const now = await head("ntf/approval-routes/QA_POUR_CARD", "PUT", { ...b, projectId: lake });
+  assert.deepEqual(now.routes.filter((r) => r.project).map((r) => [r.project, r.group]), [[lake, "QUALITY"]]);
+  db.prepare("UPDATE iam_assignments SET deleted_at=NULL WHERE id=?").run(row.id);
+});
+test("a fault of the alerts never stops an approval", () => {
+  route([{ department: "ACCOUNTS" }]);
+  const p = testPaper(),
+    error = console.error,
+    said = [];
+  console.error = (...words) => said.push(words.join(" "));
+  db.exec("CREATE TEMP TRIGGER no_posts BEFORE INSERT ON ntf_approval_posts BEGIN SELECT RAISE(ABORT,'fault of the test'); END");
+  try {
+    p.approve();
+  } finally {
+    db.exec("DROP TRIGGER no_posts");
+    console.error = error;
+  }
+  assert.equal(p.row().status, "APPROVED");
+  assert.ok(one("SELECT 1 FROM ntf_approval_alerts WHERE instance_id=?", p.id));
+  assert.deepEqual(told(p.row()), []);
+  assert.ok(said.some((x) => x.includes("fault of the test")));
 });
 test("a paper on one person never gets an open group", async () => {
   const boss = await as("ravi.s");

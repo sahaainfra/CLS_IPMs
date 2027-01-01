@@ -25,6 +25,11 @@ const director = (a) => holds(a, ["DIR"]);
 const mayChange = (a, event) =>
   can(a, alertsAdmin) && (director(a) || holds(a, departments[event.department].heads));
 const live = "company_id=? AND deleted_at IS NULL";
+// What counts for every project is changed by a person who has the right in every one.
+const everywhere = (s, a) =>
+  s
+    .all(`SELECT code FROM proj_projects WHERE ${live}`, s.c)
+    .every((p) => can(a, alertsAdmin, { projectId: p.code }));
 const routeView = (s, r) => ({
   project: r.project_id,
   kind: r.group_kind,
@@ -82,7 +87,8 @@ export function readEvents(deps, a) {
       eveningAt: settings.evening_at,
       openedAt: settings.opened_at,
     },
-    mayChangeSettings: director(a),
+    mayChangeSettings: director(a) && everywhere(s, a),
+    everyProject: everywhere(s, a),
     unrouted: unrouted(deps, s, events, routes),
     events: events.map((e) => ({
       docType: e.doc_type,
@@ -146,6 +152,7 @@ export function saveRoutes(deps, a, docType, b) {
       403,
       "Project access denied",
     );
+  else check(everywhere(s, a), 403, "Choose a project of yours");
   const sensitivity = event?.sensitivity ?? (/^(HR|PAY|WAGE|pay)[_.]/.test(type) ? "PERSONAL" : "NORMAL"),
     seen = new Set();
   const groups = b.groups.map((g) => {
@@ -217,7 +224,7 @@ export function saveRoutes(deps, a, docType, b) {
 }
 export function saveSettings(deps, a, b) {
   const { s } = alertScope(deps, a, alertsAdmin);
-  check(director(a), 403, "Only a Director changes this");
+  check(director(a) && everywhere(s, a), 403, "Only a Director changes this");
   own(b, ["phonePush", "headsKeep", "eveningAt", "reason"]);
   check(typeof b.phonePush === "boolean" && typeof b.headsKeep === "boolean", 422, "Invalid entry");
   check(/^([01]\d|2[0-3]):[0-5]\d$/.test(b.eveningAt), 422, "Enter a time");

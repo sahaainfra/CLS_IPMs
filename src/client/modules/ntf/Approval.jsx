@@ -203,7 +203,7 @@ function Node({ n, t, open }) {
   return (
     <li data-own={n.own || undefined} data-node={n.label}>
       {n.to && !n.own ? (
-        <button type="button" onClick={() => open(n.to)}>
+        <button type="button" className="workRow" onClick={() => open(n.to)}>
           {body}
         </button>
       ) : (
@@ -223,7 +223,7 @@ function Cycle({ c, many, t }) {
               {r.at && <small>{longDateTime(r.at)}</small>}
               <b>{r.name ?? t(r.designation)}</b>
               {r.name && r.designation && <small>{t(r.designation)}</small>}
-              {r.remark && <small className="apRemark">{t(r.remark)}</small>}
+              {r.remark && <small className="apRemark">{r.action === "skipped" ? t(r.remark) : r.remark}</small>}
             </span>
             <Word tone={actTones[r.action]}>{t(actWords[r.action] ?? r.action)}</Word>
           </li>
@@ -276,7 +276,7 @@ function Group({ g, t, go }) {
   return g.group ? (
     <button
       type="button"
-      className="accPick"
+      className="workRow accPick"
       onClick={() => go(chatPath, "All", "", g.project ?? "", g.kind === "PROJECT" ? {} : { q: g.group })}
     >
       {body}

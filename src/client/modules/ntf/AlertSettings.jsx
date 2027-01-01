@@ -100,7 +100,7 @@ function Papers({ t }) {
             <ul className="accRows">
               {d.unrouted.map((x) => (
                 <li key={x.docType} data-type={x.docType}>
-                  <button type="button" className="accPick" onClick={() => open({ paper: x })}>
+                  <button type="button" className="workRow accPick" onClick={() => open({ paper: x })}>
                     <span>
                       <b>{x.title ? t(x.title) : x.docType}</b>
                       <small>
@@ -194,7 +194,7 @@ function Row({ e, t, open }) {
       </>
     );
   return e.mayChange ? (
-    <button type="button" className="accPick" onClick={open}>
+    <button type="button" className="workRow accPick" onClick={open}>
       {body}
       <ChevronRight size={16} aria-hidden="true" />
     </button>
@@ -206,12 +206,12 @@ function RouteSheet({ sheet, d, t, close, done }) {
   const { event: e, paper } = sheet,
     type = e?.docType ?? paper.docType,
     closed = e ? e.sensitivity !== "NORMAL" : /^(HR|PAY|WAGE|pay)[_.]/.test(type),
-    [project, pick] = useState(""),
+    [project, pick] = useState(d.everyProject ? "" : (d.projects[0]?.code ?? "")),
     [department, place] = useState(e?.department ?? ""),
     [rejected, tellRejected] = useState(!!e?.postRejected),
     start = (code) =>
       new Map((e?.routes ?? []).filter((r) => (r.project ?? "") === code && !r.closed).map((r) => [r.kind + "|" + (r.group ?? ""), r])),
-    [chosen, choose] = useState(() => start("")),
+    [chosen, choose] = useState(() => start(project)),
     { busy, send, error } = useSend("ntf/approval-routes/", t),
     options = [
       ...(closed ? [] : [{ kind: "PROJECT", group: null, name: t("Group of the project") }]),
@@ -269,7 +269,7 @@ function RouteSheet({ sheet, d, t, close, done }) {
               choose(start(x.target.value));
             }}
           >
-            <option value="">{t("All projects")}</option>
+            {d.everyProject && <option value="">{t("All projects")}</option>}
             {d.projects.map((p) => (
               <option key={p.code} value={p.code}>
                 {p.name}
@@ -380,7 +380,7 @@ function Groups({ t }) {
         <ul className="accRows">
           {d.groups.map((g) => (
             <li key={g.id} data-group={g.title}>
-              <button type="button" className="accPick" onClick={() => open(g)}>
+              <button type="button" className="workRow accPick" onClick={() => open(g)}>
                 <span>
                   <b>{g.title}</b>
                   <small>{g.members.map((m) => m.name).join(", ")}</small>

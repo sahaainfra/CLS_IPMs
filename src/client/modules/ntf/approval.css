@@ -86,7 +86,7 @@
 .apChain > li[data-own] {
   background: var(--brand-desk-record);
 }
-.apNodeTop {
+.frame.frame .content .apChain .apNodeTop {
   display: flex;
   align-items: center;
   justify-content: space-between;

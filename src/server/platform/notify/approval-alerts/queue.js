@@ -91,6 +91,15 @@ function atLastStep(s, d) {
     ).seq === last
   );
 }
+/** An alert never stops an approval: a fault is written to the log of the server, and
+ * the approval stands. */
+function tellGroups(deps, actor, act) {
+  try {
+    atomicStep(deps, () => queueAlert(deps, actor, act));
+  } catch (error) {
+    console.error("Approval alert was not queued", act.paper.doc_type, act.paper.id, error.message);
+  }
+}
 /** Writes the rows of one final act. */
 export function queueAlert(deps, actor, { paper: d, act, alertId }) {
   if (!on(deps, d.company_id)) return;
@@ -173,7 +182,7 @@ function mayRead(deps, who, d) {
     throw e;
   }
 }
-onFinalAct(queueAlert);
+onFinalAct(tellGroups);
 // ---------- posting
 export const mostTries = 6;
 /** Posts what is due. One message for an alert, and one for everything that a group
