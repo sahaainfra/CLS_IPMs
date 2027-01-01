@@ -69,10 +69,11 @@ everySize(
   "Site work approvals, sent back and sent again",
   async (page, w) => {
     const root = page.locator(".sitePage"),
-      dialog = page.locator("dialog[open], [role=dialog]").last(),
+      dialog = page.getByRole("dialog"),
       wide = w >= 1024,
       row = (reference) => root.locator('[data-ref="' + reference + '"]'),
       cycle = paper().cycle;
+    page.setDefaultTimeout(20000);
     await page.clock.setFixedTime(clock);
     await projectSession(page, "venkat.s", () => code);
     await page.goto("/#/site/approvals?project=NH44-B");

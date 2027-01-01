@@ -166,7 +166,8 @@ export function DeskItem({ actor, d, phone, go, refresh, t }) {
   if (d.canCreate)
     buttons.push(
       <button key="follow" type="button" onClick={() => act("follow")}>
-        <Plus size={15} aria-hidden="true" />
+        {/* On a phone two buttons share the bar and the words need the width. */}
+        {!phone && <Plus size={15} aria-hidden="true" />}
         {t("Assign follow-up")}
       </button>,
     );

@@ -1,9 +1,5 @@
 /* Site work approvals and the approval of a record. Cards, rows and tables come
    from siteOptions.css and workDesk.css; sizes from platform/layout.css. */
-.apprProtocol {
-  display: grid;
-  gap: var(--section-gap);
-}
 .frame .content .apprProtocol .protocol > .panel {
   margin: 0;
   padding-inline: 6px;

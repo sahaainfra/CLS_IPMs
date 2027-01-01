@@ -45,7 +45,7 @@ export function Carried({ carried, t }) {
         "Drawing",
         drawings.map((d) => (
           <span key={d.revisionId} data-revision={d.revision}>
-            {d.drawingNo + " Rev " + d.revision}
+            {d.drawingNo + " Rev " + d.revision}{" "}
             {d.replacedBy ? (
               <small data-tone="bad">
                 {t("Replaced by {revision}", { revision: "Rev " + d.replacedBy })}

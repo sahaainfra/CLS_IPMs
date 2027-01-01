@@ -147,7 +147,7 @@ export default function Approvals({ actor, go, route, scope, hasPath }) {
     record = (r) => {
       location.hash = "#" + r.link;
     },
-    shared = { t, say, open, record, act, sendBack, busy, failed };
+    shared = { one: project !== "all", t, say, open, record, act, sendBack, busy, failed };
   return (
     <div className="sitePage">
       <PageHeader
@@ -266,7 +266,7 @@ export default function Approvals({ actor, go, route, scope, hasPath }) {
 }
 // On a phone and a tablet: two lines and the state. A tap opens the approval with
 // its buttons at the bottom.
-function List({ rows, t, open }) {
+function List({ rows, t, open, one }) {
   return (
     <ul className="siteRows">
       {rows.map((r) => (
@@ -279,7 +279,9 @@ function List({ rows, t, open }) {
           >
             <span>
               <small>
-                {r.reference} · {t(r.title)} · {r.project}
+                {[r.reference, t(r.title), one ? null : r.project]
+                  .filter(Boolean)
+                  .join(" · ")}
               </small>
               <b>{factOf(r.fact, t)}</b>
               <small>{waits(r, t)}</small>
