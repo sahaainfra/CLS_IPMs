@@ -474,8 +474,9 @@ export function SelectedBill({ id, lang, t, open, changed }) {
       <div className="payHead">
         <h2>
           <button type="button" className="accLink" onClick={() => open(b.id)}>
-            {b.invoiceNo} · {b.supplier}
-          </button>
+            {b.invoiceNo}
+          </button>{" "}
+          {b.supplier}
           <small>
             {[
               say(lang, "Invoice of {date}", {
