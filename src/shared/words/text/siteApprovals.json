@@ -1,5 +1,4 @@
 {
-  "All waiting": {"en": "All waiting", "te": "పెండింగ్‌లో ఉన్నవన్నీ", "hi": "सभी बाकी", "state": "new"},
   "At least {n} characters": {"en": "At least {n} characters", "te": "కనీసం {n} అక్షరాలు", "hi": "कम से कम {n} अक्षर", "state": "new"},
   "Choose the project of the group": {"en": "Choose the project of the group", "te": "గ్రూప్ ఏ ప్రాజెక్ట్‌దో ఎంచుకోండి", "hi": "ग्रुप का प्रोजेक्ट चुनें", "state": "new"},
   "Discussed in the thread": {"en": "Discussed in the thread", "te": "చర్చలో మాట్లాడారు", "hi": "चर्चा में बात हुई", "state": "new"},
@@ -12,7 +11,6 @@
   "Not shared": {"en": "Not shared", "te": "షేర్ కాలేదు", "hi": "साझा नहीं", "state": "new"},
   "Not used in the planning": {"en": "Not used in the planning", "te": "ప్లానింగ్‌లో వాడలేదు", "hi": "प्लानिंग में इस्तेमाल नहीं", "state": "new"},
   "Nothing is approved here. A decision is taken in the approval.": {"en": "Nothing is approved here. A decision is taken in the approval.", "te": "ఇక్కడ ఏదీ అప్రూవ్ కాదు. నిర్ణయం అప్రూవల్‌లోనే తీసుకుంటారు.", "hi": "यहां कुछ मंज़ूर नहीं होता। फ़ैसला अप्रूवल में ही होता है।", "state": "new"},
-  "Open the record": {"en": "Open the record", "te": "రికార్డ్ తెరవండి", "hi": "रिकॉर्ड खोलें", "state": "new"},
   "Replaced by {revision}": {"en": "Replaced by {revision}", "te": "{revision} వచ్చింది", "hi": "{revision} आ गया", "state": "new"},
   "Reviewer check": {"en": "Reviewer check", "te": "రివ్యూయర్ చెక్", "hi": "रिव्यूअर जांच", "state": "new"},
   "Site work group": {"en": "Site work group", "te": "సైట్ పని గ్రూప్", "hi": "साइट काम ग्रुप", "state": "new"},

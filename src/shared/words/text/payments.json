@@ -133,7 +133,6 @@
   "Up to": {"en": "Up to", "te": "వరకు", "hi": "तक", "state": "new"},
   "Wages in cash": {"en": "Wages in cash", "te": "క్యాష్ కూలీ", "hi": "नकद मज़दूरी", "state": "new"},
   "Within cash limit": {"en": "Within cash limit", "te": "క్యాష్ లిమిట్‌లో ఉందా", "hi": "कैश सीमा के अंदर", "state": "new"},
-  "Within the limit": {"en": "Within the limit", "te": "లిమిట్‌లో ఉంది", "hi": "सीमा के अंदर", "state": "new"},
   "cash limit {amount}": {"en": "cash limit {amount}", "te": "క్యాష్ లిమిట్ {amount}", "hi": "कैश सीमा {amount}", "state": "new"},
   "next {no}": {"en": "next {no}", "te": "తర్వాతిది {no}", "hi": "अगला {no}", "state": "new"},
   "{amount} of an advance is taken back": {"en": "{amount} of an advance is taken back", "te": "అడ్వాన్స్‌లో {amount} తిరిగి తీసుకున్నాం", "hi": "एडवांस में से {amount} वापस लिया", "state": "new"},

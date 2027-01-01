@@ -25,7 +25,6 @@
   "Average time of the decision": {"en": "Average time of the decision", "te": "నిర్ణయానికి సగటు సమయం", "hi": "फ़ैसले का औसत समय", "state": "new"},
   "NCRs closed": {"en": "NCRs closed", "te": "మూసిన NCRలు", "hi": "बंद हुए NCR", "state": "new"},
   "Inspections handed over": {"en": "Inspections handed over", "te": "అప్పగించిన ఇన్‌స్పెక్షన్‌లు", "hi": "सौंपे गए इंस्पेक्शन", "state": "new"},
-  "Take back": {"en": "Take back", "te": "తిరిగి తీసుకోండి", "hi": "वापस लें", "state": "new"},
   "No other Quality Engineer on this project": {"en": "No other Quality Engineer on this project", "te": "ఈ ప్రాజెక్ట్‌లో ఇంకో క్వాలిటీ ఇంజనీర్ లేరు", "hi": "इस प्रोजेक्ट पर दूसरा क्वालिटी इंजीनियर नहीं है", "state": "new"},
   "Your inspections of these days are open to this person too. Who starts one answers the checklist alone.": {"en": "Your inspections of these days are open to this person too. Who starts one answers the checklist alone.", "te": "ఈ రోజుల్లో మీ ఇన్‌స్పెక్షన్‌లు వీరికీ కనిపిస్తాయి. ఎవరు మొదలుపెడితే వారే చెక్‌లిస్ట్ నింపాలి.", "hi": "इन दिनों आपके इंस्पेक्शन इन्हें भी दिखेंगे। जो शुरू करे, वही चेकलिस्ट भरे।", "state": "new"},
   "Inspect next": {"en": "Inspect next", "te": "తర్వాతది చూడండి", "hi": "अगला देखें", "state": "new"},
