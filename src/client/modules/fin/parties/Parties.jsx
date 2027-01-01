@@ -265,7 +265,7 @@ function List({ list, lang, t, go, scope }) {
           {list.rows.map((r) => (
             <tr key={r.id} data-party={r.code}>
               <th scope="row">
-                {r.name}
+                <span>{r.name}</span>
                 <button
                   type="button"
                   className="partyLink"

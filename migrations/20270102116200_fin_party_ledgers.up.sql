@@ -40,4 +40,5 @@ BEGIN SELECT RAISE(ABORT,'The figures of a letter are never changed'); END;
 CREATE INDEX IF NOT EXISTS fin_journal_lines_employee ON fin_journal_lines(company_id,employee_code) WHERE employee_code IS NOT NULL;
 INSERT INTO ui_navigation_entries(id,group_name,group_order,label,permission,icon,flag,menu,position,created_at,updated_at,created_by,updated_by) VALUES
 ('/finance/parties','Accounts',11,'Party ledgers','fin.party.view','folder','ff.fin.p2321',1,40,'2027-01-02','2027-01-02','migration','migration'),
+('/finance/parties/party','Accounts',11,'Party','fin.party.view','folder','ff.fin.p2321',0,40,'2027-01-02','2027-01-02','migration','migration'),
 ('/finance/balance-confirmations','Accounts',11,'Balance confirmations','fin.party.view','folder','ff.fin.p2321',1,41,'2027-01-02','2027-01-02','migration','migration') ON CONFLICT DO NOTHING;
