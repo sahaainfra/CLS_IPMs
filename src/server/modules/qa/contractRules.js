@@ -303,7 +303,7 @@ export function putRules(deps, { actor, body: b }, key) {
           ? fields
           : {
               project_id: g.projectId,
-              reference: nextNumber(g, "CQR", key),
+              reference: nextNumber(g, "CQR", key, { byServer: true }),
               revision: (now?.revision ?? -1) + 1,
               ...fields,
             },

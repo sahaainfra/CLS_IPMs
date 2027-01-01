@@ -25,6 +25,8 @@ import {
 import { testRow } from "../../src/server/modules/qa/testTracker.js";
 import { atomic, store } from "../../src/server/modules/updates/store.js";
 import { examplePlans } from "../../src/shared/qaTests.js";
+import { orderTest } from "../../src/server/modules/qa/tests.js";
+import { packAndSend } from "./qaContract.js";
 import { siteDesk } from "./site.js";
 const lake = "LVR-A",
   bridge = "NH44-B";
@@ -222,7 +224,7 @@ export function seedQaLots(db, config, { decided = true } = {}) {
     const cementLot = receipt(d, { projectId: bridge, storeCode: "NH44-MS", itemCode: "CEM-00902", milli: 20000, vendor: "KCD", challanNo: "KCD/2291", madeOn: "2026-12-07" });
     certificate(cementLot, "2026-12-14 12:00", { certificateNo: "MTC/53/4471", brand: "OPC 53, week 50", batchNo: "W50/26" });
     sample(cementLot, "2026-12-14 12:30");
-    send(cementLot, ["SETTING", "DAY3", "DAY7", "DAY28", "FINENESS"], "2026-12-14 16:00", "TPS-0012");
+    send(cementLot, ["SETTING", "DAY3", "DAY7", "DAY28", "FINENESS"], "2026-12-14 16:00", "SSTL/1412");
     // ---------- LOT-0030, river sand for NH-44 ----------
     at("2026-12-15 11:00");
     const sandLot = receipt(d, { projectId: bridge, storeCode: "NH44-MS", itemCode: "AGG-00903", milli: 120000, vendor: "SKA", challanNo: "SKA/1302" });
@@ -237,8 +239,42 @@ export function seedQaLots(db, config, { decided = true } = {}) {
     at("2026-12-15 17:00");
     const brickLot = receipt(d, { projectId: lake, storeCode: "LVR-MS", itemCode: "BLK-00901", milli: 40000000, vendor: "TILES", challanNo: "FAB/0310" });
     sample(brickLot, "2026-12-15 17:30");
-    send(steelLot, ["TENSILE", "BEND"], "2026-12-16 10:00", "TPS-0011");
-    send(brickLot, ["STRENGTH", "WATER"], "2026-12-16 10:10", "TPS-0013");
+    // The order of the laboratory and the sealed package (ERP-109).
+    at("2026-12-15 17:45");
+    d.number("TRQ", 32);
+    const order = call(
+      orderTest,
+      "sunitha.k",
+      {
+        projectId: lake,
+        title: "Steel bars of LOT-0031",
+        kind: "MATERIAL",
+        samples: 3,
+        laboratoryId: "SSTL",
+        amountPaise: 450000,
+        dueOn: "2026-12-19",
+      },
+      undefined,
+      "demo-trq-32",
+    );
+    packAndSend(d, "prakash.t", {
+      no: "TPS-0011",
+      projectId: lake,
+      orderId: order.id,
+      tests: testsOf(steelLot).filter((t) => t.place === "LAB").map((t) => ({ kind: "material", id: t.id })),
+      title: "LOT-0031, TMT 16 mm",
+      testAsked: "Tensile strength, elongation and bend",
+      pieces: 3,
+      pieceUnit: "bars",
+      element: "LOT-0031",
+      sealNo: "S-2201",
+      packed: "2026-12-15 18:00",
+      sent: "2026-12-16 10:00",
+      carrier: "Site vehicle, Ramulu",
+      atLab: "2026-12-16 13:00",
+    });
+    d.number("TPS", 14);
+    send(brickLot, ["STRENGTH", "WATER"], "2026-12-16 10:10", "SSTL/1431");
     result(steelLot, "WEIGHT", "2026-12-16 11:00", { values: { WEIGHT: 1580 } }, ["2026-12-16 12:00", "2026-12-16 17:00"]);
     result(sandLot, "SILT", "2026-12-16 15:00", { values: { SILT: 9500 } }, ["2026-12-16 16:00", "2026-12-17 09:30"]);
     at("2026-12-17 09:40");

@@ -12,7 +12,7 @@ import {
   externalType,
   externalView,
 } from "../../../shared/qaContract.js";
-import { cubeMaterial } from "../../../shared/qaTests.js";
+import { cubeMaterial, managerAfter } from "../../../shared/qaTests.js";
 import { check, valid } from "../eng/validators.js";
 import { dayOf, listOf, partnerName, textOf } from "../engg/service.js";
 import { may, nameOf, photosOf, sameVersion, wholeOf } from "../site/service.js";
@@ -98,6 +98,10 @@ const brief = (g, row) => ({
   passed: row.passed === null ? null : !!row.passed,
   lateDays: lateOf(row, today(g.deps)),
   alert: alertOf(row, today(g.deps)),
+  // A late report is with the Quality Manager, and after some days with the Project Manager.
+  told: lateOf(row, today(g.deps))
+    ? ["QCMGR", ...(lateOf(row, today(g.deps)) > managerAfter ? ["PM"] : [])].map((r) => g.s.role(r, row.project_id)?.name).filter(Boolean)
+    : [],
 });
 const orderOfSample = (g, row) => (row.request_id ? g.s.find("qa_test_requests", row.request_id) : null);
 function samplePage(g, row) {
@@ -330,7 +334,7 @@ export function packSample(deps, { actor, body: b }, key) {
     check(pieces > 0, 422, "Check the number of pieces");
     const id = g.s.save(external, {
       project_id: g.projectId,
-      reference: nextNumber(g, "TPS", key),
+      reference: nextNumber(g, "TPS", key, { byServer: true }),
       title: textOf(b.title, "Write what is sent", { needed: true }),
       material: [...materials][0] ?? "OTHER",
       test_asked: textOf(b.testAsked, "Write the test that is asked for", { needed: true }),
@@ -380,6 +384,8 @@ const timeOf = (g, value, after) => {
   check(at <= instant(g.deps) && (!after || at >= after), 422, "Check the date and the time");
   return at;
 };
+// One report answers every test of the package, so its file belongs to the package.
+const whole = { own: false };
 const steps = {
   SENT(x, b) {
     const { g, row, tests } = x,
@@ -441,8 +447,8 @@ const steps = {
         const r = results.find((v) => v?.id === t.id);
         check(r, 422, "Enter the result of every test");
         const body = { ...r, version: t.version, testedOn: r.testedOn ?? on, reportFileId: file ?? undefined };
-        if (kind === "cube") cubeResult(g.deps, { actor: g.actor, params: { id: t.id }, body }, key + "-" + t.id);
-        else materialResult(g.deps, { actor: g.actor, params: { id: t.id }, body }, key + "-" + t.id);
+        if (kind === "cube") cubeResult(g.deps, { actor: g.actor, params: { id: t.id }, body }, key + "-" + t.id, whole);
+        else materialResult(g.deps, { actor: g.actor, params: { id: t.id }, body }, key + "-" + t.id, whole);
       }
       for (const t of testsOf(g, row.id)) if (t.row.passed === 0) passed = false;
       fields.passed = Number(passed);
@@ -475,7 +481,7 @@ const steps = {
     check(row.stage === "REPORT" && !row.report_file_id, 409, "This report has its file already");
     for (const { kind, row: t } of tests)
       if (["TESTED", "CHECKED"].includes(t.state))
-        addReport(g.deps, { actor: g.actor, params: { kind, id: t.id }, body: { version: t.version, fileId: file } });
+        addReport(g.deps, { actor: g.actor, params: { kind, id: t.id }, body: { version: t.version, fileId: file } }, undefined, whole);
     return { report_file_id: file };
   },
 };
@@ -650,10 +656,10 @@ export function getShare(deps, { actor, query: q = {} }) {
 // The people of the laboratory see every alert; the Quality Manager what is late or
 // failed, the Project Manager what is late.
 export function externalAlertsOf(g, roles) {
-  const wants = (k) =>
+  const wants = (k, late) =>
     roles.some((r) => ["QCE", "LABTECH"].includes(r)) ||
     (roles.includes("QCMGR") && ["OVERDUE", "FAILED", "NO_FILE"].includes(k)) ||
-    (roles.includes("PM") && k === "OVERDUE");
+    (roles.includes("PM") && k === "OVERDUE" && late > managerAfter);
   return g.s
     .all(
       "SELECT * FROM qa_external_samples WHERE company_id=? AND project_id=? AND stage IN ('SENT','AT_LAB','REPORT','CHECKED') AND deleted_at IS NULL ORDER BY expected_on,reference",
@@ -661,7 +667,7 @@ export function externalAlertsOf(g, roles) {
       g.projectId,
     )
     .map((row) => brief(g, row))
-    .filter((x) => x.alert && wants(x.alert))
+    .filter((x) => x.alert && wants(x.alert, x.lateDays))
     .map((x) => ({ ...x, alertWord: externalAlerts[x.alert] }));
 }
 export const routes = [

@@ -179,7 +179,8 @@ const dayTested = (x, b, least) => {
   );
   return day;
 };
-export function materialResult(deps, r, key) {
+// own: false when the report belongs to the sample that carried several tests (ERP-109).
+export function materialResult(deps, r, key, { own = true } = {}) {
   const x = start(deps, { ...r, params: { ...r.params, kind: "material" } }, testEnter),
     { g, row } = x,
     b = r.body;
@@ -236,7 +237,7 @@ export function materialResult(deps, r, key) {
       },
       row,
     );
-    if (b.reportFileId) linkFile(g, x.table, row.id, report, "REPORT");
+    if (b.reportFileId && own) linkFile(g, x.table, row.id, report, "REPORT");
     if (!passed && row.lot_id) stopLot(g, row.lot_id, row.reference + " · " + row.title);
     submit(x, key + "-send");
     return page(x);
@@ -268,7 +269,7 @@ const cubeOf = (c, n) => {
   };
 };
 // Only the strengths, as an outside laboratory may give them, or cube by cube.
-export function cubeResult(deps, r, key) {
+export function cubeResult(deps, r, key, { own = true } = {}) {
   const x = open(deps, { ...r, params: { ...r.params, kind: "cube" } }, testEnter),
     { g, row } = x,
     b = r.body;
@@ -325,7 +326,7 @@ export function cubeResult(deps, r, key) {
       },
       row,
     );
-    if (b.reportFileId) linkFile(g, x.table, row.id, report, "REPORT");
+    if (b.reportFileId && own) linkFile(g, x.table, row.id, report, "REPORT");
     submit(x, key + "-send");
     return page(x);
   });
@@ -344,7 +345,7 @@ function sampleResult(deps, r, key) {
 }
 // The report of the laboratory, also after the result was typed. The one before it
 // stays readable.
-export function addReport(deps, r) {
+export function addReport(deps, r, _key, { own = true } = {}) {
   const x = start(deps, r, testEnter),
     { g, row } = x;
   check(
@@ -355,7 +356,7 @@ export function addReport(deps, r) {
   const id = fileOf(g, r.body?.fileId);
   return atomic(deps.db, () => {
     g.s.save(x.table, { report_file_id: id }, row);
-    linkFile(g, x.table, row.id, id, "REPORT");
+    if (own) linkFile(g, x.table, row.id, id, "REPORT");
     return page(x);
   });
 }

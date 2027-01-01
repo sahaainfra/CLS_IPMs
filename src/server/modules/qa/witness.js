@@ -354,7 +354,17 @@ function addWitness(g, row) {
     "This witness is recorded already",
   );
   const id = g.s.save(witnesses, { project_id: g.projectId, ...row });
-  if (row.evidence_file_id) linkFile(g, witnesses, id, row.evidence_file_id, "CERTIFICATE");
+  // One signed page may stand for several samples of a day. It belongs to the first one.
+  if (
+    row.evidence_file_id &&
+    !g.s.one(
+      "SELECT 1 FROM core_record_files WHERE company_id=? AND file_id=? AND entity_type=? AND deleted_at IS NULL",
+      g.s.c,
+      row.evidence_file_id,
+      witnesses,
+    )
+  )
+    linkFile(g, witnesses, id, row.evidence_file_id, "CERTIFICATE");
   return id;
 }
 export function confirmWitness(deps, { actor, params, body: b }) {

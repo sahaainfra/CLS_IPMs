@@ -8,9 +8,7 @@ import {
   requestCreate,
   sampleCreate,
   testCreate,
-  testEnter,
 } from "../../../shared/qa.js";
-import { contractRulesEdit, tpqaRecord } from "../../../shared/qaContract.js";
 import { metresTo } from "../../../shared/distance.js";
 import { files } from "../core/files/service.js";
 import { moduleScope } from "../core/moduleScope.js";
@@ -37,11 +35,12 @@ export const series = {
   PT: testCreate,
   // A change of a checklist or a test plan. The people of the site ask for it too.
   CLC: itpCreate,
-  // ERP-109: contract rules, samples for a laboratory, the agency, method statements.
-  CQR: contractRulesEdit,
-  TPS: testEnter,
-  TPV: tpqaRecord,
-  TPF: tpqaRecord,
+  // ERP-109: contract rules, samples for a laboratory, the agency and its findings, and
+  // method statements. Who may make one is checked before its number is taken.
+  CQR: itpCreate,
+  TPS: testCreate,
+  TPV: itpCreate,
+  TPF: itpCreate,
   MS: itpCreate,
 };
 // byServer: the server makes the record itself, whoever posts the receipt that asks
