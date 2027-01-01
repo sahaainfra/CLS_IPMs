@@ -122,6 +122,7 @@
 }
 @media (min-width: 900px) {
   .bookTable thead th,
+  .bookTable tbody > tr > td:first-child,
   .bookTable th[scope="row"] {
     white-space: nowrap;
   }
