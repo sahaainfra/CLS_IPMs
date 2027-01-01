@@ -37,7 +37,9 @@ test("cover acceptance, scoped duty transfer, approval delegation, return and ab
         coverAct(d, denied, { id: pending, projectId, action: "accept" });
         activate(d, a, s.find("hr_covers", pending));
       }),
-    /Cover lacks access to Slab 11, Tower B/,
+    // The first work of the Project Manager that a Site Engineer may not open
+    // (ERP-182: the alert of a budget line stands before the pour of slab 11).
+    /Cover lacks access to Budget line LVR-A\.04\.002 TMT Fe550D · Reinforcement at 100 %/,
   );
   assert.equal(s.find("hr_covers", pending).state, "Requested");
   const id = request({ cover: sub.userId });

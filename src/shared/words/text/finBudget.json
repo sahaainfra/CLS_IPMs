@@ -132,5 +132,8 @@
   "The shares of a budget line at which the alert comes. Above the last one the next order needs the reason of the Project Manager and the approval of the Project Director, or a budget revision.": {"en": "The shares of a budget line at which the alert comes. Above the last one the next order needs the reason of the Project Manager and the approval of the Project Director, or a budget revision.", "te": "బడ్జెట్ లైన్ ఎంత శాతానికి చేరితే అలర్ట్ రావాలో. చివరి శాతం దాటితే తర్వాతి ఆర్డర్‌కు ప్రాజెక్ట్ మేనేజర్ కారణం, ప్రాజెక్ట్ డైరెక్టర్ అప్రూవల్ కావాలి, లేదా బడ్జెట్ రివిజన్ కావాలి.", "hi": "बजट लाइन के कितने प्रतिशत पर अलर्ट आए। आखिरी प्रतिशत से ऊपर अगले ऑर्डर के लिए प्रोजेक्ट मैनेजर का कारण और प्रोजेक्ट डायरेक्टर की मंज़ूरी चाहिए, या बजट का रिवीज़न।", "state": "new"},
   "Watch from (%)": {"en": "Watch from (%)", "te": "గమనించాలి: ఎంత నుంచి (%)", "hi": "नज़र रखें: कितने से (%)", "state": "new"},
   "Warn from (%)": {"en": "Warn from (%)", "te": "హెచ్చరిక: ఎంత నుంచి (%)", "hi": "चेतावनी: कितने से (%)", "state": "new"},
-  "Over from (%)": {"en": "Over from (%)", "te": "ఎక్కువైంది: ఎంత నుంచి (%)", "hi": "ज़्यादा: कितने से (%)", "state": "new"}
+  "Over from (%)": {"en": "Over from (%)", "te": "ఎక్కువైంది: ఎంత నుంచి (%)", "hi": "ज़्यादा: कितने से (%)", "state": "new"},
+  "Accruals of the month": {"en": "Accruals of the month", "te": "ఈ నెల అక్రూవల్స్", "hi": "महीने के एक्रुअल", "state": "new"},
+  "Accruals not confirmed": {"en": "Accruals not confirmed", "te": "అక్రూవల్స్ ఖాయం చేయలేదు", "hi": "एक्रुअल पक्के नहीं हुए", "state": "new"},
+  "Accruals not run": {"en": "Accruals not run", "te": "అక్రూవల్స్ తయారు చేయలేదు", "hi": "एक्रुअल नहीं बनाए", "state": "new"}
 }

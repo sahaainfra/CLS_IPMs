@@ -13,7 +13,7 @@ import {
 import { level } from "../../../client/modules/bud/ledgerValues.js";
 import { can } from "../../platform/authz/index.js";
 import { current, documents, effective } from "../bud/service.js";
-import { entries } from "../bud/ledger.js";
+import { entries, payrollEntries } from "../bud/ledger.js";
 import { check } from "../eng/validators.js";
 import { date } from "../hr/validators.js";
 import { board } from "../plan/home.js";
@@ -189,6 +189,8 @@ export function costFacts(g, day) {
     lines = budget ? effective(g, budget) : [],
     done = day >= today(g.deps) ? progress(g) : null,
     rows = entries(g, endOf(day)),
+    payroll = payrollEntries(g),
+    salaries = can(g.actor, "pay.salary.view", { projectId }),
     facts = [];
   for (const l of lines)
     facts.push({
@@ -213,6 +215,25 @@ export function costFacts(g, day) {
   const commitments = new Map();
   for (const r of rows) {
     if (!["COMMITTED", "ACTUAL"].includes(r.kind) || !r.open) continue;
+    if (payroll.has(r.event_id) && !salaries) {
+      // In the total, and in no row of its own.
+      facts.push({
+        measure: r.kind,
+        source: "LEDGER",
+        group: "SITE_OVERHEAD",
+        head: noHead,
+        costCode: null,
+        wbs: null,
+        item: null,
+        paise: r.open,
+        salary: true,
+        hidden: true,
+        number: null,
+        day: null,
+        party: null,
+      });
+      continue;
+    }
     const fact = {
       measure: r.kind,
       source: "LEDGER",

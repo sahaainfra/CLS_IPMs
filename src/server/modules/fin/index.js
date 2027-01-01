@@ -1,4 +1,5 @@
 import "./documents.js";
+import "./close.js";
 import { withFinance as withMasters } from "./changes.js";
 import { mount } from "./routes.js";
 import { payableFiles, payableResolvers } from "./apFlow.js";

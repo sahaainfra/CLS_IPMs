@@ -39,6 +39,7 @@ import {
   costFacts,
 } from "../src/server/modules/fin/budgetActual.js";
 import { budgetSheet } from "../src/server/modules/fin/budgetFiles.js";
+import { accrualClose } from "../src/server/modules/fin/close.js";
 import { withFinance } from "../src/server/modules/fin/index.js";
 import { balanceOf } from "../src/server/modules/fin/journals.js";
 import { atomic, store } from "../src/server/modules/updates/store.js";
@@ -482,6 +483,16 @@ test("The run is for a month that is over, once; a person leaves out or changes 
     refuses(() => dropAccrual(november, actor(naveen), r.id, { version: 9, reason: "Too late for this" }), 409, /confirmed already/);
   }));
 
+test("The month close asks for the accruals until they are confirmed", () =>
+  inside(() => {
+    const ask = () => accrualClose.check("2026-11", lake, { db, c: "CLS" }).lines;
+    assert.deepEqual(ask(), ["Accruals not run"]);
+    runAccruals(november, actor(naveen), { projectId: lake, month: "2026-11" });
+    assert.deepEqual(ask(), ["Accruals not confirmed"]);
+    confirm(november, "2026-11");
+    assert.deepEqual(ask(), []);
+  }));
+
 test("A closed period takes no accrual", () =>
   inside(() => {
     bill({ head: "RENT", day: "2026-10-10", paise: 6000000, costCode: "SOH-EST" });
@@ -561,6 +572,8 @@ test("An approved order that takes a line past 90 % tells the Project Manager at
     assert.match(row("SELECT title FROM ui_work_items WHERE id=?", "budget-alert-PM-" + a.id).title, /LVR-A\.04\.003 .* at 91 %/);
     send(0.01, 1000);
     assert.equal(mine().length, 1);
+    // The Director hears only of a line at its full budget.
+    assert.equal(row("SELECT id FROM ui_work_items WHERE id=?", "budget-alert-DIR-" + a.id), undefined);
     refuses(() => seeAlert(today, actor(lakshmi), a.id), 403, /Project Manager/);
     assert.equal(seeAlert(today, actor(ramesh), a.id).seenBy, "Ramesh P");
     assert.ok(row("SELECT completed_at FROM ui_work_items WHERE id=?", "budget-alert-PM-" + a.id).completed_at);
@@ -638,6 +651,12 @@ test("Salaries stand in the total and in no row for a person without their right
       assert.equal(r.paper, null);
     }
     assert.equal(hers.total.actualPaise, all_.total.actualPaise);
+    // The same for a payroll that stands in the cost ledger of the budget.
+    say(today, "hr.payroll.posted", { docNo: "PAY-T", eventId: randomUUID(), wbsCode: "LVR-A.01", costCode: "SOH-STAFF", amountPaise: 7700000 }, lakshmi);
+    const hidden = bcaPapers(today, actor("sravani.t"), { ...q, group: undefined }).rows.find((r) => r.amountPaise === 7700000);
+    assert.equal(hidden.salary, true);
+    assert.equal(hidden.number, null);
+    assert.equal(bcaPapers(today, actor(lakshmi), { ...q, group: undefined }).rows.find((r) => r.amountPaise === 7700000).number, "PAY-T");
   }));
 
 test("The demo runs November once for both projects", () =>

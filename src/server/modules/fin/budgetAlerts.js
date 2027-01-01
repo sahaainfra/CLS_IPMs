@@ -21,8 +21,8 @@ import { bcaScope } from "./budgetActual.js";
 import { optionValue } from "./options.js";
 // The alert of a budget line. The moment an order, a receipt, a bill or an
 // accrual stands on a line, its cost code, work and item are compared with the
-// budget in force. The Project Manager hears of each level once; above the budget
-// the Project Director and the Director too. Above the budget the gate of Step 12
+// budget in force. The Project Manager hears of each level once, and of the full
+// budget the Director too. Above the budget the gate of Step 12
 // stops the next commitment until a revision is in force, or until the Project
 // Director has approved the reason of the Project Manager for that line.
 const alerts = "fin_budget_alerts",
@@ -101,12 +101,20 @@ export function watch(g, { wbsCode, costCode, item, docNo }) {
       " at " +
       percent(usedBp) +
       " %";
+  // The higher level takes the place of the one before in the work list.
+  for (const old of s.all(
+    `SELECT id FROM ${alerts} WHERE company_id=? AND budget_id=? AND wbs_code=? AND cost_code=? AND item=? AND level_bp<? AND deleted_at IS NULL`,
+    s.c,
+    line.budgetId,
+    wbsCode,
+    costCode,
+    item ?? "",
+    level,
+  ))
+    s.finish("budget-alert-PM-" + old.id);
   tell(g, alert, "PM", title);
-  // Above the budget the owner sees it on the card of the morning too.
-  if (level === levelsOf(s, projectId)[0]) {
-    tell(g, alert, "PD", title);
-    tell(g, alert, "DIR", title);
-  }
+  // At the full budget the owner finds it in the work of the morning too.
+  if (level === levelsOf(s, projectId)[0]) tell(g, alert, "DIR", title);
   return id;
 }
 const percent = (bp) => String(bp / 100);

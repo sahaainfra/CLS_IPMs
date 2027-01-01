@@ -120,6 +120,17 @@ function figures(lines, rows) {
     ...(reduction && { stockReduction: reduction }),
   };
 }
+/** The entries of the payroll: only a person who may see salaries sees them one by one. */
+export const payrollEntries = (g) =>
+  new Set(
+    g.s
+      .all(
+        "SELECT json_extract(payload,'$.eventId') id FROM wf_outbox WHERE company_id=? AND event='hr.payroll.posted' AND json_extract(payload,'$.projectId')=?",
+        g.s.c,
+        g.projectId,
+      )
+      .map((r) => r.id),
+  );
 export function ledger(g, q = {}) {
   const d = current(g),
     by = q.by || "wbs",
@@ -161,17 +172,7 @@ export function ledger(g, q = {}) {
   const salary = can(g.actor, "pay.salary.view", { projectId: g.projectId });
   // Keep actuals in project totals and budget enforcement. A source document,
   // employee or vendor grouping must not reveal individual payroll postings.
-  const privateIds = salary
-    ? new Set()
-    : new Set(
-        g.s
-          .all(
-            "SELECT json_extract(payload,'$.eventId') id FROM wf_outbox WHERE company_id=? AND event='hr.payroll.posted' AND json_extract(payload,'$.projectId')=?",
-            g.s.c,
-            g.projectId,
-          )
-          .map((r) => r.id),
-      );
+  const privateIds = salary ? new Set() : payrollEntries(g);
   const costs = entries(g).filter(
     (r) =>
       include(r) &&
