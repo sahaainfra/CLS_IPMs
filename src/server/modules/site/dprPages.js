@@ -40,6 +40,7 @@ import {
   showWith,
 } from "./dprs.js";
 import { dprPrint } from "./dprPrint.js";
+import { noted } from "./protocol.js";
 import { lateDays } from "./labourDue.js";
 import { photoLinks } from "./measurePages.js";
 import { hasRole, may, nameOf, siteProjects, siteRecord } from "./service.js";
@@ -510,7 +511,7 @@ export const routes = [
   ["get", "/site/dprs/:id", dprView, getDpr],
   ["get", "/site/dprs/:id/share-text", dprView, shareText],
   // The preview, the share and the download of the paper.
-  ["get", "/site/dprs/:id/print-a4", dprView, dprPrint(getDpr)],
+  ["get", "/site/dprs/:id/print-a4", dprView, noted("site_dprs", dprPrint(getDpr))],
   ["post", "/site/dprs/prefill", dprCreate, answer(saveDpr), 201],
   ["post", "/site/dprs", dprCreate, answer(saveDpr), 201],
   ["put", "/site/dprs/:id", dprCreate, answer(saveDpr)],

@@ -21,7 +21,7 @@ export const sitePages = {
   // ERP-097
   "/site/dprs": true,
   // ERP-098
-  "/site/approvals": false,
+  "/site/approvals": true,
   // ERP-099
   "/site/reports": false,
 };

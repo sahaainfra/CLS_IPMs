@@ -9,6 +9,7 @@ import { PhotoField } from "../../platform/forms/capture";
 import { Overlay } from "../../platform/shell/ShellParts";
 import { useServerData } from "../../platform/shell/useNavigation";
 import { DeskSection, DeskTabs } from "../../platform/workdesk/DeskParts";
+import { RecordThread } from "../../platform/workdesk/RecordThread";
 import { ItemWait } from "./DeskItem";
 import {
   clock,
@@ -55,7 +56,28 @@ export function Steps({ steps, stopped, t }) {
     </ol>
   );
 }
-export function RequestCard({ r, open, receive, look, t }) {
+// What was said about a requisition, opened under its card.
+function RequestThread({ actor, r, t }) {
+  const [open, show] = useState(false);
+  return (
+    <>
+      <button type="button" aria-expanded={open} onClick={() => show(!open)}>
+        {t("Thread")}
+      </button>
+      {open && (
+        <span className="askThread">
+          <RecordThread
+            actor={actor}
+            projectId={r.projectId}
+            entityType="inv_requisitions"
+            entityId={r.id}
+          />
+        </span>
+      )}
+    </>
+  );
+}
+export function RequestCard({ actor, r, open, receive, look, t }) {
   return (
     <article className="askCard" data-request={r.reference}>
       <div className="siteHead">
@@ -155,7 +177,7 @@ export function RequestCard({ r, open, receive, look, t }) {
           )}
         </div>
       ))}
-      <p className="askFoot">
+      <div className="askFoot">
         <small>
           {[
             t("Need by") + " " + fullDate(r.needBy),
@@ -180,7 +202,8 @@ export function RequestCard({ r, open, receive, look, t }) {
             {t("Open in Stores")}
           </button>
         )}
-      </p>
+        <RequestThread {...{ actor, r, t }} />
+      </div>
     </article>
   );
 }
@@ -358,7 +381,7 @@ export default function RequestsTab({
           data.rows.map((r) => (
             <RequestCard
               key={r.id}
-              {...{ r, open, t }}
+              {...{ actor, r, open, t }}
               receive={(slip, request) => take({ slip, request })}
               look={null}
             />
@@ -398,7 +421,7 @@ export default function RequestsTab({
   );
 }
 // On the page of a work item: every requisition, and what of the material is used.
-export function ItemRequests({ d, receive, look, t }) {
+export function ItemRequests({ actor, d, receive, look, t }) {
   if (!d.requests.length && !d.material.length) return null;
   return (
     <section className="siteCard" data-material>
@@ -413,7 +436,7 @@ export function ItemRequests({ d, receive, look, t }) {
             key={r.id}
             r={{ ...r, item: null }}
             open={null}
-            {...{ receive, look, t }}
+            {...{ actor, receive, look, t }}
           />
         ))}
       </DeskSection>

@@ -6,7 +6,6 @@ import { measurePath, needsReason, overPlan } from "../../../shared/siteMeasure"
 import { fullDate } from "../../../shared/longDate";
 import { PhotoField } from "../../platform/forms/capture";
 import { useServerData } from "../../platform/shell/useNavigation";
-import { ApprovalProtocol } from "../../platform/workdesk/ApprovalProtocol";
 import { DeskSection } from "../../platform/workdesk/DeskParts";
 import { PageHeader, usePhone } from "../../platform/workdesk/PageHeader";
 import { PhoneActionBar } from "../../platform/workdesk/PhoneActionBar";
@@ -14,6 +13,7 @@ import { ItemWait } from "./DeskItem";
 import { AddRow, RowForm } from "./MeasureForm";
 import { grouped, MeasureRow, Photos, SheetState } from "./measureParts";
 import { clock, Facts, shortDay, SiteQueue, useEntry } from "./deskParts";
+import { SiteProtocol } from "./SiteProtocol";
 const milli = (text) => Math.round(Number(text) * 1000);
 const blank = (x) => ({
   key: x.workItemId ?? crypto.randomUUID(),
@@ -489,14 +489,13 @@ export function MeasureSheet({ id, actor, t, go, back }) {
               ))}
             </DeskSection>
           </section>
-          {d.inApproval && (
-            <ApprovalProtocol
-              docType={d.docType}
-              docId={d.id}
-              language={actor.language}
-              onChange={refresh}
-            />
-          )}
+          <SiteProtocol
+            {...{ actor }}
+            docType={d.docType}
+            docId={d.id}
+            projectId={d.projectId}
+            onChange={refresh}
+          />
         </div>
       )}
     </div>

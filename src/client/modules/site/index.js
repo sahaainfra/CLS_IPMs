@@ -2,6 +2,7 @@
 // their paths to true in src/shared/sitePages.js.
 import { lazy } from "react";
 import {
+  approvalFlag,
   deskFlag,
   deskView,
   dprFlag,
@@ -22,6 +23,7 @@ import {
   quantitiesPath,
   quantityView,
 } from "../../../shared/siteDesk.js";
+import { approvalsPath } from "../../../shared/siteApprovals.js";
 import { dprCreate, dprPath, dprView } from "../../../shared/siteDpr.js";
 import { requestsPath } from "../../../shared/siteRequisitions.js";
 import { hindrancePath } from "../../../shared/siteHindrance.js";
@@ -121,5 +123,13 @@ export const siteModulePages = [
     Page: lazy(() => import("./Dprs")),
   },
   // ERP-098
+  {
+    path: approvalsPath,
+    label: "Site work approvals",
+    permission: deskView,
+    flag: approvalFlag,
+    icon: "work",
+    Page: lazy(() => import("./Approvals")),
+  },
   // ERP-099
 ];

@@ -1,11 +1,12 @@
-import { useState } from "react";
-import { AtSign, Check, FileText, Send, X } from "lucide-react";
+import { useRef, useState } from "react";
+import { AtSign, Check, FileText, Mic, Send, X } from "lucide-react";
 import { longDateTime } from "../../../shared/longDate";
 import { say } from "../../../shared/words/say";
 import { api } from "../api/client";
 import { ownerKey } from "../device/syncQueue";
 import { sendFile } from "../files/upload";
 import { PhotoField } from "../forms/capture";
+import { voiceFile } from "../../modules/updates/Voice";
 import { useServerData } from "../shell/useNavigation";
 import "./recordThread.css";
 // What people write on a record itself, and what happened to it. A module makes
@@ -21,6 +22,34 @@ const Said = ({ x, t }) => (
     {[x.role, longDateTime(x.at), where(x.channel, t)].filter(Boolean).join(" · ")}
   </small>
 );
+// A note that the phone records, or a sound file.
+function Spoken({ t, receive }) {
+  const input = useRef(null),
+    [failed, fail] = useState(false);
+  return (
+    <>
+      <button type="button" onClick={() => input.current.click()}>
+        <Mic aria-hidden="true" />
+        <span>{t("Voice note")}</span>
+      </button>
+      <input
+        hidden
+        ref={input}
+        type="file"
+        capture="user"
+        accept="audio/*"
+        onChange={(e) => {
+          const [file] = e.target.files;
+          if (!file) return;
+          e.target.value = "";
+          fail(false);
+          voiceFile(file).then(receive, () => fail(true));
+        }}
+      />
+      {failed && <span role="alert">{t("Try again")}</span>}
+    </>
+  );
+}
 // Photos and papers that go with a form. They go up when the form is sent.
 export function Attachments({
   list,
@@ -28,6 +57,8 @@ export function Attachments({
   projectId,
   language,
   label = "Add file",
+  // A thread takes spoken notes too, a form of a module does not.
+  voice = false,
 }) {
   const t = words(language);
   return (
@@ -39,6 +70,17 @@ export function Attachments({
         context={{ projectId, purpose: "OTHER" }}
         receive={(file) => change([...list, { ...file, key: crypto.randomUUID() }])}
       />
+      {voice && (
+        <Spoken
+          t={t}
+          receive={(file) =>
+            change([
+              ...list,
+              { file, facts: { projectId, purpose: "VOICE_NOTE" }, key: crypto.randomUUID() },
+            ])
+          }
+        />
+      )}
       {list.map((x) => (
         <span key={x.key} className="threadFile">
           <FileText size={15} aria-hidden="true" />
@@ -65,7 +107,9 @@ export async function sendAttachments(actor, list) {
 export const FileLinks = ({ files }) =>
   files.length > 0 && (
     <span className="threadLinks">
-      {files.map((f) => (
+      {files.map((f) => f.voice ? (
+        <audio key={f.id} controls preload="none" src={f.url} aria-label={f.name} />
+      ) : (
         <a key={f.id} href={f.url} target="_blank" rel="noreferrer">
           {f.picture ? (
             <img src={f.picture} alt={f.name} loading="lazy" />
@@ -79,6 +123,22 @@ export const FileLinks = ({ files }) =>
       ))}
     </span>
   );
+// The text of a comment. The number of a record that the reader may open is a link.
+function Words({ text, links = {} }) {
+  return (
+    <p>
+      {text.split(/\b([A-Z]{2,3}-\d{3,})\b/).map((x, i) =>
+        i % 2 && links[x] ? (
+          <a key={i} href={"#" + links[x]}>
+            {x}
+          </a>
+        ) : (
+          x
+        ),
+      )}
+    </p>
+  );
+}
 /**
  * The comments of one record, with the people who are called and the files.
  * changed: told after a comment, so that the page can read its history again.
@@ -113,7 +173,7 @@ export function RecordThread({ actor, entityType, entityId, projectId, changed }
             <li key={x.id}>
               <b>{x.by}</b>
               <Said x={x} t={t} />
-              <p>{x.body}</p>
+              <Words text={x.body} links={data.links} />
               <FileLinks files={x.files} />
             </li>
           ))}
@@ -226,6 +286,7 @@ function Write({ actor, entityType, entityId, projectId, t, done }) {
           ))}
         </select>
         <Attachments
+          voice
           list={files}
           change={attach}
           {...{ projectId, language: actor.language }}

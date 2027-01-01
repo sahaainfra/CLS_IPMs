@@ -143,7 +143,7 @@ export function workflow(deps) {
       };
       if (!applies(step, context)) return { ...base, state: "SKIPPED", reason };
       if((d.doc_type.startsWith("BUD_")||d.doc_type.startsWith("PLAN_")||namedPaper(d.doc_type))&&!event){
-        base.names=repo.candidates(d,{role,seq,place:placeOf(d,step)},now()).filter(u=>!inherited.some(h=>h.userId===u.id)).map(u=>u.name);
+        base.names=repo.candidates(d,{role,seq,place:placeOf(d,step),assignee:task?.seq===seq?task.assignee:workflowResolvers[d.doc_type]?.assignee?.(d,step)},now()).filter(u=>!inherited.some(h=>h.userId===u.id)).map(u=>u.name);
         if(step.when?.field==="amount"&&!ownPaper(d.doc_type))base.reason="₹50 crore or more";
       }
       if (event)

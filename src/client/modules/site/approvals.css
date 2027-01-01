@@ -1,0 +1,120 @@
+/* Site work approvals and the approval of a record. Cards, rows and tables come
+   from siteOptions.css and workDesk.css; sizes from platform/layout.css. */
+.frame .content .apprProtocol .protocol > .panel {
+  margin: 0;
+  padding-inline: 6px;
+  border: 0;
+  box-shadow: none;
+}
+.frame .apprFact {
+  margin: 0 0 6px;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+.apprCarried {
+  display: grid;
+  gap: 4px 16px;
+  margin: 0 0 8px;
+}
+.apprCarried > div {
+  display: grid;
+  grid-template-columns: minmax(84px, 2fr) minmax(0, 7fr);
+  gap: 2px 10px;
+}
+.apprCarried dt {
+  color: var(--muted);
+  font-size: var(--detail-size);
+}
+.apprCarried dd {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.apprCarried small {
+  display: inline;
+}
+.frame.frame .content .apprSaid {
+  --target-margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 8px;
+}
+/* ---------- the lists ---------- */
+.apprEnd {
+  flex: none;
+  display: grid;
+  justify-items: end;
+  gap: 2px;
+  text-align: end;
+}
+.apprTable :is(td, th) {
+  vertical-align: top;
+}
+.apprTable :is(td, th) > small {
+  display: block;
+  font-weight: 400;
+}
+.apprTable :is(.apprOpen, .siteState) {
+  white-space: nowrap;
+}
+.frame.frame .content .apprTable .apprOpen {
+  --target-margin: 0;
+  height: auto;
+  min-height: max(var(--small-control), var(--touch));
+  margin: -5px 0;
+  padding: 0;
+  border: 0;
+  color: var(--brand-desk-action);
+  font-weight: 650;
+  background: none;
+}
+.apprActs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+.apprSteps {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.apprSteps > li {
+  display: flex;
+  gap: 6px;
+  color: var(--muted);
+}
+.apprSteps > li[data-state="WAITING"] {
+  color: var(--ink);
+  font-weight: 650;
+}
+.apprSteps i {
+  flex: none;
+  width: 14px;
+  font-style: normal;
+  text-align: center;
+}
+.apprBack textarea {
+  width: 100%;
+  box-sizing: border-box;
+}
+/* ---------- the group ---------- */
+.frame .apprPeople {
+  margin: 0 13px;
+}
+.apprPeople > summary {
+  min-height: max(var(--small-control), var(--touch));
+  align-content: center;
+  cursor: pointer;
+}
+.apprPeople > p {
+  margin: 4px 0;
+  color: var(--muted);
+}
+.askThread {
+  flex: 1 1 100%;
+}

@@ -29,7 +29,6 @@ import { fullDate, longDateTime } from "../../../shared/longDate";
 import { api } from "../../platform/api/client";
 import { PrintSheet } from "../../platform/print/PrintSheet";
 import { useServerData } from "../../platform/shell/useNavigation";
-import { ApprovalProtocol } from "../../platform/workdesk/ApprovalProtocol";
 import { DeskSection } from "../../platform/workdesk/DeskParts";
 import { DrawingRefChips } from "../../platform/workdesk/DrawingRefPicker";
 import { PageHeader, usePhone } from "../../platform/workdesk/PageHeader";
@@ -47,6 +46,7 @@ import {
 import { DprState, Records } from "./dprParts";
 import { ShortWord } from "./labourParts";
 import { Photos } from "./measureParts";
+import { SiteProtocol } from "./SiteProtocol";
 const pendingWords = {
   MISSING: "Not entered",
   DRAFT: "Not sent",
@@ -605,14 +605,13 @@ export function DprReport({ id, actor, t, go, back, hasPath }) {
                 [...d.pending, ...d.supervisors].some(
                   (x) => x.section === "GENERAL",
                 )) && <Part {...part("GENERAL")} count={null} none={null} />}
-              {d.inApproval && (
-                <ApprovalProtocol
-                  docType={dprType}
-                  docId={d.id}
-                  language={actor.language}
-                  onChange={refresh}
-                />
-              )}
+              <SiteProtocol
+                {...{ actor }}
+                docType={dprType}
+                docId={d.id}
+                projectId={d.projectId}
+                onChange={refresh}
+              />
             </div>
           </div>
           {phone && actions.length > 0 && (

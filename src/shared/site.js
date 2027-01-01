@@ -31,7 +31,8 @@ export const workHomeView = "site.workhome.view",
 // The types of the papers in the approval engine.
 export const labourType = "SITE_DAILY_LABOUR",
   measureType = "SITE_DAILY_MEASURES",
-  hindranceType = "SITE_HINDRANCE";
+  hindranceType = "SITE_HINDRANCE",
+  itemType = "SITE_WORK_ITEM";
 export const siteTypes = [labourType, measureType, hindranceType];
 export const settingsPath = "/site/settings";
 

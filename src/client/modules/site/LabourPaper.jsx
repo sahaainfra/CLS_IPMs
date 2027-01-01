@@ -15,7 +15,6 @@ import { labourCategories, labourType } from "../../../shared/site";
 import { fullDate } from "../../../shared/longDate";
 import { Overlay } from "../../platform/shell/ShellParts";
 import { useServerData } from "../../platform/shell/useNavigation";
-import { ApprovalProtocol } from "../../platform/workdesk/ApprovalProtocol";
 import { DeskSection } from "../../platform/workdesk/DeskParts";
 import { PageHeader, usePhone } from "../../platform/workdesk/PageHeader";
 import { PhoneActionBar } from "../../platform/workdesk/PhoneActionBar";
@@ -23,6 +22,7 @@ import { useSend } from "../proc/parts";
 import { ItemWait } from "./DeskItem";
 import { amount, Facts, rupees, SiteQueue } from "./deskParts";
 import { byKey, LabourState, ShortWord } from "./labourParts";
+import { SiteProtocol } from "./SiteProtocol";
 const sum = (rows) => rows.reduce((n, l) => n + (l.amount_paise ?? 0), 0);
 // One gang: its trade, what stands beside it, its people and its money.
 function Gang({ l, t, money }) {
@@ -290,14 +290,13 @@ export function LabourPaper({ id, actor, t, open, back }) {
                   </DeskSection>
                 </section>
               )}
-              {d.sent_at && (
-                <ApprovalProtocol
-                  docType={labourType}
-                  docId={d.id}
-                  language={actor.language}
-                  onChange={refresh}
-                />
-              )}
+              <SiteProtocol
+                {...{ actor }}
+                docType={labourType}
+                docId={d.id}
+                projectId={d.project_id}
+                onChange={refresh}
+              />
             </div>
           </div>
           {phone && <PhoneActionBar t={t}>{actions}</PhoneActionBar>}

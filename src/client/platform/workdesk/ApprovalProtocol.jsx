@@ -412,9 +412,17 @@ export function ApprovalProtocol({
               .map((h, i) => (
                 <div key={i} className="wfEntry">
                   <div>
-                    <strong>{h.by}</strong> · {said(h.role)} · {t(actions[h.action])}
+                    <strong>{h.by}</strong> · {h.designation ? say(h.designation) : said(h.role)} · {t(actions[h.action])}
                   </div>
-                  <small>{date(h.at)}</small>
+                  <small>
+                    {[
+                      date(h.at),
+                      h.channel && word(language, h.channel === "PHONE" ? "on the phone" : "on the web"),
+                      h.offline && word(language, "Without signal"),
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  </small>
                   {h.remark && <blockquote>{h.remark}</blockquote>}
                 </div>
               ))}

@@ -4,8 +4,10 @@
 // A module says once how a record of its table opens:
 //
 //   registerCommentRecord("engg_rfis", (deps, actor, id) => ({
-//     projectId, module, permission, title, link, closed }))
+//     projectId, module, permission, title, link, closed, links }))
 //
+// `links` is for a module whose people name its records in a message: it gets the
+// texts and answers { "DMS-0062": link } for the records that the reader may open.
 // It throws 403 or 404 for a person who may not open the record. `closed` stops
 // new words on a record that is over. Nothing is ever changed or deleted here.
 import { can } from "../../platform/authz/index.js";
@@ -55,6 +57,7 @@ function filesOf(deps, actor, s, ids) {
           id: f.id,
           name: f.name,
           url: f.downloadUrl,
+          voice: f.mime === "audio/wav",
           picture: f.mime?.startsWith("image/") ? (f.previewUrl ?? f.downloadUrl) : null,
         };
       }),
@@ -83,6 +86,7 @@ function thread(deps, actor, type, id) {
   return {
     mayWrite: !record.closed,
     called: !!call && !call.completed_at,
+    links: record.links?.(rows.map((x) => x.body)) ?? {},
     rows: rows.map((x) => ({
       id: x.id,
       body: x.body,
