@@ -71,6 +71,10 @@
 :is(.hireSides, .hireSums) > [data-tone="bad"] b {
   color: var(--error);
 }
+/* A draft has no approval yet: its figures take the whole width. */
+.shutRecord.hireRecord[data-alone] {
+  grid-template-columns: minmax(0, 1fr);
+}
 /* The approval stands beside the figures only where both have room. */
 @media (min-width: 700px) and (max-width: 1099px) {
   .shutRecord.hireRecord {

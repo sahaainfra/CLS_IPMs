@@ -230,7 +230,7 @@ function Bill({ actor, route, go, scope, t }) {
       {...{ t, error }}
     >
       {d && (
-        <div className="shutRecord hireRecord">
+        <div className="shutRecord hireRecord" data-alone={d.docType ? undefined : ""}>
           <div>
             <section className="enggCard">
               <div className="shutBig">
@@ -317,8 +317,8 @@ function Bill({ actor, route, go, scope, t }) {
               </DeskSection>
             </section>
           </div>
-          <div>
-            {d.docType && (
+          {d.docType && (
+            <div>
               <section className="enggCard">
                 <DeskSection title={t("Approval")} icon={FileText}>
                   <div className="shutApproval">
@@ -326,8 +326,8 @@ function Bill({ actor, route, go, scope, t }) {
                   </div>
                 </DeskSection>
               </section>
-            )}
-          </div>
+            </div>
+          )}
           {phone && buttons.length > 0 && <PhoneActionBar t={t}>{buttons}</PhoneActionBar>}
         </div>
       )}
