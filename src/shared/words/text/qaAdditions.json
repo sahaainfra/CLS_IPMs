@@ -143,6 +143,8 @@
   "Material that was issued for this element": {"en": "Material that was issued for this element", "te": "ఈ ఎలిమెంట్‌కి ఇచ్చిన మెటీరియల్", "hi": "इस एलिमेंट के लिए दिया मटीरियल", "state": "new"},
   "No issue slip names this element": {"en": "No issue slip names this element", "te": "ఏ ఇష్యూ స్లిప్‌లోనూ ఈ ఎలిమెంట్ పేరు లేదు", "hi": "किसी इश्यू स्लिप में इस एलिमेंट का नाम नहीं", "state": "new"},
   "You may not see this part": {"en": "You may not see this part", "te": "ఈ భాగం చూడడానికి మీకు పర్మిషన్ లేదు", "hi": "आपको यह हिस्सा देखने की अनुमति नहीं है", "state": "new"},
+  "The audit report is a PDF": {"en": "The audit report is a PDF", "te": "ఆడిట్ రిపోర్ట్ PDFగా వస్తుంది", "hi": "ऑडिट रिपोर्ट PDF में मिलती है", "state": "new"},
+  "Every drawing of this element has a newer revision or was withdrawn": {"en": "Every drawing of this element has a newer revision or was withdrawn", "te": "ఈ ఎలిమెంట్ డ్రాయింగ్‌లన్నిటికీ కొత్త రివిజన్ ఉంది, లేదా వెనక్కి తీసుకున్నారు", "hi": "इस एलिमेंट की हर ड्रॉइंग का नया रिविज़न है, या वह वापस ली गई", "state": "new"},
   "The quality file is a PDF": {"en": "The quality file is a PDF", "te": "క్వాలిటీ ఫైల్ PDFగా వస్తుంది", "hi": "क्वालिटी फ़ाइल PDF में मिलती है", "state": "new"},
   "This zone has too many elements for one file": {"en": "This zone has too many elements for one file", "te": "ఒక ఫైల్‌కి ఈ జోన్‌లో ఎలిమెంట్లు చాలా ఎక్కువ", "hi": "एक फ़ाइल के लिए इस ज़ोन में एलिमेंट बहुत ज़्यादा हैं", "state": "new"},
   "Choose a day of the next three weeks": {"en": "Choose a day of the next three weeks", "te": "వచ్చే మూడు వారాల్లో ఒక రోజు ఎంచుకోండి", "hi": "अगले तीन हफ़्तों का एक दिन चुनें", "state": "new"},

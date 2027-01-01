@@ -95,6 +95,9 @@
   font-size: var(--detail-size);
   font-weight: 650;
 }
+.lookTable :is(th, td):not(:first-child) {
+  text-align: end;
+}
 .lookTable small,
 .lookCell small {
   display: block;
@@ -113,7 +116,7 @@
   box-shadow: none;
   background: none;
   color: var(--brand-desk-action);
-  text-align: start;
+  text-align: end;
 }
 :is(.lookCell, .lookOpen) b[data-tone="bad"] {
   color: var(--error);

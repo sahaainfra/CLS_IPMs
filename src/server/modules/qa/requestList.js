@@ -516,8 +516,8 @@ export function getReport(deps, { actor, params, query: q = {} }) {
   check(can(actor, reportView), 403, "Quality access denied");
   if (params?.key === elementReport) return elementPaper(deps, actor, q.id, q);
   if (params?.key === auditReport) {
-    check(q.format === "pdf" || q.format === "xlsx", 422, "Choose Excel or PDF");
-    return reportPaper(deps, actor, auditSheet(deps, actor, q), { format: q.format, view: q.view, id: q.id });
+    check(q.format === "pdf", 422, "The audit report is a PDF");
+    return reportPaper(deps, actor, auditSheet(deps, actor, q), { format: "pdf", view: q.view, id: q.id });
   }
   check(params?.key === "rfi-register", 404, "Unknown report");
   if (!q.format) return registerData(deps, actor, q);

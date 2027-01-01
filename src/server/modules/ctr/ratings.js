@@ -232,11 +232,14 @@ function rateEntries(deps, actor, b) {
     rows: entries.map((entry) => {
       const id = entry?.subcontractorId;
       firm(s, projectId, id);
+      const old = history(s, projectId, id);
+      const run = (old.find((r) => r.period === period)?.run ?? 0) + 1;
       const automatic =
         entry.progress == null ? evidence(s, projectId, id, period) : null;
       const components = automatic ? { evidence: automatic } : {};
-      // The audit of the month gives the quality part, and the paper keeps its number.
-      const audit = qualityScore(s, projectId, id, period);
+      // The audit of the month gives the quality part of its first rating, and the
+      // rating keeps its number. A correction with its reason says its own figure.
+      const audit = run === 1 ? qualityScore(s, projectId, id, period) : null;
       if (audit) components.qualityAudit = audit;
       let points = 0;
       for (const [key, weight] of Object.entries(weights)) {
@@ -250,8 +253,6 @@ function rateEntries(deps, actor, b) {
         components[key] = n;
         points += n * weight;
       }
-      const old = history(s, projectId, id);
-      const run = (old.find((r) => r.period === period)?.run ?? 0) + 1;
       check(run === 1 || reason, 422, "Explain the correction");
       s.save("ctr_sub_ratings", {
         project_id: projectId,

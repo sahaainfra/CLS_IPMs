@@ -15,7 +15,6 @@ import { ApiState } from "../../platform/workdesk/ApiState";
 import { DeskSection, DeskTabs } from "../../platform/workdesk/DeskParts";
 import { PageHeader, Toolbar, usePhone } from "../../platform/workdesk/PageHeader";
 import { quantity, shortDay } from "../site/deskParts";
-import { PhoneActionBar } from "../../platform/workdesk/PhoneActionBar";
 import { ScanCube } from "./cubeScan";
 import { LotDetail, LotWord } from "./LotDetail";
 import { TestDetail } from "./TestDetail";
@@ -137,16 +136,11 @@ function Tracker({ project, version, id, phone, open, found, detail, t }) {
           </button>
         ))}
       </div>
-      {data.canScan &&
-        (phone ? (
-          <PhoneActionBar t={t}>
-            <ScanCube found={found} t={t} />
-          </PhoneActionBar>
-        ) : (
-          <div className="siteButtons">
-            <ScanCube found={found} t={t} />
-          </div>
-        ))}
+      {data.canScan && (
+        <div className="siteButtons">
+          <ScanCube found={found} t={t} />
+        </div>
+      )}
       <Toolbar
         t={t}
         active={!!(filter.kind || filter.state || filter.material)}

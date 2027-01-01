@@ -77,7 +77,7 @@ everySize(
     await as("kiran.j");
     await page.goto(`/#/qa/pour-cards?project=${lake}&id=${card("PC-0051").id}`);
     await expect(page.locator("h1")).toHaveText("PC-0051");
-    await expect(root).toContainText("42 · Printed 14 Dec, 15:30");
+    await expect(root).toContainText("42 · Printed 14 Dec, 3:30 pm");
     await expect(root).toContainText("Day 5 / 10 · Missed 1");
     await root.locator('[data-act="labels"]').click();
     await expect(dialog.locator("[data-labels]")).toHaveText("42 labels = 7 sets × 3 cubes × 7, 28 days");
@@ -88,9 +88,9 @@ everySize(
     await page.goto(`/#/qa/pour-cards?project=${lake}&id=${card("PC-0052").id}`);
     await expect(page.locator("h1")).toHaveText("PC-0052");
     const weather = root.locator('[data-section="weather"]');
-    await expect(weather.locator('[data-weather="warning"]')).toContainText("Weather warning · Rain 70 %, 05:00 – 09:00");
+    await expect(weather.locator('[data-weather="warning"]')).toContainText("Weather warning · Rain 70 %, 5:00 am – 9:00 am");
     await expect(weather.locator('[data-measure="JOINT"]')).toContainText("Planned joint at grid D");
-    await expect(weather.locator("[data-told]")).toContainText("Ramesh P · 18 Dec, 10:30");
+    await expect(weather.locator("[data-told]")).toContainText("Ramesh P · 18 Dec, 10:30 am");
     await review(page, w, "weather");
     await weather.locator('[data-act="weather"]').click();
     await expect(dialog.getByLabel("Chance of rain, %")).toHaveValue("70");
@@ -216,7 +216,7 @@ everySize(
         await button(dialog, "Use code").click();
       };
     await page.goto("/#/qa/test-tracker?project=" + lake);
-    await press("scan");
+    await root.locator('[data-act="scan"]').click();
     await scan(cubeLabels(desk.s, month.id)[0]);
     await expect(dialog).toContainText("This cube is for another age: its day has not come");
     await review(page, w, "scan", { full: false, root: null });
