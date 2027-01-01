@@ -38,7 +38,10 @@ export async function api(
   if (body !== undefined) headers["Content-Type"] = "application/json";
   if (method !== "GET") headers["Idempotency-Key"] = key || crypto.randomUUID();
   if (owner) headers["X-Upload-Owner"] = owner;
+  // What a page does not know yet is left out, never sent as the word "undefined".
   const params = new URLSearchParams(query);
+  for (const [name, value] of Object.entries(query ?? {}))
+    if (value === undefined) params.delete(name);
   if (project) params.set("projectId", project);
   const suffix = params.size ? "?" + params : "";
   const response = await fetch("/api/v1/" + path + suffix, {
