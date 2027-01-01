@@ -132,10 +132,22 @@
 .billCompare dl > div,
 .billMonths dl > div {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
-  gap: 12px;
+  gap: 0 12px;
   padding-block: 5px;
+}
+/* A long name takes its own line before a figure leaves the page. */
+.billFacts dt,
+.billCompare dt,
+.billMonths dt {
+  min-width: 0;
+}
+.billFacts dd,
+.billCompare dd,
+.billMonths dd {
+  margin-inline-start: auto;
 }
 .billFacts > div {
   border-top: 1px solid var(--edge);
@@ -434,5 +446,12 @@
   }
   .billSplit {
     grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+}
+/* A bill and its step stand on one line of the strip above the tiles. */
+@media (max-width: 699px) {
+  .frame.frame .content .billHome .updates .alertStrip button {
+    flex-basis: max-content;
+    max-width: 100%;
   }
 }
