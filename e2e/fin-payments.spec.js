@@ -52,7 +52,7 @@ everySize(
     await expect(root.locator("[data-line]")).toHaveCount(1);
     await review("draft");
     // The third action stands under More.
-    await button(page, w >= 700 ? "More" : "More actions").click();
+    await button(root, "More").click();
     await button(page, "Discard the draft").click();
     await expect(button(page, "Propose a run")).toBeVisible();
 
