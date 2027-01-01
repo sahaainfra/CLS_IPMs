@@ -1,10 +1,10 @@
 // How a part of an approved client contract is paid is one line of its commercial terms
-// (Step 11). Client billing decides a change of it in its own paper (ERP-146) and writes it
-// here: as an approved amendment of the baseline, like every other change of the terms.
+// (Step 11). Client billing decides a change of it in its own paper, with the client's
+// agreement (ERP-146), and writes it here into the terms in force. The signed baseline
+// stays as it was signed; the next amendment of the terms starts from the new ones.
 import { check } from "../eng/validators.js";
-import { today } from "../updates/store.js";
-import { activePack, applyTerms, paymentTerms } from "./commercial.js";
-import { projectData, validate } from "./setup.js";
+import { list, paymentTerms } from "./commercial.js";
+import { projectData, saveSetup, validate } from "./setup.js";
 // The terms with the new basis of some parts. The schedule of a part stays when the part is
 // paid by its items from now on: it is the plan of the progress.
 export function termsWithBasis(g, changes) {
@@ -22,34 +22,10 @@ export function termsWithBasis(g, changes) {
   check(!paymentTerms(g, p).pending, 409, "A terms amendment is pending");
   return { p, terms };
 }
-export function setPartBasis(g, changes, { reference, reason }) {
+export function setPartBasis(g, changes) {
   check(g.deps.db.isTransaction, 500, "A change of the terms is one save");
   const { p, terms } = termsWithBasis(g, changes),
-    prior = activePack(g),
-    packs = g.s.one(
-      "SELECT count(*) n FROM proj_records WHERE company_id=? AND project_id=? AND kind='PACK'",
-      g.s.c,
-      g.projectId,
-    ).n,
-    id = g.s.save("proj_records", {
-      project_id: g.projectId,
-      kind: "PACK",
-      source_id: prior?.source_id ?? null,
-      reference: "BL-REV-" + (packs + 1),
-      title: "Billing type of a part",
-      description: reference + ": " + reason,
-      owner_id: g.s.me,
-      state: "APPROVED",
-      due_on: today(g.deps),
-      stage: 0,
-      category: "Terms amendment",
-      progress_state: "OPEN",
-      featured: 0,
-      amount_paise: p.contract.valuePaise,
-      // How the client pays changes nothing in the budget of the baseline.
-      budget_snapshot: prior?.budget_snapshot ?? null,
-      setup: JSON.stringify({ contractVersion: p.version, priorPack: prior?.id }),
-    });
-  applyTerms(g, p, terms, id);
-  return id;
+    old = list(g, "proj_contracts")[0];
+  check(old.version === p.version, 409, "Contract changed");
+  saveSetup(g, { ...p, terms }, old, p.lifecycle, p.approval);
 }

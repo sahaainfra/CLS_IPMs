@@ -480,6 +480,7 @@ test("the menu has the pages in order, and opens only those that are there", asy
       "QS dashboard",
       "Billing portal",
       "Contract billing terms",
+      "Billing type",
       "Client measurement book",
       "Bills (RA and stage)",
       "Deductions and advances",

@@ -196,8 +196,8 @@ export const typeChangeResolver = (deps) =>
         check(part && (typeOfBasis(part.basis)?.key ?? part.basis) === c.before, 409, "The part changed after this request");
         check(!partHasBills(full, part), 409, billed);
       }
-      const pack = setPartBasis(full, asBasis(changes), row);
-      g.s.save(table, { state: "APPROVED", sent_back: null, in_force_from: instant(deps), pack_id: pack }, row);
+      setPartBasis(full, asBasis(changes));
+      g.s.save(table, { state: "APPROVED", sent_back: null, in_force_from: instant(deps) }, row);
       tell(full, "part_type.changed", { docId: row.id, docNo: row.reference, parts: changes.map((c) => c.name) });
     },
     returned: (g, row, remark) =>

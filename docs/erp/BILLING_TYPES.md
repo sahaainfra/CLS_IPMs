@@ -70,4 +70,4 @@ Only approved work is in a line: an approved entry of the measurement book, an a
 
 ## The type of a part
 
-Step 11 holds it. A change is a paper (`BTC-`, chain `BILL_TYPE_CHANGE`) with the client's agreement attached; the Project Manager and the Project Director approve, and `proj/partBasis.js` writes it as an approved amendment of the baseline. A part that has a bill, a draft or a certified line keeps its type: a new part starts from the next period. When a part goes from its stages to its items, the stages stay as the plan of the progress. They are never claimed.
+Step 11 holds it. A change is a paper (`BTC-`, chain `BILL_TYPE_CHANGE`) with the client's agreement attached; the Project Manager and the Project Director approve, and `proj/partBasis.js` writes it into the terms in force (the signed baseline stays as it was signed). A part that has a bill, a draft or a certified line keeps its type: a new part starts from the next period. When a part goes from its stages to its items, the stages stay as the plan of the progress. They are never claimed.
