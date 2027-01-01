@@ -7,7 +7,8 @@ export function everySize(group, pages, timeout = 150000) {
     const errors = [];
     page.on("pageerror", (e) => errors.push(e.message));
     page.on("console", (m) => {
-      if (m.type() === "error") errors.push(m.text());
+      // A missing file says its address too.
+      if (m.type() === "error") errors.push([m.text(), m.location().url].filter(Boolean).join(" "));
     });
     const width = page.viewportSize().width;
     for (const w of width === 390 ? [360, 390] : [width]) {
