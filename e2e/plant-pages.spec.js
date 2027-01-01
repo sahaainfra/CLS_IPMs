@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
 import sharp from "sharp";
-import { expect } from "@playwright/test";
+import { test, expect } from "@playwright/test";
 import { everySize, noOverflow, bigEnough } from "./cls-page-helpers";
 import { projectSession } from "./two-projects-fixture";
 import { usePersonalServer } from "./personal-fixture";
@@ -286,6 +286,11 @@ everySize("Machinery fleet and Equipment 360", async (page, w) => {
   await checkPage(page, w, "tp08-allocation", "080");
 });
 
+// The shifts are of December and the rates of November, the last month that is closed
+// then: this server stands at the end of December, whatever day the test runs on.
+const shifted = Date.now() - Date.parse("2026-12-30T05:00:00Z");
+test.describe(() => {
+  usePersonalServer(undefined, () => Date.now() - shifted);
 everySize(
   "Shift evidence, diesel limits and machine rates",
   async (page, w) => {
@@ -375,6 +380,7 @@ everySize(
     await checkPage(page, w, "matrix", "081");
   },
 );
+});
 
 everySize("Certified monthly rent", async (page, w) => {
   await projectSession(page, "srinu.m");
