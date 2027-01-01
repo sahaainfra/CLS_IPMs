@@ -428,7 +428,8 @@ function Returns({ actor, go, scope, t, bar }) {
               />
               {chosen && (
                 <section className="enggCard" data-papers>
-                  <DeskSection title={t("Returns and losses") + " · " + chosen.item} icon={Boxes} count={chosen.papers.length}>
+                  <DeskSection title={t("Returns and losses")} icon={Boxes} count={chosen.papers.length}>
+                    <h3 className="hireItem">{chosen.item}</h3>
                     {chosen.papers.length ? (
                       <Papers rows={chosen.papers} {...{ go, t, unit: chosen.unitLabel, project: chosen.project }} />
                     ) : (

@@ -125,6 +125,8 @@ everySize(
     await expect(root.getByLabel("Why more than our own figure")).toBeVisible();
     await box("Cup-lock ledger 1.2 m, hired", "Passed amount").fill("");
     await review("form");
+    // A phone has room for one button: the others stand under More.
+    if (w < 768) await page.locator(".phoneAction").getByRole("button", { name: "More" }).click();
     await press(page, "Save draft");
     await expect(page.locator("h1")).toHaveText(/^SHB-00/);
     await expect(root.locator("[data-sums]")).toContainText("₹16,800.00");
