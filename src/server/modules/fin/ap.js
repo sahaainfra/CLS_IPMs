@@ -592,6 +592,19 @@ function refuseTwice(s, head, id) {
     head.partner_code,
   );
   check(!other, 409, "This invoice is entered already: " + other?.number);
+  // The bill of a hirer of shuttering is checked there (ERP-390).
+  const hire = s
+    .all(
+      "SELECT h.reference,h.bill_no,h.bill_on FROM shut_hire_bills h JOIN mdm_catalog p ON p.id=h.vendor_id WHERE h.company_id=? AND p.code=? AND h.deleted_at IS NULL",
+      s.c,
+      head.partner_code,
+    )
+    .find(
+      (h) =>
+        invoiceKey(h.bill_no) === head.invoice_key &&
+        financialYear(h.bill_on + "T06:30:00Z") === head.financial_year,
+    );
+  check(!hire, 409, "This invoice is entered already: " + hire?.reference);
 }
 function saveLines(g, id, rows) {
   const { s, projectId } = g,

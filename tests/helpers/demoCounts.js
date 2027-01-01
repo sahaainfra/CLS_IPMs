@@ -56,4 +56,5 @@ export const issuedNumbers = sum([
     7,
     "ERP-133: the entries of the client's measurement book: two conduits and wires of RA-18, three stages of SPS-15 and two of December",
   ],
+  [4, "ERP-390: a return and a repair of shuttering and the hire bill of November"],
 ]);

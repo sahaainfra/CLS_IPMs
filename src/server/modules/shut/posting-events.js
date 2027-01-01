@@ -42,6 +42,42 @@ definePostingEvent("shut.loss.valued", {
     parts: [{ figure: "value", amountPaise: row.amount_paise }],
   }),
 });
+// The bill of a hirer: rent, or damage and loss, with the tax of what is passed.
+definePostingEvent("shut.hire_bill.passed", {
+  module,
+  step,
+  label: "Hire bill of shuttering approved",
+  read({ s, row }) {
+    const bill = s.find("shut_hire_bills", row.doc_id);
+    return {
+      common: {
+        wbs: row.wbs_code,
+        partner: partnerOf(s, row.party),
+        reference: bill?.bill_no,
+      },
+      parts: [
+        {
+          figure: bill?.kind === "CLAIM" ? "damage" : "rent",
+          amountPaise: bill?.passed_paise ?? row.amount_paise,
+        },
+        { figure: "cgst", amountPaise: bill?.passed_cgst_paise ?? 0 },
+        { figure: "sgst", amountPaise: bill?.passed_sgst_paise ?? 0 },
+        { figure: "igst", amountPaise: bill?.passed_igst_paise ?? 0 },
+        { figure: "credit", amountPaise: row.amount_paise - (bill?.tds_paise ?? 0) },
+        { figure: "tds", amountPaise: bill?.tds_paise ?? 0 },
+      ],
+    };
+  },
+});
+definePostingCheck({
+  module,
+  label: "Hire bill of shuttering approved",
+  sql: `SELECT id,reference no,project_id project,total_paise-tds_paise amount FROM shut_hire_bills WHERE company_id=?1 AND state='APPROVED' AND total_paise>0
+   AND approved_on BETWEEN ?2 AND ?3 AND deleted_at IS NULL`,
+  events: ["shut.hire_bill.passed"],
+  figures: ["credit"],
+  side: "CR",
+});
 definePostingCheck({
   module,
   label: "Shuttering sent to another project",

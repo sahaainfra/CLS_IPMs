@@ -533,4 +533,15 @@ export const defaultRules = [
     "DR 560011 value",
     "CR 100008 value",
   ),
+  rule(
+    "shut.hire_bill.passed",
+    "Hire bill of shuttering approved",
+    "DR 560002 rent",
+    "DR 560011 damage",
+    "DR 160005 cgst",
+    "DR 160006 sgst",
+    "DR 160007 igst",
+    "CR 230004 credit party",
+    "CR 240010 tds party",
+  ),
 ];

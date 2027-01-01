@@ -172,6 +172,7 @@ Check `can(actor, key, { projectId })` in `src/server/platform/authz/index.js`. 
 | shut.move.create | SK, SE | Current |
 | shut.master.edit | SK, PM | Current |
 | shut.settings.edit | PM, PD | Current |
+| shut.hire_bill.create | SK, SACC | Current |
 | ctr.subhome.view | QS, PROCIC, PROCMGR, COMMGR, PM, ACCMGR, CFO, PD, DIR, PCMGR, PLAN, SE, SK, PMSUP | Current |
 | ctr.rating.run | COMMGR | Current |
 | ctr.rating.remark | PM | Current |
@@ -482,6 +483,7 @@ Add each dashboard at `/<module>/home`. Migrate its existing row in `ui_navigati
 | /shut/moves | shut | ERP-389 | shut.view | ff.shut.p0519 |
 | /shut/sets | shut | ERP-389 | shut.view | ff.shut.p0519 |
 | /shut/settings | shut | ERP-389 | shut.settings.edit | ff.shut.p0519 |
+| /shut/hire | shut | ERP-390 | shut.view | ff.shut.p0519 |
 | /ctr/sub | ctr | ERP-062 | ctr.subhome.view | ff.ctr.p1702 |
 | /ctr/sub/budget | ctr | ERP-062 | ctr.subhome.view | ff.ctr.p1702 |
 | /contracts | ctr | goes to /ctr/sub | ctr.subhome.view | ff.ctr.p1702 |
@@ -822,7 +824,7 @@ QC portal and witness (ERP-106): `src/server/modules/qa/portal.js` counts the da
 
 Quality: use `src/server/modules/qa/`. RFI means Request for Inspection; a question to the designer is a Technical query (TQ). `qaScope`, `qaRecord`, the numbers and `onlineOnly` are in `service.js`, `optionOf` in `options.js`, ITPs, planned points and the three purposes in `itps.js`, requests in `requests.js`, the hold of a pour in `pourCards.js` (`holdsOf`, `pourStop`), NCRs in `ncrWork.js`, the quality budget in `budget.js`. The built pages stand in `src/shared/qaPages.js`. The options of Site work and Quality share `core/optionBook.js`, `src/shared/optionKinds.js` and `platform/workdesk/OptionsPage.jsx`; a new module uses these and `core/moduleScope.js`, `core/mountRoutes.js`. The interface for ERP-102 to ERP-114 is in `prompt-log/ERP-101.md`.
 
-Shuttering: use `src/server/modules/shut/`. `take` and `put` in `stock.js` are the only writers of the pieces. Each layer keeps the day since when the pieces stand there (`since_on`). `heldDays` gives the days that rented pieces were with us, `usesOf` the uses of our own pieces, `setsOf` in `sets.js` the full formwork sets of a project. A component (`shut_components`) names the place, the WBS code, the drawing revision and the model element. Own and rented pieces never come into one total.
+Shuttering: use `src/server/modules/shut/`. `take` and `put` in `stock.js` are the only writers of the pieces. Each layer keeps the day since when the pieces stand there (`since_on`). `heldDays` gives the days that rented pieces were with us, `usesOf` the uses of our own pieces, `setsOf` in `sets.js` the full formwork sets of a project. A component (`shut_components`) names the place, the WBS code, the drawing revision and the model element. Own and rented pieces never come into one total. The bill of a hirer is checked in `hireBills.js` (`rentOf` in `rent.js` is our own figure for a month), its claims against our papers with `recordedOf` in `returns.js`. The cost of one use and of one m² of our own is `costOf` and `ownCosts` in `costs.js`: other modules read it there (ERP-416).
 
 
 ### Tenders and rate schedules (ERP-355)

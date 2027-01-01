@@ -67,10 +67,11 @@ test("Stores is a department of the month close, owned by the Storekeeper", () =
     "inv.papers",
     "inv.reconciliation",
     "inv.transit",
-    "shut.papers", // Shuttering stands on the same desk
+    "shut.hire", // Shuttering stands on the same desk
+    "shut.papers",
   ]);
   for (const r of Object.values(list)) {
-    assert.equal(r.module, r.code === "shut.papers" ? "shut" : "inv");
+    assert.equal(r.module, r.code.startsWith("shut.") ? "shut" : "inv");
     assert.equal(actor("naresh.p").userId === r.owner || !!r.owner, true);
   }
   // What the demo leaves open is named by its number.

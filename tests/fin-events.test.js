@@ -474,6 +474,22 @@ const papers = [
       ["160011", "Cr", 400],
     ],
   ],
+  // The hire bill of November: what is passed of the rent, with its tax.
+  [
+    "shut.hire_bill.passed",
+    () => ({
+      docId: row("SELECT id FROM shut_hire_bills WHERE bill_no='KEH/INV/1126'").id,
+      amountPaise: 4496400 + 2 * 404676,
+      party: "Kurnool Equipment Hire",
+      wbsCode: "LVR-A.03.004",
+    }),
+    [
+      ["560002", "Dr", 4496400],
+      ["160005", "Dr", 404676],
+      ["160006", "Dr", 404676],
+      ["230004", "Cr", 4496400 + 2 * 404676],
+    ],
+  ],
 ];
 test("each event posts its default journal, balanced to the paisa", () =>
   inside(() => {
@@ -736,7 +752,7 @@ test("a loss whose rule starts later fails, and posts after its first day is put
     run();
     const failed = () =>
         failedPostings(now, actor(lakshmi)).rows.find(
-          (r) => r.docNo === "SHM-0009",
+          (r) => r.docNo === "SHM-0012",
         ),
       f = failed();
     assert.deepEqual(
@@ -1005,7 +1021,7 @@ test("a replay shows first, and makes the journals again after both approvals", 
         from: "2026-12-01",
         to: "2026-12-31",
       },
-      old = row("SELECT * FROM fin_journals WHERE source_no='SHM-0009'");
+      old = row("SELECT * FROM fin_journals WHERE source_no='SHM-0012'");
     assert.equal(dryRun(now, actor(naveen), q).count, 0);
     agreed(
       ask({
@@ -1038,7 +1054,7 @@ test("a replay shows first, and makes the journals again after both approvals", 
     );
     // The dry run wrote nothing.
     assert.equal(
-      all("SELECT 1 FROM fin_journals WHERE source_no='SHM-0009'").length,
+      all("SELECT 1 FROM fin_journals WHERE source_no='SHM-0012'").length,
       1,
     );
     const request = () =>
@@ -1050,17 +1066,17 @@ test("a replay shows first, and makes the journals again after both approvals", 
       change = ask(request());
     assert.equal(change.state, "SUBMITTED");
     assert.equal(
-      all("SELECT 1 FROM fin_journals WHERE source_no='SHM-0009'").length,
+      all("SELECT 1 FROM fin_journals WHERE source_no='SHM-0012'").length,
       1,
     );
     decide(lakshmi, change.id);
     assert.equal(
-      all("SELECT 1 FROM fin_journals WHERE source_no='SHM-0009'").length,
+      all("SELECT 1 FROM fin_journals WHERE source_no='SHM-0012'").length,
       1,
     );
     decide("suresh.b", change.id);
     const [, back, again] = all(
-      "SELECT * FROM fin_journals WHERE source_no='SHM-0009' ORDER BY number",
+      "SELECT * FROM fin_journals WHERE source_no='SHM-0012' ORDER BY number",
     );
     assert.deepEqual(
       [back.kind, back.reverses_id, again.kind, again.posting_no],
@@ -1070,7 +1086,7 @@ test("a replay shows first, and makes the journals again after both approvals", 
     assert.equal(balanceOf(books(), "560011"), 0);
     assert.equal(balanceOf(books(), "560007"), 740000);
     assert.equal(
-      row("SELECT journal_id j FROM core_posting_queue WHERE doc_no='SHM-0009'")
+      row("SELECT journal_id j FROM core_posting_queue WHERE doc_no='SHM-0012'")
         .j,
       again.id,
     );

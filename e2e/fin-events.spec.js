@@ -34,7 +34,7 @@ everySize(
       phone = w < 700,
       figure = (name) => root.locator('[data-figure="' + name + '"] dd'),
       line = (module) => root.locator('[data-module="' + module + '"]'),
-      failed = root.locator('[data-failed="SHM-0009"]'),
+      failed = root.locator('[data-failed="SHM-0012"]'),
       tab = (name) =>
         root.locator(".deskTabs").getByRole("button", { name }).click();
     await page.clock.setFixedTime(clock);
@@ -90,12 +90,12 @@ everySize(
     }
     await expect(line("inv")).toContainText("Equal");
     const late = (await read("postings/failed")).rows.some(
-      (r) => r.docNo === "SHM-0009",
+      (r) => r.docNo === "SHM-0012",
     );
     if (late) await expect(line("shut")).toContainText("Not posted ₹7,400.00");
     await review("match");
     await line("shut").getByRole("button").click();
-    await expect(dialog.locator('[data-paper="SHM-0009"]')).toContainText(
+    await expect(dialog.locator('[data-paper="SHM-0012"]')).toContainText(
       late ? "The rule starts on 1 Jan 2027" : "Equal",
     );
     await review("papers", false);
@@ -153,13 +153,13 @@ everySize(
       await as("naveen.k");
       await open("failed");
       await failed.getByRole("button").click();
-      await expect(dialog.locator("[data-journal]")).toContainText("SHM-0009");
+      await expect(dialog.locator("[data-journal]")).toContainText("SHM-0012");
       await expect(dialog).toContainText("JV/26-27/");
       await expect(dialog).toContainText("560011");
       await expect(dialog).toContainText("₹7,400.00");
       await review("journal", false);
       await page.keyboard.press("Escape");
-      await expect(root).toContainText("SHM-0009 is in the books as JV/26-27/");
+      await expect(root).toContainText("SHM-0012 is in the books as JV/26-27/");
       await expect(failed).toHaveCount(0);
       // The Accountant sees the match without the figures of the salaries.
       await tab("Module match");

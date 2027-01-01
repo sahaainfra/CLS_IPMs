@@ -15,7 +15,7 @@ import { PhoneActionBar } from "../../platform/workdesk/PhoneActionBar";
 import { useServerData } from "../../platform/shell/useNavigation";
 import { PhotoRow, usePhotos } from "../inv/Documents";
 import { Draft, saveDraft, useDrafts } from "../inv/Drafts";
-import { milli } from "../proc/parts";
+import { milli, paise } from "../proc/parts";
 import { Page } from "./parts";
 import "../inv/stores.css";
 // What a kind takes pieces out of, and the places they may go to.
@@ -245,6 +245,7 @@ function Form({ data, actor, first, back, done, t }) {
                 ...base,
                 quantityMilli: milli(v.n),
                 ...(kind === "LOSS" && { outcome: v.outcome ?? "SCRAP" }),
+                ...(kind === "REPAIRED" && v.repair && { repairPaise: paise(v.repair) }),
                 ...(source === "STORES" && kind === "RECEIVE" && { stockItemId: v.stock }),
               },
             ]
@@ -492,6 +493,20 @@ function Form({ data, actor, first, back, done, t }) {
                         ))}
                       </select>
                     )}
+                    {kind === "REPAIRED" && r.ownership === "OWN" && Number(v.n) > 0 && (
+                      <label className="shutRepair">
+                        {t("Repair cost")}
+                        <input
+                          type="number"
+                          inputMode="decimal"
+                          min="0"
+                          step="0.01"
+                          aria-label={r.name + ", " + t("Repair cost")}
+                          value={v.repair ?? ""}
+                          onChange={(e) => set({ ...v, repair: e.target.value })}
+                        />
+                      </label>
+                    )}
                     {kind === "RECEIVE" && source === "STORES" && Number(v.n) > 0 && (
                       <select
                         required
@@ -543,6 +558,16 @@ function Form({ data, actor, first, back, done, t }) {
                     maxLength={20}
                     value={f.vehicle}
                     onChange={(e) => note({ ...f, vehicle: e.target.value })}
+                  />
+                </label>
+              )}
+              {kind === "RETURN" && (
+                <label className="wide">
+                  {t("Condition of the pieces")}
+                  <input
+                    maxLength={300}
+                    value={f.reason}
+                    onChange={(e) => note({ ...f, reason: e.target.value })}
                   />
                 </label>
               )}

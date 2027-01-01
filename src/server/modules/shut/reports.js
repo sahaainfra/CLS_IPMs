@@ -4,8 +4,10 @@ import { createHash } from "node:crypto";
 import { fullDate } from "../../../shared/longDate.js";
 import {
   count,
+  billKinds,
   itemKinds,
   measure,
+  monthName,
   ownerships,
   pieceStates,
   shutReports,
@@ -15,15 +17,19 @@ import {
 import { ownReport } from "../core/ownedReports.js";
 import { reportPaper } from "../core/reportPaper.js";
 import { check } from "../eng/validators.js";
+import { costsView } from "./costs.js";
+import { listBills, billLinesOf } from "./hireBills.js";
 import { idleRows, stockView } from "./home.js";
 import { listItems } from "./items.js";
 import { listMoves } from "./moves.js";
 import { listComponents } from "./places.js";
+import { returnsView } from "./returns.js";
 import { shutProjects } from "./service.js";
 import { listSets } from "./sets.js";
 import { layersOf } from "./stock.js";
 const text = (key, label, width = 16) => ({ key, label, width, type: "text" }),
   money = (key, label, width = 16) => ({ key, label, width, type: "money" });
+const sumBy = (rows, key) => rows.reduce((n, r) => n + r[key], 0);
 const all = 100000,
   qty = (milli, unit) => count(milli) + " " + unit,
   m2 = (milli) => (milli ? measure(milli) + " m²" : "");
@@ -226,8 +232,124 @@ const makers = {
       })),
     };
   },
+  // One row for an item of a bill, our figure beside the one of the hirer.
+  "hire-bills"(deps, q) {
+    const d = listBills(deps, { ...q, query: { ...q.query, size: all } }),
+      { s } = shutProjects(deps, q.actor, q.query?.projectId);
+    return {
+      columns: [
+        text("number", "Number", 12),
+        text("hirer", "Hirer", 24),
+        text("bill", "Bill", 16),
+        text("month", "Month", 14),
+        text("item", "Item", 28),
+        text("ours", "Our days or pieces", 16),
+        text("theirs", "Billed days or pieces", 16),
+        money("expected", "Our figure", 16),
+        money("billed", "Billed", 16),
+        money("difference", "Difference", 16),
+        money("passed", "Passed amount", 16),
+        text("state", "Status", 18),
+      ],
+      rows: d.rows.flatMap((r) =>
+        billLinesOf(s, r.id).map((l) => {
+          const seen = r.billedPaise !== undefined;
+          return {
+            number: r.reference,
+            hirer: r.vendor,
+            bill: r.billNo,
+            month: r.period ? monthName(r.period) : billKinds[r.kind],
+            item: s.find("shut_items", l.item_id).name,
+            ours: count(l.held_milli + l.short_milli),
+            theirs: l.billed_milli === null ? "" : count(l.billed_milli),
+            expected: seen ? l.expected_paise : null,
+            billed: seen ? l.billed_paise : null,
+            difference: seen ? l.billed_paise - l.expected_paise : null,
+            passed: seen ? l.passed_paise : null,
+            state: r.label,
+          };
+        }),
+      ),
+      totals: d.rows.length && d.rows.every((r) => r.billedPaise !== undefined)
+        ? {
+            expected: sumBy(d.rows, "expectedPaise"),
+            billed: sumBy(d.rows, "billedPaise"),
+            difference: sumBy(d.rows, "differencePaise"),
+            passed: sumBy(d.rows, "passedPaise"),
+          }
+        : {},
+    };
+  },
+  returns(deps, q) {
+    const d = returnsView(deps, q),
+      figure = (key, label) => text(key, label, 14);
+    return {
+      columns: [
+        text("project", "Project", 10),
+        text("hirer", "Hirer", 24),
+        text("item", "Item", 28),
+        figure("received", "Received"),
+        figure("good", "Returned good"),
+        figure("bad", "Returned damaged"),
+        figure("lost", "Missing"),
+        figure("here", "Still with us"),
+        figure("difference", "Difference"),
+        figure("claimed", "Claimed"),
+        figure("agreed", "Agreed"),
+      ],
+      rows: d.rows.map((r) => ({
+        project: r.project,
+        hirer: r.vendor,
+        item: r.item,
+        received: qty(r.receivedMilli, r.unitLabel),
+        good: count(r.goodMilli),
+        bad: count(r.damagedMilli + r.repairMilli),
+        lost: count(r.lostMilli),
+        here: count(r.withUsMilli),
+        difference: count(r.differenceMilli),
+        claimed: count(r.claimedMilli),
+        agreed: count(r.agreedMilli),
+      })),
+    };
+  },
+  "own-cost"(deps, q) {
+    const d = costsView(deps, q);
+    return {
+      columns: [
+        text("code", "Item code", 18),
+        text("item", "Item", 28),
+        text("life", "Expected uses", 12),
+        text("uses", "Uses", 12),
+        money("cost", "Purchase", 14),
+        money("repair", "Repair cost", 14),
+        money("buy", "Purchase, each use", 14),
+        money("mend", "Repair, each use", 14),
+        money("each", "For each use", 14),
+        money("square", "A m² for each use", 14),
+      ],
+      rows: d.rows.map((r) => ({
+        code: r.code,
+        item: r.item,
+        life: r.lifeUses ? String(r.lifeUses) : "",
+        uses: count(r.usesMilli),
+        cost: r.costPaise ?? null,
+        repair: r.repairPaise ?? null,
+        buy: r.buyPaise ?? null,
+        mend: r.mendPaise ?? null,
+        each: r.usePaise ?? null,
+        square: r.squarePaise ?? null,
+      })),
+      notes: d.months.length
+        ? "Area shuttered: " +
+          d.months
+            .map((m) => `${monthName(m.month)} ${m.project} ${measure(m.squareMilli)} m²`)
+            .join(", ")
+        : "",
+    };
+  },
 };
 const asked = [
+  "vendorId",
   "ownership",
   "placeId",
   "state",

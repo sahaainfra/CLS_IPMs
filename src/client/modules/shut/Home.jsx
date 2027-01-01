@@ -4,13 +4,16 @@ import {
   Grid3x3,
   History,
   Layers,
+  ReceiptIndianRupee,
   ListChecks,
   TriangleAlert,
 } from "lucide-react";
 import {
   count,
+  hirePath,
   homePath,
   measure,
+  monthName,
   movesPath,
   ownerships,
   pieceStates,
@@ -126,6 +129,32 @@ export default function Home({ actor, go, scope, hasPath }) {
               />
             ))}
           </div>
+          {(data.cost || data.due.length > 0) && (
+            <section className="enggCard" data-hire>
+              <DeskSection title={t("Shuttering hire and cost")} icon={ReceiptIndianRupee}>
+                <div className="shutLines">
+                  {data.cost && (
+                    <Line
+                      title={t("A m² for each use")}
+                      facts={[data.cost.item]}
+                      figure={cash(data.cost.squarePaise)}
+                      open={() => go(hirePath, "All", "", scope, { tab: "costs" })}
+                    />
+                  )}
+                  {data.due.map((d) => (
+                    <Line
+                      key={d.project + d.vendorId}
+                      title={d.vendor + " · " + monthName(d.period)}
+                      facts={[t("No bill for the last month yet")]}
+                      figure={d.expectedPaise !== undefined && cash(d.expectedPaise)}
+                      small={d.expectedPaise !== undefined && t("Our figure")}
+                      open={() => go(hirePath, "All", "", d.project)}
+                    />
+                  ))}
+                </div>
+              </DeskSection>
+            </section>
+          )}
           <div className="shutSides">
             <section className="enggCard">
               <DeskSection

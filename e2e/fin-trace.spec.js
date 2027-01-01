@@ -27,7 +27,7 @@ usePersonalServer(
       order: id("proc_orders", "PO-0398"),
       receipt: id("inv_grns", "GRN-0002"),
       bill: id("bill_bills", "LVR-A/RA-17"),
-      loss: id("shut_moves", "SHM-0009"),
+      loss: id("shut_moves", "SHM-0012"),
     };
   },
   () => clock,
@@ -136,7 +136,7 @@ everySize(
     await review("client-bill");
     // A paper that failed says why, in words and in red.
     await as("ravi.s");
-    await open("/shut/moves?id=" + ids.loss, "SHM-0009");
+    await open("/shut/moves?id=" + ids.loss, "SHM-0012");
     await expect(bar).toContainText("Not posted: failed · No rule");
     await review("failed", !phone);
     await bar.getByRole("button").click();

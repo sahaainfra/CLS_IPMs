@@ -16,9 +16,19 @@ import { partnerName } from "../engg/service.js";
 import { check } from "../eng/validators.js";
 import { date } from "../hr/validators.js";
 import { valueOf } from "../inv/posting.js";
+import { ownCosts } from "./costs.js";
+import { dueOf } from "./hireBills.js";
 import { placesOf } from "./places.js";
 import { moveList } from "./moves.js";
-import { likeOf, may, optionOf, seesMoney, shutProjects } from "./service.js";
+import {
+  costOn,
+  hireOn,
+  likeOf,
+  may,
+  optionOf,
+  seesMoney,
+  shutProjects,
+} from "./service.js";
 import { daysBetween, layersOf, sumOf } from "./stock.js";
 const square = (layers) =>
   sumOf(layers.map((l) => ({ milli: areaOf(l.milli, l.area_milli) ?? 0 })));
@@ -74,6 +84,22 @@ export function idleRows(x, layers) {
     })
     .sort((a, b) => b.days - a.days || b.milli - a.milli);
 }
+// The cost of a m² for each use of the item that covers the most, for the tile.
+function costTile({ s, actor, chosen }) {
+  const codes = chosen
+      .filter((p) => costOn(s, p.code) && seesMoney(actor, p.code))
+      .map((p) => p.code),
+    first =
+      codes.length && ownCosts(s, codes).find((c) => c.squarePaise !== null);
+  return first
+    ? {
+        itemId: first.item.id,
+        item: first.item.name,
+        squarePaise: first.squarePaise,
+        usePaise: first.usePaise,
+      }
+    : null;
+}
 export function shutHome(deps, { actor, query = {} }) {
   const x = shutProjects(deps, actor, query.projectId),
     { s, codes } = x,
@@ -102,6 +128,8 @@ export function shutHome(deps, { actor, query = {} }) {
       rows: idle.slice(0, 20),
       total: idle.length,
     },
+    cost: costTile(x),
+    due: dueOf(s, x, codes.filter((code) => hireOn(s, code))),
     waiting: { rows: waiting.rows, total: waiting.page.total },
     recent: moveList(x, { size: 6 }).rows,
     // The budget lines that buy or hire shuttering, read with the budget's own right.
