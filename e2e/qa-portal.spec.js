@@ -204,11 +204,6 @@ everySize(
       await review(page, w, "consultant-" + l);
     }
     await language(page, "en");
-    // A request of Lakeview by its address shows nothing.
-    await page.goto("/?x=1#/portal/qa/rfis?id=" + request("reference=?", "RFI-0144").id);
-    await expect(root).not.toContainText("Columns C1 to C24");
-    const other = await page.evaluate(() => Promise.all(["qa/inspection-requests?projectId=NH44-B", "ui/navigation", "qa/portal?projectId=NH44-B"].map((p) => fetch("/api/v1/" + p).then((r) => r.status))));
-    expect(other).toEqual([403, 403, 403]);
   },
   400000,
 );
@@ -223,4 +218,20 @@ test("Our side sees the refusal, and that nobody came is written by the Project 
   await review(page, page.viewportSize().width, "nobody-came");
   await button(card, "Invited, not attended").click();
   await expect(page.locator('[data-consultant="DECLINED"]')).toContainText("Venkat S");
+});
+test("A request of another project and every other page stay closed to the consultant", async ({ page }) => {
+  await page.clock.setFixedTime(clock);
+  await page.goto("about:blank");
+  await page.context().clearCookies();
+  await signIn(page, "sanjay.m", () => code);
+  await page.goto("/#/portal/qa/rfis?id=" + request("reference=?", "RFI-0144").id);
+  await expect(page.locator(".sitePage [role=alert], .sitePage .apiState, .sitePage h2, .sitePage p").first()).toBeVisible();
+  await expect(page.locator(".sitePage")).not.toContainText("Columns C1 to C24");
+  // Another address of the ERP opens the own page.
+  await page.goto("/?x=1#/qa/portal?project=NH44-B");
+  await expect(page.locator("h1")).toHaveText("Inspections to witness");
+  const answers = await page.evaluate(() =>
+    Promise.all(["qa/inspection-requests?projectId=NH44-B", "ui/navigation", "qa/portal?projectId=NH44-B"].map((p) => fetch("/api/v1/" + p).then((r) => r.status))),
+  );
+  expect(answers).toEqual([403, 403, 403]);
 });
