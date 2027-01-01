@@ -158,6 +158,7 @@ The API checks the IAM flag on sign-in and on authenticated IAM requests. Root a
 | ff.bill.p2233 | Chain from the RFI to the payment | OFF | ON | ON | ON | OFF | OFF |
 | ff.bill.p2234 | References on every measurement line | OFF | ON | ON | ON | OFF | OFF |
 | ff.bill.p2235 | Reference exceptions | OFF | ON | ON | ON | OFF | OFF |
+| ff.bill.p2236 | QS dashboard | OFF | ON | ON | ON | OFF | OFF |
 | ff.bd.p0801 | Tenders: leads, opportunities and contacts | OFF | ON | ON | ON | OFF | OFF |
 | ff.bd.p0802 | Tenders: the tender record, its team and credentials | OFF | ON | ON | ON | OFF | OFF |
 | ff.bd.p0803 | Tenders: earnest money, submission, results and awards | OFF | ON | ON | ON | OFF | OFF |
@@ -174,6 +175,8 @@ The API checks the IAM flag on sign-in and on authenticated IAM requests. Root a
 | ff.fin.p2321 | Party ledgers and balance confirmations | OFF | ON | ON | ON | OFF | OFF |
 | ff.fin.p2322 | Cost centres and head office costs | OFF | ON | ON | ON | OFF | OFF |
 | ff.fin.p2323 | Supplier bills with the three-way match, bills of hire and services, bills without an order, debit notes to suppliers (ERP-164) | OFF | ON | ON | ON | OFF | OFF |
+| ff.fin.p2322 | Cost centres, profit centres, the head office cost shared with the projects, own machines charged each month (ERP-163) | OFF | ON | ON | ON | OFF | OFF |
+| ff.fin.p2323 | Supplier bills and the three-way match | OFF | ON | ON | ON | OFF | OFF |
 | ff.fin.p2324 | Subcontractor bills in Accounts | OFF | ON | ON | ON | OFF | OFF |
 | ff.fin.p2325 | Payments and the limits on cash | OFF | ON | ON | ON | OFF | OFF |
 | ff.fin.p2326 | MSME payment tracking | OFF | ON | ON | ON | OFF | OFF |

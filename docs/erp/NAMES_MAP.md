@@ -43,6 +43,7 @@ Check `isEnabled(db, flag, config.mode, companyId)` in `src/server/modules/core/
 | ff.qa.p2001 to p2014 | qa, quality: one flag for each prompt ERP-101 to ERP-114 |
 | ff.hse.p2101 to p2115 | hse, safety: one flag for each prompt ERP-115 to ERP-129 |
 | ff.bill.p2210 to p2235 | bill, client billing: one flag for each prompt ERP-130 to ERP-155 |
+| ff.bill.p2236 | bill, the QS dashboard of ERP-131 |
 | ff.bim.p3101 | bim, BIM models: list, record, versions, requirements, settings |
 | ff.mdm.p0603 | mdm |
 | ff.mdm.register | mdm |
@@ -228,6 +229,7 @@ Check `can(actor, key, { projectId })` in `src/server/platform/authz/index.js`. 
 | bill.home.view | QS, BILLMGR, PM, PD, DIR, ACC, ACCMGR, CFO, COMMGR, PCMGR | Current |
 | bill.mb.view | QS, SE, BILLMGR, PM, PD, DIR, COMMGR, PCMGR | Current |
 | bill.mb.create | QS | Current |
+| bill.client_check.record | QS, BILLMGR | Current |
 | bill.record.create | QS, BILLMGR, PM, ACC, ACCMGR | Current |
 | bill.terms.edit | BILLMGR, PM | Reserved |
 | bill.client_bill.prepare | QS | Current |
@@ -242,6 +244,7 @@ Check `can(actor, key, { projectId })` in `src/server/platform/authz/index.js`. 
 | bill.portal.view | QS, BILLMGR, PM, PD, ACC, ACCMGR | Reserved |
 | bill.report.view | QS, BILLMGR, PM, PD, DIR, ACCMGR, CFO, COMMGR, PCMGR | Reserved |
 | bill.settings.edit | PM, PD | Current |
+| bill.qs.view | QS, COMMGR, PM, PD, DIR | Current |
 | bim.model.view | PLAN, BIMCO, DOCCTRL, DESIGN, PM, PD, DIR, PCMGR, CM, SE, SUPERVISOR, QCE, QCMGR, QS | Current |
 | bim.model.manage | PLAN, BIMCO | Current |
 | bim.model.release | PM | Current |
@@ -373,6 +376,7 @@ Check `can(actor, key, { projectId })` in `src/server/platform/authz/index.js`. 
 | hse.talk.create | SUPERVISOR, SE, HSEE, HSEMGR | Current |
 | hse.labour_document.view | HSEE, HSEMGR, CM, PM, PD | Current |
 | hse.labour_document.edit | HSEMGR, PM | Current |
+| hse.ppe.issue | HSEE, HSEMGR | Current |
 | site.quantity.view | SUPERVISOR, SE, CM, PM, PD, DIR, PLAN, QS | Current |
 | site.quantity.create | SE, QS | Current |
 | qa.lot.approve | QCMGR | Current |
@@ -381,6 +385,9 @@ Check `can(actor, key, { projectId })` in `src/server/platform/authz/index.js`. 
 | qa.template.edit | QCE, QCMGR, SE, PM | Current |
 | qa.template.approve | QCMGR | Current |
 | qa.inspection.create | QCE, PM (the PM only at a step where the ITP says so) | Current |
+| qa.hold_point.decide | QCMGR | Current |
+| qa.template.edit | QCE, QCMGR, SE, PM | Current |
+| qa.template.approve | QCMGR | Current |
 | qa.hold_point.decide | QCMGR | Current |
 | ui.agentic.configure | DIR | Current |
 | ui.agentic.project | PM, PD, DIR | Current |
@@ -491,6 +498,7 @@ Add each dashboard at `/<module>/home`. Migrate its existing row in `ui_navigati
 | /engg/rfi?id= (not in the menu) | engg | ERP-085 | engg.rfi.view | ff.engg.p1104 |
 | /engg/rfi-raise (not in the menu) | engg | ERP-085 | engg.rfi.create | ff.engg.p1104 |
 | /engg/design-submittals | engg | ERP-086; in the menu only where a project has the option `engg.opt.design_submittals` | engg.dsp.view | ff.engg.p1806 |
+| /engg/approvals | engg | ERP-087; one paper with `id=<paper type>~<record id>` | engg.drawing.view | ff.engg.p1807 |
 | /site/desk | site | ERP-092 | site.desk.view | ff.site.p1903 |
 | /site/planning | site | ERP-092; one work item with `id`, another day with `q=2026-12-19` | site.desk.view | ff.site.p1903 |
 | /site/quantities | site | ERP-092; one sheet with `id`, a new one with `q=<revision>` | site.quantity.view | ff.site.p1903 |
@@ -510,8 +518,14 @@ Add each dashboard at `/<module>/home`. Migrate its existing row in `ui_navigati
 | /hse/induction | hse | ERP-119 | hse.worker.view | ff.hse.p2105 |
 | /hse/toolbox | hse | ERP-119 | hse.worker.view | ff.hse.p2105 |
 | /hse/labour-documents | hse | ERP-119 | hse.labour_document.view | ff.hse.p2105 |
+| /hse/ppe-issue | hse | ERP-120 | hse.ppe.issue | ff.hse.p2106 |
+| /hse/ppe-register | hse | ERP-120 | hse.worker.view | ff.hse.p2106 |
 | /bill/settings | bill | ERP-130 | bill.settings.edit | ff.bill.p2210 |
 | /bill/terms | bill | ERP-132 | bill.home.view to read, bill.terms.edit to change | ff.bill.p2212 |
+| /bill/mb-entries (tabs MB entries and From site; one entry with `id`; the month or `site.` and the month with `q`) | bill | ERP-133 | bill.mb.view | ff.bill.p2213 |
+| /bill/client-check | bill | ERP-133 | bill.mb.view to read, bill.client_check.record to record | ff.bill.p2213 |
+| /bill/home | bill | ERP-131 | bill.home.view | ff.bill.p2211 |
+| /bill/qs (the prompt: the older /bill/qs-dashboard) | bill | ERP-131 | bill.qs.view | ff.bill.p2236 |
 | /site | site | 223 | site.dpr.create | ff.ui.p0307 |
 | /quality | qa | 234 | ui.quality.view | ff.ui.p0307 |
 | /safety | hse | 248 | ui.safety.view | ff.ui.p0307 |
@@ -793,6 +807,8 @@ Own signatures: `src/server/modules/core/signatures.js` (`sig_profiles`, `sig_si
 Stores: use `src/server/modules/inv/`. `post` in `posting.js` is the only writer of stock. Document types of its moves are the chain names (`INV_ISSUE` is what the days of stock are counted from). `nextNumber` and `invScope` are in `service.js`, `setUpStore`, `setLevel` and `setItemRule` in `stores.js`. A receipt that waits for its order has the kind `AWAITED` until `order_id` is set. A transfer on the road has the state `DISPATCHED`. The challan photo is a file of the record `INV_GRN`.
 
 Drawings: use `src/server/modules/engg/`. A revision is in use only when `inUse` in `service.js` says so. Any module whose records name drawings uses `drawingRefs.js` and nothing else of the module: `attachDrawingRefs` inside its own save when the record has a WBS code, an activity or a place, `checkDrawingRefs` when it has none, `registerDrawingUseSource` once, `shownRefs` for the page, `drawingRefsBlock` for the paper, and `DrawingRefPicker` and `DrawingRefChips` on the screen (`docs/erp/prompt-log/ERP-084.md` shows how). `optionOf` in `options.js` gives an option in force for a project. Every service file exports `routes`, and `routes.js` collects them. The pages that are built stand in `src/shared/enggPages.js`; the server leaves the others out of the menu. On screen a question to the designer is a Technical query (TQ), and RFI means Request for Inspection. The route `/engg/rfis`, the table `engg_rfis` and the rights `engg.rfi.*` keep their names. An element of the structure is a row of `engg_elements`: it names the revision it was read from, and `elementRows` in `elements.js` says which revision to work from. The file of a revision opens at `/api/v1/engg/revisions/:id/file`; a resolver of files that answers `band` gets that text on every page of the file (`platform/files/band.js`).
+
+Drawings approvals (ERP-087): the papers of Drawings are made with `drawingPaper` of `src/server/modules/engg/recorded.js`, which adds the steps with `recorded` in `wf_definitions` (the check of the document, the answer of the client) and the remark of at least 10 characters. A withdrawal goes through `withdrawRevision` of `withdrawals.js`; listen to `engg.revision.withdrawn`. The history of a revision is `revisionHistory` of `approvals.js`.
 Site work: use `src/server/modules/site/`. `siteScope`, `siteRecord` and the checks of the named work are in `service.js`, `optionOf` in `options.js`, the approval papers in `papers.js`. The pages that are built stand in `src/shared/sitePages.js`; the server leaves the others out of the menu. The rows of the daily measurement stay in `site_daily_measures`, with their sheet in `site_daily_measure_sheets`. An entry from the phone carries `offline.madeAt`; a changed record answers 409 with `details.conflict`. `src/shared/siteKeys.js` names a work, day, activity and selection. The desk (ERP-092): every action goes through POST `/site/desk`; `needs.js` answers what the picked elements need and takes the requests of Stores through `registerCoverSource` and the inspections of Quality through `registerClearanceSource`; `quantities.js` holds the approved quantities; `sumUp` in `src/shared/siteDesk.js` is the one sum of the server and the page. The old `/api/v1/ui/agentic` shows the same items through `registerAgenticSource("site")`. The daily labour (ERP-094): the rules of an entry are in `labour.js`, its money in `labourCost.js`, the pages in `labourBook.js`, the days that are not in in `labourDue.js`. A paper that is approved has `reversed_at` once its correction is approved, so a reader takes `state='APPROVED' AND reversed_at IS NULL`. `site.labour.approved` carries the gangs of the day, and Subcontracts keeps its diary from it (`ctr/siteLabour.js`). An approved wage rate (`hr_wages`) may hold an hour of overtime, and with `contractor` it is the rate card of hired labour.
 
 Requests for inspection (ERP-103): use `src/server/modules/qa/`. `requests.js` raises, sends and asks again; `requestForm.js` fills the form and gives the state of each element; `requestList.js` is the register, the work of each activity and the data of the period report; `requestPage.js` is one request; `coverage.js` says how far a point is at an element. Measured work that waits for its RFI: `workHolds(g, rows)` in `src/server/modules/core/workHolds.js`; add up `countedRows(g, rows)` of the daily measurement. Reports of Quality: `qaReportKeys` in `src/shared/qa.js` and `getReport`.
@@ -840,6 +856,10 @@ Design submittals: `submittals.js` in `src/server/modules/engg/` records the ste
 | --- | --- | --- |
 | /bill/settings | ff.bill.p2210 | bill.settings.edit |
 | /bill/terms | ff.bill.p2212 | bill.home.view |
+| /bill/home | ff.bill.p2211 | bill.home.view |
+| /bill/qs | ff.bill.p2236 | bill.qs.view |
+
+The figures of a contract are worked out in one place, `src/server/modules/bill/billingComparison.js`: `projectComparison(g)` for one project up to today, `totalOf(rows)` for several, `GET /bill/billing-comparison` with `from` and `to` for a period, `unbilledWork(g)` and `heldLines(g)`. The portal, the back-to-back page and the reports call it and add nothing up themselves. `BillingComparisonTable` in `src/client/modules/bill/home/` draws the rows. The older names `qsdash.js` and `/bill/qs-dashboard` are `qsDashboard.js` and `/bill/qs` here.
 
 The other pages of the group Client billing have their menu row already. `src/shared/billPages.js` keeps each one out of the menu until its prompt sets its line to true.
 
@@ -858,6 +878,8 @@ The prompts of Step 22 (ERP-131 to ERP-156) were written with table names that S
 Every sum of certified, deducted and received money is read from the ledgers of Step 11, never from two places. `src/server/modules/bill/figures.js` has the one function for the figures of a project.
 
 Billing terms (ERP-132): a bill reads its terms through `contractRules(g)` in `options.js` and nowhere else. A term that `proj_contracts` holds is never saved a second time; `src/shared/billTerms.js` lists the fields that stand in `bill_contract_terms` (`ownFields`) and the controls that a clause can have (`controls`). A prompt that builds a control needs no change there: once its page is set to true in `billPages.js`, the clause register stops saying that the page comes later. `bill_bills.terms_id` is the version that a bill followed when it went for approval. `raisePoints` in `src/server/modules/proj/pointsToRaise.js` is the one way for another module to add a question to the points to raise.
+
+Client's measurement book (ERP-133): `bill/siteBook.js` makes entries from the approved rows of `site_daily_measures`; `bill_mb_sources` says which row stands in which entry, and nothing else may write it. `getEligibility` in `bill/bookPages.js` answers every line that no bill has, with its gates: the preview of a bill (ERP-134) starts from it. The gates of a line are asked through `eligibility` in `bill/gates.js`; `siteGates.js` has what Quality and Safety know, `lineGates.js` the drawing and the quantity of the contract. `holdPointsAt(g, rows)` in `qa/clearance.js` says for any place, element and drawing revision which hold point is open. `openNcrs` in `site/measureChecks.js` finds the NCRs of a place, by the activity or the WBS code. A check of the client is a row of `bill_mb_checks`, one for each level (`recordCheck` in `bill/clientChecks.js`).
 
 ### Tender data (ERP-356)
 
@@ -898,6 +920,8 @@ Safety: use `src/server/modules/hse/`. The menu says Safety, the module is `hse`
 
 Safety: use `src/server/modules/hse/`. The menu says Safety, the module is `hse`. `hseScope`, `hseRecord`, the numbers, `refuse` and `logGate` are in `service.js`, `option` in `options.js`, permits in `permits.js`, the hard gate in `permitGate.js` (`permitGate`, `stopWithoutPermit`, `heldWork`), plans, HIRA and JSA in `risk.js` (`permitNeeds`), workers and what a worker may do in `workers.js` (`workerFaults`), scaffolds, equipment, crane papers and check lines in `checks.js`, observations and penalties in `violations.js`, incidents in `incidents.js`, the client's side and drills in `client.js`, the safety budget in `budget.js`. The built pages stand in `src/shared/hsePages.js`. `observations.js` is the older door of Subcontracts. The interface for ERP-116 to ERP-129 is in `prompt-log/ERP-115.md`. The gate is `gate.js` (`scanGate`, `inductionCover`, `dayCounts`), the induction `induction.js`, talks `talks.js`, the register of the workers with the papers that end soon `workerRegister.js` (`certificateAlerts`), our labour papers `labourDocuments.js` (`labourAlerts`, and the gate LABOUR_DOCUMENTS of the client bill); their constants are in `src/shared/hseWorkers.js`.
 
+Safety: use `src/server/modules/hse/`. The menu says Safety, the module is `hse`. `hseScope`, `hseRecord`, the numbers, `refuse` and `logGate` are in `service.js`, `option` in `options.js`, permits in `permits.js`, the hard gate in `permitGate.js` (`permitGate`, `stopWithoutPermit`, `heldWork`), plans, HIRA and JSA in `risk.js` (`permitNeeds`), workers and what a worker may do in `workers.js` (`workerFaults`), scaffolds, equipment, crane papers and check lines in `checks.js`, observations and penalties in `violations.js`, incidents in `incidents.js`, the client's side and drills in `client.js`, the safety budget in `budget.js`. The built pages stand in `src/shared/hsePages.js`. `observations.js` is the older door of Subcontracts. The interface for ERP-116 to ERP-129 is in `prompt-log/ERP-115.md`. The gate is `gate.js` (`scanGate`, `inductionCover`, `dayCounts`), the induction `induction.js`, talks `talks.js`, the register of the workers with the papers that end soon `workerRegister.js` (`certificateAlerts`), our labour papers `labourDocuments.js` (`labourAlerts`, and the gate LABOUR_DOCUMENTS of the client bill); their constants are in `src/shared/hseWorkers.js`. PPE: `ppe.js` (issue, confirmation, register), `ppeKits.js` (`kitStates`, `ppeMissing`, `withoutKit`), `ppeRecovery.js`; the slip of Stores is made by `issueForSafety` in `src/server/modules/inv/safetyIssue.js`, and another module gives a recovery to the bill of a subcontractor with `registerRecovery` of `ctr/materialClaims.js`.
+
 Accounts: use `src/server/modules/fin/`. Read an option with `optionValue(s, "fin.opt.<name>", { projectId, gstin })` of `options.js`; the list and the first values stand in `src/shared/finOptions.js`, and `waits: false` is set on an option when the first service reads it. Only an approved change request of the kind `ACCOUNTS_OPTION` writes `fin_options`. A party ledger joins the daily check with `registerSubledger`, a dated tax master with `registerTaxFigure`, both in `health.js`. Parts 23.03 to 23.15, which the prompts name as built, are not in this repository. The rules of the books are in `ACCOUNTS_RULES.md`.
 
 ### Postings (ERP-159)
@@ -931,6 +955,22 @@ Hindrances: only `src/server/modules/site/hindrances.js` writes them (`raiseHind
 | /finance/trace/KIND/ID | ff.fin.p2319 | fin.trace.view, and the view right of each paper |
 
 A module names its papers and its links in `src/server/modules/<module>/doc-links.js` (`defineDocument`, `defineLinks` of `fin/docLinks.js`) and adds its file to `fin/documents.js`. No other code writes `fin_doc_links`. The money line under the heading comes from the shell for the paths of `paperPages` in `src/shared/finTrace.js`; a page never draws it itself. Any figure of Accounts opens its lines with `DrillPanel` of `src/client/modules/fin/DrillPanel.jsx`, which reads `fin/drill`. The edit log is `core_audit`; the objects of the books are the lists in `fin/auditTrail.js`.
+
+### Party ledgers (ERP-162)
+
+| Page | Gate | Permission |
+| --- | --- | --- |
+| /finance/parties, /finance/parties/:type/:id | ff.fin.p2321 | fin.party.view |
+| /finance/balance-confirmations | ff.fin.p2321 | fin.party.view; to make, send and answer a letter fin.balconf.send |
+
+The prompts say `subledger-balances.js`. Here: `src/server/modules/fin/parties/`. The control accounts of each kind of party stand in `partyLedgers` of `src/shared/finParties.js`; a party ledger is read from `fin_journal_lines` (`sums`, `lines` in `ledgers.js`) and stored nowhere. `checkLedger` in `check.js` compares, `registerPartyFacts(type, read)` in `registers.js` takes the open bills of a kind of party from the module that keeps them, `statement` in `statement.js` gives the account of a party, `letters.js` holds the balance letters (`fin_balance_confirmations`, numbers `BCF`). The letters of Subcontracts (`ctr_balance_confirmations`, `SBC`) stay in Subcontracts and stand in the same list.
+
+| Page | Gate | Permission |
+| --- | --- | --- |
+| /finance/cost-centres, /finance/profit-centres, /finance/overheads | ff.fin.p2322 | fin.centre.view; to move a cost fin.centre.create; the head office fin.pl.view_overheads |
+
+Centres are not a table. `centreBook(s)` in `fin/centres/places.js` gives each line of cost or income its centre when `writeJournal` writes it: the code of the project, `EQ.<machine>`, `RMC.<project>`, `HO` and `HO.<department>`. FR-04 of part 23.10 is the event `bud.overhead.allocated` here, sent by the run of the budget (`POST /bud/alloc/runs`, now with its month). `chargeMachines` in `fin/centres/machines.js` sends `plant.internal_hire.month`. The close of a month asks `clearing(s, day)` in `fin/centres/transfers.js`.
+
 | Page | Gate | Permission |
 | --- | --- | --- |
 | /finance/payables | ff.fin.p2323 | fin.ap.view; to enter fin.ap.create, to hold and ask fin.ap.hold, to answer fin.ap.answer |

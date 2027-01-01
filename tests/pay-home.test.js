@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { login, db, actor, deps } from "./helpers/catchup.js";
+import { login, db, actor, deps, startAt } from "./helpers/catchup.js";
 import { value, rowToItem } from "../src/client/modules/pay/home/homeConfig.js";
 import { payrollHome } from "../src/server/modules/pay/home.js";
+startAt("2027-01-02T06:00:00Z");
 test("pay home reads both projects, scoped tiles and source rows, approval and owner work", async () => {
   const send = await login("swathi.g");
   for (const [p, expected] of [

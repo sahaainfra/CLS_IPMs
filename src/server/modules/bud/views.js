@@ -1,7 +1,8 @@
 import { list } from "../proj/commercial.js";
 import { check } from "../eng/validators.js";
 import { taxBook } from "../mdm/tax.js";
-import { today } from "../updates/store.js";
+import { offset, today } from "../updates/store.js";
+import { monthDays, yearStart } from "../../../shared/finCentres.js";
 import {
   inputCredit,
   netGst,
@@ -98,11 +99,34 @@ export function views(g, m, by) {
     tree,
   };
 }
-export function sharesOf(g, amount, rule) {
-  const projects = g.projects.map((p) => ({
-    projectId: p.code,
-    value: p.value_paise,
-  }));
+// The basis of a month: the turnover of the books from April to that month, or
+// one share for each project that has work in it.
+const monthly = {
+  TURNOVER: (g, p, [, last]) =>
+    Math.max(
+      0,
+      g.s.one(
+        `SELECT coalesce(sum(l.credit_paise-l.debit_paise),0) n FROM fin_journal_lines l JOIN fin_journals j ON j.id=l.journal_id JOIN fin_accounts a ON a.id=l.account_id
+         WHERE l.company_id=? AND l.profit_centre=? AND a.kind='INCOME' AND j.posting_date BETWEEN ? AND ?`,
+        g.s.c,
+        p.code,
+        yearStart(last),
+        last,
+      ).n,
+    ),
+  MONTHS: (_g, p, [first, last]) =>
+    +((!p.start_date || p.start_date <= last) &&
+      (!p.end_date || p.end_date >= first)),
+};
+export function sharesOf(g, amount, rule, month = null) {
+  const basis = monthly[rule.method],
+    days = monthDays(
+      month ?? offset(today(g.deps).slice(0, 7) + "-01", -1).slice(0, 7),
+    ),
+    projects = g.projects.map((p) => ({
+      projectId: p.code,
+      value: basis ? basis(g, p, days) : p.value_paise,
+    }));
   const weights = projects.map((p) => {
     if (rule.method === "FIXED") return rule.weights[p.projectId] || 0;
     if (rule.method !== "DIRECT") return p.value;
@@ -118,8 +142,9 @@ export function sharesOf(g, amount, rule) {
       ),
     );
   });
+  // A rule is shown before its first month. A run needs its basis.
   check(
-    weights.some((v) => v > 0),
+    weights.some((v) => v > 0) || (basis && !month),
     422,
     "Allocation needs a positive basis",
   );

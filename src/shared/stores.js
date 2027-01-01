@@ -193,6 +193,10 @@ export const issueKinds = {
   MACHINE: "Diesel to machine",
   SUBCON: "Free issue to subcontractor",
 };
+// A slip that another module made, under its own word.
+export const issuePurposes = { PPE: "PPE to workers" };
+/** @param {string} kind @param {string|null} [purpose] */
+export const issueKindWord = (kind, purpose) => issuePurposes[purpose ?? ""] ?? issueKinds[kind];
 export const issueStates = {
   DRAFT: "Draft",
   SUBMITTED: "Waiting for approval",

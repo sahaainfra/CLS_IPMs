@@ -22,6 +22,7 @@ const names = {
   hr: "My records",
   numbers: "My numbers",
   budget: "My budget",
+  qs: "QS dashboard",
   cover: "Who covers me",
 };
 const values = (e) => {
@@ -144,6 +145,12 @@ function ProfileSection({ k, v, t, send, go, self }) {
       </>
     );
   if (k === "budget") return t(v);
+  if (k === "qs")
+    return v.map((r) => (
+      <button key={r.project} type="button" onClick={() => (location.hash = r.link)}>
+        {t("Open")} · {r.project}
+      </button>
+    ));
   if (k === "numbers")
     return (
       <Metrics

@@ -120,6 +120,8 @@ test("all implemented gates match environment policy and pilots stay off", (t) =
       {flag:"ff.engg.p1101"},{flag:"ff.engg.p1102"},{flag:"ff.engg.p1103"},{flag:"ff.engg.p1104"},{flag:"ff.engg.p1105"},{flag:"ff.engg.p1801"},{flag:"ff.engg.p1802"},{flag:"ff.engg.p1803"},{flag:"ff.engg.p1804"},{flag:"ff.engg.p1805"},{flag:"ff.engg.p1806"},{flag:"ff.engg.p1807"},{flag:"ff.engg.p1808"},{flag:"ff.engg.p1809"},
       {flag:"ff.site.p1901"},{flag:"ff.site.p1902"},{flag:"ff.site.p1903"},{flag:"ff.site.p1904"},{flag:"ff.site.p1905"},{flag:"ff.site.p1906"},{flag:"ff.site.p1907"},{flag:"ff.site.p1908"},{flag:"ff.site.p1909"},{flag:"ff.site.p1910"},{flag:"ff.site.p1911"},
       ...Array.from({ length: 26 }, (_, i) => ({ flag: "ff.bill.p" + (2210 + i) })),
+      // The QS dashboard of ERP-131.
+      { flag: "ff.bill.p2236" },
       ...Array.from({ length: 44 }, (_, i) => ({ flag: "ff.fin.p" + (2316 + i) })),
       {flag:"ff.bd.p0801"},{flag:"ff.bd.p0802"},{flag:"ff.bd.p0803"},{flag:"ff.bd.p0850"},
       {flag:"ff.mdm.p0650"},
@@ -249,10 +251,11 @@ test("seed refusal, audit and repeatability", (t) => {
     84 + // Project contacts, meetings, actions, risk reviews, workflow and BOQ locations
     108 + // Project setup, assignments, BOQ lines and approval history
     3 + // ERP-103: the Construction Manager is told of two urgent requests, and one of them is decided
-    23 + // ERP-104: the sixteen decisions of the inspection requests, one of them signed by the client, and two more photos of lines that were not OK
-    19 + // ERP-105: eighteen loads of pile cap P7, and the slump that was asked for
       21 + // ERP-107: the cost of NCR-0019 in three lines with its draft debit note, and the photos of two repairs
     51 + // ERP-110: two locks, two added lines with their approvals and versions, two changes that wait, and their numbers
+    23 + // ERP-104: the sixteen decisions of the inspection requests, one of them signed by the client, and two more photos of lines that were not OK
+    72 + // ERP-133: five checks of the client with their sheets, seven entries of the measurement book, and the approvals of two stage records
+    19 + // ERP-105: eighteen loads of pile cap P7, and the slump that was asked for
     94 + // ERP-108: six cube sets with their results, checks and approvals, two sent to a laboratory, and three machines
     650 + // ERP-119: 141 more workers with their induction and medical check, 189 cards at the gate, two refused with their booking, the induction of two sites, a time, a topic, two refreshers and twelve labour papers with their steps
     771 + // ERP-115: people of Safety, permits with their steps, observations, incidents, findings, HIRA, JSA, talks and inspections, their approvals, news and numbers
@@ -271,7 +274,9 @@ test("seed refusal, audit and repeatability", (t) => {
     311 + // Two batching users, numbered pours, approval actions, batches and tickets
     11 + // Approved warranty and two plans
     22 + // Planning revision snapshots, decisions and submission calculations
-    1584 + // Planning activities, reviews, files and demo actors
+    1582 + // Planning activities, reviews, files and demo actors
+      // The planner is told of a target on a day off until that day has passed.
+      db.prepare("SELECT count(*) n FROM core_audit WHERE entity='ui_work_items' AND record_id LIKE 'day-off:%'").get().n +
     74 + // The work desk (ERP-092): two older items with ten steps and two photos, seven photos that belong to their items, six columns, a sheet of nine quantities with its approval, and three numbers
     6 + // The hindrance register (ERP-096): the work of three hindrances, the step of the Project Manager on the one of the client, and the closing of two in two saves
     151 + // Twelve site work items with 26 steps, five photos and three drawings, three hindrances with their approvals, their numbers, counters and series
@@ -334,6 +339,8 @@ test("seed refusal, audit and repeatability", (t) => {
       10 +
       6 + // workflow, demo versions, reasons, register and line snapshots
       19 + // ERP-160: the links between the papers of the demo: orders with receipts, measurements, client bills, certificates, receipts, hire bills
+      5 + // ERP-133 with ERP-160: five more entries of the measurement book in client bills, each with its link
+      1 + // ERP-163: the CFO approves how the head office cost is shared
       66 + // ERP-159: every posted issue slip waits in the posting queue
       numberSeries.length +
       flags.length + 1 + 2 + // IT and Super Admin users

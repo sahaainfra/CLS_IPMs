@@ -8,11 +8,13 @@ export const billPages = {
   "/bill/advances": true,
   "/bill/retention": true,
   // ERP-131
-  "/bill/home": false,
+  "/bill/home": true,
+  "/bill/qs": true,
   // ERP-132
   "/bill/terms": true,
   // ERP-133
-  "/bill/mb-entries": false,
+  "/bill/mb-entries": true,
+  "/bill/client-check": true,
   // ERP-134
   "/bill/client-bills": false,
   // ERP-135

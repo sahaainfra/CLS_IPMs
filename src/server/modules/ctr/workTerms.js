@@ -1,5 +1,6 @@
 import { termLabels, termText } from "../../../shared/workOrders.js";
 import { releaseType, workOrderType } from "../../../shared/subcontracts.js";
+import { ppeTerms } from "../../../shared/hsePpe.js";
 import { check } from "../eng/validators.js";
 import { note } from "../proc/workRfqs.js";
 import { settingOf } from "./values.js";
@@ -46,6 +47,7 @@ export function standards(g, contract) {
     clauses:
       "Work to the approved drawings and scope. Follow site safety rules. Rectify defects within the agreed period.",
     penalties: "",
+    ppeIssue: "",
   };
 }
 export function termsFor(defaults, c) {
@@ -85,9 +87,11 @@ export function termsOf(defaults, base, input, reason) {
         ? note(n)
         : whole(n, k.endsWith("Bp") ? 10000 : 100000);
   }
+  check(!t.ppeIssue || Object.hasOwn(ppeTerms, t.ppeIssue), 422, "Choose what the order says about PPE");
   const diff = (other) =>
     Object.keys(t)
-      .filter((k) => t[k] !== other[k])
+      // An order from before the PPE term says nothing about it.
+      .filter((k) => t[k] !== (other[k] ?? (k === "ppeIssue" ? "" : undefined)))
       .map((k) => termLabels[k] + " · " + termText(k, t[k]));
   check(["Completion certificate","Client taking over"].includes(t.defectsFrom??"Completion certificate") && (t.extensionMonths??0) <=120 && (t.defectsMonths??0)<=600,422,"Check the defects period");
   const changes = diff(base);

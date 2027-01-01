@@ -15,7 +15,8 @@ export const hsePages = {
   "/hse/toolbox": true,
   "/hse/labour-documents": true,
   // ERP-120
-  "/hse/ppe-register": false,
+  "/hse/ppe-issue": true,
+  "/hse/ppe-register": true,
   // ERP-121
   "/hse/observations": false,
   // ERP-122

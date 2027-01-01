@@ -2,7 +2,7 @@ import { itemCard } from "../src/server/modules/inv/itemCard.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { login, db, actor } from "./helpers/catchup.js";
+import { login, db, actor, startAt } from "./helpers/catchup.js";
 import {
   all,
   bridge,
@@ -46,6 +46,7 @@ import { invNeeds } from "../src/server/modules/inv/home.js";
 import { workflow } from "../src/server/platform/workflow/service.js";
 import { files } from "../src/server/modules/core/files/service.js";
 import { seedTransferRows } from "../seeds/demo/inv-work.js";
+startAt("2027-01-02T06:00:00Z");
 const now = moment("2026-12-18T06:00Z"),
   cement = "Cement OPC 53 grade",
   bulk = "Bulk cement",

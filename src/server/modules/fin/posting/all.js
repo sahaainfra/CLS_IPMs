@@ -14,4 +14,5 @@ import "../../bd/posting-events.js";
 import "../../shut/posting-events.js";
 import "../../bud/posting-events.js";
 import "../posting-events.js";
+import "../centres/posting-events.js";
 export { awaitedEvents, moduleChecks, postingEvents } from "./registry.js";

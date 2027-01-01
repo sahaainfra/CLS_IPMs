@@ -15,6 +15,9 @@ import { escalate } from "./modules/qa/inspect.js";
 import {scheduledCalendar} from "./modules/core/holidaySources.js";
 import {scheduledPostings} from "./modules/fin/engine.js";
 import {completeLinks} from "./modules/fin/documents.js";
+import {scheduledPartyCheck} from "./modules/fin/parties/check.js";
+import {scheduledPartyLetters} from "./modules/fin/parties/letters.js";
+import {scheduledCharges} from "./modules/fin/centres/machines.js";
 import { mkdtempDisposableSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -49,7 +52,10 @@ try {
     ["Tests that are due by days failed", () => scheduledTests({db,config})],
     ["Requests that wait too long failed", () => escalate({db,config})],
     ["Calendar update failed", () => scheduledCalendar({db,config})],
+    ["Monthly charge of own machines failed", () => scheduledCharges({db,config})],
     ["Postings failed", () => scheduledPostings({db,config})],
+    ["Check of the party ledgers failed", () => scheduledPartyCheck({db,config})],
+    ["Balance letters of Accounts failed", () => scheduledPartyLetters({db,config})],
   ];
   // The papers that were saved before the chain was kept take their links once.
   try {

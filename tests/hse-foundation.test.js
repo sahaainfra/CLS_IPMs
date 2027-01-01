@@ -694,7 +694,8 @@ test("the sign-off chain, the menu and the migration", () => {
   assert.deepEqual(all("SELECT generated_by_role,approved_by_role,authorised_by_role FROM core_signoff_chains WHERE report_key='safety'"), [["HSEE", "HSEMGR", "PM"]]);
   assert.deepEqual(
     all("SELECT label FROM ui_navigation_entries WHERE group_name='Safety' ORDER BY position").flat(),
-    ["Safety dashboard", "Safety portal", "Permits to work", "Workers and training", "Worker gate", "Safety induction", "Toolbox talks", "Labour documents", "PPE", "Inspections and observations", "Violations and penalties", "Incidents", "Contract and client inspections", "Welfare and drills", "Safety rounds and display", "Subcontractor safety score", "Safety approvals", "Safety reports", "Safety options"],
+    ["Safety dashboard", "Safety portal", "Permits to work", "Workers and training", "Worker gate", "Safety induction", "Toolbox talks", "Labour documents", "Issue PPE",
+      "PPE register", "Inspections and observations", "Violations and penalties", "Incidents", "Contract and client inspections", "Welfare and drills", "Safety rounds and display", "Subcontractor safety score", "Safety approvals", "Safety reports", "Safety options"],
   );
   const folder = mkdtempSync(join(tmpdir(), "hse-"));
   try {

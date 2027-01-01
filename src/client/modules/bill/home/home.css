@@ -1,0 +1,456 @@
+/* The two dashboards of Client billing. Cards, words and states come from
+   bill.css; sizes from src/client/platform/layout.css. */
+.billHome {
+  scroll-padding-top: var(--section-gap);
+}
+.frame .content .billHome > .stats {
+  margin: 0;
+}
+.billHome .stats strong.error {
+  color: var(--error);
+}
+.billSplit,
+.billSplit > div {
+  display: grid;
+  align-content: start;
+  gap: var(--card-gap);
+  grid-template-columns: minmax(0, 1fr);
+}
+.billHome .billState[data-tone="bad"] {
+  color: var(--error);
+  background: color-mix(in srgb, var(--error) 8%, var(--surface));
+}
+.billHome .billState[data-tone="wait"] {
+  color: var(--caution);
+  background: color-mix(in srgb, var(--caution) 10%, var(--surface));
+}
+.billHome .billBad,
+.frame .billHome small.billBad {
+  color: var(--error);
+}
+/* ---------- rows ---------- */
+.billRows {
+  list-style: none;
+  margin: 0;
+  /* The bar above keeps its own touch area. */
+  padding: 3px 13px 0;
+}
+.billRows > li + li {
+  border-top: 1px solid var(--edge);
+}
+.billLine {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  min-height: 40px;
+  padding: 7px 0;
+  text-align: start;
+}
+.frame.frame .content button.billLine {
+  min-height: var(--list-height);
+  margin: 0;
+  padding: 7px 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--ink);
+  font-weight: 400;
+}
+.billLine > :first-child {
+  flex: 1;
+}
+/* A row that opens something looks like the one that does not. */
+.frame.frame .content .billLine.workRow > span:first-child {
+  display: block;
+  flex: 1;
+}
+.frame.frame .content .billLine.workRow > .billSide {
+  display: grid;
+  gap: 3px;
+  max-width: 52%;
+}
+.frame .billLine.workRow em {
+  color: var(--ink);
+  font-size: inherit;
+  font-weight: inherit;
+  text-transform: none;
+}
+.billLine small {
+  display: block;
+  line-height: 1.45;
+}
+.billLine em {
+  font-style: normal;
+  color: var(--ink);
+}
+.billSide {
+  flex: none;
+  display: grid;
+  justify-items: end;
+  gap: 3px;
+  max-width: 52%;
+  text-align: end;
+}
+.billSide .billState {
+  white-space: normal;
+}
+.frame.frame .content .billHome .deskAction {
+  flex: none;
+  justify-self: start;
+  padding-inline: 12px;
+}
+.frame.frame .content .billMore {
+  margin: 4px 13px 6px;
+}
+.billTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 13px 2px;
+}
+.frame .billHome h3 {
+  margin: 0;
+  font-size: var(--body-size);
+  font-weight: 700;
+}
+.billTop h3 small {
+  display: block;
+  font-weight: 400;
+}
+.billCard section + section > .billTop {
+  margin-top: 6px;
+  border-top: 1px solid var(--edge);
+}
+.billFacts {
+  margin: 4px 0 0;
+  padding: 0 13px;
+}
+.billFacts > div,
+.billCompare dl > div,
+.billMonths dl > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 12px;
+  padding-block: 5px;
+}
+/* A long name takes its own line before a figure leaves the page. */
+.billFacts dt,
+.billCompare dt,
+.billMonths dt {
+  min-width: 0;
+}
+.billHome :is(.billFacts, .billCompare, .billMonths) dd {
+  margin-inline-start: auto;
+}
+.billFacts > div {
+  border-top: 1px solid var(--edge);
+}
+.billFacts dt small {
+  display: block;
+}
+.billHome dt {
+  color: var(--muted);
+}
+.billHome dd {
+  margin: 0;
+  font-weight: 600;
+  text-align: end;
+}
+/* An amount never breaks. */
+.billFacts dd,
+.billMonths dd,
+.billSide b,
+.billChain li b,
+.billBars li b {
+  white-space: nowrap;
+}
+.frame .content .billHome .billChips {
+  max-width: calc(100% - 14px);
+  margin: 6px 7px 0;
+  overflow-x: auto;
+}
+.frame .content .billHome .billChips > button {
+  flex: none;
+  white-space: nowrap;
+}
+/* ---------- a share as a thin bar ---------- */
+.billBar {
+  position: relative;
+  display: block;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--brand-primary-tint);
+}
+.billBar > span {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--brand-primary);
+}
+.billBar[data-tone="bad"] > span {
+  background: var(--error);
+}
+.billBar > i {
+  position: absolute;
+  inset-block: -4px;
+  width: 2px;
+  height: auto;
+  min-width: 0;
+  padding: 0;
+  border-radius: 0;
+  background: var(--ink);
+}
+/* ---------- the comparison ---------- */
+.billCompare {
+  container-type: inline-size;
+}
+.billCompare table {
+  display: none;
+  width: 100%;
+  border-collapse: collapse;
+}
+.billCompare ul {
+  list-style: none;
+  margin: 0;
+  padding: 0 13px;
+}
+.billCompare li {
+  padding-block: 8px;
+}
+.billCompare li + li {
+  border-top: 1px solid var(--edge);
+}
+.billCompare .billTop {
+  padding: 0 0 6px;
+}
+.billCompare dl {
+  display: grid;
+  column-gap: 24px;
+  margin: 6px 0 0;
+}
+@container (min-width: 560px) {
+  .billCompare dl {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@container (min-width: 900px) {
+  .billCompare table {
+    display: table;
+  }
+  .billCompare ul {
+    display: none;
+  }
+  .billCompare :is(th, td) {
+    padding: 7px 13px;
+    text-align: end;
+    vertical-align: top;
+    white-space: nowrap;
+    border-top: 1px solid var(--edge);
+  }
+  .billCompare thead th {
+    border-top: 0;
+    color: var(--muted);
+    font-size: var(--detail-size);
+  }
+  .billCompare :is(th, td):first-child {
+    text-align: start;
+    white-space: normal;
+  }
+  .billCompare tbody th .billState {
+    display: table;
+    margin-top: 4px;
+  }
+  .billCompare :is(th, td) small {
+    display: block;
+    margin-top: 3px;
+    font-weight: 400;
+  }
+  .billCompare td .billBar {
+    margin-top: 5px;
+  }
+  .billCompare tr[data-project="total"] :is(th, td) {
+    font-weight: 700;
+    background: var(--brand-desk-record);
+  }
+}
+.billParts {
+  padding: 4px 13px;
+}
+.billParts summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--target, 44px);
+  color: var(--brand-desk-action);
+  font-weight: 650;
+  cursor: pointer;
+}
+.billParts .billFacts {
+  padding: 0;
+}
+.billParts section + section > h3 {
+  margin-top: 14px;
+}
+/* ---------- charts ---------- */
+.billCharts {
+  display: grid;
+  gap: 14px;
+  padding: 8px 13px;
+}
+.billCharts figure {
+  margin: 0;
+}
+.billCharts figcaption {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+.billCharts svg {
+  display: block;
+  width: 100%;
+  height: 120px;
+  border-bottom: 1px solid var(--line);
+}
+.billCharts [data-series] {
+  --series: var(--muted);
+}
+.billCharts [data-series="planPaise"],
+.billCharts [data-series="planTotalPaise"] {
+  --series: color-mix(in srgb, var(--muted) 55%, var(--surface));
+}
+.billCharts [data-series="billedPaise"],
+.billCharts [data-series="billedTotalPaise"] {
+  --series: var(--brand-primary);
+}
+.billCharts [data-series="certifiedPaise"] {
+  --series: var(--brand-desk-heading);
+}
+.billCharts [data-series="receivedPaise"] {
+  --series: var(--good);
+}
+.billCharts rect {
+  fill: var(--series);
+}
+.billCharts polyline {
+  fill: none;
+  stroke: var(--series);
+  stroke-width: 2;
+}
+.billLegend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  list-style: none;
+  margin: 4px 0;
+  padding: 0;
+  font-size: var(--detail-size);
+}
+.billLegend li::before {
+  content: "";
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-inline-end: 5px;
+  border-radius: 2px;
+  background: var(--series);
+}
+.billAxis {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  text-align: center;
+}
+.frame .billAxis small {
+  overflow-wrap: normal;
+  white-space: nowrap;
+}
+.billMonths {
+  display: grid;
+  gap: 6px 24px;
+  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.billMonths dl {
+  margin: 0;
+}
+.billBars {
+  display: grid;
+  gap: 8px;
+  list-style: none;
+  margin: 0;
+  padding: 8px 13px;
+}
+.billBars > li,
+.billChain li {
+  display: grid;
+  align-items: center;
+  gap: 2px 10px;
+  grid-template-columns: 7.5em minmax(0, 1fr) max-content;
+}
+.billChain ol {
+  display: grid;
+  gap: 8px;
+  list-style: none;
+  margin: 0;
+  padding: 6px 13px;
+}
+.billChain li small {
+  grid-column: 1 / -1;
+}
+@media (max-width: 479px) {
+  .billBars > li,
+  .billChain li {
+    grid-template-columns: minmax(0, 1fr) max-content;
+  }
+  .billBars > li > .billBar,
+  .billChain li > .billBar {
+    order: 3;
+    grid-column: 1 / -1;
+  }
+  .billChain li small {
+    order: 4;
+  }
+  .billSide {
+    max-width: 46%;
+  }
+  .billAxis small:nth-child(even) {
+    visibility: hidden;
+  }
+}
+@media (max-width: 767px) {
+  .frame .content .billHome > .stats {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 768px) {
+  .frame .content .billHome > .stats {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  }
+}
+@media (min-width: 1024px) {
+  .frame .content .billHome > .stats {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .frame .content .billHome > .stats:has(> [data-tile="wip"]) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .billSplit {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+}
+/* A bill and its step stand on one line of the strip above the tiles. */
+@media (max-width: 699px) {
+  .frame.frame .content .billHome .updates .alertStrip button {
+    flex-basis: max-content;
+    max-width: 100%;
+  }
+}

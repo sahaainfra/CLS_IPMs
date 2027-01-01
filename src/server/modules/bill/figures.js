@@ -12,13 +12,15 @@ const one = (g, sql, ...args) => g.s.one(sql, g.s.c, g.projectId, ...args),
   all = (g, sql, ...args) => g.s.all(sql, g.s.c, g.projectId, ...args);
 // The billing in of the budget in force (Step 12) up to the end of last month;
 // null where it has no plan. The plan is read here, never copied.
-export function billingPlan(g) {
-  const budget = current(g),
-    months = budget ? billingRows(g, budget) : [];
-  return months.length
-    ? sum(months.filter((m) => m.month < g.day.slice(0, 7)), "billing_paise")
+export const planMonths = (g) => {
+  const budget = current(g);
+  return budget ? billingRows(g, budget) : [];
+};
+export const planUpTo = (months, day) =>
+  months.length
+    ? sum(months.filter((m) => m.month < day.slice(0, 7)), "billing_paise")
     : null;
-}
+export const billingPlan = (g) => planUpTo(planMonths(g), g.day);
 // Guarantees that end before the work or the defect period is over (Step 11),
 // or within 60 days.
 export function guaranteesToAct(g) {

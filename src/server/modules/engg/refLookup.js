@@ -11,6 +11,7 @@ import { files } from "../core/files/service.js";
 import { check, valid } from "../eng/validators.js";
 import { pageOf } from "../inv/requisitions.js";
 import { store } from "../updates/store.js";
+import { noteOpening } from "./fileOpens.js";
 import { bandOf, revisionWord } from "./register.js";
 import {
   chosenProjects,
@@ -164,6 +165,7 @@ export function refStates(s, projectId, refs) {
         supersededBy: r.next,
         inForce: r.superseded_at ? (r.current ?? r.next) : null,
         inForceId: r.superseded_at ? r.current_id : null,
+        withdrawnAt: r.withdrawn_at,
         fileUrl: r.file_id ? fileUrl(r.id) : null,
         row: r,
       },
@@ -185,6 +187,7 @@ export function shownRefs({ deps, actor, projectId, refs }) {
       supersededAt: x?.supersededAt ?? null,
       supersededBy: x?.supersededBy ?? null,
       inForce: x?.inForce ?? null,
+      withdrawnAt: x?.withdrawnAt ?? null,
       fileUrl: x && maySee(g, x.row) ? x.fileUrl : null,
     };
   });
@@ -266,6 +269,7 @@ export async function openFile(deps, r) {
     // the same file can hang on another record that knows no band.
     band = bandOf({ s }, revision),
     { bytes, mime } = band ? await banded(file, band) : file;
+  noteOpening({ deps, actor, s }, revision);
   return {
     inline: true,
     bytes,

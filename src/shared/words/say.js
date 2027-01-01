@@ -31,6 +31,7 @@ import engg from "./text/engg.json" with { type: "json" };
 import enggRegister from "./text/enggRegister.json" with { type: "json" };
 import enggMovement from "./text/enggMovement.json" with { type: "json" };
 import enggDesign from "./text/enggDesign.json" with { type: "json" };
+import enggApprovals from "./text/enggApprovals.json" with { type: "json" };
 import enggPicker from "./text/enggPicker.json" with { type: "json" };
 import site from "./text/site.json" with { type: "json" };
 import siteMeasure from "./text/siteMeasure.json" with { type: "json" };
@@ -47,10 +48,13 @@ import qaPour from "./text/qaPour.json" with { type: "json" };
 import qaNcr from "./text/qaNcr.json" with { type: "json" };
 import hse from "./text/hse.json" with { type: "json" };
 import hseWorkers from "./text/hseWorkers.json" with { type: "json" };
+import hsePpe from "./text/hsePpe.json" with { type: "json" };
 import finAccounts from "./text/finAccounts.json" with { type: "json" };
+import finCentres from "./text/finCentres.json" with { type: "json" };
 import finPostings from "./text/finPostings.json" with { type: "json" };
 import finTrace from "./text/finTrace.json" with { type: "json" };
 import payables from "./text/payables.json" with { type: "json" };
+import finParties from "./text/finParties.json" with { type: "json" };
 import bimMenu from "./text/bimMenu.json" with { type: "json" };
 import workflow from "./text/workflow.json" with { type: "json" };
 import updates from "./text/updates.json" with { type: "json" };
@@ -106,6 +110,7 @@ export const texts = new Map(
     ...enggRegister,
     ...enggMovement,
     ...enggDesign,
+    ...enggApprovals,
     ...enggPicker,
     ...site,
     ...siteMeasure,
@@ -114,9 +119,11 @@ export const texts = new Map(
     ...siteHindrance,
     ...bill,
     ...finAccounts,
+    ...finCentres,
     ...finPostings,
     ...finTrace,
     ...payables,
+    ...finParties,
     ...bimMenu,
     ...qa,
     ...qaRfi,
@@ -127,6 +134,7 @@ export const texts = new Map(
     ...qaNcr,
     ...hse,
     ...hseWorkers,
+    ...hsePpe,
   })),
 );
 const glossary = new Map(terms.map((term) => [term.id, term]));

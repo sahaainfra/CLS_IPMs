@@ -199,6 +199,11 @@ everySize(
     expect(paths("Accounts")).toEqual([
       "/finance/payables",
       "/finance/postings",
+      "/finance/cost-centres",
+      "/finance/profit-centres",
+      "/finance/overheads",
+      "/finance/parties",
+      "/finance/balance-confirmations",
       "/finance/settings/accounts",
     ]);
     expect(paths("Finance")).toContain("/finance/setup");

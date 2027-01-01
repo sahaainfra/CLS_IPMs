@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { login, db, actor } from "./helpers/catchup.js";
+import { login, db, actor, startAt } from "./helpers/catchup.js";
 import {
   all,
   bridge,
@@ -34,6 +34,7 @@ import { gate } from "../src/server/modules/bud/ledger.js";
 import { store } from "../src/server/modules/updates/store.js";
 import { workflow } from "../src/server/platform/workflow/service.js";
 import { seedReqRows } from "../seeds/demo/inv-work.js";
+startAt("2027-01-02T06:00:00Z");
 const now = moment("2026-12-18T06:00Z"),
   steel = "TMT Fe550D · Reinforcement",
   slabs = "LVR-A.04.002";

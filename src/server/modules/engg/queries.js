@@ -19,7 +19,8 @@ import { check, valid } from "../eng/validators.js";
 import { atomic, instant, offset, store } from "../updates/store.js";
 import { attachDrawingRefs, checkDrawingRefs } from "./drawingRefs.js";
 import { optionOf } from "./options.js";
-import { dropPaper, paperResolver, sendForApproval } from "./papers.js";
+import { dropPaper, sendForApproval } from "./papers.js";
+import { drawingPaper } from "./recorded.js";
 import {
   dayOf,
   drawings,
@@ -224,7 +225,7 @@ export function withdrawQuery(deps, r, key) {
   });
 }
 export const queryIssueResolver = (deps) =>
-  paperResolver(deps, {
+  drawingPaper(deps, {
     type: queryIssueType,
     table: queries,
     right: queryView,
@@ -306,7 +307,7 @@ export function closeQuery(deps, r, key) {
   });
 }
 export const queryCloseResolver = (deps) =>
-  paperResolver(deps, {
+  drawingPaper(deps, {
     type: queryCloseType,
     table: queries,
     right: queryView,

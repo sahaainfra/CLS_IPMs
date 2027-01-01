@@ -214,7 +214,7 @@ test("a letter that came back is changed and sent again, or dropped with its pap
   assert.deepEqual([back.stands, back.sentBack, back.can.change], ["DRAFT", "Name the block", true]);
   const again = await control(letters + "/" + made.id, "PUT", { ...body, subject: "Sheet 9, Tower B" });
   assert.deepEqual([again.stands, again.subject], ["SUBMITTED", "Sheet 9, Tower B"]);
-  act("arvind.s", "ENGG_TRANSMITTAL", made.id, { action: "return", comment: "Not now" });
+  act("arvind.s", "ENGG_TRANSMITTAL", made.id, { action: "return", comment: "Not now, the client asked to wait" });
   await control(letters + "/" + made.id + "/withdraw", "POST", { reason: "The client asked to wait" });
   assert.equal(one("SELECT status FROM wf_instances WHERE doc_type='ENGG_TRANSMITTAL' AND doc_id=?", made.id).status, "WITHDRAWN");
 });

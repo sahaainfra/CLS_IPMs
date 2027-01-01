@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { ppeTerms } from "../../../shared/hsePpe";
 import { termLabels, supplyType } from "../../../shared/workOrders";
 import { orderTypes } from "../../../shared/subcontracts";
 import { PageHeader } from "../../platform/workdesk/PageHeader";
@@ -358,6 +359,7 @@ function Editor({ t, back, order, route, done, data, projectId }) {
               {Object.entries(termLabels).map(([k, label]) => {
                 const patch = (b) => put({ terms: { ...draft.terms, ...b } });
                 if (k === "defectsFrom") return <div key={k}>{select(label,draft.terms[k] || "Completion certificate",["Completion certificate","Client taking over"].map(s=>[s,t(s)]),v=>patch({[k]:v}))}</div>;
+                if (k === "ppeIssue") return <div key={k}>{select(label,draft.terms[k],Object.entries(ppeTerms).map(([v,s])=>[v,t(s)]),v=>patch({[k]:v}))}</div>;
                 if (k === "retentionRule")
                   return (
                     <div key={k}>

@@ -15,6 +15,7 @@ import { Overlay } from "../../platform/shell/ShellParts";
 import { useServerData } from "../../platform/shell/useNavigation";
 import { useSend } from "../proc/parts";
 import "./bill.css";
+import "../../../shared/words/billHome";
 // The options of Client billing: the value of the company, and under it what
 // holds in each project, with its own value or the one of its client contract.
 // The server says what holds, where it comes from and who may change it.

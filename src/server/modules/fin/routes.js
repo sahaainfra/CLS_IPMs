@@ -55,6 +55,7 @@ import { drill } from "./drill.js";
 import { auditTrail, refuseJournal } from "./auditTrail.js";
 import { dryRun, replayRequest } from "./replay.js";
 import { defaultsRequest, missingDefaults } from "./ruleDefaults.js";
+import { partyPapers, partyRoutes } from "./parties/routes.js";
 export const financeRoutes = [
   ["get", "/fin/home", (d, a, r) => financeHome(d, a, r.query.projectId)],
   ["get", "/fin/accounts", (d, a) => listAccounts(d, a)],
@@ -167,6 +168,7 @@ export const financeRoutes = [
   ],
   ["get", "/fin/drill", (d, a, r) => drill(d, a, r.query)],
   ["get", "/fin/audit-trail", (d, a, r) => auditTrail(d, a, r.query)],
+  ...partyRoutes,
   ["get", "/fin/changes", (d, a, r) => listChanges(d, a, r.query)],
   ["get", "/fin/changes/:id", (d, a, r) => readChange(d, a, r.params.id)],
   [
@@ -222,6 +224,7 @@ export const otherFinanceRoutes = [
     "/fin/journals/:id",
     (deps, req) => refuseJournal(deps, req.actor, req.params.id, req.method),
   ]),
+  ...partyPapers,
   ...[
     "/fin/accounts/:code",
     "/fin/accounts/:code/dimension-rules",

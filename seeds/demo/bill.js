@@ -553,7 +553,15 @@ export function seedBillRows(db, config) {
     const entries = recordEarlierEntries(
       deps,
       call(surveyor(lake), lake, {
-        entries: ra19.map((x) => ({ ...line(x), measuredOn: "2026-12-16" })),
+        entries: ra19.map((x) => ({
+          ...line(x),
+          measuredOn: "2026-12-16",
+          // The three lines of slab 13: Quality knows the place (ERP-133).
+          ...(x[2].endsWith("slab 13") && {
+            place: "Tower B, slab 13",
+            wbsCode: lake + (x[1] === "C-2.05" ? ".04.002" : ".03.004"),
+          }),
+        })),
       }),
       "demo-mb-ra-19",
     );

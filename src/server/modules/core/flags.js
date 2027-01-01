@@ -55,6 +55,7 @@ export const flags = [
   "ff.bill.p2233",
   "ff.bill.p2234",
   "ff.bill.p2235",
+  "ff.bill.p2236",
   "ff.mdm.p0650",
   "ff.bd.p0852",
   "ff.shut.p0519",

@@ -1,8 +1,9 @@
 import { offset } from "../src/server/modules/updates/store.js";
 import test from "node:test";
 import assert from "node:assert/strict";
-import { db, deps, login } from "./helpers/catchup.js";
+import { db, deps, login, startAt } from "./helpers/catchup.js";
 import { seedBills } from "../seeds/demo/subBills.js";
+startAt("2027-01-02T06:00:00Z");
 const root = "ctr/sub-bills",
   lake = root + "/SRA-0001",
   nh = root + "/SRA-0002";

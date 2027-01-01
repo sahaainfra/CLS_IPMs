@@ -11,6 +11,7 @@ import enggRegister from "./text/enggRegister.json" with { type: "json" };
 import enggPicker from "./text/enggPicker.json" with { type: "json" };
 import enggMovement from "./text/enggMovement.json" with { type: "json" };
 import enggDesign from "./text/enggDesign.json" with { type: "json" };
+import enggApprovals from "./text/enggApprovals.json" with { type: "json" };
 import site from "./text/site.json" with { type: "json" };
 import siteMeasure from "./text/siteMeasure.json" with { type: "json" };
 import siteDpr from "./text/siteDpr.json" with { type: "json" };
@@ -24,8 +25,11 @@ import qaPour from "./text/qaPour.json" with { type: "json" };
 import qaNcr from "./text/qaNcr.json" with { type: "json" };
 import hse from "./text/hse.json" with { type: "json" };
 import hseWorkers from "./text/hseWorkers.json" with { type: "json" };
+import hsePpe from "./text/hsePpe.json" with { type: "json" };
 import bill from "./text/bill.json" with { type: "json" };
 import finAccounts from "./text/finAccounts.json" with { type: "json" };
+import finParties from "./text/finParties.json" with { type: "json" };
+import finCentres from "./text/finCentres.json" with { type: "json" };
 import finPostings from "./text/finPostings.json" with { type: "json" };
 import finTrace from "./text/finTrace.json" with { type: "json" };
 import payables from "./text/payables.json" with { type: "json" };
@@ -44,6 +48,7 @@ const matches = [
     ...Object.keys(enggMovement),
     ...Object.keys(enggPicker),
     ...Object.keys(enggDesign),
+    ...Object.keys(enggApprovals),
     ...Object.keys(site),
     ...Object.keys(siteMeasure),
     ...Object.keys(siteDpr),
@@ -57,8 +62,11 @@ const matches = [
     ...Object.keys(qaNcr),
     ...Object.keys(hse),
     ...Object.keys(hseWorkers),
+    ...Object.keys(hsePpe),
     ...Object.keys(bill),
     ...Object.keys(finAccounts),
+    ...Object.keys(finParties),
+    ...Object.keys(finCentres),
     ...Object.keys(finPostings),
     ...Object.keys(finTrace),
     ...Object.keys(payables),

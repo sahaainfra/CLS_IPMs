@@ -2,7 +2,7 @@
 // the contract, the attached paper of the client, and the rule that a decision
 // is made online.
 import { can } from "../../platform/authz/index.js";
-import { homeView, offlineRefused } from "../../../shared/bill.js";
+import { homeView, measureView, offlineRefused } from "../../../shared/bill.js";
 import { isEnabled } from "../core/flags.js";
 import { files } from "../core/files/service.js";
 import { ensureSeries, issueNumber } from "../core/numbering/index.js";
@@ -75,8 +75,9 @@ export function contractOf(g) {
   return row;
 }
 // A phone that was offline sends what it kept with the time it was kept
-// (queuedAt). A decision that comes this way is refused, a record is not.
-export const online = (body) => check(!body?.queuedAt, 409, offlineRefused);
+// (queuedAt, or offline from the queue of the site pages). A decision that comes this
+// way is refused, a record is not.
+export const online = (body) => check(!body?.queuedAt && !body?.offline, 409, offlineRefused);
 // ---------- numbers ----------
 const makes = "bill.record.create";
 export const series = {
@@ -123,7 +124,10 @@ export const paperTables = {
   bill_client_deductions: "document_file_id",
   bill_client_instructions: "document_file_id",
   bill_mb_entries: "check_file_id",
+  bill_mb_checks: "file_id",
 };
+// Who sees the measurement book sees the sheet that the client signed.
+const paperRights = { bill_mb_checks: measureView };
 export const paperKind = "CLIENT_PAPER";
 export const paperFiles = (deps) =>
   Object.fromEntries(
@@ -135,7 +139,7 @@ export const paperFiles = (deps) =>
         const scope = { projectId: row.project_id };
         return {
           ...scope,
-          canView: can(actor, homeView, scope),
+          canView: can(actor, paperRights[table] ?? homeView, scope),
           canAttach:
             row.created_by === actor.userId || can(actor, makes, scope),
           canRemove: false,

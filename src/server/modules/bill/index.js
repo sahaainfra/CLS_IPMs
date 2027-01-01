@@ -13,10 +13,13 @@ import { receiptResolver } from "./receipts.js";
 import { termsResolver } from "./contractTerms.js";
 import { termsType } from "../../../shared/billTerms.js";
 import "../../../shared/words/billTerms.js";
+import "../../../shared/words/billBook.js";
 import { billRoutes } from "./routes.js";
 import { online, paperFiles } from "./service.js";
 import "./events.js";
 import "./home.js";
+import "./close.js";
+import "../../../shared/words/billHome.js";
 const resolvers = {
   [measureType]: measureResolver,
   [billType]: billResolver,
@@ -64,6 +67,8 @@ export const bill = {
     "bills",
     "client_bill_items",
     "mb_entries",
+    "mb_sources",
+    "mb_checks",
     "certifications",
     "receipts",
     "receipt_allocations",

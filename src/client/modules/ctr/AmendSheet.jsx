@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { ppeTerms } from "../../../shared/hsePpe";
 import { termLabels } from "../../../shared/workOrders";
 import { RecordFiles } from "../../platform/workdesk/RecordFiles";
 import { useServerData } from "../../platform/shell/useNavigation";
@@ -300,7 +301,19 @@ export function AmendSheet({
       {terms && (
         <div className="panel padBox woGrid">
           {Object.entries(termLabels).map(([k, label]) =>
-            field(
+            k === "ppeIssue" ? (
+              <label key={k}>
+                {t(label)}
+                <select value={draft.terms[k] || ""} onChange={(e) => editTerm({ [k]: e.target.value })}>
+                  <option value="">{t("Choose")}</option>
+                  {Object.entries(ppeTerms).map(([v, s]) => (
+                    <option key={v} value={v}>
+                      {t(s)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            ) : field(
               draft.terms,
               label,
               k,

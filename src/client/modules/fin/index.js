@@ -22,6 +22,20 @@ import {
   payablesFlag,
   payablesPath,
 } from "../../../shared/payables.js";
+import {
+  lettersPath,
+  partiesFlag,
+  partiesPath,
+  partiesView,
+  partyPage,
+} from "../../../shared/finParties.js";
+import {
+  centresFlag,
+  centresView,
+  costCentresPath,
+  overheadsPath,
+  profitCentresPath,
+} from "../../../shared/finCentres.js";
 const Master = lazy(() => import("./MasterPage"));
 const WbsMapping = lazy(() => import("./WbsMapping"));
 const [accounts] = financePages;
@@ -54,6 +68,18 @@ export const finPages = [
     Page: lazy(() => import("./SetupReports")),
   },
   // The Accounts step (ERP-157 onwards)
+  ...[
+    [costCentresPath, "Cost centres", lazy(() => import("./centres/CostCentres"))],
+    [profitCentresPath, "Profit centres", lazy(() => import("./centres/ProfitCentres"))],
+    [overheadsPath, "Head office cost", lazy(() => import("./centres/Overheads"))],
+  ].map(([path, label, Page]) => ({
+    path,
+    label,
+    permission: centresView,
+    flag: centresFlag,
+    icon: "folder",
+    Page,
+  })),
   {
     path: payablesPath,
     label: "Supplier bills",
@@ -70,6 +96,22 @@ export const finPages = [
     icon: "folder",
     Page: lazy(() => import("./Postings")),
   },
+  ...[
+    [partiesPath, "Party ledgers", lazy(() => import("./parties/Parties"))],
+    [partyPage, "Party", lazy(() => import("./parties/Party"))],
+    [
+      lettersPath,
+      "Balance confirmations",
+      lazy(() => import("./parties/BalanceLetters")),
+    ],
+  ].map(([path, label, Page]) => ({
+    path,
+    label,
+    permission: partiesView,
+    flag: partiesFlag,
+    icon: "folder",
+    Page,
+  })),
   {
     path: tracePath,
     label: "Where this money went",

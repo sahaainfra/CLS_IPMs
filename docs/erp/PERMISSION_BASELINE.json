@@ -487,5 +487,13 @@
   "fin.ap.create": ["ACCMGR", "ACC"],
   "fin.ap.hold": ["CFO", "ACCMGR"],
   "fin.ap.answer": ["SK", "PROCMGR", "PROCIC", "CFO", "ACCMGR", "ACC", "DIR", "PD", "PM"],
-  "qa.hold_point.decide": ["QCMGR"]
+  "qa.hold_point.decide": ["QCMGR"],
+  "bill.client_check.record": ["QS", "BILLMGR"],
+  "hse.ppe.issue": ["HSEE", "HSEMGR"],
+  "bill.qs.view": ["QS", "COMMGR", "PM", "PD", "DIR"],
+  "fin.party.view": ["CFO", "ACCMGR", "ACC", "DIR"],
+  "fin.balconf.send": ["ACCMGR", "ACC"],
+  "fin.centre.view": ["CFO", "ACCMGR", "ACC", "DIR", "PD", "PM", "PCMGR"],
+  "fin.centre.create": ["ACCMGR", "ACC"],
+  "fin.pl.view_overheads": ["CFO", "ACCMGR", "ACC", "DIR"]
 }

@@ -58,6 +58,7 @@ import {
   placeKey,
   refuse,
 } from "./service.js";
+import { ppeMissing } from "./ppeKits.js";
 import { workerFaults, workersOf } from "./workers.js";
 export const permits = "hse_permits",
   extensions = "hse_permit_extensions";
@@ -127,12 +128,15 @@ export function permitFaults(g, p, type, { deciding = false } = {}) {
     if (type.isolation && !JSON.parse(p.isolations_json).length)
       out.push("Enter the isolation with its lock number");
     if (at >= p.valid_to) out.push("The time of this permit is over");
-    const old = shownRefs({
-      deps: g.deps,
-      actor: g.actor,
-      projectId: g.projectId,
-      refs: JSON.parse(p.drawing_refs_json),
-    }).find((r) => r.supersededAt);
+    const named = shownRefs({
+        deps: g.deps,
+        actor: g.actor,
+        projectId: g.projectId,
+        refs: JSON.parse(p.drawing_refs_json),
+      }),
+      gone = named.find((r) => r.withdrawnAt),
+      old = named.find((r) => r.supersededAt);
+    if (gone) out.push("This drawing was withdrawn. Ask the Document Controller which one to use: " + gone.drawingNo);
     if (old) out.push("The drawing changed. Look at the new one before you decide: " + old.drawingNo);
   }
   return out;
@@ -345,7 +349,9 @@ const isolationsOf = (list) =>
 // any worker is refused.
 function crewNow(g, row, type) {
   const named = crewOf(g, row.id),
-    faults = workerFaults(g, named, type, indiaDay(row.valid_to)),
+    papers = workerFaults(g, named, type, indiaDay(row.valid_to)),
+    ppe = ppeMissing(g, type, named),
+    faults = new Map(named.map((w) => [w.id, [...papers.get(w.id), ...ppe.get(w.id)]])),
     out = named.filter((w) => faults.get(w.id).length);
   if (out.length === named.length)
     refuse(

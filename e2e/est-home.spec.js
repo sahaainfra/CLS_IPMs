@@ -182,7 +182,7 @@ everySize("Estimates dashboard", async (page, w) => {
     await h.getByRole("button", { name: "New estimate" }).click();
     await records.locator("[name=title]").fill("Tender estimate");
     await records.locator("[name=region]").fill("TS");
-    await records.locator("[name=due]").fill("2027-01-01");
+    await records.locator("[name=due]").fill("2027-06-30");
     await review(page, w);
     await records.getByText("Save draft").click();
     await expect(records.locator("h1")).toContainText("Tender estimate");

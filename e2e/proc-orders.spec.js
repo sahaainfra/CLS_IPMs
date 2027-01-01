@@ -53,12 +53,12 @@ everySize(
       await m.getByLabel("Delivery quantity 1").fill("6400");
       await expect(m).toContainText("Still to schedule: 6,400.000 bag");
       await m.getByRole("button", { name: "Add a delivery" }).click();
-      await m.getByLabel("Delivery date 1").fill("2027-01-04");
-      await m.getByLabel("Delivery date 2").fill("2027-01-11");
+      await m.getByLabel("Delivery date 1").fill("2027-06-04");
+      await m.getByLabel("Delivery date 2").fill("2027-06-11");
       await review(page, w, "", root);
       await shot("order-form");
       await page.getByRole("button", { name: "Save", exact: true }).click();
-      await expect(m).toContainText("11 Jan 2027");
+      await expect(m).toContainText("11 Jun 2027");
       await page.getByRole("button", { name: "Submit" }).click();
       await expect(m).toContainText("Waiting for approval");
     }

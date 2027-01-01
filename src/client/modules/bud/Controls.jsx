@@ -13,6 +13,11 @@ import { currency as money } from "./home/homeConfig";
 import { distribute } from "./saleByWbs";
 import { Chain } from "./common";
 import { todayIST } from "../../../shared/today.js";
+// A run shares the cost of a month that has ended.
+const lastMonth = () => {
+  const [y, m] = todayIST().split("-").map(Number);
+  return new Date(Date.UTC(y, m - 2, 1)).toISOString().slice(0, 7);
+};
 export function Controls({ page, rows, ctx }) {
   const word = useWords();
   const [runs, tab] = useState(false);
@@ -191,6 +196,8 @@ export function Controls({ page, rows, ctx }) {
               {
                 REVENUE: "By revenue (contract value)",
                 DIRECT: "By direct cost",
+                TURNOVER: "By turnover in the books",
+                MONTHS: "By months of work",
                 FIXED: "Fixed percentages",
               }[d.details.method]
             }
@@ -212,12 +219,23 @@ export function Controls({ page, rows, ctx }) {
                       projectId: d.projectId,
                       ruleId: d.id,
                       amountPaise: Math.round(Number(f.get("amount")) * 100),
+                      month: f.get("month"),
                       reason: f.get("reason"),
                     },
                     ctx.submit,
                   );
                 }}
               >
+                <label>
+                  {word("Month")}
+                  <input
+                    type="month"
+                    name="month"
+                    max={lastMonth()}
+                    defaultValue={lastMonth()}
+                    required
+                  />
+                </label>
                 <label>
                   {word("Amount (₹)")}
                   <input

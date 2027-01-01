@@ -1,6 +1,5 @@
 // The events of Machinery that enter the books.
 import {
-  awaitPostingEvent,
   definePostingCheck,
   definePostingEvent,
 } from "../fin/posting/registry.js";
@@ -64,11 +63,30 @@ definePostingEvent("plant.service_bill.approved", {
     };
   },
 });
-awaitPostingEvent("plant.internal_hire.month", {
+// The month of an own machine on a project: a cost of the works, and what the
+// machine earned (ERP-163).
+definePostingEvent("plant.internal_hire.month", {
   module,
   step,
   label: "Own machines charged to the works",
-  act: "Machinery closes the use of the month",
+  read({ s, row }) {
+    const charge = s.find("fin_machine_charges", row.doc_id);
+    return {
+      common: {
+        machine: charge?.machine_id,
+        reference: charge?.month,
+      },
+      parts: [],
+    };
+  },
+});
+definePostingCheck({
+  module,
+  label: "Own machines charged to the works",
+  sql: `SELECT id,number no,project_id project,amount_paise amount FROM fin_machine_charges WHERE company_id=?1 AND month||'-28' BETWEEN ?2 AND ?3 AND deleted_at IS NULL`,
+  events: ["plant.internal_hire.month"],
+  figures: ["amount"],
+  side: "CR",
 });
 definePostingCheck({
   module,

@@ -132,9 +132,9 @@ export function reopenPoint(deps, r) {
     return view(g, itpOf(g, g.s.find(points, row.id)));
   });
 }
-// A newer revision was released: what was inspected on the old one, and waits for a
-// pour that did not end yet, is looked at again.
-on("engg.revision.superseded", (e, actor, deps) => {
+// What was inspected on a revision that is no longer in force, and waits for a pour that
+// did not end yet, is looked at again.
+function revisionGone(e, actor, deps, reason) {
   const s = store(deps, actor),
     g = { deps, actor, s, projectId: e.projectId, day: today(deps) },
     rows = s.all(
@@ -148,10 +148,17 @@ on("engg.revision.superseded", (e, actor, deps) => {
       e.projectId,
     );
   for (const p of rows)
-    openAgain(g, p, `${e.drawingNo} Rev ${e.byRevision} was released`, (l) =>
+    openAgain(g, p, reason, (l) =>
       JSON.parse(l.drawing_refs_json).some((d) => d.revisionId === e.revisionId),
     );
-});
+}
+on("engg.revision.superseded", (e, actor, deps) =>
+  revisionGone(e, actor, deps, `${e.drawingNo} Rev ${e.byRevision} was released`),
+);
+// ERP-087: a revision can be taken back without a newer one.
+on("engg.revision.withdrawn", (e, actor, deps) =>
+  revisionGone(e, actor, deps, `${e.drawingNo} Rev ${e.revision} was withdrawn`),
+);
 // ---------- the list ----------
 export function listHoldPoints(deps, { actor, query: q = {} }) {
   const projects = qaProjects(deps, actor, q.projectId, cardView, pourFlag),

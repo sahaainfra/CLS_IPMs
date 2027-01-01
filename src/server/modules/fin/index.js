@@ -3,6 +3,9 @@ import { withFinance as withMasters } from "./changes.js";
 import { mount } from "./routes.js";
 import { payableFiles, payableResolvers } from "./apFlow.js";
 import { mountPayables } from "./apRoutes.js";
+import { centreResolvers } from "./centres/transfers.js";
+import { mountCentres } from "./centres/routes.js";
+// The papers of Accounts beside the change request of its masters.
 export const withFinance = (input) => {
   const deps = withMasters(input);
   return {
@@ -11,6 +14,7 @@ export const withFinance = (input) => {
     workflowResolvers: {
       ...deps.workflowResolvers,
       ...payableResolvers(deps),
+      ...centreResolvers(deps),
     },
   };
 };
@@ -39,9 +43,14 @@ export const fin = {
     "fin_ap_bill_lines",
     "fin_ap_debit_notes",
     "fin_ap_tds",
+    "fin_subledger_checks",
+    "fin_balance_confirmations",
+    "fin_machine_charges",
+    "fin_centre_transfers",
   ],
   mount(api, deps) {
     mount(api, deps);
     mountPayables(api, deps);
+    mountCentres(api, deps);
   },
 };

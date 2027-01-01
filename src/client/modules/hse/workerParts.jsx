@@ -148,3 +148,8 @@ export const Pages = ({ data, page, turn, t }) =>
       </button>
     </div>
   );
+// The drawing of the signature pad as a file.
+export function pictureFile(data) {
+  const bytes = Uint8Array.from(atob(data.split(",")[1]), (c) => c.charCodeAt(0));
+  return new File([bytes], "signature.jpg", { type: "image/jpeg" });
+}

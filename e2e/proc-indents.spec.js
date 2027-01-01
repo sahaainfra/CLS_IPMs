@@ -59,7 +59,7 @@ everySize(
     await expect(m.locator(".procGate")).toContainText(
       /Over budget: blocked · (22|0)\.000 MT left in Rev 0/,
     );
-    await m.getByLabel("Need by").fill("2027-01-06");
+    await m.getByLabel("Need by").fill("2027-06-06");
     await m.getByLabel("Purpose").fill("Slab of level 14");
     await review(page, w, "", root);
     await shot("indent-new");

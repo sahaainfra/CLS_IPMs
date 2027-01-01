@@ -490,7 +490,16 @@ export const OneFile = ({ label, files, attach, d, actor }) => (
     language={actor.language}
   />
 );
-export function ReasonForm({ heading, path, t, close, done }) {
+export function ReasonForm({
+  heading,
+  path,
+  t,
+  close,
+  done,
+  least = 5,
+  reason = "",
+  note = "",
+}) {
   const { busy, send, error } = useSend("engg/", t);
   return (
     <Form
@@ -498,9 +507,17 @@ export function ReasonForm({ heading, path, t, close, done }) {
       actions={[["save", "Withdraw"]]}
       send={(f) => send(path, "POST", { reason: f.reason }, done)}
     >
+      {note && <p className="enggNote">{note}</p>}
       <label>
         {t("Reason")}
-        <textarea name="reason" rows={3} required minLength={5} maxLength={300} />
+        <textarea
+          name="reason"
+          rows={3}
+          required
+          minLength={least}
+          maxLength={300}
+          defaultValue={reason}
+        />
       </label>
     </Form>
   );

@@ -21,14 +21,17 @@ import { check, valid } from "../eng/validators.js";
 import { atomic, offset, store } from "../updates/store.js";
 import { holdersOf, sendCopies, stillHere } from "./copies.js";
 import { optionOf } from "./options.js";
-import { dropPaper, instanceOf, paperResolver, sendForApproval } from "./papers.js";
+import { dropPaper, instanceOf, sendForApproval } from "./papers.js";
+import { checkFact, checkLetter, drawingPaper } from "./recorded.js";
 import "./events.js";
 import {
   dayOf,
+  drawings,
   enggScope,
   isReleased,
   listOf,
   maySee,
+  named,
   nextNumber,
   partnerOf,
   recordScope,
@@ -46,6 +49,12 @@ export const itemsOf = (g, id) =>
     g.s.c,
     id,
   );
+// The drawings of a letter, for the document control check.
+const sheetsOf = (g, id) =>
+  itemsOf(g, id).map((x) => {
+    const revision = g.s.find(revisions, x.revision_id);
+    return { revision, drawing: g.s.find(drawings, revision.drawing_id) };
+  });
 // The people of the site do not know a revision before its release, so a letter
 // about one does not exist for them. transmittalPages.js has the same in SQL.
 export const seesLetter = (g, t) =>
@@ -231,6 +240,7 @@ export function sendTransmittal(deps, r, key) {
   check(ready, 409, "Only a released drawing goes out for construction");
   return atomic(deps.db, () => {
     if (t.purpose === "APPROVAL") {
+      checkLetter(sheetsOf(g, t.id), named);
       g.s.save(transmittals, { state: "SUBMITTED", sent_back: null }, t);
       return sendForApproval(g, { type, id: t.id, number: t.reference }, key);
     }
@@ -262,7 +272,8 @@ on("engg.revision.released", (p, actor, deps) => {
   }
 });
 export const transmittalResolver = (deps) =>
-  paperResolver(deps, {
+  drawingPaper(deps, {
+    facts: (g, t) => ({ docCheck: checkFact(sheetsOf(g, t.id)) }),
     type,
     table: transmittals,
     right: transmittalView,

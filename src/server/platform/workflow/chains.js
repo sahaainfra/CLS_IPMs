@@ -26,7 +26,7 @@ const standard = [
 ];
 export const chains = {
   WORD_CHANGE: [{code:"WORDS",role:"SYSADM,ITADMIN,ITADM,DIR",label:"Language approver"}],
-  BUD_BUDGET:[control,pm,{...finance,dueHours:24},...standard.slice(2)],BUD_CHANGE:[control,pm,{...finance,dueHours:24},{"code": "PD", "role": "PD", "label": "Project Director", "when": {"field": "amountChange", "min": 201}, "reason": "Up to 2 %"},{"code": "DIR", "role": "DIR", "label": "Director", "when": {"field": "amountChange", "min": 501}, "reason": "Up to 5 %"}],BUD_CONTINGENCY:[pm,{...finance,dueHours:24},pd],BUD_POLICY:[pm,finance,pd],
+  BUD_BUDGET:[control,pm,{...finance,dueHours:24},...standard.slice(2)],BUD_CHANGE:[control,pm,{...finance,dueHours:24},{"code": "PD", "role": "PD", "label": "Project Director", "when": {"field": "amountChange", "min": 201}, "reason": "Up to 2 %"},{"code": "DIR", "role": "DIR", "label": "Director", "when": {"field": "amountChange", "min": 501}, "reason": "Up to 5 %"}],BUD_CONTINGENCY:[pm,{...finance,dueHours:24},pd],BUD_POLICY:[pm,finance,pd,{"code": "CFO", "role": "CFO", "label": "CFO", "when": {"field": "sharing", "equals": true}, "reason": "Only the sharing of the head office cost"}],
   RA_PM: [pm], RA_DIR: [director], RA_COMMGR: [{code:"COMMGR",role:"COMMGR",label:"Commercial Manager"}],
   EST_COMMERCIAL: [{code:"COMMGR",role:"COMMGR",label:"Commercial Manager"},pd],
   RMC_REQUISITION: [{"code": "QC", "role": "QCE", "label": "QC"}, {"code": "PM", "role": "PM", "label": "PM"}, {"code": "PLANT", "role": "PLANTMGR", "label": "PLANT"}],
@@ -137,11 +137,12 @@ export const chains = {
   CTR_WO_CLOSE: [{"code": "SE", "role": "SE", "label": "Final measurement", "when": {"field": "full", "equals": true}, "reason": "The closing checklist is switched off"}, {"code": "PM", "role": "PM", "label": "Project Manager"}, {"code": "FIN", "role": "ACCMGR", "label": "Finance", "when": {"field": "full", "equals": true}, "reason": "The closing checklist is switched off"}, {"code": "PD", "role": "PD", "label": "Project Director", "when": {"field": "full", "equals": true}, "reason": "The closing checklist is switched off"}],
   CTR_SUB_CERT: [{"code": "SE", "role": "SE", "label": "Site Engineer check"}, {"code": "PM", "role": "PM", "label": "Project Manager"}, {"code": "PD", "role": "PD", "label": "Project Director"}],
   // Drawings, provisional until Step 24. The rows of wf_definitions decide.
-  ENGG_DRAWING_IFC: [{"code": "DESIGN", "role": "DESIGN", "label": "Design Coordinator"}, {"code": "PM", "role": "PM", "label": "Project Manager"}],
-  ENGG_TRANSMITTAL: [{"code": "DESIGN", "role": "DESIGN", "label": "Design Coordinator"}],
+  ENGG_DRAWING_IFC: [{"code":"DOC_CHECK","role":"DOCCTRL","label":"Document control check","recorded":"engg.docCheck","when":{"field":"docCheck","equals":"FAILED"},"reason":"Checked when it is sent"},{"code":"CLIENT","role":"DOCCTRL","label":"Client's approval","recorded":"engg.clientAnswer","when":{"field":"clientAnswer","equals":"MISSING"},"reason":"The option is switched off"},{"code":"DESIGN","role":"DESIGN","label":"Design Coordinator"},{"code":"PM","role":"PM","label":"Project Manager"}],
+  ENGG_TRANSMITTAL: [{"code":"DOC_CHECK","role":"DOCCTRL","label":"Document control check","recorded":"engg.docCheck","when":{"field":"docCheck","equals":"FAILED"},"reason":"Checked when it is sent"},{"code":"DESIGN","role":"DESIGN","label":"Design Coordinator"}],
   ENGG_RFI_ISSUE: [{"code": "DESIGN", "role": "DESIGN", "label": "Design Coordinator"}],
   BIM_MODEL_RELEASE: [{"code": "PM", "role": "PM", "label": "Project Manager"}],
   ENGG_RFI_CLOSE: [{"code": "CM", "role": "CM", "label": "Construction Manager"}],
+  ENGG_WITHDRAWAL: [{"code":"DESIGN","role":"DESIGN","label":"Design Coordinator"},{"code":"PM","role":"PM","label":"Project Manager"}],
   // Site work, provisional until Step 24. The rows of wf_definitions decide.
   SITE_DAILY_LABOUR: [{"code": "SE", "role": "SE", "label": "Site Engineer check", "when": {"field": "makerRole", "equals": ""}, "reason": "maker is not the Site Supervisor"}, {"code": "CM", "role": "CM", "label": "Construction Manager check", "when": {"field": "makerRole", "except": ""}, "reason": "the Site Engineer checks it"}],
   SITE_DAILY_MEASURES: [{"code": "SE", "role": "SE", "label": "Site Engineer check", "when": {"field": "makerRole", "except": "SE"}, "reason": "maker is the Site Engineer"}, {"code": "CM", "role": "CM", "label": "Construction Manager check", "when": {"field": "makerRole", "equals": "SE"}, "reason": "the Site Engineer checks it"}, {"code": "PM", "role": "PM", "label": "Project Manager", "when": {"field": "pmApproval", "equals": true}, "reason": "The option is switched off"}],
@@ -180,6 +181,8 @@ export const chains = {
   // Supplier bills. The rows of wf_definitions decide.
   FIN_AP_BILL: [{"code": "ACCMGR", "role": "ACCMGR", "label": "Accounts Manager", "when": {"field": "makerRole", "except": "ACCMGR"}, "reason": "The Accounts Manager made the bill"}, {"code": "CFO", "role": "CFO", "label": "CFO", "when": {"any": [{"field": "cfo", "equals": true}, {"field": "makerRole", "equals": "ACCMGR"}]}, "reason": "Below the limit of the CFO"}],
   FIN_AP_DIRECT: [{"code": "HEAD", "role": "PM", "label": "Project Manager", "when": {"field": "place", "equals": "PROJECT"}, "reason": "A bill of the head office"}, {"code": "HOHEAD", "role": "DIR", "label": "Director", "when": {"field": "place", "equals": "HO"}, "reason": "A bill of a project"}, {"code": "ACCMGR", "role": "ACCMGR", "label": "Accounts Manager", "when": {"field": "makerRole", "except": "ACCMGR"}, "reason": "The Accounts Manager made the bill"}, {"code": "CFO", "role": "CFO", "label": "CFO", "when": {"any": [{"field": "cfo", "equals": true}, {"field": "makerRole", "equals": "ACCMGR"}]}, "reason": "Below the limit of the CFO"}],
+  // A cost that moves between two projects. The rows of wf_definitions decide.
+  FIN_CENTRE_TRANSFER: [{"code": "ACCMGR", "role": "ACCMGR", "label": "Accounts Manager", "when": {"field": "makerRole", "except": "ACCMGR"}, "reason": "The Accounts Manager made the paper"}, {"code": "CFO", "role": "CFO", "label": "CFO"}],
   STANDARD_PROJECT_NO_MONEY: [pm, noMoney, pd],
   // Tenders and rate schedules. The rows of wf_definitions decide.
   ...matrix10,

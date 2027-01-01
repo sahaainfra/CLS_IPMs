@@ -225,6 +225,20 @@ export function recordEarlierReceipt(deps, r, key) {
 }
 // Approved lines of the paper measurement book. They have no BOQ line yet: the
 // items of the contract come with ERP-147.
+const wbsOf = (g, code) => {
+  check(
+    !code ||
+      g.s.one(
+        "SELECT 1 FROM proj_wbs WHERE company_id=? AND project_id=? AND code=? AND deleted_at IS NULL",
+        g.s.c,
+        g.projectId,
+        code,
+      ),
+    422,
+    "Check the WBS code",
+  );
+  return code ?? null;
+};
 export function recordEarlierEntries(deps, r, key) {
   const { actor, body: b = {} } = r,
     g = billScope(deps, actor, b.projectId, billPrepare, flag),
@@ -244,10 +258,49 @@ export function recordEarlierEntries(deps, r, key) {
         unit: textOf(e.unit, "Check the unit", { needed: true, most: 20 }),
         rate_paise: e.ratePaise,
         place: textOf(e.place, "Check the place"),
+        wbs_code: wbsOf(g, e.wbsCode),
         measured_on: dayOf(e.measuredOn, "Check the day", { needed: true, latest: g.day }),
         template: "QTY",
         quantity_milli: e.milli,
         state: "APPROVED",
+      });
+    }),
+  );
+}
+// The measurements behind some lines of a bill from before the ERP, as the paper book
+// has them. They stand in that bill already, so nobody can bill them again.
+export function recordEarlierBook(deps, r, key) {
+  const { actor, body: b = {} } = r,
+    g = billScope(deps, actor, b.projectId, billPrepare, flag),
+    { contract } = contractRules(g);
+  return atomic(deps.db, () =>
+    listOf(b.items, "Check the lines", 200).map((x, i) => {
+      const item = own(g, "bill_client_bill_items", x.billItemId),
+        bill = g.s.find("bill_bills", item.bill_id);
+      check(bill.source === EARLIER && !item.held, 422, "Choose a line of a bill from before the ERP");
+      check(
+        !g.s.one("SELECT 1 FROM bill_mb_entries WHERE company_id=? AND item_id=? AND deleted_at IS NULL", g.s.c, item.id),
+        409,
+        "This line has its measurement already",
+      );
+      return g.s.save("bill_mb_entries", {
+        project_id: g.projectId,
+        contract_id: contract.id,
+        part_id: item.part_id,
+        reference: nextNumber(g, "BILL_MB", key + "-" + i),
+        source: EARLIER,
+        stage_id: item.stage_id,
+        item_code: item.item_code,
+        description: item.description,
+        unit: item.stage_id ? "%" : item.unit,
+        rate_paise: item.rate_paise,
+        wbs_code: item.wbs_code,
+        place: textOf(x.place, "Check the place"),
+        measured_on: dayOf(x.measuredOn, "Check the day", { needed: true, latest: g.day }),
+        template: "QTY",
+        quantity_milli: item.stage_id ? item.stage_pct_claimed_bp * 10 : item.this_milli,
+        state: "APPROVED",
+        item_id: item.id,
       });
     }),
   );

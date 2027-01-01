@@ -115,6 +115,7 @@ export function orderPaper(deps, a, id, q = {}, compare = null) {
     t.clauses,
     t.retentionRule,
     t.penalties,
+    t.ppeIssue && termLabels.ppeIssue + " · " + termText("ppeIssue", t.ppeIssue),
     ...(x.machines || []).map(
       (m) =>
         m.name +
