@@ -86,8 +86,8 @@ everySize(
       if (phone) await page.keyboard.press("Escape");
       await expect(dialog).toHaveCount(0);
     };
-    // The Accounts Manager sees the 57 options and the health of the rules.
-    expect(accountOptions).toHaveLength(57);
+    // The Accounts Manager sees the 59 options and the health of the rules.
+    expect(accountOptions).toHaveLength(59);
     await as("lakshmi.v");
     await open();
     for (const { key, label } of accountOptions)

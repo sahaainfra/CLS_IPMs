@@ -27,7 +27,16 @@
   padding: 2px 6px 4px;
 }
 .payPlant .centreFacts dd {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px 8px;
   text-align: end;
+}
+.payPlant .centreFacts .centreResult {
+  flex-wrap: nowrap;
 }
 .payWorks {
   list-style: none;

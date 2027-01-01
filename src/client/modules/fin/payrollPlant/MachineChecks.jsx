@@ -82,19 +82,28 @@ const Own = ({ r, t }) => (
   <article data-machine={r.code}>
     <Head {...r} />
     <dl className="centreFacts">
-      <Fact label="Charged" t={t}>
-        {quantity(r.quantityMilli)} {t(meterUnits[r.meter])}
-      </Fact>
-      <Fact label="Hire earned" t={t}>
-        {cash(r.revenuePaise)}
-      </Fact>
-      <Fact label="Running cost" t={t}>
-        {cash(r.costPaise)}
-      </Fact>
-      <Fact label="Result" t={t}>
-        <Result paise={r.resultPaise} t={t} />{" "}
-        <Word of={r.word} words={rateWords} tones={rateTones} t={t} />
-      </Fact>
+      {r.word === "OPEN" ? (
+        // A month that is not charged has no result: its cost waits with it.
+        <Fact label="Charged" t={t}>
+          <Word of={r.word} words={rateWords} tones={rateTones} t={t} />
+        </Fact>
+      ) : (
+        <>
+          <Fact label="Charged" t={t}>
+            {quantity(r.quantityMilli)} {t(meterUnits[r.meter])}
+          </Fact>
+          <Fact label="Hire earned" t={t}>
+            {cash(r.revenuePaise)}
+          </Fact>
+          <Fact label="Running cost" t={t}>
+            {cash(r.costPaise)}
+          </Fact>
+          <Fact label="Result" t={t}>
+            <Result paise={r.resultPaise} t={t} />
+            <Word of={r.word} words={rateWords} tones={rateTones} t={t} />
+          </Fact>
+        </>
+      )}
       <Works works={r.works} t={t} />
       <Diesel d={r.diesel} t={t} />
     </dl>

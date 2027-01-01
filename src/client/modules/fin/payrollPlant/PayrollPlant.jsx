@@ -1,5 +1,4 @@
 import { Factory, Truck, Wallet, WalletCards } from "lucide-react";
-import { useState } from "react";
 import {
   payrollPlantPath,
   payrollPlantTabs,
@@ -26,7 +25,13 @@ export default function PayrollPlant({ actor, go, route, scope, hasPath }) {
     t = finText(lang),
     wide = !usePhone(899),
     tab = Object.hasOwn(bodies, route.q ?? "") ? (route.q ?? "") : "",
-    [month, choose] = useState(null),
+    // The month stays when the tab changes: both stand in the address.
+    month = route.listParams?.period ?? null,
+    show = (q, period) =>
+      go(payrollPlantPath, "All", "", scope, {
+        ...(q && { q }),
+        ...(period && { period }),
+      }),
     page = useServerData(
       true,
       "fin/payroll-plant/" + (tab || "payroll"),
@@ -54,9 +59,7 @@ export default function PayrollPlant({ actor, go, route, scope, hasPath }) {
                 key={q}
                 type="button"
                 aria-pressed={tab === q}
-                onClick={() =>
-                  go(payrollPlantPath, "All", "", scope, q ? { q } : {})
-                }
+                onClick={() => show(q, month)}
               >
                 <Icon size={16} aria-hidden="true" />
                 {t(label)}
@@ -64,7 +67,11 @@ export default function PayrollPlant({ actor, go, route, scope, hasPath }) {
             );
           })}
         </DeskTabs>
-        <Period value={month ?? page.data?.month ?? ""} {...{ choose, lang, t }} />
+        <Period
+          value={month ?? page.data?.month ?? ""}
+          choose={(m) => show(tab, m)}
+          {...{ lang, t }}
+        />
       </div>
       <Loaded key={tab} of={page} t={t}>
         {(d) => <Body {...{ d, wide, lang, t }} />}
