@@ -163,7 +163,8 @@ function Writer({ sheet, projectId, day, actor, t, form, done, back }) {
     current = rows.find((r) => r.key === open);
   return (
     <>
-      <section className="siteCard siteScroll" data-write={day}>
+      <div className="siteList siteScroll">
+      <section className="siteCard" data-write={day}>
         <DeskSection
           title={fullDate(day)}
           icon={Ruler}
@@ -288,6 +289,17 @@ function Writer({ sheet, projectId, day, actor, t, form, done, back }) {
           {error}
         </DeskSection>
       </section>
+      {/* Who sent it back and why, and the thread. It is sent with the form above. */}
+      {sheet && (
+        <SiteProtocol
+          key={sheet.version}
+          {...{ actor, projectId }}
+          docType={sheet.docType}
+          docId={sheet.id}
+          quiet
+        />
+      )}
+      </div>
       {phone && <PhoneActionBar t={t}>{buttons}</PhoneActionBar>}
       {adding && (
         <AddRow
