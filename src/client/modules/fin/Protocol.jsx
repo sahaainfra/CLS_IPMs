@@ -67,6 +67,8 @@ const People = ({ of: list, t }) =>
   ) : (
     <span>—</span>
   );
+// A card of a narrow screen leaves out what a paper does not have.
+const none = (list) => (list.length ? undefined : "");
 const amountWord = (step, lang, t) =>
   step.limit
     ? step.limit.abovePaise === null
@@ -161,13 +163,13 @@ function Chains({ lang, t, phone }) {
                     <td data-name={t("Maker")}>
                       <People of={d.makers} t={t} />
                     </td>
-                    <td data-name={t("Checker")}>
+                    <td data-name={t("Checker")} data-none={none(d.steps.filter((x) => x.kind === "CHECK"))}>
                       <Steps of={d.steps.filter((x) => x.kind === "CHECK")} {...{ lang, t }} />
                     </td>
                     <td data-name={t("Approver")}>
                       <Steps of={d.steps.filter((x) => x.kind === "APPROVE")} {...{ lang, t }} />
                     </td>
-                    <td data-name={t("Releaser")}>
+                    <td data-name={t("Releaser")} data-none={none(d.releasers)}>
                       <People of={d.releasers} t={t} />
                     </td>
                   </tr>

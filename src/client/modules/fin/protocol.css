@@ -16,10 +16,6 @@
   color: var(--brand-desk-action);
   font-variant-numeric: tabular-nums;
 }
-.protoTable :is(th, td) {
-  vertical-align: top;
-  padding-block: 7px;
-}
 .protoTable tbody th small {
   font-weight: 400;
 }
@@ -32,6 +28,10 @@
 @media (min-width: 900px) {
   .protoTable table {
     table-layout: fixed;
+  }
+  .protoPage .protoTable :is(th, td) {
+    vertical-align: top;
+    padding-block: 7px;
   }
 }
 @media (max-width: 899px) {
