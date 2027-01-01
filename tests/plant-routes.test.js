@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { db, login as signIn } from "./helpers/catchup.js";
+import { db, login as signIn, startAt } from "./helpers/catchup.js";
 import { operations, formKind, forms } from "../src/shared/plantPages.js";
+startAt("2027-01-02T06:00:00Z");
 // Reuse real signed-in sessions across cases to respect the login rate limit.
 const sessions = new Map();
 function login(user) {

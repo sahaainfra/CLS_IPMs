@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { identity } from "../../src/server/platform/authz/index.js";
-import { db, client, password, server, messages } from "./auth.js";
-export { db };
+import { db, client, password, server, messages, startAt } from "./auth.js";
+export { db, startAt };
 export const deps = { db, config: { mode: "test", demo: true } };
 export const actor = (login) =>
   identity(db, db.prepare("SELECT * FROM iam_users WHERE login=?").get(login));

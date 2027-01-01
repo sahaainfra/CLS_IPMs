@@ -1,11 +1,12 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { login } from "./helpers/catchup.js";
+import { login, startAt } from "./helpers/catchup.js";
 import {
   value,
   rowToItem,
   marginWord,
 } from "../src/client/modules/bud/home/homeConfig.js";
+startAt("2027-01-02T06:00:00Z");
 test("Budget dashboard uses approved costs and keeps pending revisions separate", async () => {
   const get = await login("sravani.t"),
     maker = await login("kavitha.n"),

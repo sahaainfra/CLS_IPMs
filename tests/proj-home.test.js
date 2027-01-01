@@ -4,11 +4,12 @@ import { withUpdates } from "../src/server/modules/updates/index.js";
 import { atomic } from "../src/server/modules/updates/store.js";
 import test from "node:test";
 import assert from "node:assert/strict";
-import { actor, db, deps, login } from "./helpers/catchup.js";
+import { actor, db, deps, login, startAt } from "./helpers/catchup.js";
 import {
   rowToItem,
   value,
 } from "../src/client/modules/proj/home/homeConfig.js";
+startAt("2027-01-02T06:00:00Z");
 test("Project percentages, contract paise, milestone drill-downs and launchpad match all three scopes", async () => {
   const get = await login("sravani.t");
   for (const [code, totals, open, late] of [
