@@ -88,7 +88,7 @@ export function DueWord({ row, lang, t }) {
   if (row.lateDays > 0)
     return (
       <Badge tone="bad">
-        {say(lang, "Overdue {n} days", { n: row.lateDays })}
+        {say(lang, "Overdue {n} days", { n: row.lateDays, count: row.lateDays })}
       </Badge>
     );
   return (
@@ -224,7 +224,7 @@ function Runs({ go, scope, lang, t, frame }) {
                     <b>{r.number}</b>
                     <small>
                       {say(lang, "For {date}", { date: fullDate(r.payOn) })} ·{" "}
-                      {say(lang, "{n} lines", { n: r.lines })}
+                      {say(lang, "{n} lines", { n: r.lines, count: r.lines })}
                       {r.held > 0 && " · " + say(lang, "{n} held", { n: r.held })}
                     </small>
                     <span className="payLine">

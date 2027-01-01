@@ -139,7 +139,7 @@
   "{amount} of an advance is taken back": {"en": "{amount} of an advance is taken back", "te": "అడ్వాన్స్‌లో {amount} తిరిగి తీసుకున్నాం", "hi": "एडवांस में से {amount} वापस लिया", "state": "new"},
   "{name} came in after": {"en": "{name} came in after", "te": "{name} తర్వాత వచ్చింది", "hi": "{name} बाद में आया", "state": "new"},
   "{n} held": {"en": "{n} held", "te": "{n} ఆగినవి", "hi": "{n} रुके", "state": "new"},
-  "{n} lines": {"en": "{n} lines", "te": "{n} లైన్లు", "hi": "{n} लाइनें", "state": "new"},
+  "{n} lines": {"en": {"one": "{n} line", "other": "{n} lines"}, "te": "{n} లైన్లు", "hi": "{n} लाइनें", "state": "new"},
   "Limit of payments": {"en": "Limit of payments", "te": "పేమెంట్ల లిమిట్", "hi": "भुगतान की सीमा", "state": "new"},
   "Case of a cash exception": {"en": "Case of a cash exception", "te": "క్యాష్ మినహాయింపు సందర్భం", "hi": "नकद छूट की स्थिति", "state": "new"},
   "Account of our bank": {"en": "Account of our bank", "te": "మన బ్యాంక్ ఖాతా", "hi": "हमारे बैंक का खाता", "state": "new"},

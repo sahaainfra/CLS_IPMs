@@ -272,7 +272,7 @@ function BillTable({ rows, pick, short = false, lang, t }) {
                   {r.dueOn ? fullDate(r.dueOn) : "—"}
                   {r.lateDays > 0 && r.state !== "PAID" && (
                     <small className="postWhy">
-                      {say(lang, "Overdue {n} days", { n: r.lateDays })}
+                      {say(lang, "Overdue {n} days", { n: r.lateDays, count: r.lateDays })}
                     </small>
                   )}
                 </td>

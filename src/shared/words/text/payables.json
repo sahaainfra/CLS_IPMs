@@ -47,7 +47,7 @@
   "Bills that wait": {"en": "Bills that wait", "te": "ఆగి ఉన్న బిల్లులు", "hi": "रुके हुए बिल", "state": "new"},
   "Bill that waits": {"en": "Bill that waits", "te": "ఆగి ఉన్న బిల్లు", "hi": "रुका हुआ बिल", "state": "new"},
   "Possible duplicate": {"en": "Possible duplicate", "te": "రెండోసారి వచ్చి ఉండవచ్చు", "hi": "दोबारा आया हो सकता है", "state": "new"},
-  "Overdue {n} days": {"en": "Overdue {n} days", "te": "గడువు దాటిన రోజులు: {n}", "hi": "तारीख निकले दिन: {n}", "state": "new"},
+  "Overdue {n} days": {"en": {"one": "Overdue {n} day", "other": "Overdue {n} days"}, "te": "గడువు దాటిన రోజులు: {n}", "hi": "तारीख निकले दिन: {n}", "state": "new"},
   "Search supplier or invoice number": {"en": "Search supplier or invoice number", "te": "సప్లయర్, ఇన్‌వాయిస్ నంబర్ వెతకండి", "hi": "सप्लायर या इनवॉइस नंबर खोजें", "state": "new"},
   "No supplier bills here": {"en": "No supplier bills here", "te": "ఇక్కడ బిల్లులు లేవు", "hi": "यहाँ कोई बिल नहीं", "state": "new"},
   "Past the alert days": {"en": "Past the alert days", "te": "గడువు దాటినవి", "hi": "तय दिनों से पुराने", "state": "new"},

@@ -3,6 +3,15 @@
 .frame .content .prunFigures {
   grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
 }
+/* A state breaks between its words, never inside one. */
+.frame .content .prunPage .accState {
+  overflow-wrap: normal;
+  word-break: normal;
+}
+.frame .content .prunPage td > .accState {
+  display: inline-block;
+  max-width: none;
+}
 .prunFigures small {
   color: var(--muted);
 }
@@ -45,6 +54,10 @@
 .frame .content .prunNote {
   margin: 0;
   padding: 7px 6px;
+}
+.frame .content .prunPage [role="alert"],
+.frame .paySheet [role="alert"] {
+  color: var(--error);
 }
 .prunDo {
   padding: 0 6px 8px;
