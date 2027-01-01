@@ -232,3 +232,9 @@
     grid-column: 1 / -1;
   }
 }
+/* On a wide page the two steps of a letter are buttons, not bars. */
+@media (min-width: 700px) {
+  .partyPage > .accActs {
+    grid-auto-columns: max-content;
+  }
+}
