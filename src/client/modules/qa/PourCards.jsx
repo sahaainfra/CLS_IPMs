@@ -488,9 +488,10 @@ function During({ d, t }) {
             <table>
               <thead>
                 <tr>
-                  {["Load", "m³", "Slump", "State"].map((h) => (
-                    <th key={h}>{t(h)}</th>
-                  ))}
+                  <th>{t("Load")}</th>
+                  <th className="num">{t("m³")}</th>
+                  <th className="num">{t("Slump")}</th>
+                  <th>{t("State")}</th>
                 </tr>
               </thead>
               <tbody>

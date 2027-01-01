@@ -163,6 +163,7 @@
   margin: 0;
   padding: 0;
   border: 0;
+  box-shadow: none;
   background: none;
   color: var(--brand-desk-action);
   font-weight: 700;

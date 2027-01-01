@@ -372,6 +372,9 @@ test("requested, partly issued and returned: the rest is worked out once", async
     { key: "c", supplied: 0, open: 400 },
   ]);
   assert.deepEqual(coverLine({ state: "CLOSED", quantity_milli: 255, issued_milli: 150, net: 150 }, parts).map((x) => [x.supplied, x.open]), [[120000, 0], [30000, 0], [0, 400]]);
+  // Where the return opens the request again, 40 kg are still to come: 20 kg are left of
+  // C01, and 300 kg of the three.
+  assert.deepEqual(coverLine({ state: "APPROVED", quantity_milli: 100, issued_milli: 60, net: 60 }, [{ source_key: "c01", quantity_milli: 100, source_milli: 100000 }]), [{ key: "c01", supplied: 60000, open: 40000 }]);
 });
 test("one confirmed request, traced to its elements, and never twice", async () => {
   const f = await token(),
