@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { actor, db, deps, login } from "./helpers/catchup.js";
+import { actor, db, deps, login, startAt } from "./helpers/catchup.js";
 import {
   store,
   today,
@@ -8,6 +8,8 @@ import {
   offset,
 } from "../src/server/modules/updates/store.js";
 import { workflow } from "../src/server/platform/workflow/service.js";
+// The leave of these tests is in February 2027, so the server keeps its own day.
+startAt("2027-01-02T06:00:00Z");
 const projectId = "LVR-A",
   key = () => crypto.randomUUID();
 import {

@@ -1,10 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { db, client, password, server, messages } from "./helpers/auth.js";
+import { db, client, password, server, messages, startAt } from "./helpers/auth.js";
 import { hrHome } from "../src/server/modules/hr/home.js";
 import { identity } from "../src/server/platform/authz/index.js";
 import { homeConfig as config } from "../src/client/modules/hr/home/homeConfig.js";
 
+// The papers of the demo have fixed days, so the server keeps its own day.
+startAt("2027-01-02T06:00:00Z");
 async function login(user) {
   const jar = new Map(),
     auth = client(jar);
