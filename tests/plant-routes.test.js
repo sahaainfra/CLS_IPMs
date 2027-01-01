@@ -833,6 +833,11 @@ test("Library derives closed costs, keeps a single source per machine per month 
   const projectId = "NH44-B",
     month = "2026-11",
     q = "?month=" + month + "&projectId=" + projectId + "&withDiesel=false";
+  // The list of hired machines shows the agreements in force today. The last one
+  // of the demo ends on 31 Dec 2026, so it goes on here in any later month.
+  db.prepare(
+    "UPDATE plant_actions SET through_on=max(through_on,date('now','+60 days')) WHERE kind='hire-agreements' AND project_id=? AND day='2026-12-01'",
+  ).run(projectId);
   for (const path of [
     "plant/fleet/snapshots",
     "plant/fleet/costs",
