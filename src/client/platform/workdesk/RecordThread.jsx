@@ -1,12 +1,12 @@
-import { useState } from "react";
-import { AtSign, Check, FileText, Send, X } from "lucide-react";
+import { useRef, useState } from "react";
+import { AtSign, Check, FileText, Mic, Send, X } from "lucide-react";
 import { longDateTime } from "../../../shared/longDate";
 import { say } from "../../../shared/words/say";
 import { api } from "../api/client";
 import { ownerKey } from "../device/syncQueue";
 import { sendFile } from "../files/upload";
 import { PhotoField } from "../forms/capture";
-import { Voice } from "../../modules/updates/Voice";
+import { voiceFile } from "../../modules/updates/Voice";
 import { useServerData } from "../shell/useNavigation";
 import "./recordThread.css";
 // What people write on a record itself, and what happened to it. A module makes
@@ -22,6 +22,34 @@ const Said = ({ x, t }) => (
     {[x.role, longDateTime(x.at), where(x.channel, t)].filter(Boolean).join(" · ")}
   </small>
 );
+// A note that the phone records, or a sound file.
+function Spoken({ t, receive }) {
+  const input = useRef(null),
+    [failed, fail] = useState(false);
+  return (
+    <>
+      <button type="button" onClick={() => input.current.click()}>
+        <Mic aria-hidden="true" />
+        <span>{t("Voice note")}</span>
+      </button>
+      <input
+        hidden
+        ref={input}
+        type="file"
+        capture="user"
+        accept="audio/*"
+        onChange={(e) => {
+          const [file] = e.target.files;
+          if (!file) return;
+          e.target.value = "";
+          fail(false);
+          voiceFile(file).then(receive, () => fail(true));
+        }}
+      />
+      {failed && <span role="alert">{t("Try again")}</span>}
+    </>
+  );
+}
 // Photos and papers that go with a form. They go up when the form is sent.
 export function Attachments({
   list,
@@ -43,10 +71,14 @@ export function Attachments({
         receive={(file) => change([...list, { ...file, key: crypto.randomUUID() }])}
       />
       {voice && (
-        <Voice
-          language={language}
-          context={{ projectId, purpose: "VOICE_NOTE" }}
-          receive={(file) => change([...list, { ...file, key: crypto.randomUUID() }])}
+        <Spoken
+          t={t}
+          receive={(file) =>
+            change([
+              ...list,
+              { file, facts: { projectId, purpose: "VOICE_NOTE" }, key: crypto.randomUUID() },
+            ])
+          }
         />
       )}
       {list.map((x) => (

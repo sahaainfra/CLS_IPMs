@@ -207,6 +207,7 @@
   .wfEntry {
     display: grid;
     grid-template-columns: 1fr auto;
+    gap: 0 12px;
   }
   .wfEntry blockquote {
     grid-column: 1/-1;

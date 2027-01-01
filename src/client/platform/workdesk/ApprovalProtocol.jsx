@@ -410,7 +410,7 @@ export function ApprovalProtocol({
               .map((h, i) => (
                 <div key={i} className="wfEntry">
                   <div>
-                    <strong>{h.by}</strong> · {said(h.role)} · {t(actions[h.action])}
+                    <strong>{h.by}</strong> · {h.designation ? say(h.designation) : said(h.role)} · {t(actions[h.action])}
                   </div>
                   <small>
                     {[

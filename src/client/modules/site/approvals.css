@@ -6,6 +6,7 @@
 }
 .frame .content .apprProtocol .protocol > .panel {
   margin: 0;
+  padding-inline: 6px;
   border: 0;
   box-shadow: none;
 }
@@ -59,7 +60,7 @@
   display: block;
   font-weight: 400;
 }
-.apprTable td:first-child {
+.apprTable :is(.apprOpen, .siteState) {
   white-space: nowrap;
 }
 .frame.frame .content .apprTable .apprOpen {
@@ -120,8 +121,4 @@
 }
 .askThread {
   flex: 1 1 100%;
-}
-.threadLinks audio {
-  max-width: 100%;
-  height: 40px;
 }

@@ -30,6 +30,10 @@
 .recordTimeline > li + li {
   border-top: 1px solid var(--edge);
 }
+.recordThread p > a {
+  color: var(--brand-desk-action);
+  font-weight: 600;
+}
 .recordThread small,
 .recordTimeline small {
   color: var(--muted);
@@ -110,7 +114,7 @@
   background-color: var(--surface);
 }
 .threadTools > .threadFiles > button {
-  width: 100%;
+  flex: 1 1 120px;
 }
 .threadFiles > button svg {
   width: 16px;
@@ -140,6 +144,10 @@
   display: flex;
   flex-wrap: wrap;
   gap: 6px 14px;
+}
+.threadLinks audio {
+  max-width: 100%;
+  height: 44px;
 }
 .threadLinks a {
   display: inline-flex;

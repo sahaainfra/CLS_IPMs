@@ -165,6 +165,7 @@ everySize(
 );
 test("without the right there is no page", async ({ page }) => {
   await projectSession(page, "pavan.r", () => code);
+  await page.goto("/#/home");
   const status = await page.evaluate(() => fetch("/api/v1/site/approvals").then((r) => r.status));
   expect(status).toBe(403);
 });

@@ -227,7 +227,11 @@ function marked(s, docType, d, history) {
       d.id,
     );
   const offline = docType === itemType ? itemMarks(s, d) : paperMarks(s, docType, d);
+  const titles = new Map();
   history.forEach((h, i) => {
+    if (!titles.has(h.userId))
+      titles.set(h.userId, s.person(h.userId)?.designation ?? null);
+    h.designation = titles.get(h.userId);
     h.channel = channels.get(ordinals[i]?.ordinal) ?? null;
     Object.assign(h, offline(h, i, history));
   });
