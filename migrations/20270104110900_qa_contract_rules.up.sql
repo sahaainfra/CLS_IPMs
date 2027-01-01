@@ -210,6 +210,7 @@ CREATE INDEX IF NOT EXISTS qa_tpqa_findings_closed_by_idx ON qa_tpqa_findings(cl
 CREATE INDEX IF NOT EXISTS qa_tpqa_findings_ncr_id_idx ON qa_tpqa_findings(ncr_id);
 -- How an activity is done. It counts for the steps of one ITP, everywhere or in one part of the
 -- work. client_state: what the Engineer-in-Charge said, in the portal or on paper.
+-- maker_id: who writes it. What the client sends back goes on as the next revision.
 CREATE TABLE IF NOT EXISTS qa_method_statements (
  id TEXT PRIMARY KEY, company_id TEXT NOT NULL REFERENCES core_companies(id), project_id TEXT NOT NULL,
  created_at TEXT NOT NULL, created_by TEXT NOT NULL, updated_at TEXT NOT NULL, updated_by TEXT NOT NULL,
@@ -220,6 +221,7 @@ CREATE TABLE IF NOT EXISTS qa_method_statements (
  itp_reference TEXT NOT NULL,
  wbs_code TEXT,
  body_json TEXT NOT NULL CHECK(json_valid(body_json)),
+ maker_id TEXT NOT NULL REFERENCES iam_users(id),
  state TEXT NOT NULL DEFAULT 'DRAFT' CHECK(state IN ('DRAFT','SUBMITTED','WITH_CLIENT','APPROVED','REPLACED')),
  sent_back TEXT,
  approved_by TEXT REFERENCES iam_users(id),
@@ -236,6 +238,7 @@ CREATE TABLE IF NOT EXISTS qa_method_statements (
 );
 CREATE INDEX IF NOT EXISTS qa_method_statements_scope_idx ON qa_method_statements(company_id,project_id);
 CREATE INDEX IF NOT EXISTS qa_method_statements_project_id_idx ON qa_method_statements(project_id);
+CREATE INDEX IF NOT EXISTS qa_method_statements_maker_id_idx ON qa_method_statements(maker_id);
 CREATE INDEX IF NOT EXISTS qa_method_statements_approved_by_idx ON qa_method_statements(approved_by);
 CREATE INDEX IF NOT EXISTS qa_method_statements_client_by_idx ON qa_method_statements(client_by);
 CREATE INDEX IF NOT EXISTS qa_method_statements_client_file_id_idx ON qa_method_statements(client_file_id);

@@ -704,14 +704,16 @@ test("the migration goes back and comes again on a database in use", () => {
       // The hand-overs and the order of the day came with ERP-106.
       later106 = 2,
       // The cost, the actions and the messages of an NCR came with ERP-107.
-      later107 = 3;
+      later107 = 3,
+      // The contract rules, the samples of a laboratory and the agency came with ERP-109.
+      later109 = 9;
     while (copy.prepare("SELECT 1 FROM core_migrations WHERE id LIKE '%_qa_foundation'").get()) migrateDown(copy);
     // ERP-108 adds four tables, which go first and come last.
-    assert.deepEqual([tables(), ncrs()], [all - 17 - later103 - later110 - later106 - later107, kept]);
+    assert.deepEqual([tables(), ncrs()], [all - 17 - later103 - later110 - later106 - later107 - later109, kept]);
     assert.equal(copy.prepare("SELECT label FROM ui_navigation_entries WHERE id='/quality'").get().label, "Quality");
     for (const name of ["20261231110100_qa_foundation", "20270101110800_qa_tests"])
       copy.exec(readFileSync(`migrations/${name}.up.sql`, "utf8"));
-    assert.deepEqual([tables(), ncrs()], [all - later103 - later110 - later106 - later107, kept]);
+    assert.deepEqual([tables(), ncrs()], [all - later103 - later110 - later106 - later107 - later109, kept]);
     copy.close();
   } finally {
     rmSync(folder, { recursive: true });

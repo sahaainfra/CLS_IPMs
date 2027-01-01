@@ -44,7 +44,7 @@ const view = (g, m) => ({
   wbsCode: m.wbs_code,
   state: m.state,
   stateWord: methodStates[m.state],
-  by: nameOf(g.s, m.created_by),
+  by: nameOf(g.s, m.maker_id),
   sentBack: m.sent_back,
   approvedBy: nameOf(g.s, m.approved_by),
   approvedAt: m.approved_at,
@@ -78,7 +78,7 @@ const listFor = (g, reference) => {
   return c && { reference: c.reference, title: c.title, lines: JSON.parse(c.lines_json).filter((l) => l.on !== false).map((l) => l.text) };
 };
 const page = (g, m) => {
-  const own = m.created_by === g.actor.userId && may(g, itpCreate);
+  const own = m.maker_id === g.actor.userId && may(g, itpCreate);
   return {
     ...view(g, m),
     body: bodyOf(g, m),
@@ -158,7 +158,7 @@ export function saveMethod(deps, { actor, params, body: b }, key) {
   if (params?.id) {
     const { row, ...g } = qaRecord(deps, actor, methods, params.id, itpCreate, contractFlag);
     sameVersion(row, b, () => page(g, row));
-    check(row.created_by === actor.userId, 403, "Only the maker can do this");
+    check(row.maker_id === actor.userId, 403, "Only the maker can do this");
     check(row.state === "DRAFT", 409, "Only a draft can be changed");
     return atomic(deps.db, () => {
       g.s.save(methods, fieldsOf(g, b), row);
@@ -184,6 +184,7 @@ export function saveMethod(deps, { actor, params, body: b }, key) {
       project_id: g.projectId,
       reference: old?.reference ?? nextNumber(g, "MS", key),
       revision: old ? old.revision + 1 : 0,
+      maker_id: actor.userId,
       ...fieldsOf(g, b),
     });
     return page(g, g.s.find(methods, id));
@@ -192,13 +193,13 @@ export function saveMethod(deps, { actor, params, body: b }, key) {
 export function sendMethod(deps, { actor, params, body: b }, key) {
   const { row, ...g } = qaRecord(deps, actor, methods, params?.id, itpCreate, contractFlag);
   onlineOnly(b);
-  check(row.created_by === actor.userId, 403, "Only the maker can do this");
+  check(row.maker_id === actor.userId, 403, "Only the maker can do this");
   check(row.state === "DRAFT", 409, "Only a draft can be sent");
   const body = JSON.parse(row.body_json),
     empty = Object.keys(methodParts).find((k) => !body[k]);
   check(!empty, 422, "Fill in every part first: " + methodParts[empty]);
   return atomic(deps.db, () => {
-    g.s.save(methods, { state: "SUBMITTED", sent_back: null, client_state: "NONE" }, row);
+    g.s.save(methods, { state: "SUBMITTED", sent_back: null }, row);
     sendForApproval(g, { type: methodType, id: row.id, number: row.reference }, key);
     return page(g, g.s.find(methods, row.id));
   });
@@ -242,6 +243,8 @@ export const methodResolver = (deps) =>
     send: sendMethod,
   });
 // ---------- the word of the client ----------
+// Approved: the work may start. Sent back: this revision ends with the words of the
+// client, and its maker goes on with the next one, which needs our approval again.
 function clientSaid(g, row, { ok, note, ...who }) {
   const fields = {
     client_state: ok ? "APPROVED" : "RETURNED",
@@ -250,7 +253,20 @@ function clientSaid(g, row, { ok, note, ...who }) {
   };
   check(ok || fields.client_note.length >= 10, 422, "Write what has to change, in 10 letters or more");
   if (ok) inForce(g, row, fields);
-  else g.s.save(methods, { ...fields, state: "DRAFT", sent_back: fields.client_note }, row);
+  else {
+    g.s.save(methods, { ...fields, state: "REPLACED" }, row);
+    g.s.save(methods, {
+      project_id: row.project_id,
+      reference: row.reference,
+      revision: row.revision + 1,
+      maker_id: row.maker_id,
+      title: row.title,
+      itp_reference: row.itp_reference,
+      wbs_code: row.wbs_code,
+      body_json: row.body_json,
+      sent_back: fields.client_note,
+    });
+  }
 }
 const waits = (row, b) => {
   onlineOnly(b);

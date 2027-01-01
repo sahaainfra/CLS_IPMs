@@ -237,8 +237,8 @@ function projectRules(g) {
     edits = may(g, contractRulesEdit);
   return {
     projectId: g.projectId,
-    rules: now && { ...version(g, now), ...shownRules(g, JSON.parse(now.rules_json)) },
-    change: next && { ...version(g, next), ...shownRules(g, JSON.parse(next.rules_json)) },
+    rules: !now ? null : { ...version(g, now), ...shownRules(g, JSON.parse(now.rules_json)) },
+    change: !next ? null : { ...version(g, next), ...shownRules(g, JSON.parse(next.rules_json)) },
     history: g.s
       .all(
         "SELECT * FROM qa_contract_rules WHERE company_id=? AND project_id=? AND state='REPLACED' AND deleted_at IS NULL ORDER BY revision DESC LIMIT 20",

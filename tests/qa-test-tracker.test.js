@@ -269,7 +269,7 @@ test("cubes by IS 516, the machine with its calibration, and the acceptance of a
   assert.equal(acceptance([35999], 40000, rule).weak, 1);
   assert.equal(acceptance([], 40000, rule).word, "No 28-day result");
   const { grades } = read(getCubes, "murali.d", { projectId: "all" });
-  assert.deepEqual(grades.map((g) => [g.grade, g.word, g.results.map((r) => r.meanMilli)]), [["M40", "Passes", [49600, 48900, 49100]], ["M35", "Fails", [42600, 30200]]]);
+  assert.deepEqual(grades.map((g) => [g.grade, g.word, g.results.map((r) => r.meanMilli)]), [["M40", "Passes", [49600, 48900, 49100]], ["M35", "Fails", [44167, 44233, 42600, 30200]]]);
   assert.equal(grades[0].confirmed, false);
 });
 

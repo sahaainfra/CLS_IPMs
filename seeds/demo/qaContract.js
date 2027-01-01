@@ -101,7 +101,7 @@ export function seedQaContractRows(db, config) {
           labsNote: "Schedule Q, clause 5.1: an NABL laboratory",
           outside: [cubes("Schedule Q, clause 5.2: one of ten cube samples")],
           methods: { needed: true, client: true, note: "Schedule Q, clause 2.1: before the activity starts" },
-          registers: { every: 2, quarterly: true, note: "Clause 19.4: with each alternate bill, scanned copies every quarter" },
+          registers: { every: 0, quarterly: true, note: "Clause 19.4: scanned copies every quarter" },
           covering: { needed: true, note: "Schedule Q, clause 6.3: drains and ducts" },
           people: [{ userId: "CLS:sanjay.m", level: "AUTHORITY" }],
         },

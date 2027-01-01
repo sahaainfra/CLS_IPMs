@@ -4,7 +4,7 @@
 import { coveringTest } from "../../../shared/qa.js";
 import { windowOf } from "../../../shared/qaTests.js";
 import { check } from "../eng/validators.js";
-import { offset } from "../updates/store.js";
+import { offset, today } from "../updates/store.js";
 import { rulesOf } from "./contractRules.js";
 import { nextNumber } from "./service.js";
 import { testFollowers } from "./testFollowers.js";
@@ -26,7 +26,8 @@ export function checkCovering(g, steps) {
 // The test of a planned point, and the next one after a test that failed.
 export function coveringTestFor(g, point, title = point.title) {
   if (point.kind !== coveringTest) return;
-  const due = point.planned_on && point.planned_on > g.day ? point.planned_on : g.day;
+  const day = today(g.deps),
+    due = point.planned_on && point.planned_on > day ? point.planned_on : day;
   g.s.save("qa_tests", {
     project_id: g.projectId,
     kind: "PERIODIC",
