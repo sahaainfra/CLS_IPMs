@@ -5,15 +5,21 @@ export const testFields = {
   // Concrete of our plant is the cost of the plant until the cores say more.
   qa_cube_tests(g, t) {
     const sample = g.s.find("qa_cube_samples", t.sample_id),
-      card = sample.pour_card_id && g.s.find("qa_pour_cards", sample.pour_card_id);
+      card = sample.pour_card_id && g.s.find("qa_pour_cards", sample.pour_card_id),
+      // The set may name only its load or its pour card. Both know the plant.
+      plant =
+        sample.plant_id ??
+        (sample.ticket_id && g.s.find("rmc_tickets", sample.ticket_id)?.plant_id) ??
+        (card?.rmc_requisition_id && g.s.find("rmc_pours", card.rmc_requisition_id)?.plant_id) ??
+        null;
     return {
       location: sample.location,
       wbs_code: sample.wbs_code,
       activity_id: card?.activity_id ?? null,
       budget_line_id: card?.budget_line_id ?? null,
       drawing_refs_json: card?.drawing_refs_json ?? "[]",
-      cost_owner: sample.plant_id ? "PLANT" : "SUPPLIER",
-      responsible_plant_id: sample.plant_id,
+      cost_owner: plant ? "PLANT" : "SUPPLIER",
+      responsible_plant_id: plant,
     };
   },
   qa_tests: (_g, t) => ({ location: t.reference, cost_owner: "SUPPLIER" }),

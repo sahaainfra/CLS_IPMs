@@ -60,7 +60,11 @@ export function elementClearance(g, { item, lines }) {
           return no(line ? requestStates[line.request_state] : "Not asked yet", line, {
             step: name,
             reference: line?.reference ?? null,
-            responsible: line ? waitingWith(g, requestType, line.id).join(", ") || null : null,
+            // A rejected element waits for its NCR, the others of the request do not.
+            ...(line?.ncr && { ncr: line.ncr }),
+            responsible: line
+              ? line.ncr || waitingWith(g, requestType, line.id).join(", ") || null
+              : null,
           });
       }
       return [

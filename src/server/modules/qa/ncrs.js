@@ -83,7 +83,7 @@ const lists = {
   closed: "n.status IN ('CLOSED','CONCESSION_APPROVED')",
   // Raised by me, waiting for my decision, or with an open action of mine.
   mine: `(n.created_by=?3 OR EXISTS(SELECT 1 FROM qa_capa_actions a WHERE a.ncr_id=n.id AND a.owner_id=?3 AND a.state='OPEN' AND a.deleted_at IS NULL)
-    OR EXISTS(SELECT 1 FROM wf_instances w JOIN wf_tasks t ON t.instance_id=w.id AND t.assignee=?3 AND t.action IS NULL AND t.deleted_at IS NULL WHERE w.company_id=n.company_id AND w.doc_id=n.id AND w.doc_type IN ('${closureType}','${concessionType}') AND w.deleted_at IS NULL))`,
+    OR EXISTS(SELECT 1 FROM wf_instances w JOIN wf_tasks t ON t.instance_id=w.id AND t.action IS NULL AND t.deleted_at IS NULL AND (t.assignee=?3 OR (t.assignee IS NULL AND EXISTS(SELECT 1 FROM json_each(?8) x WHERE json_extract(x.value,'$.code')=t.role AND coalesce(json_extract(x.value,'$.projectId'),n.project_id)=n.project_id))) WHERE w.company_id=n.company_id AND w.doc_id=n.id AND w.doc_type IN ('${closureType}','${concessionType}') AND w.deleted_at IS NULL))`,
 };
 export function listNcrs(deps, { actor, query: q = {} }) {
   const projects = qaProjects(deps, actor, q.projectId, ncrView, ncrFlag),
@@ -104,15 +104,16 @@ export function listNcrs(deps, { actor, query: q = {} }) {
       q.severity || null,
       q.subcontractorId || null,
       q.month || null,
+      JSON.stringify(actor.roles.map(({ code, projectId }) => ({ code, projectId: projectId ?? null }))),
     ],
-    where = `n.company_id=?1 AND n.project_id IN (SELECT value FROM json_each(?2)) AND n.deleted_at IS NULL AND ?3 IS NOT NULL
+    where = `n.company_id=?1 AND n.project_id IN (SELECT value FROM json_each(?2)) AND n.deleted_at IS NULL AND ?3 IS NOT NULL AND ?8 IS NOT NULL
       AND (?4 IS NULL OR n.reference LIKE ?4 ESCAPE '\\' OR n.defect LIKE ?4 ESCAPE '\\' OR n.location LIKE ?4 ESCAPE '\\' OR n.wbs_code LIKE ?4 ESCAPE '\\')
       AND (?5 IS NULL OR upper(n.severity)=?5)
       AND (?6 IS NULL OR n.responsible_id=(SELECT partner_id FROM ctr_subcontractors WHERE id=?6 AND company_id=?1))
       AND (?7 IS NULL OR substr(coalesce(n.found_on,n.created_at),1,7)=?7)`,
     rows = s.all(
       `SELECT n.* FROM qa_ncrs n WHERE ${where} AND ${lists[list]}
-       ORDER BY n.status IN ('CLOSED','CONCESSION_APPROVED'),coalesce(n.found_on,n.created_at) DESC,n.reference DESC LIMIT ?8 OFFSET ?9`,
+       ORDER BY n.status IN ('CLOSED','CONCESSION_APPROVED'),coalesce(n.found_on,n.created_at) DESC,n.reference DESC LIMIT ?9 OFFSET ?10`,
       ...args,
       size,
       skip,
