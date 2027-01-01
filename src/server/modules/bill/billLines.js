@@ -61,10 +61,12 @@ function contextOf(g, rules, body, { to, part = null, exceptId, kept = new Map()
   };
 }
 // The records that a line stands for. None of them is in two lines of a bill.
-const recordsOf = (l) =>
+export const recordsOf = (l) =>
   l.entries?.map((e) => e.id) ?? [l.fields.stage_id ?? l.fields.milestone_id ?? l.fields.part_id + "|" + l.code];
-const byHandKeys = ["mbEntryIds", "stages", "milestoneIds"];
-export const chosenByHand = (b) => byHandKeys.some((k) => b[k] !== undefined);
+export const chosenByHand = (b) => billingTypes().some((t) => b[t.picks] !== undefined);
+// The lines of a bill as a person would choose them again, for its next revision.
+export const choiceOf = (g, items) =>
+  Object.fromEntries(billingTypes().map((t) => [t.picks, t.again(g, items.filter((i) => t.kinds.includes(i.item_kind)))]));
 // Every line of a bill, decided and priced, before anything is written.
 // b.mbEntryIds, b.stages, b.milestoneIds: what a person chose. Without them the server
 // takes everything that is eligible; b.leaveOut names what stays for a later bill and

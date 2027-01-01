@@ -190,6 +190,8 @@ export const stage = {
   prompts: ["ERP-130", "ERP-134", "ERP-146"],
   kinds: ["STAGE"],
   billKind: "STAGE",
+  picks: "stages",
+  again: (_, items) => items.map((i) => ({ stageId: i.stage_id, claimedBp: i.stage_pct_claimed_bp })),
   ownsPart: "This part is paid by its stages",
   // A stage chosen by hand is refused in a part that is billed another way.
   otherWay: byItems,

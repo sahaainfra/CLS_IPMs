@@ -15,7 +15,7 @@ How a part of a client contract is paid: by the quantity of its items (**BOQ ite
 2. Add one import and one `registerBillingType(...)` line in `types/index.js`.
 3. Run `tests/bill-types-contract.test.js`. A type that does not pass is not accepted.
 
-Nothing else changes: the preview, the draft, the revision, the certification, the page Billing type and the gates find the type through the registry. A new word for Step 11 (`basis`) has to be one that the contract terms accept (`bases` in `client/modules/proj/billingBasis.js` and `validate` in `proj/setup.js`), and a new kind of line one that `bill_client_bill_items.item_kind` allows. Today those are BOQ, EXTRA, STAGE, MILESTONE, AREA and ESCALATION. Another one needs a migration.
+Nothing else changes: the preview, the draft, the revision, the certification, the page Billing type and the gates find the type through the registry. A new word for Step 11 (`basis`) has to be one that the contract terms accept (`bases` in `client/modules/proj/billingBasis.js` and `validate` in `proj/setup.js`), and a new kind of line one that `bill_client_bill_items.item_kind` allows. Today those are BOQ, EXTRA, STAGE, MILESTONE, AREA and ESCALATION. Another one needs a migration, and so does a new kind of bill (`bill_bills.bill_kind_detail`).
 
 ## The fields of a type
 
@@ -27,6 +27,7 @@ Nothing else changes: the preview, the draft, the revision, the certification, t
 | `basis` | The words of Step 11 for it, as `proj_payment_parts.basis` has them |
 | `flag`, `version`, `prompts` | The flag that switches it on, its version, the prompts that built it |
 | `kinds`, `billKind` | The `item_kind` of the lines that it makes, and the kind of a bill that has only them |
+| `picks` | The name under which a request gives what a person chose: `mbEntryIds`, `stages`, `milestoneIds` |
 | `ownsPart` | Optional. The words why a measured item is not billed by its quantity in a part of this type |
 | `otherWay` | Optional. The words that refuse a line chosen by hand in a part that is billed another way |
 
@@ -35,7 +36,8 @@ Nothing else changes: the preview, the draft, the revision, the certification, t
 | `masterOf(g, part)` | What the part is paid from: `{ kind, name, valuePaise, count, lines }`, a line with `code, description, uom, rateX4, qtyTh, valuePaise, weightBp`. `valuePaise` is the value of the part |
 | `progressOf(g, part, date, { only })` | The approved work up to a day: `[{ code, uom, qtyTh, pctDoneBp, valuePaise }]`. `only`: the contract has no other part |
 | `collect(ctx)` | What the next bill takes: a list in the type's own form. `ctx.leave(reason, { code, name, amountPaise })` names what stays out |
-| `chosen(ctx)` | The same from what a person chose by hand (`ctx.body`) |
+| `chosen(ctx)` | The same from what a person chose by hand (`ctx.body[picks]`) |
+| `again(g, items)` | The saved lines of a bill in the form of `chosen`, for its next revision |
 | `lines(ctx, picked)` | The lines: `{ code, wbsCode, fields, entries, gates, hold }`, made with `withGates(ctx, key, line)`. `fields` are columns of `bill_client_bill_items` |
 | `recordOf(g, item)` | What the gates need to read of a saved line, such as `{ stage }` |
 | `gatesOf(g, opt, line)` | Optional. Gates of the type after the common ones: `[{ gate, word, id, no, reason }]` with the word ELIGIBLE, HELD, NOT_NEEDED or NOT_CHECKED |

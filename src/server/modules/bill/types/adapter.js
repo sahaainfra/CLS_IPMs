@@ -7,7 +7,7 @@ import { check } from "../../eng/validators.js";
 import { priced, shareOf } from "../calc.js";
 const registry = new Map();
 // What a type must say of itself.
-const needed = ["masterOf", "progressOf", "collect", "chosen", "lines", "recordOf", "worthOf", "refresh", "ledgerLine"];
+const needed = ["masterOf", "progressOf", "collect", "chosen", "again", "lines", "recordOf", "worthOf", "refresh", "ledgerLine"];
 const standard = {
   // The evidence gates of the type itself, after the common gates of gates.js.
   gatesOf: () => [],
@@ -26,6 +26,7 @@ export function registerBillingType(type) {
       type.label &&
       type.basis &&
       type.flag &&
+      type.picks &&
       type.kinds?.length &&
       needed.every((k) => typeof type[k] === "function"),
     422,
@@ -33,7 +34,7 @@ export function registerBillingType(type) {
   );
   check(
     !registry.has(type.key) &&
-      ![...registry.values()].some((t) => t.basis === type.basis || t.kinds.some((k) => type.kinds.includes(k))),
+      ![...registry.values()].some((t) => t.basis === type.basis || t.picks === type.picks || t.kinds.some((k) => type.kinds.includes(k))),
     409,
     "This billing type is registered already",
   );

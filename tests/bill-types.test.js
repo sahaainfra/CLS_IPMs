@@ -168,7 +168,9 @@ test("a mixed contract makes one bill from two types, and nothing is in it twice
   assert.equal(bill.grossPaise + bill.heldPaise, add(lines));
   const live = bill.lines.filter((l) => !l.held);
   assert.deepEqual(new Set(live.map((l) => l.kind)).size > 1 ? bill.kind : "MIXED", "MIXED");
-  for (const x of live)
+  // A held line counts too: it is in the bill.
+  assert.ok(bill.lines.some((l) => l.held));
+  for (const x of bill.lines)
     fails(
       () => put("harish.n", testProject, { changes: [{ partId: x.partId, type: x.kind === "BOQ" ? "STAGE" : "BOQ" }] }),
       422,

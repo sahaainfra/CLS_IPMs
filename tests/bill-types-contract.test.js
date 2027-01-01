@@ -112,6 +112,7 @@ test("a type that answers in rupees is not accepted, and no bill takes its lines
     rupees = {
       ...boq,
       key: "RUPEES",
+      picks: "rupees",
       label: "Cost plus",
       word: "Cost plus",
       basis: "Cost plus",
@@ -147,21 +148,22 @@ test("a type that answers in rupees is not accepted, and no bill takes its lines
 test("an incomplete type, or one that stands in the way of another, is refused", () => {
   const { lines, ...half } = boq;
   assert.ok(lines);
-  assert.throws(() => registerBillingType({ ...half, key: "HALF", basis: "Half", kinds: ["X"] }), { status: 422 });
+  assert.throws(() => registerBillingType({ ...half, key: "HALF", basis: "Half", picks: "halves", kinds: ["X"] }), { status: 422 });
   assert.throws(() => registerBillingType(boq), { status: 409 });
-  assert.throws(() => registerBillingType({ ...boq, key: "OTHER", kinds: ["AREA"] }), { status: 409 }, "one type for a basis of Step 11");
-  assert.throws(() => registerBillingType({ ...boq, key: "OTHER", basis: "Other" }), { status: 409 }, "one type for a kind of line");
+  assert.throws(() => registerBillingType({ ...boq, key: "OTHER", picks: "x", kinds: ["AREA"] }), { status: 409 }, "one type for a basis of Step 11");
+  assert.throws(() => registerBillingType({ ...boq, key: "OTHER", picks: "x", basis: "Other" }), { status: 409 }, "one type for a kind of line");
 });
 test("a new type needs its folder and its line, and the bill takes it", () => {
   const g = scope(bridge),
     rules = contractRules(g),
     part = s.save("proj_payment_parts", { project_id: bridge, name: "Site office", basis: "Annuity", amount_paise: 1200000 }),
     off = registerBillingType({
-      key: "ANNUITY", label: "Annuity", word: "Annuity", basis: "Annuity", flag: "ff.bill.p2214", kinds: ["AREA"], billKind: "ANNUITY",
+      key: "ANNUITY", label: "Annuity", word: "Annuity", basis: "Annuity", flag: "ff.bill.p2214", kinds: ["AREA"], billKind: "ANNUITY", picks: "months",
       masterOf: (_, p) => ({ kind: "ANNUITY", name: "12 months", valuePaise: p.amount_paise, count: 1, lines: [] }),
       progressOf: (_g, _p, date) => (date < "2026-12-31" ? [] : [{ code: "AN-12", uom: "month", qtyTh: 1000, pctDoneBp: null, valuePaise: 100000 }]),
       collect: ({ parts: all, ways }) => all.filter((p) => ways.get(p.id) === "ANNUITY"),
       chosen: () => [],
+      again: () => [],
       lines: (_, picked) =>
         picked.map((p) => ({
           code: "AN-12",

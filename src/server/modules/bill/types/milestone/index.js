@@ -107,6 +107,8 @@ export const milestone = {
   prompts: ["ERP-130", "ERP-134", "ERP-146"],
   kinds: ["MILESTONE"],
   billKind: "MILESTONE",
+  picks: "milestoneIds",
+  again: (_, items) => items.map((i) => i.milestone_id),
   masterOf,
   progressOf,
   collect,

@@ -20,7 +20,7 @@ export const partsOf = (g) =>
     .map((p, i) => ({ ...p, prefix: "P" + (i + 1) }))
     .filter((p) => !p.deleted_at);
 // The types of the lines that the bills have of each part.
-export function billedTypes(g, exceptId = "") {
+function billedTypes(g, exceptId = "") {
   const out = new Map(partsOf(g).map((p) => [p.id, new Set()])),
     note = (part, kind) => typeOfKind(kind) && out.get(part)?.add(typeOfKind(kind).key);
   for (const r of g.s.all(
@@ -61,15 +61,30 @@ export function partWays(g, exceptId = "") {
     }),
   );
 }
-// What a bill, a draft or the ledger has of a part. Its type does not change any more.
-export const partHasBills = (g, part) =>
-  billedTypes(g).get(part.id).size > 0 ||
-  claimedParts(g).has(part.name) ||
-  !!g.s.one(
-    "SELECT 1 FROM bill_client_lines WHERE company_id=? AND part_id=? AND deleted_at IS NULL",
-    g.s.c,
-    part.id,
+// What a bill, a draft or the ledger has of a part, a held line too. Its type does not
+// change any more. In a contract of one part a line that names no part is of that part.
+export function partHasBills(g, part) {
+  const only = +(partsOf(g).length === 1);
+  return (
+    !!g.s.one(
+      `SELECT 1 FROM bill_client_bill_items i JOIN bill_bills b ON b.id=i.bill_id LEFT JOIN proj_payment_stages s ON s.id=i.stage_id
+       WHERE i.company_id=? AND i.project_id=? AND (i.part_id=? OR i.part_id IS NULL AND (s.part=? OR ?)) AND i.deleted_at IS NULL AND b.deleted_at IS NULL AND b.state IN ${taken}`,
+      g.s.c,
+      g.projectId,
+      part.id,
+      part.name,
+      only,
+    ) ||
+    claimedParts(g).has(part.name) ||
+    !!g.s.one(
+      "SELECT 1 FROM bill_client_lines WHERE company_id=? AND project_id=? AND (part_id=? OR ?) AND deleted_at IS NULL",
+      g.s.c,
+      g.projectId,
+      part.id,
+      only,
+    )
   );
+}
 // ---------- the book ----------
 export const entriesOf = (g, itemId) =>
   g.s.all(

@@ -18,6 +18,7 @@ import { paperResolver, sendForApproval } from "../engg/papers.js";
 import { own } from "../proj/provision.js";
 import { atomic, instant, offset } from "../updates/store.js";
 import {
+  choiceOf,
   chosenByHand,
   claimedOf,
   entriesOf,
@@ -494,12 +495,7 @@ export function reviseBill(deps, r) {
   return atomic(deps.db, () => {
     const lines = itemsOf(g, old.id).filter((i) => !i.held),
       kept = placedHolds(g, old.id),
-      chosen = {
-        mbEntryIds: lines.flatMap((i) => entriesOf(g, i.id).map((e) => e.id)),
-        stages: lines.filter((i) => i.stage_id).map((i) => ({ stageId: i.stage_id, claimedBp: i.stage_pct_claimed_bp })),
-        milestoneIds: lines.filter((i) => i.milestone_id).map((i) => i.milestone_id),
-        final: old.bill_kind_detail === "FINAL",
-      };
+      chosen = { ...choiceOf(g, lines), final: old.bill_kind_detail === "FINAL" };
     for (const i of lines) freeEntries(g, i.id);
     closeHolds(g, old.id);
     g.s.save(table, { state: "SUPERSEDED", superseded_reason: reason }, old);

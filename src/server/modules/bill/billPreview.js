@@ -5,7 +5,7 @@
 import { billFlag as flag, billPrepare, billStates, homeView } from "../../../shared/bill.js";
 import { check } from "../eng/validators.js";
 import { own } from "../proj/provision.js";
-import { periodOf, planLines, seriesOf, seriesPart } from "./billLines.js";
+import { periodOf, planLines, recordsOf, seriesOf, seriesPart } from "./billLines.js";
 import { lineView, partViews } from "./billView.js";
 import { kindOf, lastBill, nextReference, openDraft, partOfDraft, placedHolds, registersDue } from "./bills.js";
 import { priced, sum } from "./calc.js";
@@ -85,7 +85,7 @@ export function previewBill(deps, { actor, body: b = {} }) {
     views = items.map((i, n) => ({
       ...lineView(g, i),
       // What the page sends back to leave a line out.
-      ids: lines[n].entries?.map((e) => e.id) ?? [i.stage_id ?? i.milestone_id],
+      ids: recordsOf(lines[n]),
     }));
   return {
     projectId: g.projectId,

@@ -3,7 +3,7 @@
 import { check } from "../../../eng/validators.js";
 import { own } from "../../../proj/provision.js";
 import { priced, sum } from "../../calc.js";
-import { jsonList, merged, photosIn, taken, twice, withGates } from "../../planning.js";
+import { entriesOf, jsonList, merged, photosIn, taken, twice, withGates } from "../../planning.js";
 import { listOf } from "../../service.js";
 const json = JSON.stringify;
 // What earlier bills took of an item, as certified where the client decided.
@@ -198,6 +198,9 @@ export const boq = {
   // The kinds of a line that this type makes, and the kind of a bill that has only them.
   kinds: ["BOQ", "EXTRA"],
   billKind: "RA",
+  // Where a request names what a person chose, and the same of the lines of a bill.
+  picks: "mbEntryIds",
+  again: (g, items) => items.flatMap((i) => entriesOf(g, i.id).map((e) => e.id)),
   masterOf,
   progressOf,
   collect,
