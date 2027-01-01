@@ -56,7 +56,7 @@ everySize(
     const open = async (project) => {
       await page.goto("/#/qa/settings" + (project ? "?project=" + project : ""));
       await expect(page.locator("h1")).toHaveText("Quality options");
-      await expect(root.locator("[data-option]")).toHaveCount(25);
+      await expect(root.locator("[data-option]")).toHaveCount(26);
     };
     const pick = async (key) => {
       await row(key).click();
@@ -193,7 +193,7 @@ everySize(
       await expect(page.locator("h1")).toHaveText(
         say(language, "Quality options"),
       );
-      await expect(root.locator("[data-option]")).toHaveCount(25);
+      await expect(root.locator("[data-option]")).toHaveCount(26);
       if (language === "en") break;
       await review(page, w, "options-" + language);
       await pick("qa.opt.cube_sampling");

@@ -118,9 +118,13 @@ everySize(
     await review("options");
     await pick("fin.opt.cash_payment_limit");
     await expect(detail).toContainText("Confirm with the tax adviser.");
-    await expect(detail).toContainText("It works when its page is built.");
+    // The payment run reads this limit (ERP-166). An option without its page says so.
+    await expect(detail).not.toContainText("It works when its page is built.");
     await expect(level("company")).toContainText("First value");
     await review("option", false);
+    await leave();
+    await pick("fin.opt.advance_tax");
+    await expect(detail).toContainText("It works when its page is built.");
     await leave();
     await pick(match);
     await expect(level("LVR-A")).toContainText("Same as company");
