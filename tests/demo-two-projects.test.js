@@ -132,7 +132,7 @@ test("two-project fixture refuses unsafe environments and replays without writes
     ["rmc_scales", 10],
     ["inv_issues", 114, 214],
     ["rmc_batches", 60, 180],
-    ["rmc_tickets", 7, 14],
+    ["rmc_tickets", 25, 32], // 18 loads of pile cap P7 (ERP-105)
     ["core_number_issues", issuedNumbers],
     ["fin_accounts", 116],
     ["fin_cost_heads", 32],
