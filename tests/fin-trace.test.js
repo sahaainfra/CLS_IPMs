@@ -245,15 +245,17 @@ test("a work order, its measurement, its bill and a debit note, with the lines o
       ),
       x = trace(now, director(), "CTR_WO", order.id);
     assert.deepEqual(
-      x.steps.slice(0, 4).map((r) => [r.step, r.state, r.openPaise]),
+      x.steps.slice(0, 5).map((r) => [r.step, r.state, r.openPaise]),
       [
         ["ORDER", "DONE", null],
         ["MEASURE", "OPEN", 40000],
         ["BILL", "OPEN", 20000],
-        ["ACCOUNTS_BILL", "OPEN", 36000],
+        ["ACCOUNTS_BILL", "NOT_YET", null],
+        // Since the payment runs (ERP-166) the net of the bill waits there.
+        ["PAYMENT", "OPEN", 36000],
       ],
     );
-    assert.equal(step(x, "ACCOUNTS_BILL").due, "2026-12-30");
+    assert.equal(step(x, "PAYMENT").due, "2026-12-30");
     assert.equal(
       trace(now, director(), "CTR_SUB_BILL", bill).steps[0].papers[0].no,
       "WO-T160",

@@ -66,11 +66,6 @@ defineDocument(billType, {
   settled: (r, s) =>
     r.tds_paise +
     s.one(
-      "SELECT coalesce(sum(settled_paise),0) n FROM fin_pay_lines WHERE company_id=? AND source='FIN_AP_BILL' AND source_id=? AND state='PAID' AND deleted_at IS NULL",
-      s.c,
-      r.id,
-    ).n +
-    s.one(
       "SELECT coalesce(sum(total_paise),0) n FROM fin_ap_debit_notes WHERE company_id=? AND bill_id=? AND state='APPROVED' AND deleted_at IS NULL",
       s.c,
       r.id,
@@ -114,6 +109,8 @@ defineDocument(lineType, {
   right: payView,
   page: paymentsPath,
   steps: { PURCHASE: "PAYMENT", SUBCONTRACT: "PAYMENT", MACHINE: "PAYMENT" },
+  done: ["PAID"],
+  state: (r) => (r.state === "RETURNED" ? "REVERSED" : r.state),
   no: (r) => r.number,
   day: (r) => r.updated_at.slice(0, 10),
   amount: (r) => r.paid_paise,
