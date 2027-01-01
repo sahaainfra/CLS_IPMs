@@ -31,6 +31,7 @@ usePersonalServer(
 );
 // A change of a bank account asks each approver for the one-time code.
 const authenticators = people(() => code),
+  kept = new Map(),
   time = { now: () => now, pass: (ms) => (now += ms) };
 // The two phone sizes work on one server: each has its own partner.
 const partners = {
@@ -49,7 +50,12 @@ everySize(
       last4 = account.slice(-4),
       open = async (who, path) => {
         now += 300000;
-        await projectSession(page, who, () => code);
+        // Who has an authenticator would be asked for it at the next sign-in.
+        if (kept.has(who)) {
+          await page.goto("about:blank");
+          await page.context().clearCookies();
+          await page.context().addCookies(kept.get(who));
+        } else await projectSession(page, who, () => code);
         await page.goto("/#" + path);
         await page.reload();
       },
@@ -189,6 +195,7 @@ everySize(
     // Accounts compares the name and approves, then the Finance Head.
     const answer = async (who) => {
       const given = await authenticators.code(page, who, time);
+      kept.set(who, await page.context().cookies());
       await root
         .locator(".protocol")
         .getByRole("button", { name: "Approve", exact: true })

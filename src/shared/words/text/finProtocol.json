@@ -59,7 +59,7 @@
   "Version {n}, from {date}": {"en": "Version {n}, from {date}", "te": "వెర్షన్ {n}, {date} నుంచి", "hi": "वर्ज़न {n}, {date} से", "state": "new"},
   "Waits for the written acceptance of a Director": {"en": "Waits for the written acceptance of a Director", "te": "డైరెక్టర్ రాతపూర్వక అంగీకారం పెండింగ్", "hi": "डायरेक्टर की लिखित मंज़ूरी बाकी", "state": "new"},
   "What the server holds to": {"en": "What the server holds to", "te": "సర్వర్ పాటించే నియమాలు", "hi": "सर्वर इन नियमों पर चलता है", "state": "new"},
-  "Who makes, checks, approves and releases": {"en": "Who makes, checks, approves and releases", "te": "ఎవరు తయారు చేస్తారు, చెక్, అప్రూవ్, రిలీజ్ చేస్తారు", "hi": "कौन बनाता, जाँचता, मंज़ूर और रिलीज़ करता है", "state": "new"},
+  "Steps by document": {"en": "Steps by document", "te": "డాక్యుమెంట్ వారీ స్టెప్‌లు", "hi": "दस्तावेज़ के अनुसार चरण", "state": "new"},
   "Write the reason in at least 10 characters": {"en": "Write the reason in at least 10 characters", "te": "కారణం కనీసం 10 అక్షరాల్లో రాయండి", "hi": "कारण कम से कम 10 अक्षरों में लिखें", "state": "new"},
   "Your name, the day and the reason stay on record. A new role of this person asks for it again.": {"en": "Your name, the day and the reason stay on record. A new role of this person asks for it again.", "te": "మీ పేరు, తేదీ, కారణం రికార్డ్‌లో ఉంటాయి. ఈ వ్యక్తికి కొత్త రోల్ వస్తే మళ్లీ అడుగుతుంది.", "hi": "आपका नाम, तारीख और कारण रिकॉर्ड में रहते हैं। इस व्यक्ति को नया रोल मिलने पर फिर पूछा जाएगा।", "state": "new"},
   "above {amount}": {"en": "above {amount}", "te": "{amount} దాటితే", "hi": "{amount} से ऊपर", "state": "new"},

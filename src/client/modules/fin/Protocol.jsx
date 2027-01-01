@@ -129,7 +129,7 @@ function Chains({ lang, t, phone }) {
         </section>
       )}
       <section className="accCard">
-        <DeskSection title={t("Who makes, checks, approves and releases")} icon={ListChecks} count={data.documents.length}>
+        <DeskSection title={t("Steps by document")} icon={ListChecks} count={data.documents.length}>
           <div className="accTable protoTable">
             <table>
               <thead>
