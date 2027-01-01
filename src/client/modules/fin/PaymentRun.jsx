@@ -348,7 +348,10 @@ function LineTable({ r, groups, lang, t, open, show }) {
                 </td>
                 <td>
                   {l.no}
-                  <small>{[ownWords(lang, l.about), l.project].filter(Boolean).join(" · ")}</small>
+                  <small>
+                    {l.about && ownWords(lang, l.about) + " · "}
+                    <span className="prunKeep">{l.project}</span>
+                  </small>
                   {lineNotes(l, lang, t).map((x) => (
                     <small key={x}>{x}</small>
                   ))}
