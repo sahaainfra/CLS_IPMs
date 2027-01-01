@@ -798,7 +798,7 @@ function Due({ b, lang, t }) {
       </span>
       {b.lateDays > 0 && (
         <Badge tone="bad">
-          {say(lang, "Overdue {n} days", { n: b.lateDays })}
+          {say(lang, "Overdue {n} days", { n: b.lateDays, count: b.lateDays })}
         </Badge>
       )}
     </p>

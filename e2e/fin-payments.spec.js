@@ -51,11 +51,9 @@ everySize(
     await expect(root.locator(".payTitle")).toContainText("Draft");
     await expect(root.locator("[data-line]")).toHaveCount(1);
     await review("draft");
-    if (w >= 700) await button(page, "Discard the draft").click();
-    else {
-      await button(page, "More actions").click();
-      await page.getByRole("button", { name: "Discard the draft" }).click();
-    }
+    // The third action stands under More.
+    await button(root, "More").click();
+    await button(page, "Discard the draft").click();
     await expect(button(page, "Propose a run")).toBeVisible();
 
     // The limits stand by date. They change by a request only.

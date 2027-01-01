@@ -1,7 +1,7 @@
 import { checkTargets } from "./target-size";
 import { test, expect } from "@playwright/test";
 export const base = "/src/client/platform/shell/#";
-export function everySize(group, pages, timeout = 150000) {
+export function everySize(group, pages, timeout = 150000, refusals = []) {
   test(group + " routes, touch sizes and Comfortable", async ({ page }) => {
     test.setTimeout(timeout);
     const errors = [];
@@ -65,7 +65,8 @@ export function everySize(group, pages, timeout = 150000) {
         }
       }
     }
-    expect(errors).toEqual([]);
+    // A refusal that the test asks for is told by the browser as an error too.
+    expect(errors.filter((e) => !refusals.includes(e))).toEqual([]);
   });
 }
 export function home(group) {

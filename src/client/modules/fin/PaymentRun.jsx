@@ -111,7 +111,7 @@ export function PaymentRun({ actor, id, back }) {
           </b>
           <small>
             {[
-              say(lang, "{n} lines", { n: r.lines.length }),
+              say(lang, "{n} lines", { n: r.lines.length, count: r.lines.length }),
               say(lang, "{n} held", { n: r.held.length }),
               say(lang, "cash limit {amount}", { amount: cash(r.limitPaise) }),
             ].join(" · ")}

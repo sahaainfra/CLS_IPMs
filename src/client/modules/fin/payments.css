@@ -3,6 +3,15 @@
 .frame .content .prunFigures {
   grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
 }
+/* A state breaks between its words, never inside one. */
+.frame .content .prunPage .accState {
+  overflow-wrap: normal;
+  word-break: normal;
+}
+.frame .content .prunPage td > .accState {
+  display: inline-block;
+  max-width: none;
+}
 .prunFigures small {
   color: var(--muted);
 }
@@ -46,6 +55,10 @@
   margin: 0;
   padding: 7px 6px;
 }
+.frame .content .prunPage [role="alert"],
+.frame .paySheet [role="alert"] {
+  color: var(--error);
+}
 .prunDo {
   padding: 0 6px 8px;
 }
@@ -64,8 +77,24 @@
   .payPage .prunFigures > div:nth-child(n + 3) {
     border-top: 1px solid var(--edge);
   }
+  .payPage .prunFigures > div:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
   .prunFigures dd {
     font-size: 15px;
     overflow-wrap: anywhere;
   }
+}
+/* On a phone the actions share one row under the note, and the file is pressed
+   like a button: the bar itself lets every touch through. */
+.frame.frame .content .prunPage > .phoneAction > :is(button, .prunFile) {
+  flex: 1 1 0;
+  justify-content: center;
+  width: auto;
+  min-height: var(--main-action);
+  margin: 0;
+  pointer-events: auto;
+}
+.frame.frame .content .prunPage > .phoneAction > .sheetToggle {
+  flex: 0 0 52px;
 }

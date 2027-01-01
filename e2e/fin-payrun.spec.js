@@ -92,7 +92,7 @@ everySize(
     await open("id=" + run.id);
     await expect(root.locator(".payTitle")).toContainText("Released");
     await expect(line("SVT/CT/112")).toContainText("Paid");
-    await expect(root.getByRole("link", { name: "Bank file" }).or(button(page, "More actions")).first()).toBeVisible();
+    await expect(root.getByRole("link", { name: "Bank file" })).toBeVisible();
     const file = await page.request.get("/api/v1/fin/payments/proposals/" + run.id + "/bank-file"),
       text = await file.text();
     expect(file.status()).toBe(200);
@@ -131,4 +131,6 @@ everySize(
     }
   },
   600000,
+  // The wrong code is refused.
+  ["Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)"],
 );
