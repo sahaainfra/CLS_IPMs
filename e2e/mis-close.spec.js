@@ -62,10 +62,14 @@ everySize("mis-close", async (page, w) => {
   await expect(view).toContainText("Final");
   await view.locator(".tiles button").filter({ hasText: "Stock register" }).click();
   await expect(view).toContainText("Late");
-  await expect(view.locator("textarea")).toBeVisible();
+  // Stores closes both of its items together, each with its reason: this count and the
+  // open hire bill of shuttering.
+  const reasons = view.locator("textarea");
+  await expect(reasons).toHaveCount(2);
+  for (const reason of await reasons.all()) await expect(reason).toBeVisible();
   await updateView(page, w, "I", "mis-close");
   if (w !== 360) {
-    await view.locator("textarea").fill("Awaiting signed stock register");
+    for (const reason of await reasons.all()) await reason.fill("Awaiting signed stock register");
     await view.getByRole("button", { name: "Finalise" }).click();
     await expect(view.locator(".resultNote")).toContainText("Submitted");
   }

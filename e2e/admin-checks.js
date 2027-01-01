@@ -7,8 +7,10 @@ export function everySize(group, pages, timeout = 150000, refusals = []) {
     const errors = [];
     page.on("pageerror", (e) => errors.push(e.message));
     page.on("console", (m) => {
-      // A missing file says its address too.
-      if (m.type() === "error") errors.push([m.text(), m.location().url].filter(Boolean).join(" "));
+      // A missing file says its address too. A refusal that the test asks for is told by
+      // the browser as an error, and is none.
+      if (m.type() === "error" && !refusals.includes(m.text()))
+        errors.push([m.text(), m.location().url].filter(Boolean).join(" "));
     });
     const width = page.viewportSize().width;
     for (const w of width === 390 ? [360, 390] : [width]) {
@@ -65,8 +67,7 @@ export function everySize(group, pages, timeout = 150000, refusals = []) {
         }
       }
     }
-    // A refusal that the test asks for is told by the browser as an error too.
-    expect(errors.filter((e) => !refusals.includes(e))).toEqual([]);
+    expect(errors).toEqual([]);
   });
 }
 export function home(group) {
