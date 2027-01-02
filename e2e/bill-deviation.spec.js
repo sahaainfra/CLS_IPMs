@@ -74,7 +74,7 @@ everySize(
     const form = page.getByRole("dialog");
     await expect(form.getByLabel("Quantity still to come (m)")).toHaveValue("10895");
     await page.screenshot({ path: pictures + "to-come-" + w + ".png" });
-    await button(form, "Close").click();
+    await form.getByText("Close", { exact: true }).click();
     for (const l of ["te", "hi"]) {
       await language(page, l);
       await page.reload();
@@ -111,7 +111,7 @@ everySize(
     await button(form, "Send for approval").click();
     await expect(form.getByRole("alert")).toContainText("Attach the client's document");
     await page.screenshot({ path: pictures + "answer-" + w + ".png" });
-    await button(form, "Close").click();
+    await form.getByText("Close", { exact: true }).click();
     // The next bill names it as held.
     await page.goto("/#/bill/client-bill-new?project=LVR-A");
     await expect(root.locator('[data-left="EI-04"]')).toContainText("Held: extra item not approved");
@@ -158,7 +158,7 @@ everySize(
     await form.getByLabel("Given by").fill("Arvind S");
     await form.getByLabel("Firm").fill("Spectrum Consultants");
     await form.getByLabel("What the client asks").fill(asked);
-    // Without the photo of the page the server refuses it, in words.
+    // Without the photo of the page it is refused, in words.
     await button(form, "Save").click();
     await expect(form.getByRole("alert")).toHaveText(words);
     await noOverflow(page);

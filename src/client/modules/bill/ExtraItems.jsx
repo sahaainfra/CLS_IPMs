@@ -9,9 +9,9 @@ import { DeskSection } from "../../platform/workdesk/DeskParts";
 import { PageHeader, usePhone } from "../../platform/workdesk/PageHeader";
 import { PhoneActionBar } from "../../platform/workdesk/PhoneActionBar";
 import { EntryForm, FilePick, uploadAll, useSend } from "../qa/testParts";
-import { Facts, shortDay } from "../site/deskParts";
+import { shortDay } from "../site/deskParts";
 import { milliOf, money, much, plain } from "./bookParts";
-import { AnswerForm, FileLink, ItemWord, Pages, PaperFlow, SendForm, VariationTabs, Wait } from "./deviationParts";
+import { AnswerForm, FileLink, Known, ItemWord, Pages, PaperFlow, SendForm, VariationTabs, Wait } from "./deviationParts";
 import { percent } from "./raParts";
 import { variationText } from "./deviationWords";
 const api = "bill/extra-items",
@@ -242,7 +242,7 @@ function One({ x, actor, go, open, refresh, t }) {
             </h3>
             <ItemWord x={x} t={t} />
           </div>
-          <Facts
+          <Known
             rows={[
               [t("Amount"), money(x.amountPaise)],
               [
@@ -286,7 +286,7 @@ function One({ x, actor, go, open, refresh, t }) {
         <section className="siteCard" data-beside={x.work?.reference ?? ""}>
           <DeskSection title={t("Subcontractor beside")} icon={HardHat}>
             {x.work ? (
-              <Facts
+              <Known
                 rows={[
                   [t("Work order"), beside(x.work)],
                   [t("Rate of the subcontractor"), money(x.work.ratePaise) + " / " + x.work.unit],
