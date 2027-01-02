@@ -412,8 +412,8 @@ const pricing = (tender) =>
   );
 // The schedules the tender is priced from and compared with. The list is saved
 // as a whole. A price comes only from an edition that was released.
-export function saveSchedules(deps, a, id, b) {
-  const { s, tender } = forWork(deps, a, id),
+export function saveSchedules(deps, a, id, b, right = edit) {
+  const { s, tender } = forWork(deps, a, id, right),
     known = editions(s),
     list = b?.schedules;
   check(Array.isArray(list) && list.length <= 20, 422, "Choose the schedules");

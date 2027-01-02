@@ -9,6 +9,7 @@ import {
   documentKinds,
   liveStages,
   stageMoves,
+  tenderCreate,
 } from "../../../shared/tenders.js";
 import { toWorkbook } from "../../../client/platform/print/toXlsx.js";
 import { workflow } from "../../platform/workflow/service.js";
@@ -16,10 +17,11 @@ import { isEnabled } from "../core/flags.js";
 import { check } from "../eng/validators.js";
 import { files } from "../core/files/service.js";
 import { disciplines } from "../mdm/masters.js";
-import { today } from "../updates/store.js";
+import { instant, today } from "../updates/store.js";
 import { bdScope, openTender, tenderFilter } from "./access.js";
 import { clientName } from "./fields.js";
 import { adviceOf } from "./decisions.js";
+import { chipCounts, chipSql, readinessOf, registerExtras, sortSql } from "./tenderDesk.js";
 // Everything that is read of the tenders. A list and a record hold only what the
 // person may see: the decision, the money, the bid and the award have rights of
 // their own.
@@ -31,11 +33,11 @@ const partOf = {
   "bd.submission.view": submissionFlag,
   "bd.award.view": submissionFlag,
 };
-const sees = (deps, a, right) =>
+export const sees = (deps, a, right) =>
   can(a, right) &&
   isEnabled(deps.db, partOf[right] ?? flag, deps.config.mode, a.companyId);
 const parsed = (v) => (v ? JSON.parse(v) : null);
-const pages = (q) => {
+export const pages = (q) => {
   const page = Number(q.page ?? 1),
     size = Number(q.size ?? 50);
   check(
@@ -50,10 +52,10 @@ const pages = (q) => {
   return { page, size };
 };
 // "No bid" is a tender that was cancelled by a no-go.
-const noBid = (t) =>
+export const noBid = (t) =>
   `EXISTS(SELECT 1 FROM tdr_bid_decisions d WHERE d.tender_id=${t}.id AND d.decision='NO_GO' AND d.state='APPROVED' AND d.deleted_at IS NULL)`;
 // A tender whose own approval was refused or taken back is not live any more.
-const ended = `(t.stage NOT IN (${liveStages.map((x) => "'" + x + "'").join()}) OR t.state IN ('REJECTED','WITHDRAWN'))`;
+export const ended = `(t.stage NOT IN (${liveStages.map((x) => "'" + x + "'").join()}) OR t.state IN ('REJECTED','WITHDRAWN'))`;
 const groups = { live: "NOT " + ended, closed: ended };
 export function tenderList(deps, a, q = {}) {
   const s = bdScope(deps, a, view, flag),
@@ -70,6 +72,7 @@ export function tenderList(deps, a, q = {}) {
     where.push("t.stage=?");
     args.push(q.stage);
   }
+  if (q.chip) where.push(chipSql(q.chip, deps));
   const term = String(q.q ?? "")
     .trim()
     .toLowerCase();
@@ -84,14 +87,20 @@ export function tenderList(deps, a, q = {}) {
     { total } = s.one("SELECT count(*) AS total " + from, ...args),
     rows = s.all(
       `SELECT t.*,u.name AS owner,p.name AS partner,${noBid("t")} AS noBid ${from}
-       ORDER BY ${groups.closed},t.submission_at IS NULL,t.submission_at,t.reference LIMIT ? OFFSET ?`,
+       ORDER BY ${sortSql(q.sort, groups.closed)} LIMIT ? OFFSET ?`,
       ...args,
       size,
       (page - 1) * size,
     );
+  const extras = registerExtras(deps, a, s, rows);
   return {
     today: today(deps),
+    now: instant(deps),
+    // The same people and the same search words, for each chip.
+    ...(q.counts && { chips: chipCounts(deps, a, s, term) }),
+    canCreate: can(a, tenderCreate),
     rows: rows.map((r) => ({
+      ...extras(r),
       id: r.id,
       reference: r.reference,
       name: r.name_of_work,
@@ -299,10 +308,16 @@ export function tenderRecord(deps, a, id) {
       linked && can(a, "est.estimate.cost", { projectId: linked.project_id })
         ? linked
         : null;
-  return {
+  const record = {
     id: t.id,
     reference: t.reference,
     today: today(deps),
+    now: instant(deps),
+    region: t.region,
+    place: t.place_code,
+    capacityNeededPaise: t.capacity_needed_paise,
+    requirements: t.requirements_status,
+    costing: t.costing_id ? "APPROVED" : "NONE",
     filedUnder: t.filed_under,
     name: t.name_of_work,
     client: clientName(s, t),
@@ -516,6 +531,7 @@ export function tenderRecord(deps, a, id) {
       at: x.created_at,
     })),
   };
+  return { ...record, readiness: readinessOf(record) };
 }
 function resultsOf(s, id) {
   const rows = s.all(
