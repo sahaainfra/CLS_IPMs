@@ -14,9 +14,9 @@ const signed = (l) => (l.sign < 0 ? "− " : "+ ") + money(l.amountPaise),
   adviser = (l, t) => taxKinds.includes(l.kind) && t("Confirm with the tax adviser"),
   basisOf = (l) => (l.bp ? percent(l.bp) : "—");
 // A table where there is room, rows on a phone. The first column is a heading.
-// columns: [heading, cell(row), isFigure]
-export function Register({ name, columns, rows, keyOf, phoneRow, empty, t }) {
-  const phone = usePhone();
+// columns: [heading, cell(row), isFigure]; `narrow` is the widest screen that gets rows.
+export function Register({ name, columns, rows, keyOf, phoneRow, empty, narrow = 767, t }) {
+  const phone = usePhone(narrow);
   if (!rows.length)
     return (
       <p className="siteNote" role="status">

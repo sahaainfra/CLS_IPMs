@@ -133,6 +133,9 @@ export const figureLabels = {
   gratuity: "Gratuity",
   leave: "Leave",
   bonus: "Bonus",
+  banked: "Into our bank",
+  kept_back: "Kept by the client",
+  client: "Settled by the client",
 };
 /** The lines of a rule. A rule without lines is a debit and a credit of the
  * whole amount.

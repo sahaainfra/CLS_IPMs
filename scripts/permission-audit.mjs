@@ -2,6 +2,7 @@ import { assetRoutes } from "../src/server/modules/fin/assets/routes.js";
 import { payrollPlantRoutes } from "../src/server/modules/fin/payrollPlant.js";
 import { stockRoutes } from "../src/server/modules/fin/stock/routes.js";
 import { centreRoutes } from "../src/server/modules/fin/centres/routes.js";
+import { receivableRoutes } from "../src/server/modules/fin/arRoutes.js";
 import {planRoutes} from "../src/server/modules/plan/index.js";
 import {budgetRoutes} from "../src/server/modules/bud/index.js";
 import {projectRoutes} from "../src/server/modules/proj/routes.js";
@@ -159,6 +160,7 @@ const moduleRoutes=[
   bookRoutes,
   budgetActualRoutes,
   paymentRoutes,
+  receivableRoutes,
   paymentFiles,
   protocolRoutes,
   alertRoutes,

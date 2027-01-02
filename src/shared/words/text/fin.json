@@ -328,5 +328,6 @@
   "{name} is not allowed on {code}": {"en": "{name} is not allowed on {code}", "te": "{code} కి {name} కుదరదు", "hi": "{code} पर {name} की इजाज़त नहीं", "state": "new"},
   "{name} is required on {code}": {"en": "{name} is required on {code}", "te": "{code} కి {name} తప్పనిసరి", "hi": "{code} पर {name} ज़रूरी है", "state": "new"},
   "{year} open": {"en": "{year} open", "te": "{year} తెరిచి ఉంది", "hi": "{year} खुला है", "state": "new"},
-  "Stock in the books": {"en": "Stock in the books", "te": "బుక్స్‌లో స్టాక్", "hi": "खातों में स्टॉक", "state": "new"}
+  "Stock in the books": {"en": "Stock in the books", "te": "బుక్స్‌లో స్టాక్", "hi": "खातों में स्टॉक", "state": "new"},
+  "Receivables": {"en": "Receivables", "te": "రావలసిన డబ్బు", "hi": "आने वाला पैसा", "state": "new"}
 }

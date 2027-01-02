@@ -66,6 +66,7 @@ import {
 } from "../../../shared/finProtocol.js";
 import { bcaFlag, bcaPath, bcaView } from "../../../shared/budgetActual.js";
 import { retentionFlag, retentionPath, retentionView } from "../../../shared/finRetention.js";
+import { arFlag, arPath, arView } from "../../../shared/receivables.js";
 const Master = lazy(() => import("./MasterPage"));
 const WbsMapping = lazy(() => import("./WbsMapping"));
 const [accounts] = financePages;
@@ -181,6 +182,14 @@ export const finPages = [
     flag: bcaFlag,
     icon: "folder",
     Page: lazy(() => import("./budget/BudgetActual")),
+  },
+  {
+    path: arPath,
+    label: "Receivables",
+    permission: arView,
+    flag: arFlag,
+    icon: "folder",
+    Page: lazy(() => import("./receivables/Receivables")),
   },
   {
     path: postingsPath,

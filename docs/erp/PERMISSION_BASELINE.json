@@ -530,5 +530,7 @@
   "fin.asset.confirm": ["CFO", "ACCMGR"],
   "fin.asset.verify": ["ACCMGR", "ACC", "SACC"],
   "bd.competitor.view": ["TDREX", "TDRMGR", "COMMGR", "DIR", "MD"],
-  "hse.incident.lift": ["HSEMGR"]
+  "hse.incident.lift": ["HSEMGR"],
+  "fin.ar.view": ["CFO", "ACCMGR", "ACC", "DIR"],
+  "fin.ar.create": ["ACC"]
 }

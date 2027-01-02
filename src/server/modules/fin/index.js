@@ -1,5 +1,6 @@
 import "./documents.js";
 import "./close.js";
+import "../../../shared/words/receivables.js";
 import { withFinance as withMasters } from "./changes.js";
 import { mount } from "./routes.js";
 import { payableFiles, payableResolvers } from "./apFlow.js";
@@ -21,6 +22,7 @@ import { mountPayments } from "./paymentRoutes.js";
 import { withStandIns } from "./protocol.js";
 import { mountProtocol } from "./protocolRoutes.js";
 import { mountStock } from "./stock/routes.js";
+import { mountReceivables } from "./arRoutes.js";
 import { exceptionType, runType } from "../../../shared/payments.js";
 // The papers of Accounts beside the change request of its masters.
 export const withFinance = (input) => {
@@ -110,5 +112,6 @@ export const fin = {
     mountBudgetActual(api, deps);
     mountStock(api, deps);
     mountAssets(api, deps);
+    mountReceivables(api, deps);
   },
 };
