@@ -51,6 +51,14 @@
   justify-items: start;
   gap: 2px;
 }
+.stockWords .accState {
+  max-width: none;
+  white-space: nowrap;
+}
+/* A second section in the same card keeps its distance from the first. */
+.stockPage .accCard > * + :is([data-secured], [data-stores], [data-free], [data-scrap]) {
+  margin-top: 12px;
+}
 .frame .content .stockSum {
   display: flex;
   flex-wrap: wrap;

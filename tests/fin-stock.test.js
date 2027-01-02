@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { actor, db, login } from "./helpers/catchup.js";
-import { all, bridge, inside, itemRow, key, lake, decide, moment, refuses, row, storeId } from "./helpers/receipts.js";
+import { all, awaited, bridge, inside, itemRow, key, lake, decide, moment, photo, refuses, row, storeId } from "./helpers/receipts.js";
 import { openBooks, run } from "./helpers/books.js";
 import { seedFinStock } from "../seeds/demo/finStock.js";
 import { withBill } from "../src/server/modules/bill/index.js";
@@ -14,6 +14,7 @@ import { reconciliation } from "../src/server/modules/fin/stock/use.js";
 import { writeOffStock } from "../src/server/modules/inv/adjustments.js";
 import { post } from "../src/server/modules/inv/posting.js";
 import { reducedOf } from "../src/server/modules/inv/reductionBook.js";
+import { returnGrn } from "../src/server/modules/inv/noPo.js";
 import { makeReduction } from "../src/server/modules/inv/reductions.js";
 import { queuePosting, emit } from "../src/server/platform/events/index.js";
 import { store } from "../src/server/modules/updates/store.js";
@@ -139,6 +140,20 @@ test("a move without any paper for Accounts, a failed one and an entry of anothe
     assert.deepEqual(kinds({ day: "2026-12-17" }), ["DAY"]);
     assert.deepEqual(kinds(), ["NO_ENTRY"]);
   }));
+test("goods that go back to their vendor are one paper with their receipt", () =>
+  inside(() => {
+    const grn = awaited(deps, {}, { ratePaise: 112000 }),
+      kinds = () => of(lake).stock.reasons.map((r) => [r.kind, r.count]);
+    assert.deepEqual(kinds(), [["WAITING", 1]]);
+    run();
+    assert.equal(of(lake).stock.state, "EQUAL");
+    const was = of(lake).costPaise;
+    photo(deps, "naresh.p", grn.id, "GATE");
+    returnGrn(deps, actor("naresh.p"), grn.id, { lineId: grn.lines[0].id, quantityMilli: 40000, reason: "Too much dust in the sand", vehicleNo: "TS 07 1234", receiver: "Driver" }, key());
+    assert.ok(of(lake).costPaise < was);
+    run();
+    assert.deepEqual(kinds(), []);
+  }));
 test("the value of an earlier day is the sum of its moves, and tomorrow is refused", () => {
   const p = of(lake, { day: "2026-12-04" }),
     last = all(
@@ -251,6 +266,7 @@ test("the secured advance stands beside the materials that carry it", () => {
   assert.deepEqual([secured.bill.reference, secured.bill.materials[0].quantityMilli], ["LVR-A/RA-18", 96500]);
   assert.ok(Math.abs(secured.valuePaise - steel) <= 100);
   assert.equal(secured.coverPaise, Math.round(secured.valuePaise * 0.75));
+  assert.equal(atSite(deps, actor(who), { projectId: lake, day: "2026-12-16" }).projects[0].secured, null);
   // A contract without the advance says nothing.
   assert.equal(atSite(deps, actor(who), { projectId: bridge }).projects[0].secured, null);
 });

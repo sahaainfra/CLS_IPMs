@@ -112,20 +112,22 @@ const inStores = ({ s, codes, day }) =>
     s.c,
     codes,
   );
-// The loss of a transfer is written off with a paper of its own, but the stock left with the
-// transfer. In the comparison both are one paper.
-const transferOf = (s) =>
+// Two papers of Stores that are one in the books: the loss of a transfer is written off with
+// a paper of its own while the stock left with the transfer, and goods that go back to their
+// vendor leave with a gate pass while the books put the receipt right.
+const onePaper = (s) =>
   new Map(
     s
       .all(
-        "SELECT DISTINCT l.adjustment_id id,t.transfer_id transfer FROM inv_adjustment_lines l JOIN inv_transfer_lines t ON t.id=l.transfer_line_id WHERE l.company_id=? AND l.deleted_at IS NULL",
+        `SELECT DISTINCT l.adjustment_id id,t.transfer_id paper FROM inv_adjustment_lines l JOIN inv_transfer_lines t ON t.id=l.transfer_line_id WHERE l.company_id=?1 AND l.deleted_at IS NULL
+         UNION ALL SELECT id,grn_id FROM inv_grn_returns WHERE company_id=?1 AND deleted_at IS NULL`,
         s.c,
       )
-      .map((r) => [r.id, r.transfer]),
+      .map((r) => [r.id, r.paper]),
   );
 // One paper after the other: what Stores says, what the books say, and why they differ.
 function gaps(g, ours, books) {
-  const same = transferOf(g.s),
+  const same = onePaper(g.s),
     papers = new Map(),
     take = (rows, side) => {
       for (const r of rows) {

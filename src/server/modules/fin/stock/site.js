@@ -54,7 +54,8 @@ function works(g, project, keeps) {
     return { work, name: rows[0].workName ?? work, issuedPaise: sum(list, "issuedPaise"), sitePaise: keeps ? sum(list, "sitePaise") : null, rows: list };
   });
 }
-// The advance that the client paid on materials, and what lies in the stores of them.
+// The advance that the client paid on materials, and what lies in the stores of them. The
+// bills say what is outstanding now, so an earlier day has no answer.
 function secured(g, project) {
   if (!can(g.actor, billView, { projectId: project })) return { hidden: true };
   const { s } = g,
@@ -91,7 +92,7 @@ export function atSite(deps, a, q = {}) {
     projects: g.projects.map(({ code, name }) => {
       const keeps = ["true", "1", "yes", "on"].includes(String(setting(g.s, code, siteStockOption) ?? "").toLowerCase()),
         list = works(g, code, keeps);
-      return { id: code, name, keeps, issuedPaise: sum(list, "issuedPaise"), sitePaise: keeps ? sum(list, "sitePaise") : null, works: list, secured: secured(g, code) };
+      return { id: code, name, keeps, issuedPaise: sum(list, "issuedPaise"), sitePaise: keeps ? sum(list, "sitePaise") : null, works: list, secured: g.day === g.now ? secured(g, code) : null };
     }),
   };
 }
