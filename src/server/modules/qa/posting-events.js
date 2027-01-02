@@ -44,21 +44,9 @@ definePostingEvent("qa.post.testing_accrual", {
   module,
   step,
   label: "Laboratory test done and not billed",
-  read: ({ s, row }) => {
-    const order = s.find("qa_test_requests", row.doc_id);
-    return {
-      common: { wbs: order?.wbs_code ?? null, reference: row.doc_no },
-      parts: [{ figure: "amount", amountPaise: row.amount_paise }],
-    };
-  },
-});
-definePostingCheck({
-  module,
-  label: "Laboratory test done and not billed",
-  sql: `SELECT id,reference no,project_id project,amount_paise amount FROM qa_test_requests WHERE company_id=?1 AND state='DONE' AND amount_paise>0 AND done_on BETWEEN ?2 AND ?3 AND deleted_at IS NULL`,
-  events: ["qa.post.testing_accrual"],
-  figures: ["amount"],
-  side: "DR",
+  // Posted here it would stand beside the bill of the laboratory for good. The run of the
+  // month (ERP-182) writes it on the last day, takes it back, and stops at the bill.
+  memo: "The accruals of the month bring it into the books until the bill comes",
 });
 definePostingCheck({
   module,

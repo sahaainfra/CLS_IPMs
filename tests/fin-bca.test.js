@@ -453,6 +453,27 @@ test("A monthly cost whose bill has not come is accrued at the bill before, and 
     assert.equal(head(page(december, { asOf: "2026-11-30" }), "Site set-up and camp").actualPaise - head(before, "Site set-up and camp").actualPaise, 6000000);
   }));
 
+test("A laboratory test that is done accrues in the run of its month until its bill comes, and nowhere else", () =>
+  inside(() => {
+    const order = row("SELECT * FROM qa_test_requests WHERE reference='TRQ-0031'"),
+      done = at("2026-11-27T07:00Z");
+    db.prepare("UPDATE qa_test_requests SET state='DONE',done_on='2026-11-27',project_id=? WHERE id=?").run(lake, order.id);
+    say(done, "qa.post.testing_accrual", {
+      docType: "QA_TEST_REQUEST",
+      docId: order.id,
+      docNo: order.reference,
+      amountPaise: order.amount_paise,
+      postingDate: "2026-11-27",
+    });
+    run(done);
+    // The message of Quality is a memo. It makes no journal that a bill would stand beside.
+    const memo = row("SELECT * FROM core_posting_queue WHERE event_name='qa.post.testing_accrual' AND doc_id=?", order.id);
+    assert.deepEqual([memo.state, memo.journal_id], ["PICKED", null]);
+    const lineIn = () =>
+      runAccruals(november, actor(naveen), { projectId: lake, month: "2026-11" }).rows.find((l) => l.sourceNo === order.reference);
+    assert.deepEqual([lineIn().kind, lineIn().amountPaise], ["SERVICE", order.amount_paise]);
+  }));
+
 test("The run is for a month that is over, once; a person leaves out or changes a line with a reason", () =>
   inside(() => {
     refuses(() => runAccruals(today, actor(naveen), { projectId: lake, month: "2026-12" }), 422, /last day of the month/);

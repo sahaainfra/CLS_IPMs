@@ -426,12 +426,6 @@ export const defaultRules = [
     "DR 560008 amount",
     "CR 560019 amount",
   ),
-  rule(
-    "qa.post.testing_accrual",
-    "Laboratory test done and not billed",
-    "DR 560014 amount",
-    "CR 240013 amount",
-  ),
   // Safety. Its recoveries post with the bill of the subcontractor.
   rule(
     "hse.post.client_penalty",

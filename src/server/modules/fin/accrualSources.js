@@ -219,7 +219,7 @@ const tested = (s, projectId, month) =>
   s
     .all(
       `SELECT t.*,c.code partner_code,c.name partner_name FROM qa_test_requests t LEFT JOIN mdm_catalog c ON c.id=t.laboratory_id WHERE t.company_id=? AND t.project_id=? AND t.state='DONE' AND t.amount_paise>0 AND substr(t.done_on,1,7)=? AND t.deleted_at IS NULL
-       AND NOT EXISTS(SELECT 1 FROM core_posting_queue q WHERE q.company_id=t.company_id AND q.event_name='qa.post.testing_accrual' AND q.doc_no=t.reference)
+       AND NOT EXISTS(SELECT 1 FROM core_posting_queue q WHERE q.company_id=t.company_id AND q.event_name='qa.post.testing_accrual' AND q.doc_id=t.id AND q.journal_id IS NOT NULL)
        AND NOT EXISTS(SELECT 1 FROM fin_ap_bill_lines l JOIN fin_ap_bills b ON b.id=l.bill_id JOIN proc_order_lines o ON o.id=l.order_line_id WHERE o.order_id=t.order_id AND b.state NOT IN ('REJECTED','WITHDRAWN') AND l.deleted_at IS NULL AND b.deleted_at IS NULL) ORDER BY t.reference`,
       s.c,
       projectId,
