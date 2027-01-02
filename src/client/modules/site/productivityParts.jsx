@@ -19,7 +19,7 @@ export function firstDay(kind, day) {
   return at.toISOString().slice(0, 10);
 }
 // A week, a month or two dates. The dates show what the server took.
-export function Period({ t, period, today, data, choose, future = false }) {
+export function Period({ t, period, data, choose, today = undefined, future = false }) {
   const shown = { from: period.from || data?.from || "", to: period.to || data?.to || "" };
   return (
     <div className="outputPeriod">

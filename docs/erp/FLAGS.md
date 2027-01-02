@@ -103,6 +103,7 @@ The API checks the IAM flag on sign-in and on authenticated IAM requests. Root a
 | ff.site.p1909 | Site work approvals | OFF | ON | ON | ON | OFF | OFF |
 | ff.site.p1910 | Site work reports | OFF | ON | ON | ON | OFF | OFF |
 | ff.site.p1911 | Site work, the whole step checked | OFF | ON | ON | ON | OFF | OFF |
+| ff.site.p0524 | Productivity against the norms | OFF | ON | ON | ON | OFF | OFF |
 | ff.qa.p2001 | Quality foundation, options and offline inspection | OFF | ON | ON | ON | OFF | OFF |
 | ff.qa.p2002 | Quality dashboard | OFF | ON | ON | ON | OFF | OFF |
 | ff.qa.p2003 | Request for Inspection (RFI) | OFF | ON | ON | ON | OFF | OFF |

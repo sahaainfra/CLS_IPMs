@@ -150,10 +150,13 @@ test("the options: the first value, the value of the company, the own value of a
       ["site.opt.hindrance_to_delay", true, false],
       ["site.hindrance_full_day_hours", 8, false],
       ["site.opt.dpr_from_entries", true, false],
+      // With ERP-394, whose page needs them.
+      ["site.opt.productivity", true, false],
+      ["site.prod.alert_pct", 80, false],
       ["site.offline_max_days", 3, false],
     ],
   );
-  assert.equal(first.options.filter((o) => !o.limit).length, 10);
+  assert.equal(first.options.filter((o) => !o.limit).length, 11);
   assert.deepEqual([first.canChangeCompany, first.projects.map((p) => p.code)], [true, ["LVR-A", "NH44-B"]]);
   const due = "site.daily_entry_due_time",
     pct = "site.opt.daily_measure_over_plan_pct",
@@ -705,7 +708,7 @@ test("what a person owes today, and the menu and My work before and after the pa
   assert.deepEqual(day.sections.filter((x) => x.code === "site").flatMap((x) => x.rows.map((r) => r.link)), []);
   const nav = await (await as("mahesh.r"))("ui/navigation"),
     group = nav.groups.find((g) => g.title === "Site work");
-  assert.deepEqual(group.pages.map((p) => p.path), ["/site/desk", "/site/planning", "/site/requisitions", "/site/labour", "/site/measure", "/site/hindrances", "/site/dprs", "/site/approvals", "/site/settings", "/site/quantities"]);
+  assert.deepEqual(group.pages.map((p) => p.path), ["/site/desk", "/site/planning", "/site/requisitions", "/site/labour", "/site/measure", "/site/hindrances", "/site/dprs", "/site/productivity", "/site/approvals", "/site/settings", "/site/quantities"]);
   assert.deepEqual(["/site/settings", "/site/desk", "/site/labour", "/site/measure", "/site/requisitions", "/site/hindrances", "/work"].map(sitePageBuilt), [true, true, true, true, true, true, true]);
   assert.deepEqual(
     all("SELECT label FROM ui_navigation_entries WHERE group_name='Site work' ORDER BY position").flat(),
