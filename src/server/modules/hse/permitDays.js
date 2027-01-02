@@ -80,7 +80,7 @@ function neededOn(g, work, day) {
 // missing: the types without any hour under a permit on this day, or from day to last. roomMilli: the man-days
 // that the workers named on the permits could do in their hours; null means no limit.
 export function dayCover(g, work, day, last = day) {
-  const needed = neededOn(g, work, day);
+  const needed = neededOn(g, work, last);
   if (!needed.length) return { needed, missing: [], roomMilli: null };
   const from = midnight(day),
     to = midnight(offset(last, 1)),
@@ -157,35 +157,41 @@ export const heldOn = (g, day) =>
     day,
   ).n;
 // ---------- measurement ----------
-// The planned work that a quantity belongs to: the one that the row names, or else the one
-// of its activity at its place. So a row without the number of the work escapes nothing.
-function plannedWork(g, row) {
-  if (row.work_item_id) return g.s.find("site_work_items", row.work_item_id);
-  const key = (x) => placeKey(String(x ?? "").split(" · ").at(-1));
-  return g.s
-    .all(
+// The planned works that a quantity belongs to: the one that the row names, or the one of
+// its activity at its place, or else every one of its activity in these days. So neither a
+// row without the number of the work nor another word for its place escapes the gate.
+function plannedWorks(g, row, day, last) {
+  if (row.work_item_id) return [g.s.find("site_work_items", row.work_item_id)];
+  const key = (x) => placeKey(String(x ?? "").split(" · ").at(-1)),
+    list = g.s.all(
       "SELECT * FROM site_work_items WHERE company_id=? AND project_id=? AND activity_id=? AND kind IN ('PLAN','TASK') AND deleted_at IS NULL ORDER BY created_at DESC LIMIT 200",
       g.s.c,
       g.projectId,
       row.activity_id ?? "",
-    )
-    .find((i) => key(i.location) === key(row.location));
+    ),
+    here = list.find((i) => key(i.location) === key(row.location)),
+    on = (i) => i.day ?? i.due_on;
+  return here ? [here] : list.filter((i) => on(i) >= day && on(i) <= last);
 }
 // A quantity of a day on which no permit let the work go on is not measured. `row` has the
 // columns of a row of the daily measurement. A line of the joint measurement that names no
 // daily rows is asked for all its days, from day to last.
 export function stopMeasure(g, row, day, last = day) {
-  const item = row.quantity_milli ? plannedWork(g, row) : null,
-    { missing } = item
-      ? dayCover(g, { item, workItemId: item.id, activityId: item.activity_id, wbsCode: item.wbs_code, location: item.location }, day, last)
-      : { missing: [] };
-  if (missing.length)
-    refuse(g, "MEASURE", {
-      type: missing[0],
-      workItemId: item.id,
-      location: item.location,
-      reason: heldWords(missing, day, last) + ". This work is not measured",
-    });
+  for (const item of row.quantity_milli ? plannedWorks(g, row, day, last) : []) {
+    const { missing } = dayCover(
+      g,
+      { item, workItemId: item.id, activityId: item.activity_id, wbsCode: item.wbs_code, location: item.location },
+      day,
+      last,
+    );
+    if (missing.length)
+      refuse(g, "MEASURE", {
+        type: missing[0],
+        workItemId: item.id,
+        location: item.location,
+        reason: heldWords(missing, day, last) + ". This work is not measured",
+      });
+  }
 }
 // ---------- the log of a crane ----------
 // A shift in which a lifting machine worked needs a lifting permit that names the machine.

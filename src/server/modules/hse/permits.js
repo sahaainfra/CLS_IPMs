@@ -327,7 +327,6 @@ export function submitPermit(deps, r, key) {
     {
       actor: r.actor,
       body: {
-        projectId: g.projectId,
         type: row.type_code,
         title: row.title,
         location: row.location,
@@ -341,6 +340,7 @@ export function submitPermit(deps, r, key) {
         scaffoldTags: JSON.parse(row.scaffold_tags_json),
         workerIds: [...crewOf(g, row.id), ...crewOf(g, row.id, "REFUSED")].map((w) => w.id),
         ...b,
+        projectId: g.projectId,
       },
     },
     key,

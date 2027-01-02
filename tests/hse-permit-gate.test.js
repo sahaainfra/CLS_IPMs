@@ -95,11 +95,19 @@ test("daily measurement and joint measurement: no quantity of a day without an a
     const { workItemId: _, ...bare } = row;
     fails(() => save({ ...bare, activityId: w.activity_id, location: w.location }), 422, words);
     assert.equal(gates("MEASURE") - before, 2);
+    // Nor does another word for the place: the work of the activity on that day is held.
+    const other = { activity_id: w.activity_id, wbs_code: w.wbs_code, location: "Lakeview site · Tower B, slab 16", quantity_milli: 1200 };
+    fails(() => stopMeasure(scope(lake), other, "2026-12-18"), 422, words);
     // The joint measurement of Subcontracts asks the same for its days.
     const line = { activity_id: w.activity_id, wbs_code: w.wbs_code, location: "Lakeview site · Tower B, slab 15", quantity_milli: 1200 };
     fails(() => stopMeasure(scope(lake), line, "2026-12-16", "2026-12-18"), 422, "No active permit for work at height on 16 Dec 2026 – 18 Dec 2026. This work is not measured");
     activePermit("kiran.j", { workItemId: w.id, workerIds: [worker("BHV-W-101")] });
     stopMeasure(scope(lake), line, "2026-12-16", "2026-12-18");
+    stopMeasure(scope(lake), other, "2026-12-18");
+    // Days that begin before the first HIRA do not open the gate for the days after it.
+    const late = slab15({ location: "Tower B, slab 17", heightMilli: undefined });
+    db.prepare("UPDATE hse_hira SET approved_at='2026-12-10T05:00:00.000Z' WHERE project_id=? AND state='APPROVED'").run(lake);
+    fails(() => stopMeasure(scope(lake), { ...line, location: late.location }, "2026-12-01", "2026-12-18"), 422);
     assert.equal(save().rows.find((r) => r.work_item_id === w.id).quantity_milli, 1200);
   });
 });
