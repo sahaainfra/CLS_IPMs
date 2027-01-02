@@ -44,7 +44,7 @@
   .heldTable tbody th {
     min-width: 170px;
   }
-  .heldTable td {
+  .heldTable :is(td, td *) {
     overflow-wrap: normal;
   }
   .heldTable .accState {
