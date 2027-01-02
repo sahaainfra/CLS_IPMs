@@ -1,12 +1,12 @@
 # Temporary: removed again before the joined prompts go to main.
-name: Joined part 5
+name: Joined shots
 on:
   push:
     branches: ['erp/integration-*']
 permissions:
   contents: write
 concurrency:
-  group: joined-part-5-${{ github.sha }}
+  group: joined-shots-${{ github.sha }}
   cancel-in-progress: false
 jobs:
   # [jobs a:mobile words:desktop] runs single parts; `specs` as a part takes the files of [specs ...].
@@ -18,7 +18,7 @@ jobs:
     steps:
       - id: pick
         env:
-          MESSAGE: "[jobs words:mobile words:tablet words:desktop] "
+          MESSAGE: "[jobs specs:mobile specs:tablet specs:desktop] [specs hse-incident fin-ar sor-import sor-library basic-rates-levels bill-stage-master ] "
           ALL: |
             density2
             density4
@@ -87,7 +87,7 @@ jobs:
         env:
           PROJECT: ${{ matrix.project }}
           GROUP: ${{ matrix.group }}
-          MESSAGE: "[jobs words:mobile words:tablet words:desktop] "
+          MESSAGE: "[jobs specs:mobile specs:tablet specs:desktop] [specs hse-incident fin-ar sor-import sor-library basic-rates-levels bill-stage-master ] "
         run: |
           extra=$(echo "$MESSAGE" | sed -n 's/.*\[repeat \([0-9]*\)\].*/--repeat-each=\1/p')
           only=$(echo "$MESSAGE" | sed -n 's/.*\[specs \([^]]*\)\].*/\1/p')
@@ -112,7 +112,7 @@ jobs:
           GROUP: ${{ matrix.group }}
         run: |
           rm -f out/words/*/widths.jsonl
-          mkdir -p out && cp "$PLAYWRIGHT_JSON_OUTPUT_NAME" out/ 2>/dev/null || true
+          mkdir -p out && (find audit-reports/fresh-ui -name '*.png' -not -path '*step-01*' -size -900k -exec cp --parents {} out/ \;) ; cp "$PLAYWRIGHT_JSON_OUTPUT_NAME" out/ 2>/dev/null || true
           [ -n "$(ls out)" ] || exit 0
           find test-results -name '*.png' -size -400k -exec cp --parents {} out/ \; 2>/dev/null || true
           tar czf /tmp/out.tgz -C out .
