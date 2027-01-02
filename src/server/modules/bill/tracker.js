@@ -3,6 +3,7 @@
 // client. Only a recorded paper or a receipt moves a step; nothing is marked done here.
 import { billCheck, billSubmit, certificationFlag as flag, certificationRecord, clientSteps, homeView, receiptRecord } from "../../../shared/bill.js";
 import { certsPath, dueOf, receiptsPath, reminderStates } from "../../../shared/billCert.js";
+import { partnerOf } from "../fin/posting/parts.js";
 import { guaranteesToAct } from "./figures.js";
 import { link } from "./home.js";
 import { interestOf } from "./lateInterest.js";
@@ -61,6 +62,7 @@ const week = (g) => offset(g.day, 7);
 // Every open matter with the client of one project, the oldest day first.
 export function trackerRows(g, terms) {
   const surveyor = person(g, "QS"),
+    client = (terms?.client && partnerOf(g.s, terms.client)?.name) || null,
     manager = person(g, "BILLMGR"),
     owners = new Map(all(g, "SELECT f.bill_id,f.step,u.name FROM bill_followups f JOIN iam_users u ON u.id=f.owner_id WHERE f.company_id=? AND f.project_id=? AND f.deleted_at IS NULL").map((f) => [f.bill_id + f.step, f.name])),
     row = (id, kind, group, reference, more) => ({
@@ -92,7 +94,7 @@ export function trackerRows(g, terms) {
         billId: b.id,
         title: waiting ? "Certified, waits for our acceptance" : { CHECKED: "Check by the client", RECOMMENDED: "Recommendation", CERTIFIED: "Certification" }[step],
         amountPaise: b.gross_paise,
-        withWhom: waiting ? null : (next.withWhom ?? terms?.client ?? null),
+        withWhom: waiting ? null : (next.withWhom ?? client),
         dueOn: b.certification_due_on,
         sinceOn: b.submitted_on,
         followUp: owners.get(b.id + step) ?? surveyor,
@@ -106,7 +108,7 @@ export function trackerRows(g, terms) {
         title: short ? "Short payment" : "Payment",
         reason: short ? (reasons.get(b.id) ?? { kind: null }) : null,
         amountPaise: b.openPaise,
-        withWhom: terms?.client ?? null,
+        withWhom: client,
         dueOn: b.dueOn,
         sinceOn: b.certifiedOn,
         followUp: owners.get(b.id + "PAID") ?? manager,
@@ -129,7 +131,7 @@ export function trackerRows(g, terms) {
         title: w.state === "REFUND_ASKED" ? "Refund asked" : "Withheld money",
         detail: w.code + " · " + w.name,
         amountPaise: w.amount_paise,
-        withWhom: terms?.client ?? null,
+        withWhom: client,
         // The contract names no day for the refund.
         dueOn: null,
         sinceOn: w.asked_on,
@@ -137,10 +139,10 @@ export function trackerRows(g, terms) {
       }),
     ),
     ...all(g, "SELECT * FROM bill_extra_items WHERE company_id=? AND project_id=? AND state='WITH_CLIENT' AND deleted_at IS NULL ORDER BY sent_on,reference").map((x) =>
-      row("ei-" + x.id, "EXTRA", "VARIATION", x.reference, { title: "Extra item", detail: x.description, amountPaise: x.amount_paise, withWhom: terms?.client ?? null, dueOn: null, sinceOn: x.sent_on, followUp: surveyor, link: link("/bill/deviations", g.projectId, x.id) }),
+      row("ei-" + x.id, "EXTRA", "VARIATION", x.reference, { title: "Extra item", detail: x.description, amountPaise: x.amount_paise, withWhom: client, dueOn: null, sinceOn: x.sent_on, followUp: surveyor, link: link("/bill/deviations", g.projectId, x.id) }),
     ),
     ...all(g, "SELECT * FROM bill_deviation_statements WHERE company_id=? AND project_id=? AND state='WITH_CLIENT' AND deleted_at IS NULL ORDER BY sent_on,reference").map((x) =>
-      row("ds-" + x.id, "DEVIATION", "VARIATION", x.reference, { title: "Deviation statement", detail: x.item_code + " " + x.description, withWhom: terms?.client ?? null, dueOn: null, sinceOn: x.sent_on, followUp: surveyor, link: link("/bill/deviations", g.projectId, x.id) }),
+      row("ds-" + x.id, "DEVIATION", "VARIATION", x.reference, { title: "Deviation statement", detail: x.item_code + " " + x.description, withWhom: client, dueOn: null, sinceOn: x.sent_on, followUp: surveyor, link: link("/bill/deviations", g.projectId, x.id) }),
     ),
     ...all(g, "SELECT * FROM bill_disputes WHERE company_id=? AND project_id=? AND state='OPEN' AND deleted_at IS NULL ORDER BY opened_on,reference").map((x) =>
       row("dsp-" + x.id, "DISPUTE", "CERTIFICATION", x.reference, {

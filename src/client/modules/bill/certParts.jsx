@@ -71,7 +71,7 @@ export function Carried({ actor, rows, projectId, can, refresh, t }) {
                         ? fullDate(r.clearedOn) + " · " + r.clearedNote
                         : t("It comes back when a paper clears it")}
                 </small>
-                {can && r.state === "WAITING" && !r.ncrNo && r.dispute?.state !== "OPEN" && (
+                {can && (r.state === "CLOSED" || (r.state === "WAITING" && !r.ncrNo && r.dispute?.state !== "OPEN")) && (
                   <button type="button" className="siteView" onClick={() => clear(r)}>
                     {t("The reason is gone")}
                   </button>

@@ -20,11 +20,12 @@ const paiseOf = (rupees) => Math.round(Number(rupees) * 100),
   without = (all, key) => Object.fromEntries(Object.entries(all).filter(([k]) => k !== key));
 export default function CertificationNew({ actor, go, route, scope }) {
   const t = certText(actor.language),
+    phone = usePhone(),
     { data: d, error } = useServerData(!!route.id, "bill/certification-form", "", { billId: route.id }, route.id, true),
     back = () => go(certsPath, "All", "", d?.bill.projectId ?? scope);
   return (
     <div className="sitePage bookPage cbPage certPage">
-      <PageHeader title={t("Record certification") + (d ? " · " + d.bill.reference : "")} parent={t("Certifications")} glyph={<BadgeCheck />} t={t} back={back} />
+      <PageHeader title={t("Record certification") + (d && !phone ? " · " + d.bill.reference : "")} parent={t("Certifications")} glyph={<BadgeCheck />} t={t} back={back} />
       {!route.id ? <Choose {...{ go, t }} project={scope && scope !== "all" ? scope : ""} /> : d ? <Entry key={route.id} {...{ actor, d, go, t }} /> : <Wait error={error} t={t} />}
     </div>
   );
@@ -145,7 +146,7 @@ function Entry({ actor, d, go, t }) {
     <>
       <div className="siteScroll siteList" data-entry={bill.reference} data-step-chosen={step}>
         <section className="siteCard">
-          <DeskSection title={t("The client's paper")} icon={FileText}>
+          <DeskSection title={t("The client's paper")} icon={FileText} summary={phone ? d.bill.reference : undefined}>
             <div className="certPaper">
               <FilePick {...{ actor, files, change, t }} projectId={bill.projectId} label="Attach it first: a photo or the PDF" many={false} />
             </div>
