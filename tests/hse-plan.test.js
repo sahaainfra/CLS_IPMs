@@ -8,6 +8,7 @@ import { join } from "node:path";
 import { actor, db, deps as base, login } from "./helpers/catchup.js";
 import { advance, clock } from "./helpers/auth.js";
 import { hseDesk, seedHseRows } from "../seeds/demo/hse.js";
+import { seedSiteLabourRows } from "../seeds/demo/siteLabour.js";
 import { withCtr } from "../src/server/modules/ctr/index.js";
 import { withEngg } from "../src/server/modules/engg/index.js";
 import { saveClause } from "../src/server/modules/hse/client.js";
@@ -270,6 +271,7 @@ test("a HIRA is changed as a draft, has one revision open, and covers each work 
 
 test("a JSA comes from the work item with its drawings and crew, and a high risk waits for the Safety Manager", () =>
   undone(() => {
+    seedSiteLabourRows(db, { mode: "test", demo: true });
     const slab = item("WI-0101"),
       draft = call(jsaDraft, "raju.b", { projectId: lake, workItemId: slab.id });
     assert.deepEqual([draft.title, draft.location, draft.wbsCode, draft.hira.reference, draft.types, draft.highRisk, draft.party], ["Slab 14 Tower B: TMT fixing, grid A to F", "Tower B, slab 14", lake + ".04.002", "HIRA-0021", ["WAH"], true, "Bhavani Constructions"]);
