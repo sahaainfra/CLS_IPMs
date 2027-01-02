@@ -59,7 +59,7 @@ everySize(
     await expect(place.locator("option", { hasText: "Bhopal" })).toHaveCount(1);
     await review("library");
     await place.selectOption({ label: "Bhopal" });
-    await expect(page.locator("h1")).toHaveText("Basic rates by place");
+    await expect(page.locator("h1")).toHaveText("Basic rates");
     await expect(row("CEM43")).toContainText("₹385.00");
     await expect(row("CEM43")).toContainText("City · Bhopal");
     await expect(row("CEM43")).toContainText("₹372.00");
@@ -130,7 +130,7 @@ everySize(
     await expect(lead("AGG20")).toContainText("₹71.40");
     await expect(lead("BRICK")).toContainText("₹3.15");
     await expect(lead("BRICK")).toContainText("per 100 nos");
-    await expect(root.locator("[data-lift] tbody tr").first()).toContainText("₹18.00");
+    await expect(root.locator("[data-lift] dl > div").first()).toContainText("₹18.00");
     // One cum of slab on the eighth floor: three floors above the five in the rate.
     const item = root.locator("[data-item-extra]");
     await item.getByLabel("Rate analysis").selectOption({ label: "RA-0231 RCC M30 slabs and beams" });
@@ -162,7 +162,7 @@ everySize(
     await inTelugu(page);
     await page.goto(bhopal);
     await page.reload();
-    await expect(page.locator("h1")).toHaveText(say("te", "Basic rates by place"));
+    await expect(page.locator("h1")).toHaveText(say("te", "Basic rates"));
     await expect(row("SAND")).toContainText(say("te", "Out of date"));
     await review("bhopal-te");
     await page.goto("/#/admin/rate-library/lead-lift");

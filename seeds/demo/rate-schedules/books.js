@@ -524,7 +524,7 @@ const titles = {
   "CPWD-DSR-CIV": "Delhi Schedule of Rates (Civil)",
   "CPWD-DSR-EM": "Schedule of Rates (Electrical)",
   "CPWD-HORT": "Schedule of Rates (Horticulture)",
-  "CPWD-BASIC": "Basic rates of materials, labour and carriage",
+  "CPWD-BASIC": "Basic rates and carriage",
   "MPPWD-SOR-BLD": "SOR Building works",
   "MES-SSR": "Standard Schedule of Rates",
   "MORTH-SDB": "Standard Data Book",

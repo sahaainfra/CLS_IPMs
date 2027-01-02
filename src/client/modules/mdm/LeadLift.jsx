@@ -163,24 +163,16 @@ export default function LeadLift({ actor, route, go, scope, hasPath }) {
                       {t("In the rate")}: {includedWords(l, t)} · {cash(l.liftPaise)} {perQuantity(l, t)} · {t(eachWords[l.liftBasis])}
                     </small>
                   </p>
-                  <table className="basicFloors" data-no-cards="">
-                    <thead>
-                      <tr>
-                        <th scope="col">{t(liftBases[l.liftBasis])}</th>
-                        <th scope="col" className="num">
-                          {t("Extra lift")}
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {l.table.map((x) => (
-                        <tr key={x.at}>
-                          <th scope="row">{x.at}</th>
-                          <td className="num">{cash(x.paise)}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
+                  <dl className="basicFloors">
+                    {l.table.map((x) => (
+                      <div key={x.at}>
+                        <dt>
+                          {t(liftBases[l.liftBasis])} {x.at}
+                        </dt>
+                        <dd>{cash(x.paise)}</dd>
+                      </div>
+                    ))}
+                  </dl>
                 </div>
               ))}
               {!data.lifts.length && <p className="noteEmpty">{t("No lift at this place yet")}</p>}

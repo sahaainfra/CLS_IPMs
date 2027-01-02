@@ -64,29 +64,32 @@
   color: var(--muted);
 }
 .basicFloors {
-  width: 100%;
-  border-collapse: collapse;
+  margin: 0;
 }
-.frame .basicFloors :is(th, td) {
-  border-block-end: 1px solid var(--edge);
-  padding: 5px 2px;
-  font-size: var(--body-size);
-  text-align: start;
+.basicFloors > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  border-block-start: 1px solid var(--edge);
+  padding: 6px 2px;
 }
-.frame .basicFloors .num {
-  text-align: end;
+.basicFloors dd {
+  margin: 0;
   font-variant-numeric: tabular-nums;
+  font-weight: 650;
+}
+/* A short name starts at the edge like a long one. */
+.frame.frame :is(.basicTable, .leadTable, .basicLines, .basicLift) .sorCode {
+  justify-content: flex-start;
 }
 .sorPage .basicAsk {
   padding: 4px 12px 8px;
 }
 .sorWorking li[data-used] {
-  color: var(--brand-desk-heading);
-  background: var(--brand-desk-record);
   border-radius: 8px;
-}
-.sorWorking li[data-used] {
   padding-inline: 8px;
+  background: var(--brand-desk-record);
+  color: var(--brand-desk-heading);
 }
 .basicQuotes {
   display: grid;
@@ -139,16 +142,16 @@
     grid-area: 2/2;
     text-align: end;
   }
-  .sorPage .basicTable .basicBook {
+  .sorPage .sorTable.basicTable .basicBook {
     grid-area: 3/1;
     color: var(--muted);
     text-align: start;
   }
-  .sorPage .basicTable .basicBook small {
+  .sorPage .sorTable.basicTable .basicBook small {
     display: inline;
     margin-inline-start: 5px;
   }
-  .sorPage .basicTable .basicBook::before {
+  .sorPage .sorTable.basicTable .basicBook::before {
     content: attr(data-label) " ";
   }
   .basicTable .basicDiff {

@@ -1,5 +1,4 @@
 {
-  "Basic rates by place": {"en": "Basic rates by place", "te": "ఊరి వారీగా బేసిక్ రేట్లు", "hi": "जगह के हिसाब से बेसिक रेट", "state": "new"},
   "Add rate": {"en": "Add rate", "te": "రేటు చేర్చండి", "hi": "रेट जोड़ें", "state": "new"},
   "Copy to another city": {"en": "Copy to another city", "te": "మరో సిటీకి కాపీ", "hi": "दूसरे शहर में कॉपी करें", "state": "new"},
   "{n} rates": {"en": "{n} rates", "te": "రేట్లు: {n}", "hi": "रेट: {n}", "state": "new"},
@@ -46,7 +45,6 @@
   "No lead or lift yet": {"en": "No lead or lift yet", "te": "ఇంకా లీడ్, లిఫ్ట్ లేవు", "hi": "अभी कोई लीड या लिफ़्ट नहीं", "state": "new"},
   "Extra distance": {"en": "Extra distance", "te": "అదనపు దూరం", "hi": "अतिरिक्त दूरी", "state": "new"},
   "Extra carriage": {"en": "Extra carriage", "te": "అదనపు రవాణా", "hi": "अतिरिक्त ढुलाई", "state": "new"},
-  "Extra lift": {"en": "Extra lift", "te": "అదనపు లిఫ్ట్", "hi": "अतिरिक्त लिफ़्ट", "state": "new"},
   "No lead at this place yet": {"en": "No lead at this place yet", "te": "ఈ ఊరికి ఇంకా లీడ్ లేదు", "hi": "इस जगह की अभी कोई लीड नहीं", "state": "new"},
   "No lift at this place yet": {"en": "No lift at this place yet", "te": "ఈ ఊరికి ఇంకా లిఫ్ట్ లేదు", "hi": "इस जगह की अभी कोई लिफ़्ट नहीं", "state": "new"},
   "Rate with its carriage": {"en": "Rate with its carriage", "te": "రవాణాతో కలిపి రేటు", "hi": "ढुलाई समेत रेट", "state": "new"},

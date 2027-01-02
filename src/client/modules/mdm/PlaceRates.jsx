@@ -61,7 +61,7 @@ export default function PlaceRates({ actor, route, go, scope, hasPath, rateTools
       <PageHeader
         t={t}
         glyph={<Calculator />}
-        title={t("Basic rates by place")}
+        title={t("Basic rates")}
         detail={rateBar}
         back={() => go("/mdm/home")}
         primary={
@@ -233,7 +233,14 @@ export default function PlaceRates({ actor, route, go, scope, hasPath, rateTools
         <Detail
           {...{ r: opened, place: data.place, t, dates, go, scope, hasPath }}
           close={() => open(null)}
-          change={data.canDraft ? () => edit({ place: data.place, line: opened }) : null}
+          change={
+            data.canDraft
+              ? () => {
+                  open(null);
+                  edit({ place: data.place, line: opened });
+                }
+              : null
+          }
         />
       )}
       {form && data && (
@@ -247,7 +254,8 @@ export default function PlaceRates({ actor, route, go, scope, hasPath, rateTools
         />
       )}
       {copying && <CopyForm {...{ data, t }} close={() => copy(false)} done={refresh} />}
-      {sheetId && (
+      {/* One window at a time: the sheet comes back when its form closes. */}
+      {sheetId && !form && (
         <RateSheetView
           {...{ actor, id: sheetId, go, rev }}
           close={() => show({})}
