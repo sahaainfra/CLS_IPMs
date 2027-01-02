@@ -61,7 +61,8 @@ export default function Approval({ actor, route, go, hasPath, scope }) {
         ? go(p.page, "All", p.docId, p.project ?? scope)
         : go(workflowPage.path, "All", p.docId, p.project ?? scope, { q: p.docType }),
     facts = [
-      ["Paper", t(p.title)],
+      // The head of a phone cuts a long number, so it stands here whole.
+      ["Paper", t(p.title) + (phone ? " · " + p.docNo : "")],
       ["About", aboutText(p.about, lang)],
       ["Project", p.projectName],
       ["Party", p.party],
