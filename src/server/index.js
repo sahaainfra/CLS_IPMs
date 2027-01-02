@@ -18,6 +18,8 @@ import {scheduledCalendar} from "./modules/core/holidaySources.js";
 import {scheduledTakeBack} from "./modules/fin/books/vouchers.js";
 import {scheduledPostings} from "./modules/fin/engine.js";
 import {completeLinks} from "./modules/fin/documents.js";
+import {scheduledCuring} from "./modules/qa/curing.js";
+import {scheduledWeather} from "./modules/qa/weather.js";
 import {scheduledPartyCheck} from "./modules/fin/parties/check.js";
 import {scheduledPartyLetters} from "./modules/fin/parties/letters.js";
 import {scheduledCharges} from "./modules/fin/centres/machines.js";
@@ -53,6 +55,8 @@ try {
     ["Monthly and leave updates failed", () => scheduledUpdates({db,config})],
     ["Reminders of Stores failed", () => scheduledInv({db,config})],
     ["Tests that are due by days failed", () => scheduledTests({db,config})],
+    ["Curing days that were missed failed", () => scheduledCuring({db,config})],
+    ["Weather of the pours failed", () => scheduledWeather({db,config})],
     ["Notices of tests to the client failed", () => scheduledNotices({db,config})],
     ["Safety equipment that is over failed", () => scheduledSafety({db,config})],
     ["Requests that wait too long failed", () => escalate({db,config})],

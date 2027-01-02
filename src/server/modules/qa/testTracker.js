@@ -26,6 +26,7 @@ import { workflow } from "../../platform/workflow/service.js";
 import { qualityBudget } from "./budget.js";
 import { equipmentIn, listEquipment } from "./labEquipment.js";
 import { isOptional, lineOf, lotRoutes, lotWord } from "./lots.js";
+import { labelsOn, scanNeeded } from "./cubeLabels.js";
 import { laboratoriesOf } from "./contractRules.js";
 import { optionOf } from "./options.js";
 import { waitingWith } from "./papers.js";
@@ -186,6 +187,8 @@ export function getTracker(deps, { actor, query: q }) {
       .map((r) => shape(r, b.day, held)),
     materials: b.all(" SELECT DISTINCT material FROM x ORDER BY 1").map((r) => r.material),
     canEnter: projects.some((p) => may({ actor, projectId: p.code }, testEnter)),
+    // Cubes with QR labels are found with the camera.
+    canScan: projects.some((p) => may({ actor, projectId: p.code }, testEnter) && labelsOn({ deps, s: b.s, projectId: p.code })),
   };
 }
 // ---------- what needs a person ----------
@@ -319,6 +322,7 @@ export function testRow(g, t, lotState = null) {
       (kind === "cube"
         ? ["PLANNED", "SENT"].includes(stage) && t.due_on <= g.day
         : stage === "SENT" || (stage === "SAMPLED" && t.place === "SITE")),
+    mustScan: kind === "cube" && scanNeeded(g, t),
     canReport: enters && !!t.laboratory_id && ["SENT", "TESTED", "CHECKED"].includes(stage),
     canApprove: acts.includes("approve"),
     canReturn: acts.includes("return"),

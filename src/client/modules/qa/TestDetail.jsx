@@ -177,8 +177,9 @@ const forms = {
   approve: DecideForm,
   return: DecideForm,
 };
-export function TestDetail({ actor, d, phone, refresh, openLot, openSample = null, t }) {
-  const [doing, act] = useState(null),
+export function TestDetail({ actor, d, phone, refresh, openLot, openSample = null, scan = null, t }) {
+  const scannedSets = scan ? d.tests.filter((x) => x.canEnter) : [],
+    [doing, act] = useState(scannedSets.some((x) => x.recordId === scan?.testId) ? { k: "cube", list: scannedSets } : null),
     // Where the page of the samples is there, the package is sealed and followed on it.
     packs = !!openSample && doing?.k === "send",
     which = (flag) => d.tests.filter((x) => x[flag]),
@@ -300,6 +301,7 @@ export function TestDetail({ actor, d, phone, refresh, openLot, openSample = nul
           x={doing.list[0]}
           tests={doing.list}
           action={doing.k}
+          scan={scan}
           close={() => act(null)}
         />
       )}

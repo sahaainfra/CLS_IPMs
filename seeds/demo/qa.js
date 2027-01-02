@@ -123,6 +123,11 @@ const itps = {
     ],
   ],
 };
+// The labels of the three cubes of a test, as they are scanned before its result.
+export const cubeLabels = (s, testId) =>
+  s
+    .all("SELECT id FROM qa_cube_labels WHERE company_id=? AND test_id=? AND deleted_at IS NULL ORDER BY cube_no", s.c, testId)
+    .map((l) => "qa_cube_labels:" + l.id);
 // The desk of this seed and of the scenario of the budget.
 export const qaDesk = (db, config) => {
   const d = siteDesk(db, config, (x) => withQa(withCtr(x)), { ...series, SDN: debitMake });
@@ -557,7 +562,7 @@ export function seedQaRows(db, config) {
       return call(
         enterCubeResult,
         "yusuf.m",
-        { version: version("qa_cube_tests", test.id), strengthsMilli, testedOn: day },
+        { version: version("qa_cube_tests", test.id), strengthsMilli, testedOn: day, labels: cubeLabels(s, test.id) },
         { id: test.id },
         key,
       );

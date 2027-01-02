@@ -9,6 +9,7 @@ import {
   sampleCreate,
   testCreate,
 } from "../../../shared/qa.js";
+import { auditCreate } from "../../../shared/qaAdditions.js";
 import { metresTo } from "../../../shared/distance.js";
 import { files } from "../core/files/service.js";
 import { moduleScope } from "../core/moduleScope.js";
@@ -35,6 +36,8 @@ export const series = {
   PT: testCreate,
   // A change of a checklist or a test plan. The people of the site ask for it too.
   CLC: itpCreate,
+  // The monthly audit.
+  AUD: auditCreate,
   // ERP-109: contract rules, samples for a laboratory, the agency and its findings, and
   // method statements. Who may make one is checked before its number is taken.
   CQR: itpCreate,

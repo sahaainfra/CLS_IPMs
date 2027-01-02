@@ -121,6 +121,11 @@ everySize(
       // ERP-110
       { path: "/qa/checklists", name: "Checklists and tests" },
       { path: "/qa/settings", name: "Quality options" },
+      // ERP-111: each behind its own option.
+      { path: "/qa/curing", name: "Curing" },
+      { path: "/qa/lookahead", name: "Inspections of the coming days" },
+      { path: "/qa/element-files", name: "Element quality files" },
+      { path: "/qa/audits", name: "Quality audits" },
     ]);
     expect(titles.indexOf("More quality pages")).toBe(
       titles.indexOf("Quality") + 1,

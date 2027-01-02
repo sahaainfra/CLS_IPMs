@@ -27,7 +27,10 @@ export const qaPages = {
   // ERP-110
   "/qa/checklists": true,
   // ERP-111
-  "/qa/audits": false,
+  "/qa/curing": true,
+  "/qa/element-files": true,
+  "/qa/lookahead": true,
+  "/qa/audits": true,
   // ERP-112
   "/qa/approvals": false,
   // ERP-113

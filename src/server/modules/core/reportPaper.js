@@ -59,6 +59,9 @@ export async function reportPaper(deps, actor, data, q, short = data.key) {
       // What drawingRefsBlock of the Drawings module answers.
       drawings: data.drawings,
       qrs: data.qrs,
+      // More tables after the first one, and the photos that they show by name.
+      sections: data.sections,
+      photos: data.photos,
       logoBytes: images.logo,
       reportKey: short,
     };
@@ -76,7 +79,9 @@ export async function reportPaper(deps, actor, data, q, short = data.key) {
         faults: file.faults.length,
         copyMarks: [],
         logo: images.logo ? Buffer.from(images.logo).toString("base64") : null,
-        images: {},
+        images: Object.fromEntries(
+          Object.entries(data.photos ?? {}).map(([name, bytes]) => [name, Buffer.from(bytes).toString("base64")]),
+        ),
       }
     : {
         fileName,

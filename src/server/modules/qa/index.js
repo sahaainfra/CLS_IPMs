@@ -5,6 +5,7 @@ import {
   ncrView,
   inspectCreate,
   itpType,
+  reportView,
   requestCreate,
   requestType,
   requestView,
@@ -39,11 +40,16 @@ import { lots } from "./lots.js";
 import { testFiles, paperFiles } from "./testFiles.js";
 import { kinds, testResolvers } from "./testSteps.js";
 import { samples } from "./tests.js";
+import { store } from "../updates/store.js";
+import { auditCreate, curingRecord, labelTable } from "../../../shared/qaAdditions.js";
+import { auditParts, findings } from "./audits.js";
+import { labelFiles } from "./cubeLabels.js";
+import { curingDays } from "./curing.js";
 import "./clearance.js";
 import { copies, rulesResolver } from "./contractRules.js";
 import { external, externalResolver } from "./externalSamples.js";
 import { methodResolver, methods } from "./methodStatements.js";
-import { findings } from "./tpqa.js";
+import { findings as tpqaFindings } from "./tpqa.js";
 import { witnesses } from "./witness.js";
 import "./beforeCovering.js";
 import "./events.js";
@@ -82,9 +88,17 @@ export function withQa(deps) {
       );
       return next && pageOf("/qa/test-tracker")({ ...row, id: "cube_" + next.id });
     }),
+    [labelTable]: labelFiles(out),
+    [curingDays]: photoRule(out, curingDays, cardView, [curingRecord]),
+    [auditParts]: photoRule(out, auditParts, reportView, [auditCreate]),
+    // The one who has the action adds the photos of what was done.
+    [findings]: (actor, id) => ({
+      ...photoRule(out, findings, cardView, [auditCreate])(actor, id),
+      ...(store(out, actor).find(findings, id)?.owner_id === actor.userId && { canAttach: true }),
+    }),
     // ERP-109: samples of an outside laboratory, and the signed pages of the client.
     [external]: paperFiles(out, external, externalView, [testEnter], pageOf(externalPath)),
-    [findings]: paperFiles(out, findings, externalView, [tpqaRecord]),
+    [tpqaFindings]: paperFiles(out, tpqaFindings, externalView, [tpqaRecord]),
     [witnesses]: paperFiles(out, witnesses, externalView, [testEnter]),
     [copies]: paperFiles(out, copies, externalView, [contractRulesEdit]),
     [methods]: paperFiles(out, methods, itpView, [lotApprove]),
@@ -124,6 +138,12 @@ export const qa = {
     "ncr_costs",
     "capa_actions",
     "ncr_comments",
+    "cube_labels",
+    "pour_weather",
+    "curing_days",
+    "audits",
+    "audit_parts",
+    "audit_findings",
     "contract_rules",
     "register_copies",
     "witness_notices",

@@ -1,6 +1,7 @@
 // Cube sets with a test for each age that is on, and the tests that a laboratory
 // is asked for. The stages of a test are in testSteps.js, the tracker in
-// testTracker.js, the lots of material in lots.js. ERP-111 adds the QR label.
+// testTracker.js, the lots of material in lots.js. The QR labels are in
+// cubeLabels.js.
 import {
   qualityHeads,
   sampleCreate,
@@ -13,6 +14,7 @@ import { check } from "../eng/validators.js";
 import { dayOf, partnerOf, textOf } from "../engg/service.js";
 import { offlineFacts, photosOf, wbsOf, wholeOf } from "../site/service.js";
 import { atomic, instant, offset } from "../updates/store.js";
+import { labelsAtCasting } from "./cubeLabels.js";
 import { optionOf } from "./options.js";
 import {
   indiaDay,
@@ -82,6 +84,7 @@ export function castCubes(deps, { actor, body: b }, key) {
         due_on: offset(day, age),
         last_on: offset(day, age + rule.windowDays),
       });
+    labelsAtCasting(g, id);
     return samplePage(g, g.s.find(samples, id));
   });
 }

@@ -480,12 +480,12 @@ export function report(r, display) {
       if (table.wide) return [{ blocks: table }];
       // The figures with GST and the approvals follow on pages of their own.
       const more = (r.more ?? []).map((m) => ({
-        newPage: true,
+        newPage: !m.follows,
         title: B.heading(m.title, { pt: 11 }),
         blocks: B.table({
           region: "more",
           columns: m.columns.map((c) => ({ k: c.key, label: c.label, type: REPORT_TYPES[c.type], nowrap: c.type === "date", weight: c.width ?? 1, min: 18 })),
-          rows: m.rows.map((row) => Object.fromEntries(m.columns.map((c) => [c.key, display(row[c.key], c.type)]))),
+          rows: m.rows.map((row) => Object.fromEntries(m.columns.map((c) => [c.key, cell(row, c)]))),
         }),
       }));
       return [
