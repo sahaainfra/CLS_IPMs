@@ -37,8 +37,12 @@
 .cgDay {
   white-space: nowrap;
 }
-.cgLetter + .cgLetter {
+/* The bar of a letter stands clear of the bar above it, so that a finger meets one of them. */
+.cgLetter {
   margin-top: 8px;
+}
+.cgLetter + .cgLetter {
+  padding-top: 8px;
   border-top: 1px solid var(--edge);
 }
 .cgText {
