@@ -156,7 +156,8 @@ everySize("BIM models list, record and settings", async (page, w) => {
   // The IT Administrator chooses the projects that use BIM.
   await projectSession(page, "admin.cls", () => code);
   await page.goto("/#/bim/settings");
-  await expect(page.locator("[data-option]")).toHaveCount(3);
+  // Three of the register and four of the reading of the files (ERP-463).
+  await expect(page.locator("[data-option]")).toHaveCount(7);
   await expect(
     page.locator('[data-option="bim.enabled_projects"]'),
   ).toContainText("Lakeview Residency");

@@ -237,6 +237,106 @@
 .bimLines small:not(:empty) {
   display: block;
 }
+/* ---------- the report of a version ---------- */
+.frame .bimPage .bimTop {
+  color: var(--ink);
+}
+.bimWishes {
+  margin: 0;
+  padding: 0 13px;
+  list-style: none;
+}
+.bimWishes > li {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+  padding-block: 9px;
+}
+.bimWishes > li + li {
+  border-top: 1px solid var(--edge);
+}
+.bimWishes span {
+  overflow-wrap: anywhere;
+}
+.frame.frame .content .bimWishes button {
+  --target-margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--brand-desk-action);
+  border: 1px solid var(--brand-desk-icon-edge);
+  border-radius: 9px;
+  background-color: var(--surface);
+  font-weight: 650;
+}
+.bimFigure {
+  display: block;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.bimFrom {
+  display: block;
+  color: var(--error);
+}
+.bimPart + .bimPart {
+  border-top: 1px solid var(--edge);
+}
+.frame.frame .content .bimPart > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: auto;
+  min-height: 40px;
+  padding: 0 13px;
+  box-sizing: border-box;
+}
+.bimPart > summary > b {
+  min-width: 0;
+}
+.bimPart > summary > small {
+  color: var(--muted);
+}
+.bimFigures {
+  margin-inline-start: auto;
+  font-weight: 650;
+  text-align: end;
+}
+.bimFind {
+  display: grid;
+  align-items: end;
+  gap: 10px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding: 10px 13px;
+}
+.bimFind label,
+.bimChoose {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  color: var(--muted);
+}
+.bimFind :is(input, select),
+.bimChoose select {
+  width: 100%;
+  margin: 0;
+  box-sizing: border-box;
+}
+.bimChoose {
+  max-width: 260px;
+}
+.bimElement small,
+.bimItem .bimFrom {
+  display: block;
+}
+.bimElements tbody tr {
+  cursor: default;
+}
+.bimSum {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+}
 /* ---------- the upload ---------- */
 .bimUploading {
   display: grid;
@@ -292,6 +392,13 @@
   gap: 10px;
 }
 @media (min-width: 700px) {
+  .bimFind {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+  }
+  .bimWishes > li {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+  }
   .bimTools {
     grid-template-columns: minmax(0, 1fr) minmax(180px, 260px);
   }

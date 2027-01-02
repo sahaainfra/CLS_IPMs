@@ -7,6 +7,7 @@ import {
   Link2,
   Pencil,
   Plus,
+  ScanLine,
   Send,
 } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -19,13 +20,15 @@ import { PageHeader, usePhone } from "../../platform/workdesk/PageHeader";
 import { AddVersion, OfficeOnly } from "./AddModel";
 import { EditModel, revisionOf } from "./ModelForm";
 import { Failed, indianDay, Row, State, useSend, useWords, Waiting } from "./parts";
+import { BeingRead, ReportTab } from "./Report";
 import { Requirements } from "./Requirements";
 import { UploadCard } from "./UploadCard";
 import { forget, isRunning, useUploads } from "./uploadManager";
 const at = (dates, time) =>
   dates(indianDay(time)) +
   (time ? ", " + indianDay(time).slice(11, 16) : "");
-function Version({ v, model, first, t, dates, choose, chosen, phone }) {
+function Version({ v, model, first, t, dates, choose, chosen, phone, refresh, report }) {
+  const { busy, error, send } = useSend();
   return (
     <section className="enggCard" data-version={v.no}>
       <DeskSection
@@ -40,13 +43,14 @@ function Version({ v, model, first, t, dates, choose, chosen, phone }) {
           {v.state === "SUPERSEDED" && <small>{t("For reading only. A newer version is released")}</small>}
         </div>
         {v.note && <p className="enggWords">{v.note}</p>}
-        {v.reason && <p className="enggWords">{v.reason}</p>}
+        {v.reason && <p className="enggWords">{t(v.reason)}</p>}
+        {v.job && <BeingRead t={t} />}
         {v.sentBack && (
           <p className="enggWords">
             <b>{t("Sent back")}:</b> {v.sentBack}
           </p>
         )}
-        {!model.reads && ["CHECK", "UPLOADED"].includes(v.state) && (
+        {!model.reads && !v.read && ["CHECK", "UPLOADED"].includes(v.state) && (
           <p className="enggWords bimSoft">
             {t("The ERP has not read the elements and quantities of this file yet. A person checks the model before it is released.")}
           </p>
@@ -74,6 +78,22 @@ function Version({ v, model, first, t, dates, choose, chosen, phone }) {
               {t("Show the approval")}
             </button>
           )}
+          {v.read && (
+            <button type="button" onClick={() => report(v.id)}>
+              {t("Open the report")}
+            </button>
+          )}
+          {v.canRead && !phone && (
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => send((key) => api(`bim/versions/${v.id}/convert`, { method: "POST", key, body: {} }), refresh)}
+            >
+              <ScanLine size={16} aria-hidden="true" />
+              {t(v.read ? "Read the file again" : "Read the file")}
+            </button>
+          )}
+          <Failed words={error} t={t} />
         </div>
       </DeskSection>
     </section>
@@ -191,7 +211,7 @@ function Release({ d, v, t, actor, refresh, phone }) {
     </section>
   );
 }
-const tabs = ["Versions", "Requirements", "Linked", "History"];
+const tabs = ["Versions", "Report", "Requirements", "Linked", "History"];
 export function ModelRecord({ actor, route, go, scope }) {
   const { t, dates } = useWords(actor),
     phone = usePhone(),
@@ -199,6 +219,7 @@ export function ModelRecord({ actor, route, go, scope }) {
     [tab, open] = useState("Versions"),
     [form, show] = useState(""),
     [asked, choose] = useState(""),
+    [told, tell] = useState(""),
     u = useUploads()[route.id],
     refresh = () => bump((n) => n + 1),
     { data: d, error } = useServerData(true, "bim/models/" + route.id, "", undefined, String(rev), true);
@@ -210,6 +231,13 @@ export function ModelRecord({ actor, route, go, scope }) {
   useEffect(() => {
     if (made && d?.versions.some((v) => v.id === made)) forget(route.id);
   }, [made, d]);
+  // While a file is read the page asks again, and nobody has to wait on it.
+  const reads = !!d?.versions.some((v) => v.job);
+  useEffect(() => {
+    if (!reads) return;
+    const timer = setInterval(() => document.visibilityState === "visible" && refresh(), 4000);
+    return () => clearInterval(timer);
+  }, [reads]);
   const header = (more) => (
     <PageHeader
       title={t("BIM model")}
@@ -291,13 +319,25 @@ export function ModelRecord({ actor, route, go, scope }) {
               {d.versions.map((v, i) => (
                 <Version
                   key={v.id}
-                  {...{ v, t, dates, phone, choose }}
+                  {...{ v, t, dates, phone, choose, refresh }}
+                  report={(id) => {
+                    tell(id);
+                    open("Report");
+                  }}
                   model={d}
                   first={i === 0 || v.id === d.releasedId}
                   chosen={first?.id === v.id}
                 />
               ))}
             </>
+          )}
+          {tab === "Report" && (
+            <ReportTab
+              {...{ t, dates, actor, phone }}
+              model={d}
+              v={d.versions.find((v) => v.id === told) ?? d.versions.find((v) => v.read || v.job) ?? d.versions[0]}
+              choose={tell}
+            />
           )}
           {tab === "Requirements" && <Requirements {...{ actor, phone, t, dates }} projectId={d.projectId} />}
           {tab === "Linked" && <Linked {...{ d, t, go }} />}

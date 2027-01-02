@@ -3,7 +3,7 @@
 const words = {
   FOOTING: "Footings",
   PILE: "Piles",
-  COLUMN: "Columns",
+  COLUMN: "Building columns",
   BEAM: "Beams",
   SLAB: "Slabs",
   WALL: "Walls",
@@ -31,7 +31,6 @@ const words = {
   BUILDINGELEMENTPROXY: "Parts without a kind",
 };
 export const partWord = (category) => words[String(category).replace(/^IFC/, "").replace(/(STANDARD|ELEMENTED)CASE$/, "")] ?? "Other parts";
-export const partWords = [...Object.values(words), "Other parts"];
 export const sourceWords = {
   MODEL: "From the file",
   SHAPE: "Worked out from the shape, check",

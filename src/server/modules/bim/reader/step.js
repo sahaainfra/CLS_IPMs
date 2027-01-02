@@ -31,7 +31,7 @@ export function* statements(path, seen = () => {}, pieceSize = 4 * 1024 * 1024) 
               // A long remark is dropped as it comes. Its end may be cut in two, and the
               // star that opened it is not a part of its end.
               text = text.slice(Math.max(i, text.length - 1));
-              i = 0;
+              i = from = 0;
               break;
             }
             i = text.length;

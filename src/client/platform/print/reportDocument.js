@@ -75,7 +75,9 @@ export function display(value, type) {
         "en-IN",
         type === "money"
           ? { minimumFractionDigits: 2, maximumFractionDigits: 2 }
-          : undefined,
+          : type === "quantity"
+            ? { minimumFractionDigits: 3, maximumFractionDigits: 3 }
+            : undefined,
       )
     : String(value);
 }
