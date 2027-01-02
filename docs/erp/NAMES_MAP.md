@@ -501,11 +501,12 @@ Add each dashboard at `/<module>/home`. Migrate its existing row in `ui_navigati
 | /engg/rfi-raise (not in the menu) | engg | ERP-085 | engg.rfi.create | ff.engg.p1104 |
 | /engg/design-submittals | engg | ERP-086; in the menu only where a project has the option `engg.opt.design_submittals` | engg.dsp.view | ff.engg.p1806 |
 | /engg/approvals | engg | ERP-087; one paper with `id=<paper type>~<record id>` | engg.drawing.view | ff.engg.p1807 |
+| /site/work, `?project=` for one project. The older `/site` opens the same page | site | ERP-091 | site.workhome.view | ff.site.p1902 |
 | /site/desk | site | ERP-092 | site.desk.view | ff.site.p1903 |
 | /site/planning | site | ERP-092; one work item with `id`, another day with `q=2026-12-19` | site.desk.view | ff.site.p1903 |
 | /site/quantities | site | ERP-092; one sheet with `id`, a new one with `q=<revision>` | site.quantity.view | ff.site.p1903 |
 | /site/labour | site | ERP-094; one paper with `id`, its form with `id` and `q=edit`, a new one with `q=2026-12-18` | site.labour.view | ff.site.p1905 |
-| /site/dprs | site | ERP-097; one report with `id`, the words of a day without signal with `q=2026-12-18`. The older `/site` opens the same register | site.workhome.view | ff.site.p1908 |
+| /site/dprs | site | ERP-097; one report with `id`, the words of a day without signal with `q=2026-12-18`. | site.workhome.view | ff.site.p1908 |
 | /site/approvals | site | ERP-098; one approval with `id` (the id of the record) and `q` (the kind of paper), the group of a project with `q=group` | site.desk.view | ff.site.p1909 |
 | /site/settings | site | ERP-090 | site.settings.edit | ff.site.p1901 |
 | /qa/settings | qa | ERP-101 | qa.settings.edit | ff.qa.p2001 |
@@ -534,7 +535,7 @@ Add each dashboard at `/<module>/home`. Migrate its existing row in `ui_navigati
 | /bill/bills/:id/checklist | bill | ERP-134 | bill.home.view to read, bill.client_bill.prepare to attach and send, bill.client_bill.check to ask for a release | ff.bill.p2214 |
 | /bill/home | bill | ERP-131 | bill.home.view | ff.bill.p2211 |
 | /bill/qs (the prompt: the older /bill/qs-dashboard) | bill | ERP-131 | bill.qs.view | ff.bill.p2236 |
-| /site | site | 223 | site.dpr.create | ff.ui.p0307 |
+| /site | site | opens the Site work dashboard (ERP-091); not in the menu | site.workhome.view | ff.site.p1902 |
 | /quality | qa | 234 | ui.quality.view | ff.ui.p0307 |
 | /safety | hse | 248 | ui.safety.view | ff.ui.p0307 |
 | /billing | bill | goes to /bill/home once ERP-131 builds it; not in the menu | fin.invoice.create | ff.ui.p0307 |
@@ -925,6 +926,8 @@ Accounts: use `src/server/modules/fin/`. Read an option with `optionValue(s, "fi
 | /site/measure; a day with `q=2026-12-17`, a new sheet with `q=new:2026-12-18`, one sheet with `id` | ff.site.p1906 | site.dailymeasure.view |
 
 Daily measurement: the rows are in `site_daily_measures` and nowhere else. Only `saveSheet`, `sendSheet` of `src/server/modules/site/measures.js` and `writeActual` of `deskMeasure.js` write them. What a row is compared with is in `measureChecks.js`, the reads are in `measurePages.js`. Listen to `site.dailymeasure.approved` for approved work: `items` holds `{ rowId, activityId, quantityMilli, unit }`. The progress of an activity from quantities goes through `takeQuantity` of `src/server/modules/plan/quantityProgress.js`. The measurement book against the daily rows: `dailyBook` of `src/server/modules/ctr/dailyBook.js`.
+
+Site work dashboard (ERP-091): every plan and budget figure of Site work comes from `compare` of `src/server/modules/site/workComparison.js` (`by` line, activity or location; money only with `bud.ledger.view`); the dashboard is `workHome.js`, its rows on Home and My work `needsYou.js`. Pages draw the rows with `WorkComparisonTable.jsx` of `src/client/modules/site/home/`.
 
 Daily progress report: `src/server/modules/site/dprSources.js` reads the records of a day, `dprs.js` keeps the report and its approval (`SITE_DPR`), `dprPages.js` answers the pages, `dprPrint.js` the paper `CLS/SIT/F-01`. Every row of `site_dpr_work`, `site_dpr_labour`, `site_dpr_materials`, `site_dpr_equipment` and `site_dpr_photos` names its record; nobody types a figure there. The events `site.dpr.submitted`, `site.dpr.approved` and `site.dpr.returned` carry `rowIds` (the ids of `site_dpr_work`, the same all the way) and `items` with `{ rowId, measureId, activityId, quantityMilli, unit }`. Done against planned is summed for each work only (`workSums` in `src/shared/siteDpr.js`).
 

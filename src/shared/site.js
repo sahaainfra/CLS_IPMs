@@ -120,6 +120,16 @@ export const siteOptions = [
     page: "/site/labour",
   },
   {
+    key: "site.plan_band_pct",
+    group: "DESK",
+    label: "On plan within",
+    help: "Work is on plan when what is done is within this many percentage points of what should be done by now.",
+    unit: "PERCENT",
+    standard: 5,
+    limit: true,
+    page: "/site/work",
+  },
+  {
     key: "site.opt.labour_from_attendance",
     group: "LABOUR",
     label: "Our staff from attendance",

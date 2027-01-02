@@ -18,6 +18,7 @@ import { quantityResolver } from "./quantities.js";
 import { withHistory, withProtocol } from "./protocol.js";
 import { siteRoutes } from "./routes.js";
 import { itemResolver } from "./workItems.js";
+import "./close.js";
 import "./coverage.js";
 import "./drawingUses.js";
 import "./deskNotices.js";

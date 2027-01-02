@@ -12,6 +12,8 @@ import { routes as needs } from "./needs.js";
 import { routes as planning } from "./planning.js";
 import { routes as quantities } from "./quantities.js";
 import { routes as requisitions } from "./requisitions.js";
+import { routes as comparison } from "./workComparison.js";
+import { routes as home } from "./workHome.js";
 export const siteRoutes = [
   ...settings,
   ...desk,
@@ -25,4 +27,6 @@ export const siteRoutes = [
   ...dprs,
   ...requisitions,
   ...approvals,
+  ...comparison,
+  ...home,
 ];

@@ -445,7 +445,7 @@ export function labourSummary(deps, { actor, query: q = {} }) {
 }
 // The labour lines of the approved budget in its plan by month. No approved plan
 // for the month: no comparison, and the page says so.
-function monthBudget(g, month, cost) {
+export function monthBudget(g, month, cost) {
   const budget = current(g),
     projects = g.s.all(
       "SELECT * FROM proj_projects WHERE company_id=? AND code=? AND deleted_at IS NULL",
