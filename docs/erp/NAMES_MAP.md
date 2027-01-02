@@ -990,6 +990,14 @@ The prompts say `subledger-balances.js`. Here: `src/server/modules/fin/parties/`
 
 Centres are not a table. `centreBook(s)` in `fin/centres/places.js` gives each line of cost or income its centre when `writeJournal` writes it: the code of the project, `EQ.<machine>`, `RMC.<project>`, `HO` and `HO.<department>`. FR-04 of part 23.10 is the event `bud.overhead.allocated` here, sent by the run of the budget (`POST /bud/alloc/runs`, now with its month). `chargeMachines` in `fin/centres/machines.js` sends `plant.internal_hire.month`. The close of a month asks `clearing(s, day)` in `fin/centres/transfers.js`.
 
+### Stock in the books (ERP-178)
+
+| Page | Gate | Permission |
+| --- | --- | --- |
+| /finance/stock (tabs with `q`: none for Valuation, `site`, `use`, `slow`; `from` and `to` are the days) | ff.fin.p2337 | fin.stock.view |
+
+`closingStock(stockScope(deps, actor, { projectId, day }))` in `fin/stock/ledger.js` is the closing stock of a day by project, store and category, with the same figure in the books and a reason for every paper that differs; for the drawing power (ERP-184) and the statements (ERP-187). The accounts stand in `stockAccounts` and `provisionAccounts` of `src/shared/finStock.js` and in the item categories. The theory comes from `pulled` and `judged` of `inv/reconciliations.js`, the client's check from `bill_consumption_checks`. `inv.opt.site_stock` of the prompts is read as a project setting; Stores has no page for it yet.
+
 | Page | Gate | Permission |
 | --- | --- | --- |
 | /finance/payables | ff.fin.p2323 | fin.ap.view; to enter fin.ap.create, to hold and ask fin.ap.hold, to answer fin.ap.answer |
