@@ -57,7 +57,6 @@
   "Waits for its entry in the books": {"en": "Waits for its entry in the books", "te": "బుక్స్‌లో ఎంట్రీ కావాలి", "hi": "खातों में एंट्री बाकी", "state": "new"},
   "The entry failed": {"en": "The entry failed", "te": "ఎంట్రీ కాలేదు", "hi": "एंट्री नहीं हो पाई", "state": "new"},
   "In the books on another day": {"en": "In the books on another day", "te": "బుక్స్‌లో వేరే రోజున ఉంది", "hi": "खातों में दूसरे दिन है", "state": "new"},
-  "No entry in the books": {"en": "No entry in the books", "te": "బుక్స్‌లో ఎంట్రీ లేదు", "hi": "खातों में एंट्री नहीं", "state": "new"},
   "In the books without a move in Stores": {"en": "In the books without a move in Stores", "te": "బుక్స్‌లో ఉంది, స్టోర్స్‌లో కదలిక లేదు", "hi": "खातों में है, स्टोर में हलचल नहीं", "state": "new"},
   "The entry has another amount": {"en": "The entry has another amount", "te": "ఎంట్రీలో వేరే మొత్తం ఉంది", "hi": "एंट्री में दूसरी रकम है", "state": "new"},
   "No norm is there for this use": {"en": "No norm is there for this use", "te": "ఈ వాడకానికి నార్మ్ లేదు", "hi": "इस खपत का मानक नहीं है", "state": "new"},

@@ -26,6 +26,8 @@ import { gateLog, getGate } from "../src/server/modules/hse/permitGate.js";
 import { addGasTest, authorisePermit, checkPermit, closePermit, decideExtension, extendPermit, getPermit, handBack, issuePermit, listPermits, permitDraft, refusePermit, requestPermit, resumePermit, suspendPermit } from "../src/server/modules/hse/permits.js";
 import { decideRules, requestRules } from "../src/server/modules/hse/penaltyRules.js";
 import { listPenalties } from "../src/server/modules/hse/penaltyMonth.js";
+import { permitDraft } from "../src/server/modules/hse/permitWork.js";
+import { saveRule } from "../src/server/modules/hse/permitTypes.js";
 import { createHira, createJsa, decideHira, sendHira } from "../src/server/modules/hse/risk.js";
 import { hseRoutes } from "../src/server/modules/hse/routes.js";
 import { hseScope, nextNumber } from "../src/server/modules/hse/service.js";
@@ -639,8 +641,8 @@ test("My day and My work say what Safety needs of each person", () => {
   assert.deepEqual(day("srikanth.m", bridge)["Safety inspections due"].map((r) => r.slice(0, 2)), [["Daily site walk", "Inspect today"], ["FE-N-07 · Cage yard", "Its time is over"]]);
   const rows = (who, project) => workRows(deps, actor(who), project).map((r) => [r.stage, r.title.split(" · ")[0], r.detail.split(" · ")[0], r.link]);
   const gopal = rows("gopal.k", bridge);
-  assert.ok(gopal.some((r) => r.join() === "Plan,WI-0207,Permit to ask for,/my-day"));
-  assert.ok(gopal.some((r) => r.join() === "Waiting,PTW-0210,Waiting to be issued,/my-day"));
+  assert.ok(gopal.some((r) => r.join() === `Plan,WI-0207,Held for a permit,/hse/permits?id=${permit("PTW-0210").id}&project=${bridge}`));
+  assert.ok(gopal.some((r) => r.join() === `Waiting,PTW-0210,Waiting to be issued,/hse/permits?id=${permit("PTW-0210").id}&project=${bridge}`));
   assert.ok(rows("mahender.g", bridge).some((r) => r[1] === "PTW-0205" && r[2] === "Hand back this permit"));
   const farhan = rows("farhan.s", bridge).map((r) => r[1] + ": " + r[2]);
   for (const x of ["PTW-0210: Permit to issue", "OBS-0446: Overdue", "INC-0062: Incident to take up", "FE-N-07: Its time is over"]) assert.ok(farhan.includes(x), x);
@@ -675,8 +677,8 @@ test("every list opens for the Safety Manager, and asks in words for what is mis
       assert.ok([403, 422].includes(e.status), path + " " + e.message);
       asks.push(path);
     }
-  // The options belong to the Project Manager; the others need the work or the type.
-  assert.deepEqual(asks, ["/hse/settings", "/hse/hira-form", "/hse/jsa-work", "/hse/jsa-draft", "/hse/work-safety", "/hse/permits/draft", "/hse/permit-gate", "/hse/inspections/form"]);
+  // The options belong to the Project Manager; the others need the work or the type, or are for who asks for a permit.
+  assert.deepEqual(asks, ["/hse/settings", "/hse/hira-form", "/hse/jsa-work", "/hse/jsa-draft", "/hse/work-safety", "/hse/permits/draft", "/hse/permit-work", "/hse/permit-gate", "/hse/inspections/form"]);
 });
 
 test("the safety budget and the penalties of December, as in the story", () => {
@@ -703,7 +705,7 @@ test("the sign-off chain, the menu and the migration", () => {
   assert.deepEqual(all("SELECT generated_by_role,approved_by_role,authorised_by_role FROM core_signoff_chains WHERE report_key='safety'"), [["HSEE", "HSEMGR", "PM"]]);
   assert.deepEqual(
     all("SELECT label FROM ui_navigation_entries WHERE group_name='Safety' ORDER BY position").flat(),
-    ["Safety dashboard", "Safety portal", "Safety plan", "Hazards and risks (HIRA)", "Job safety analysis (JSA)", "Permits needed", "Permits to work", "Workers and training", "Worker gate", "Safety induction", "Toolbox talks", "Labour documents", "Issue PPE", "PPE register", "Safety inspections", "Safety observations", "Scaffolds", "Safety equipment", "Safety checklists", "Violations and penalties", "Penalty schedule", "Client penalties", "Incidents", "Contract and client inspections", "Welfare and drills", "Safety rounds and display", "Subcontractor safety score", "Safety approvals", "Safety reports", "Safety options"],
+    ["Safety dashboard", "Safety portal", "Safety plan", "Hazards and risks (HIRA)", "Job safety analysis (JSA)", "Permits needed", "Permits to work", "Request a permit", "Permit board", "Permits waiting for me", "Workers and training", "Worker gate", "Safety induction", "Toolbox talks", "Labour documents", "Issue PPE", "PPE register", "Safety inspections", "Safety observations", "Scaffolds", "Safety equipment", "Safety checklists", "Violations and penalties", "Penalty schedule", "Client penalties", "Incidents", "Contract and client inspections", "Welfare and drills", "Safety rounds and display", "Subcontractor safety score", "Safety approvals", "Safety reports", "Safety options"],
   );
   const folder = mkdtempSync(join(tmpdir(), "hse-"));
   try {

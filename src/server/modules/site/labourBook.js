@@ -176,6 +176,8 @@ function withNames(g, paper) {
           manDaysMilli: 0,
         };
       row.manDaysMilli += p.manDaysMilli;
+      // Held for a permit: no active permit covered these man-days (ERP-118).
+      if (p.heldMilli) row.heldMilli = (row.heldMilli ?? 0) + p.heldMilli;
       works.set(key, row);
     }
   return {

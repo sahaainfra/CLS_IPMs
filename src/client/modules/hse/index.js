@@ -2,9 +2,10 @@
 // their paths to true in src/shared/hsePages.js.
 import { lazy } from "react";
 import { ppeIssuePath, ppeIssueRight, ppeRegisterPath } from "../../../shared/hsePpe.js";
-import { checkFlag, checkView, hseFlag, observationView, penaltyFlag, penaltyView, ppeFlag, riskFlag, riskView, settingsEdit, settingsPath, workerFlag, workerView } from "../../../shared/hse.js";
+import { checkFlag, checkView, hseFlag, observationView, penaltyFlag, penaltyView, permitCreate, permitFlag, permitView, ppeFlag, riskFlag, riskView, settingsEdit, settingsPath, workerFlag, workerView } from "../../../shared/hse.js";
 import { clientPenaltiesPath, penaltiesPath, schedulePath } from "../../../shared/hsePenalties.js";
 import { checklistsPath, equipmentPath, inspectionsPath, observationsPath, scaffoldsPath } from "../../../shared/hseChecks.js";
+import { approvalsPath, boardPath, permitsPath, requestPath } from "../../../shared/hsePermits.js";
 import { hiraPath, jsaPath, needsPath, plansPath } from "../../../shared/hseRisk.js";
 import { gatePath, inductionPath, labourPath, labourView, talksPath, workersPath } from "../../../shared/hseWorkers.js";
 /** @type {{path:string,label:string,permission:string,flag:string,icon:string,Page:any}[]} */
@@ -53,6 +54,38 @@ export const hseModulePages = [
     Page: lazy(() => import("./PermitNeeds")),
   },
   // ERP-118
+  {
+    path: permitsPath,
+    label: "Permits to work",
+    permission: permitView,
+    flag: permitFlag,
+    icon: "site",
+    Page: lazy(() => import("./Permits")),
+  },
+  {
+    path: requestPath,
+    label: "Request a permit",
+    permission: permitCreate,
+    flag: permitFlag,
+    icon: "site",
+    Page: lazy(() => import("./PermitRequest")),
+  },
+  {
+    path: boardPath,
+    label: "Permit board",
+    permission: permitView,
+    flag: permitFlag,
+    icon: "site",
+    Page: lazy(() => import("./PermitBoard")),
+  },
+  {
+    path: approvalsPath,
+    label: "Permits waiting for me",
+    permission: permitView,
+    flag: permitFlag,
+    icon: "site",
+    Page: lazy(() => import("./PermitApprovals")),
+  },
   // ERP-119
   {
     path: workersPath,

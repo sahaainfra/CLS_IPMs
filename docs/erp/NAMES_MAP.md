@@ -1122,3 +1122,10 @@ Pages of ERP-360, flag `ff.bd.p0803`:
 | /bd/competitors | bd.competitor.view |
 
 `src/server/modules/bd/deposits.js` has the register of the EMD and the fees, the ageing of the refunds and `settleDeposit`; `maskNumber` and `heldSql` stand in `papers.js`. `credentials.js` has the library and `endingCredentials`, the one list of credentials that end (My day, later ERP-366). `results.js` reads the bids, the openings, the competitors and the awards. The words and paths are in `src/shared/tenderMoney.js`. Reads of a deposit are under `/bd/emd`, its writes under `/bd/deposits` as since ERP-356.
+
+The permit to work (ERP-118): `hse/permitGate.js` answers for this moment (`permitGate`, `stopWithoutPermit` of the work desk, `stopPour` of the pour card, `heldWork`, `permitHold`, the log), `hse/permitDays.js` for the hours of a day (`dayCover`, `holdLabour`, `stopMeasure`, `stopLift`). No flag and no option is read there. `waCheck` of the prompts is `permitGate`, `activate` is not a step: an approved permit is active between its times (`permitNow`). `hse/permits.js` keeps the steps, `permitPage.js` one permit, `permitWork.js` the filled form, `permitBoard.js` the board, the list of who decides and the warning before the end. `PACK-32 stop-work warning` is `scheduledPermits`, each minute, into My work.
+
+| Page | Flag | Right |
+| --- | --- | --- |
+| /hse/permits, /hse/permit-board, /hse/permit-approvals | ff.hse.p2104 | hse.permit.view |
+| /hse/permit-request | ff.hse.p2104 | hse.permit.create |

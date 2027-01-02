@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { CalendarDays, ClipboardCheck, ShieldAlert } from "lucide-react";
 import { permitCodes } from "../../../shared/hse";
+import { requestOf, requestPath } from "../../../shared/hsePermits";
 import { needsPath } from "../../../shared/hseRisk";
 import { hsePageBuilt } from "../../../shared/hsePages";
 import { fullDate } from "../../../shared/longDate";
@@ -24,9 +25,9 @@ export const NeedWord = ({ x, t }) => (
     {t(x.word)}
   </span>
 );
-// Where a permit is asked for. The page comes with ERP-118; until then there is no button.
-export const askPath = "/hse/permits";
-export const askFor = (go, x) => go(askPath, "All", "", x.projectId, { q: ["new", x.kind === "ITEM" ? "w" : x.kind === "ACTIVITY" ? "a" : "m", x.id, x.type, x.day].map(encodeURIComponent).join("~") });
+// Where a permit is asked for.
+export const askPath = requestPath;
+export const askFor = (go, x) => go(askPath, "All", "", x.projectId, { q: requestOf(x.kind === "ITEM" ? "w" : x.kind === "ACTIVITY" ? "a" : "m", x.id, x.type, x.day) });
 export const canAskHere = (x) => hsePageBuilt(askPath) && (!x.permit || x.state === "REFUSED");
 function Need({ x, many, ask, t }) {
   return (

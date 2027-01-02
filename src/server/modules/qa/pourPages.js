@@ -23,7 +23,7 @@ import { labelsOnCard } from "./cubeLabels.js";
 import { curingOf } from "./curing.js";
 import { optionOf } from "./options.js";
 import { weatherOf } from "./weather.js";
-import { cardPage, cards, isExempt } from "./pourCards.js";
+import { cardPage, cards, isExempt, permitLine } from "./pourCards.js";
 import { loadRow, loadsOf, requestOf, waitsForRequest } from "./pourLoads.js";
 import { refusedCost } from "./pourPlant.js";
 import { indiaDay, qaProjects, qaRecord, qaScope } from "./service.js";
@@ -105,6 +105,7 @@ export function getCard(deps, r) {
   return {
     ...page,
     docType: cardType,
+    permitLine: permitLine(g, row),
     wbsName: wbs?.name ?? null,
     raisedBy: nameOf(g.s, row.created_by),
     request,

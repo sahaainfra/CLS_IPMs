@@ -49,7 +49,6 @@
   "Choose what we dispute": {"en": "Choose what we dispute", "te": "ఏ కోతలు ఒప్పుకోవడం లేదో ఎంచుకోండి", "hi": "जिस कटौती को नहीं मानते वह चुनें", "state": "new"},
   "Claimed again": {"en": "Claimed again", "te": "మళ్లీ బిల్లులో వేశారు", "hi": "फिर से बिल में लिया", "state": "new"},
   "Client's deductions": {"en": "Client's deductions", "te": "క్లయింట్ కోతలు", "hi": "क्लाइंट की कटौती", "state": "new"},
-  "Date of the paper": {"en": "Date of the paper", "te": "పేపర్ తేదీ", "hi": "कागज़ की तारीख", "state": "new"},
   "Decided against us": {"en": "Decided against us", "te": "మనకు వ్యతిరేకంగా వచ్చింది", "hi": "हमारे खिलाफ़ फ़ैसला", "state": "new"},
   "Decided for us": {"en": "Decided for us", "te": "మనకు అనుకూలంగా వచ్చింది", "hi": "हमारे पक्ष में फ़ैसला", "state": "new"},
   "Decided in part for us": {"en": "Decided in part for us", "te": "కొంత మనకు అనుకూలంగా వచ్చింది", "hi": "कुछ हमारे पक्ष में", "state": "new"},

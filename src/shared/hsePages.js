@@ -12,7 +12,10 @@ export const hsePages = {
   "/hse/jsa": true,
   "/hse/permit-needs": true,
   // ERP-118
-  "/hse/permits": false,
+  "/hse/permits": true,
+  "/hse/permit-request": true,
+  "/hse/permit-board": true,
+  "/hse/permit-approvals": true,
   // ERP-119
   "/hse/workers": true,
   "/hse/gate": true,

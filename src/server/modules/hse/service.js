@@ -191,6 +191,8 @@ export function logGate(g, gate, x) {
     permit_type: x.type ?? null,
     work_item_id: x.workItemId ?? null,
     worker_id: x.workerId ?? null,
+    machine_id: x.machineId ?? null,
+    pour_card_id: x.pourCardId ?? null,
     location: x.location ?? null,
     reason: x.reason,
   });
@@ -200,6 +202,8 @@ export function logGate(g, gate, x) {
 export function refuse(g, gate, x, status = 422) {
   throw Object.assign(Error(x.reason), {
     status,
+    // For a caller that undoes only a part and goes on.
+    logged: () => logGate(g, gate, x),
     afterRollback: () => atomic(g.deps.db, () => logGate(g, gate, x)),
   });
 }

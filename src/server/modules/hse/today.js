@@ -30,6 +30,7 @@ import {
 } from "../../../shared/hseWorkers.js";
 import { dueDays, ppeIssueRight, ppeRegisterPath } from "../../../shared/hsePpe.js";
 import { equipmentPath, inspectionsPath } from "../../../shared/hseChecks.js";
+import { requestOf, requestPath } from "../../../shared/hsePermits.js";
 import { hsePageBuilt } from "../../../shared/hsePages.js";
 import { say } from "../../../shared/words/say.js";
 import { can } from "../../platform/authz/index.js";
@@ -42,7 +43,7 @@ import { liftingRows } from "./checks.js";
 import { inspectionsDue } from "./inspections.js";
 import { labourAlerts } from "./labourDocuments.js";
 import { option } from "./options.js";
-import { heldWork } from "./permitGate.js";
+import { heldWork, permitOnWay } from "./permitGate.js";
 import { permitRow } from "./permits.js";
 import { dateWords, indiaDay } from "./service.js";
 import { observationRow } from "./violations.js";
@@ -265,13 +266,15 @@ export function workRows(deps, actor, projectId) {
         stage: x.state === "EXPIRED" ? "Plan" : x.waitingWith.length ? "Waiting" : "Doing",
       });
     }
-    for (const { item, missing } of heldWork(g))
+    for (const { item, missing } of heldWork(g)) {
+      const on = permitOnWay(g, item, missing);
       if ([item.holder_id, item.owner_id, item.supervisor_id].includes(actor.userId))
         out.push({
           id: "held-" + item.id,
           title: item.reference + " · " + item.title,
           detail: words([
-            say(actor.language, "Permit to ask for"),
+            say(actor.language, on ? "Held for a permit" : "Permit to ask for"),
+            on?.reference,
             ...missing.map((code) => say(actor.language, permitCodes[code])),
           ]),
           ownerId: actor.userId,
@@ -279,8 +282,11 @@ export function workRows(deps, actor, projectId) {
           due: item.due_on,
           permission: permitCreate,
           stage: "Plan",
-          link: workLink("/hse/permits", item.id, projectId),
+          link: on
+            ? link("/hse/permits", on.id, projectId)
+            : `${requestPath}?project=${projectId}&q=${encodeURIComponent(requestOf("w", item.id, missing[0]))}`,
         });
+    }
   }
   if (has(permitIssue, permitFlag))
     for (const p of g.s.all(

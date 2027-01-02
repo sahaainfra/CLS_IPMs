@@ -13,6 +13,7 @@ import { crewWord } from "../../../shared/siteDesk.js";
 import { emit } from "../../platform/events/index.js";
 import { check } from "../eng/validators.js";
 import { listOf, textOf } from "../engg/service.js";
+import { holdLabour, logLabour } from "../hse/permitDays.js";
 import { atomic, instant } from "../updates/store.js";
 import { postCost, reverseCost } from "./labourCost.js";
 import { optionOf } from "./options.js";
@@ -260,7 +261,8 @@ function allLines(g, b, day) {
   const staff = punched ? staffPresent(g, day) : 0,
     made = typed.map((x) => lineOf(g, x, day));
   if (staff) made.unshift(staffLine(staff));
-  return planNeeds(g, made);
+  // The man-days that no permit covers are held for it, and not work (ERP-118).
+  return holdLabour(g, planNeeds(g, made), day);
 }
 // What the list shows without counting again: the promise of the subcontractors
 // for the day and all the people that are missing.
@@ -305,6 +307,16 @@ function countStaff(g, row) {
       old,
     );
   else g.s.save(lines, { deleted_at: instant(g.deps) }, old);
+}
+// A permit may have come, or may have been suspended, since the paper was saved.
+function holdAgain(g, row) {
+  const now = linesOf(g, row.id),
+    held = holdLabour(g, now.map((l) => ({ ...l })), row.day);
+  held.forEach((l, n) => {
+    if (l.split_json !== now[n].split_json)
+      g.s.save(lines, { split_json: l.split_json }, now[n]);
+  });
+  logLabour(g, held, row.day);
 }
 // Makes the paper of a day, or changes it while it is a draft. The lines of the
 // request replace the lines that are there.
@@ -360,6 +372,7 @@ export function saveLabour(deps, { actor, params, body: b }, key) {
         ...l,
       }),
     );
+    logLabour(g, made, day);
     // Saved and sent in one step: the phone may do both without signal.
     if (b.send === true)
       sendLabour(deps, { actor, params: { id } }, key + "-send");
@@ -379,6 +392,7 @@ export function sendLabour(deps, { actor, params }, key) {
   check(row.created_by === actor.userId, 403, "Only the maker can do this");
   return atomic(deps.db, () => {
     countStaff(g, row);
+    holdAgain(g, row);
     check(linesOf(g, row.id).length, 422, "Enter the labour first");
     g.s.save(
       papers,
@@ -526,6 +540,8 @@ export function labourPaper(g, row) {
   return {
     ...head,
     ...(money && { amount_paise }),
+    // The man-days that no active permit covered: held, neither work nor idle time.
+    heldMilli: rows.flatMap((l) => JSON.parse(l.split_json)).reduce((n, p) => n + (p.heldMilli ?? 0), 0),
     lines: rows.map(
       ({ rate_paise, ot_rate_paise, ot_paise, amount_paise: amount, ...l }) => ({
         ...l,
