@@ -420,7 +420,10 @@ export function compare(scopes, { by = "line", from, to, wbs = "" } = {}) {
       ([unit, own]) => ({
         unit,
         budgetMilli: sum(own, "budgetMilli"),
-        plannedMilli: sum(own, "plannedMilli"),
+        // A line without a baseline leaves the planned total open.
+        plannedMilli: own.every((l) => l.plannedMilli != null)
+          ? sum(own, "plannedMilli")
+          : null,
         doneMilli: sum(own, "doneMilli"),
       }),
     );

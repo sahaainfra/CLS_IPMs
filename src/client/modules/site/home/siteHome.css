@@ -228,19 +228,18 @@
   font-weight: 600;
 }
 @media (max-width: 767px) {
+  /* Two by two: four tiles of one row leave no room for a word in Telugu. */
   .frame .content .siteHome > .stats {
     grid-auto-flow: row;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-  .frame.comfortable .content .siteHome > .stats {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .frame .siteHome > .phoneAction:not(:empty) {
-    position: static;
-    margin: 0;
-    padding: 0;
-    border: 0;
-    background: none;
+  .frame.frame.frame .content .siteHome > .homeTiles > button:last-child {
+    grid-column: auto;
+  }
+  /* The dashboard is long: it scrolls as a page, and its buttons end it. */
+  .frame .sitePage.siteHome:has(> .phoneAction:not(:empty)) {
+    display: grid;
+    max-height: none;
   }
 }
 @media (min-width: 768px) {
