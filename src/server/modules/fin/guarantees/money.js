@@ -228,6 +228,8 @@ export const moneyResolver = (deps) => {
   });
   return {
     ...base,
+    // Each approval asks for the code of the person, as every money paper of Accounts does.
+    stepUp: true,
     resubmitAmount: (a, d) => store(deps, a).find(moneyTable, d.doc_id).amount_paise,
     beforeAction(a, d, task, action, body) {
       base.beforeAction(a, d, task, action, body);

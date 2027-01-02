@@ -20,7 +20,8 @@ import { changeLetter, draftLetter, letterAnswer, letterSent, printLetter, submi
 import { changeMoney, enterMoney, withdrawMoney } from "../src/server/modules/fin/guarantees/money.js";
 import { actOnGuarantee, enterGuarantee, enterLimit, guaranteeChoices, listGuarantees, listLimits, readGuarantee } from "../src/server/modules/fin/guarantees/pages.js";
 import { completeGuarantees, contingentOn } from "../src/server/modules/fin/guarantees/register.js";
-import { today } from "../src/server/modules/updates/store.js";
+import { store, today } from "../src/server/modules/updates/store.js";
+import { digest } from "../src/server/platform/auth/crypto.js";
 import { workflow } from "../src/server/platform/workflow/service.js";
 import { commissionShares, markOf, wordOf } from "../src/shared/finGuarantees.js";
 const crore = (n) => Math.round(n * 1_00_00_000) * 100,
@@ -32,10 +33,13 @@ const crore = (n) => Math.round(n * 1_00_00_000) * 100,
   accounts = () => actor("naveen.k"),
   paper = (project = lake, who = "naveen.k", deps = now) =>
     files(deps).generatedPdf(actor(who), { projectId: project, name: "paper.pdf" }, Buffer.from("%PDF-1.4\n1 0 obj\n<<>>\nendobj\n%%EOF\n"), key()).id,
-  act = (who, docType, docId, action = "approve", deps = now) => {
+  // An approval with the code that the person gave in this session.
+  act = (who, docType, docId, action = "approve", deps = now, code = true) => {
     const f = workflow(deps),
-      { taskId } = f.protocol(actor(who), { docType, docId });
-    return f.transition(actor(who), taskId, "act", { action, comment: "Checked the paper" }, key());
+      session = "a session of the test",
+      { taskId, review } = f.protocol(actor(who), { docType, docId });
+    if (code && review?.stepUp && action === "approve") store(deps, actor(who)).save("wf_factor_checks", { task_id: taskId, session_ref: digest(session), passed: 1 });
+    return f.transition(actor(who), taskId, "act", { action, comment: "Checked the paper" }, key(), session);
   },
   rows = (view, deps = now, who = "lakshmi.v") => listGuarantees(deps, actor(who), { view }).rows,
   of = (number, deps = now) => {
@@ -196,6 +200,7 @@ test("margin money is blocked and comes back, and the books say the same", () =>
       margin = money(id, { kind: "MARGIN", amountPaise: crore(0.74) });
     assert.equal(readGuarantee(now, accounts(), id).marginPaise, 0);
     refuses(() => act("naveen.k", "FIN_GUARANTEE_MONEY", margin.id), 403, /maker/);
+    refuses(() => act("lakshmi.v", "FIN_GUARANTEE_MONEY", margin.id, "approve", now, false), 403, /code/i);
     approveMoney(margin.id);
     run();
     const x = readGuarantee(now, accounts(), id),

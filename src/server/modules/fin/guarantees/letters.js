@@ -210,6 +210,8 @@ export const letterResolver = (deps) => {
   });
   return {
     ...base,
+    // Each approval asks for the code of the person, as every money paper of Accounts does.
+    stepUp: true,
     beforeAction(a, d, task, action, body) {
       base.beforeAction(a, d, task, action, body);
       check(action !== "approve" || store(deps, a).find(letterTable, d.doc_id).created_by !== a.userId, 403, "The maker cannot approve");

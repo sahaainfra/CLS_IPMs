@@ -3,7 +3,6 @@
 // Bhavani Constructions on an order from before the ERP. Every other guarantee
 // of the demo comes from its own module and takes its number here by itself.
 import { loadConfig } from "../../src/server/platform/config/index.js";
-import { workflow } from "../../src/server/platform/workflow/service.js";
 import { files } from "../../src/server/modules/core/files/service.js";
 import { guaranteeAction } from "../../src/server/modules/ctr/guarantees.js";
 import { postWaiting } from "../../src/server/modules/fin/engine.js";
@@ -12,6 +11,7 @@ import { enterGuarantee, enterLimit } from "../../src/server/modules/fin/guarant
 import { withFinance } from "../../src/server/modules/fin/index.js";
 import { atomic, store } from "../../src/server/modules/updates/store.js";
 import { moneyType } from "../../src/shared/finGuarantees.js";
+import { approveInDemo } from "./approve.js";
 const paper = Buffer.from("%PDF-1.4\n1 0 obj\n<<>>\nendobj\n%%EOF\n");
 const allowed = (config) => {
   if (!config.demo || !["development", "test"].includes(config.mode)) throw Error("Demo seeding disabled");
@@ -68,9 +68,7 @@ export function seedGuarantees(db, config = loadConfig(process.env)) {
       ["suresh.b", "2026-10-12T08:00:00Z"],
     ]) {
       at = time;
-      const f = workflow(deps),
-        { taskId } = f.protocol(person(who), { docType: moneyType, docId: entry.id });
-      f.transition(person(who), taskId, "act", { action: "approve", comment: "Checked" }, "demo-emd-" + who);
+      approveInDemo(deps, person(who), { docType: moneyType, docId: entry.id }, "Checked", "demo-emd-" + who);
     }
     // The guarantee of the advance of Bhavani Constructions, on the order from before the ERP.
     at = "2026-12-01T06:00:00Z";
