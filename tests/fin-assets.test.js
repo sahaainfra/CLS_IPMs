@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { sessionFor } from "./helpers/code.js";
 import { randomUUID } from "node:crypto";
 import test from "node:test";
 import { actor, db, login } from "./helpers/catchup.js";
@@ -92,8 +93,8 @@ const paperOf = (assetId, state = "SUBMITTED") =>
   row("SELECT * FROM fin_asset_papers WHERE asset_id=? AND state=? ORDER BY created_at DESC,number DESC", assetId, state);
 function act(deps, who, id, action = "approve") {
   const f = workflow(deps),
-    { taskId } = f.protocol(actor(who), { docType: "FIN_ASSET", docId: id });
-  return f.transition(actor(who), taskId, "act", { action, comment: "Checked with the papers" }, key());
+    task = f.protocol(actor(who), { docType: "FIN_ASSET", docId: id });
+  return f.transition(actor(who), task.taskId, "act", { action, comment: "Checked with the papers" }, key(), sessionFor(deps, actor(who), task));
 }
 function approved(deps, assetId) {
   const p = paperOf(assetId);
