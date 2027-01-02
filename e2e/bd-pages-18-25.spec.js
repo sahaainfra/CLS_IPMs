@@ -167,4 +167,6 @@ everySize(
     for (const path of ["emd", "emd/ageing", "credentials", "submissions", "bid-results", "competitors", "awards"]) expect((await page.request.get("/api/v1/bd/" + path)).status()).toBe(403);
   },
   400000,
+  // The wrong order of the dates is refused on purpose.
+  ["Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)"],
 );
