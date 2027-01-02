@@ -84,8 +84,9 @@ export default function SiteWorkHomePage({ actor, route, go, scope, hasPath }) {
         title={t(workHomeConfig.titleKey)}
         back={() => go("/home")}
         t={t}
-        primary={measure || null}
-        secondary={labour || null}
+        // On a phone the two stand in the bar at the bottom.
+        primary={(!phone && measure) || null}
+        secondary={(!phone && labour) || null}
       />
       {!data ? (
         error ? (

@@ -160,36 +160,47 @@
   color: var(--muted);
   font-size: var(--detail-size);
 }
-@container (min-width: 820px) {
-  .workCompare table {
+/* The table needs its width: in Comfortable the words are larger, so the rows
+   stay until there is more room. */
+@container (min-width: 880px) {
+  .frame:not(.comfortable) .workCompare table {
     display: table;
-  }
-  .workCompare ul {
-    display: none;
-  }
-  .workCompare :is(th, td) {
-    padding: 7px 8px;
-    vertical-align: top;
-    border-top: 1px solid var(--edge);
-    text-align: start;
-  }
-  .workCompare thead th {
-    border-top: 0;
-    color: var(--muted);
     font-size: var(--detail-size);
   }
-  .workCompare :is(th, td).num {
-    text-align: end;
+  .frame:not(.comfortable) .workCompare ul {
+    display: none;
   }
-  .workCompare td.num {
-    white-space: nowrap;
+}
+@container (min-width: 1200px) {
+  .frame.comfortable .workCompare table {
+    display: table;
   }
-  .workCompare tbody th small {
-    font-weight: 400;
+  .frame.comfortable .workCompare ul {
+    display: none;
   }
-  .workCompare .homeState {
-    white-space: nowrap;
-  }
+}
+.workCompare :is(th, td) {
+  padding: 7px 6px;
+  vertical-align: top;
+  border-top: 1px solid var(--edge);
+  text-align: start;
+}
+.workCompare thead th {
+  border-top: 0;
+  color: var(--muted);
+  font-size: var(--detail-size);
+}
+.workCompare :is(th, td):first-child {
+  padding-inline-start: 13px;
+}
+.workCompare :is(th, td).num {
+  text-align: end;
+}
+.workCompare td.num {
+  white-space: nowrap;
+}
+.workCompare tbody th small {
+  font-weight: 400;
 }
 /* ---------- the last seven days ---------- */
 .homeChart {

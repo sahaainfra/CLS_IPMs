@@ -47,7 +47,6 @@ export function WorkComparisonTable({ rows, gang = [], seesMoney, names, t }) {
         <thead>
           <tr>
             <th scope="col">{t("Line")}</th>
-            <th scope="col" className="num">{t("Budget quantity")}</th>
             <th scope="col" className="num">{t("Planned to date")}</th>
             <th scope="col" className="num">{t("Done to date")}</th>
             <th scope="col">{t("Plan")}</th>
@@ -68,8 +67,10 @@ export function WorkComparisonTable({ rows, gang = [], seesMoney, names, t }) {
               <th scope="row">
                 <b>{line(r)}</b>
                 <small>{r.name}</small>
+                <small>
+                  {t("Budget quantity")} {quantity(r.budgetMilli, r.unit ?? "")}
+                </small>
               </th>
-              <td className="num">{quantity(r.budgetMilli, r.unit ?? "")}</td>
               <td className="num">{amount(r.plannedMilli)}</td>
               <td className="num">
                 {amount(r.doneMilli)}
@@ -104,7 +105,6 @@ export function WorkComparisonTable({ rows, gang = [], seesMoney, names, t }) {
                 <b>{t("Our gang labour")}</b>
                 <small>{names.size > 1 ? names.get(g.projectId) : g.month}</small>
               </th>
-              <td />
               <td />
               <td />
               <td />
