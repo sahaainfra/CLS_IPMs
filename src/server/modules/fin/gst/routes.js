@@ -1,8 +1,7 @@
-import { gstConfirm, gstEdit, gstView } from "../../../../shared/gstLedgers.js";
+import { gstConfirm, gstEdit, gstFlag, gstView } from "../../../../shared/gstLedgers.js";
 import { replay } from "../../../platform/http/idempotency.js";
 import { today } from "../../updates/store.js";
 import { finScope } from "../access.js";
-import { gstFlag } from "../../../../shared/gstLedgers.js";
 import {
   acceptTds,
   askOverride,
@@ -15,6 +14,7 @@ import {
 import { cancelChallan, challanPaid, confirmMonth, prepareChallan } from "./months.js";
 import { rulesPage } from "./rules.js";
 import { ledgers, working } from "./working.js";
+import { ctrOption } from "../../ctr/values.js";
 import { blockedHead } from "../directBills.js";
 import { can } from "../../../platform/authz/index.js";
 import { expenseHeads } from "../../../../shared/payables.js";
@@ -27,6 +27,11 @@ function rules(deps, a) {
     rules: rulesPage(s, day),
     blocked: Object.keys(expenseHeads).filter((h) => blockedHead(s, h)),
     heads: Object.keys(expenseHeads),
+    // Output GST on a debit note to a subcontractor is a setting of Subcontracts.
+    recoveries: s
+      .all("SELECT code FROM proj_projects WHERE company_id=? AND deleted_at IS NULL ORDER BY code", s.c)
+      .filter((p) => can(a, gstView, { projectId: p.code }) && ctrOption(s, p.code, "ctr.tax.gst_on_recoveries"))
+      .map((p) => p.code),
     canPropose: can(a, gstEdit) && can(a, "fin.change.create"),
   };
 }

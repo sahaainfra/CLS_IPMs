@@ -438,6 +438,9 @@ export const defaultRules = [
     `DR ${sub} value party`,
     "CR 560009 cost",
     "CR 560009 above",
+    "CR 240007 cgst",
+    "CR 240008 sgst",
+    "CR 240009 igst",
   ),
   rule(
     "ctr.post.retention_released",

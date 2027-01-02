@@ -4,6 +4,7 @@ import {
   definePostingCheck,
   definePostingEvent,
 } from "../fin/posting/registry.js";
+import { byPlace } from "../fin/gst/setOff.js";
 import { partsOr, placed, subcontractor, total } from "../fin/posting/parts.js";
 const module = "ctr",
   step = 17,
@@ -47,7 +48,9 @@ const work = ({ s, payload }) => {
 // A recovery that brings a cost back names the works it goes back to; what is
 // above that cost is an income.
 const recovery = ({ s, row, payload }) => {
-  const cost = payload.atCost ?? 0;
+  const cost = payload.atCost ?? 0,
+    tax = payload.recoveryTaxPaise ?? 0,
+    heads = byPlace(tax, payload.interstate);
   return {
     common: common(s, payload),
     parts: [
@@ -56,7 +59,9 @@ const recovery = ({ s, row, payload }) => {
         figure: "cost",
         ...whole(payload),
       }),
-      { figure: "above", amountPaise: row.amount_paise - cost },
+      { figure: "above", amountPaise: row.amount_paise - cost - tax },
+      // The GST of a recovery is owed to the tax office and is no income.
+      ...Object.entries(heads).map(([figure, amountPaise]) => ({ figure, amountPaise })),
     ],
   };
 };

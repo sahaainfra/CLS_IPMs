@@ -157,6 +157,8 @@
   "GST credit given back, to claim again": {"en": "GST credit given back, to claim again", "te": "వెనక్కి ఇచ్చిన GST క్రెడిట్, మళ్లీ క్లెయిమ్ చేయాల్సినది", "hi": "वापस किया GST क्रेडिट, फिर से क्लेम करना है", "state": "new"},
   "Balance in the GST cash ledger": {"en": "Balance in the GST cash ledger", "te": "GST క్యాష్ లెడ్జర్‌లో బ్యాలెన్స్", "hi": "GST कैश लेजर में बैलेंस", "state": "new"},
   "The new rule must start on or after {date}": {"en": "The new rule must start on or after {date}", "te": "కొత్త రూల్ {date} నాడు, తర్వాత మొదలవ్వాలి", "hi": "नया नियम {date} को या बाद में शुरू हो", "state": "new"},
+  "Output GST on debit notes to subcontractors": {"en": "Output GST on debit notes to subcontractors", "te": "సబ్‌కాంట్రాక్టర్ల డెబిట్ నోట్లపై అవుట్‌పుట్ GST", "hi": "सबकॉन्ट्रैक्टर के डेबिट नोट पर आउटपुट GST", "state": "new"},
+  "A setting of Subcontracts": {"en": "A setting of Subcontracts", "te": "సబ్‌కాంట్రాక్ట్స్ సెట్టింగ్", "hi": "सबकॉन्ट्रैक्ट की सेटिंग", "state": "new"},
   "GST rule": {"en": "GST rule", "te": "GST రూల్", "hi": "GST नियम", "state": "new"},
   "Input tax of reverse charge": {"en": "Input tax of reverse charge", "te": "రివర్స్ ఛార్జ్ ఇన్‌పుట్ పన్ను", "hi": "रिवर्स चार्ज का इनपुट टैक्स", "state": "new"},
   "Paid from the cash ledger of the portal": {"en": "Paid from the cash ledger of the portal", "te": "పోర్టల్ క్యాష్ లెడ్జర్ నుంచి కట్టినది", "hi": "पोर्टल के कैश लेजर से भरा", "state": "new"},

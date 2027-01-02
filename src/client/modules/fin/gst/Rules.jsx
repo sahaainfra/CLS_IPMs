@@ -77,6 +77,15 @@ export function Rules({ tools, frame }) {
                 )}
               </span>
             </li>
+            <li data-rule="RECOVERIES">
+              <span>
+                <b>{t("Output GST on debit notes to subcontractors")}</b>
+                <small>{t("A setting of Subcontracts")}</small>
+                <span className="gstValue">
+                  {d.recoveries.length ? t("On") + ": " + d.recoveries.join(", ") : t("Off")}
+                </span>
+              </span>
+            </li>
           </ul>
         </DeskSection>
       </section>

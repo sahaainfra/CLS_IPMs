@@ -13,6 +13,7 @@ import {
   billType,
   directType,
   expenseHeads,
+  noteType,
 } from "../../../../shared/payables.js";
 import { can } from "../../../platform/authz/index.js";
 import { defineEvent, emit, on } from "../../../platform/events/index.js";
@@ -277,29 +278,38 @@ export const creditResolvers = (deps) => ({
   },
 });
 // ---------- not paid in time ----------
-/** What of a paper was billed, and what of it was paid by a day. */
-function settledBy(s, p, day) {
-  const paid = s.one(
-    "SELECT coalesce(sum(l.settled_paise),0) n FROM fin_pay_lines l JOIN fin_pay_runs r ON r.id=l.run_id WHERE l.company_id=? AND l.source_id=? AND l.state='PAID' AND r.released_on<=? AND l.deleted_at IS NULL",
+/** What was billed on papers, and what of it was paid by a day, read at once. */
+function settledBy(s, ids, day) {
+  const list = JSON.stringify(ids),
+    sums = (sql, ...v) => new Map(s.all(sql, s.c, list, ...v).map((r) => [r.id, r.n])),
+    paid = sums(
+      "SELECT l.source_id id,sum(l.settled_paise) n FROM fin_pay_lines l JOIN fin_pay_runs r ON r.id=l.run_id WHERE l.company_id=? AND l.source_id IN (SELECT value FROM json_each(?)) AND l.state='PAID' AND r.released_on<=? AND l.deleted_at IS NULL GROUP BY l.source_id",
+      day,
+    ),
+    notes = sums(
+      "SELECT bill_id id,sum(total_paise) n FROM fin_ap_debit_notes WHERE company_id=? AND bill_id IN (SELECT value FROM json_each(?)) AND state='APPROVED' AND deleted_at IS NULL GROUP BY bill_id",
+    ),
+    out = new Map();
+  for (const b of s.all(
+    "SELECT id,invoice_date,total_paise,tds_paise FROM fin_ap_bills WHERE company_id=? AND id IN (SELECT value FROM json_each(?))",
     s.c,
-    p.id,
-    day,
-  ).n;
-  if ([billType, directType].includes(p.type)) {
-    const b = s.find("fin_ap_bills", p.id),
-      back = s.one(
-        "SELECT coalesce(sum(total_paise),0) n FROM fin_ap_debit_notes WHERE company_id=? AND bill_id=? AND state='APPROVED' AND deleted_at IS NULL",
-        s.c,
-        p.id,
-      ).n,
-      net = b.total_paise - back;
+    list,
+  )) {
+    const due = b.total_paise - (notes.get(b.id) ?? 0);
     // The TDS of a bill is paid for the supplier.
-    return { on: b.invoice_date, duePaise: net, paidPaise: Math.min(net, paid + b.tds_paise) };
+    out.set(b.id, { on: b.invoice_date, duePaise: due, paidPaise: Math.min(due, (paid.get(b.id) ?? 0) + b.tds_paise) });
   }
-  const b = s.find("ctr_bills", p.id);
-  return (
-    b && { on: b.billed_on, duePaise: b.net_paise, paidPaise: Math.min(b.net_paise, Math.max(paid, b.paid_on && b.paid_on <= day ? b.paid_paise : 0)) }
-  );
+  for (const b of s.all(
+    "SELECT id,billed_on,net_paise,paid_paise,paid_on FROM ctr_bills WHERE company_id=? AND id IN (SELECT value FROM json_each(?))",
+    s.c,
+    list,
+  ))
+    out.set(b.id, {
+      on: b.billed_on,
+      duePaise: b.net_paise,
+      paidPaise: Math.min(b.net_paise, Math.max(paid.get(b.id) ?? 0, b.paid_on && b.paid_on <= day ? b.paid_paise : 0)),
+    });
+  return out;
 }
 /** The credit that goes back, or comes again, at the end of a month: by the part
  * of the bill that is unpaid after the days of the rule. */
@@ -312,24 +322,27 @@ export function unpaidCredit(s, r, month, facts = gstFacts(s, r, month)) {
       (m) => m.source_id,
     ),
     out = [];
-  for (const p of facts.papers) {
-    if (!p.claim || p.claim.from === null || p.claim.from > month) continue;
-    if (![billType, directType, "CTR_SUB_BILL"].includes(p.type)) continue;
+  const papers = facts.papers.filter(
+      (p) =>
+        p.claim &&
+        p.claim.from !== null &&
+        p.claim.from <= month &&
+        [billType, directType, "CTR_SUB_BILL"].includes(p.type),
+    ),
+    bills = settledBy(s, papers.map((p) => p.id), day),
     // A debit note took its own part of the credit back.
-    const notes = s
-        .all(
-          "SELECT id FROM fin_ap_debit_notes WHERE company_id=? AND bill_id=? AND deleted_at IS NULL",
-          s.c,
-          p.id,
-        )
-        .map((n) => n.id),
-      credit = [p, ...facts.papers.filter((x) => notes.includes(x.id))]
-        .flatMap((x) => x.parts)
-        .filter((x) => x.role === "input" && x.month <= month)
-        .reduce((n, x) => plus(n, x.heads), none());
+    notes = Map.groupBy(
+      facts.papers.filter((p) => p.type === noteType),
+      (p) => p.billId,
+    );
+  for (const p of papers) {
+    const b = bills.get(p.id);
+    if (!b || b.duePaise <= 0 || (offset(b.on, days) >= day && !moved.has(p.id))) continue;
+    const credit = [p, ...(notes.get(p.id) ?? [])]
+      .flatMap((x) => x.parts)
+      .filter((x) => x.role === "input" && x.month <= month)
+      .reduce((n, x) => plus(n, x.heads), none());
     if (total(credit) <= 0 || heads.some((h) => credit[h] < 0)) continue;
-    const b = settledBy(s, p, day);
-    if (!b || b.duePaise <= 0) continue;
     const late = offset(b.on, days) < day,
       goes = late ? shareOf(credit, b.duePaise - b.paidPaise, b.duePaise) : none(),
       gone = (moved.get(p.id) ?? []).reduce(

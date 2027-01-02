@@ -177,6 +177,7 @@ function claims(s, r, papers) {
     const note = p.type === noteType && s.find("fin_ap_debit_notes", p.id);
     if (!note) return of(p.type, p.id);
     const bill = s.find("fin_ap_bills", note.bill_id);
+    p.billId = bill.id;
     return of(bill.kind === "DIRECT" ? directType : billType, bill.id);
   };
 }

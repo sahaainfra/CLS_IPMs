@@ -483,6 +483,12 @@ test("A recovery from a subcontractor posts no output GST while the setting is o
     post();
     assert.equal(row("SELECT count(*) n FROM fin_journal_lines l JOIN fin_accounts a ON a.id=l.account_id JOIN fin_journals j ON j.id=l.journal_id WHERE a.code IN ('240007','240008','240009') AND j.source_no='SRA-9'").n, 0);
     assert.equal(read().tiles.outputPaise, 0);
+    // Switched on, the tax of the note is owed and is no income: ₹50,000.00 with ₹9,000.00.
+    sent("ctr.post.debit_note", { by: lakshmi, projectId: lake, docType: "CTR_SUB_BILL", docId: "taxed", docNo: "SRA-10", postingDate: "2026-11-21", amountPaise: 5900000, atCost: 0, recoveryTaxPaise: 900000, interstate: false, subcontractorId: db.prepare("SELECT id FROM ctr_subcontractors WHERE company_id='CLS' AND partner_id IS NOT NULL LIMIT 1").get().id });
+    post();
+    const taxed = db.prepare("SELECT a.code,l.debit_paise-l.credit_paise n FROM fin_journal_lines l JOIN fin_accounts a ON a.id=l.account_id JOIN fin_journals j ON j.id=l.journal_id WHERE j.source_no='SRA-10' ORDER BY a.code").all().map((r) => [r.code, r.n]);
+    assert.deepEqual(taxed, [["230003", 5900000], ["240007", -450000], ["240008", -450000], ["560009", -5000000]]);
+    assert.equal(read().tiles.outputPaise, 900000);
   }));
 test("A note to a client lowers the output, and the output shows by rate where the invoice tells it", () =>
   inside(() => {
