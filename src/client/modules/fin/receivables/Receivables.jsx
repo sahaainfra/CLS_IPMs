@@ -63,61 +63,63 @@ function Pipeline({ actor, go, hasPath, scope, t }) {
       </button>
     );
   return (
-    <div className="siteScroll siteList">
-      <div data-steps>
-        <Tiles list={d.steps.map((x) => [t(arSteps[x.key]), money(x.amountPaise), x.key === "SHORT" && x.amountPaise ? "bad" : undefined])} />
-      </div>
-      {!phone && button && <div className="siteButtons">{button}</div>}
-      <section className="siteCard" data-rows={chosen}>
-        <DeskSection title={t("Pipeline of the money")} icon={Layers} summary={money(step.amountPaise)}>
-          <DeskTabs label={t("Pipeline of the money")}>
-            {d.steps.map((x) => (
-              <button key={x.key} type="button" data-step={x.key} aria-pressed={x.key === chosen} onClick={() => choose(x.key)}>
-                {t(arSteps[x.key])} {x.count}
-              </button>
-            ))}
-          </DeskTabs>
-          {chosen === "UNBILLED" ? <Unbilled rows={step.rows} t={t} /> : <Money rows={step.rows} {...{ chosen, go, hasPath, t }} />}
-          {chosen === "CERTIFIED" && d.withoutInvoicePaise > 0 && (
-            <p className="siteNote">
-              {t("No tax invoice before the payment")}: {money(d.withoutInvoicePaise)}
-            </p>
-          )}
-        </DeskSection>
-      </section>
-      <section className="siteCard" data-held>
-        <DeskSection title={t("Held by the clients")} icon={HandCoins} summary={money(Object.values(d.held).reduce((n, v) => n + v, 0))}>
-          <Facts rows={Object.entries(heldKinds).map(([k, label]) => [t(label), d.held[k] ? money(d.held[k]) : null])} />
-        </DeskSection>
-      </section>
-      {d.projects.length > 1 && (
-        <section className="siteCard">
-          <DeskSection title={t("By project")} icon={FolderOpen} count={d.projects.length}>
-            <Register
-              name="projects"
-              narrow={1099}
-              empty="Nothing stands here"
-              rows={d.projects}
-              keyOf={(r) => r.projectId}
-              columns={[
-                [
-                  "Project",
-                  (r) => (
-                    <>
-                      {r.projectName}
-                      <small>{r.client.name}</small>
-                    </>
-                  ),
-                ],
-                ...Object.entries(arSteps).map(([k, label]) => [label, (r) => money(r[k]), true]),
-                ["Held by the clients", (r) => money(r.held), true],
-              ]}
-              phoneRow={(r) => <PhoneLine title={r.projectName} small={[r.client.name, ...Object.entries(arSteps).map(([k, label]) => t(label) + " " + money(r[k]))]} amount={money(r.CERTIFIED)} />}
-              t={t}
-            />
+    <>
+      <div className="siteScroll siteList">
+        <div data-steps>
+          <Tiles list={d.steps.map((x) => [t(arSteps[x.key]), money(x.amountPaise), x.key === "SHORT" && x.amountPaise ? "bad" : undefined])} />
+        </div>
+        {!phone && button && <div className="siteButtons">{button}</div>}
+        <section className="siteCard" data-rows={chosen}>
+          <DeskSection title={t("Pipeline of the money")} icon={Layers} summary={phone ? undefined : money(step.amountPaise)}>
+            <DeskTabs label={t("Pipeline of the money")}>
+              {d.steps.map((x) => (
+                <button key={x.key} type="button" data-step={x.key} aria-pressed={x.key === chosen} onClick={() => choose(x.key)}>
+                  {t(arSteps[x.key])} {x.count}
+                </button>
+              ))}
+            </DeskTabs>
+            {chosen === "UNBILLED" ? <Unbilled rows={step.rows} t={t} /> : <Money rows={step.rows} {...{ chosen, go, hasPath, t }} />}
+            {chosen === "CERTIFIED" && d.withoutInvoicePaise > 0 && (
+              <p className="siteNote">
+                {t("No tax invoice before the payment")}: {money(d.withoutInvoicePaise)}
+              </p>
+            )}
           </DeskSection>
         </section>
-      )}
+        <section className="siteCard" data-held>
+          <DeskSection title={t("Held by the clients")} icon={HandCoins} summary={phone ? undefined : money(Object.values(d.held).reduce((n, v) => n + v, 0))}>
+            <Facts rows={Object.entries(heldKinds).map(([k, label]) => [t(label), d.held[k] ? money(d.held[k]) : null])} />
+          </DeskSection>
+        </section>
+        {d.projects.length > 1 && (
+          <section className="siteCard">
+            <DeskSection title={t("By project")} icon={FolderOpen} count={d.projects.length}>
+              <Register
+                name="projects"
+                narrow={1099}
+                empty="Nothing stands here"
+                rows={d.projects}
+                keyOf={(r) => r.projectId}
+                columns={[
+                  [
+                    "Project",
+                    (r) => (
+                      <>
+                        {r.projectName}
+                        <small>{r.client.name}</small>
+                      </>
+                    ),
+                  ],
+                  ...Object.entries(arSteps).map(([k, label]) => [label, (r) => money(r[k]), true]),
+                  ["Held by the clients", (r) => money(r.held), true],
+                ]}
+                phoneRow={(r) => <PhoneLine title={r.projectName} small={[r.client.name, ...Object.entries(arSteps).map(([k, label]) => t(label) + " " + money(r[k]))]} amount={money(r.CERTIFIED)} />}
+                t={t}
+              />
+            </DeskSection>
+          </section>
+        )}
+      </div>
       {phone && button && <PhoneActionBar t={t}>{button}</PhoneActionBar>}
       {entering && (
         <ReceiptEntry
@@ -129,7 +131,7 @@ function Pipeline({ actor, go, hasPath, scope, t }) {
           }}
         />
       )}
-    </div>
+    </>
   );
 }
 const Unbilled = ({ rows, t }) => (
@@ -158,18 +160,21 @@ const Money = ({ rows, chosen, go, hasPath, t }) => (
     columns={[
       ["Bill", (r) => <BillButton {...{ r, go, hasPath, t }} />],
       ["Client", (r) => r.client],
-      ...(chosen === "CERTIFIED" ? [["Tax invoice", (r) => r.invoice ?? "—"]] : []),
+      ...(chosen === "CERTIFIED" ? [["Tax invoice", (r) => <span className="arNumber">{r.invoice ?? "—"}</span>]] : []),
       ["Due", (r) => day(r.dueOn)],
       ["State", (r) => <DueWord d={r} t={t} />],
       ["Amount", (r) => <b>{money(r.amountPaise)}</b>, true],
     ]}
-    phoneRow={(r) => <PhoneLine title={<BillButton {...{ r, go, hasPath, t }} />} small={[r.client, t("Due") + " " + day(r.dueOn), r.invoice && t("Tax invoice") + " " + r.invoice]} amount={money(r.amountPaise)} state={<DueWord d={r} t={t} />} />}
+    phoneRow={(r) => (
+      <PhoneLine title={<BillButton {...{ r, go, hasPath, t }} />} small={[r.client, t("Due") + " " + day(r.dueOn), r.invoice && t("Tax invoice") + " " + r.invoice]} amount={money(r.amountPaise)} state={<DueWord d={r} t={t} />} />
+    )}
     t={t}
   />
 );
 // ---------- how old it is ----------
 function Ageing({ go, hasPath, scope, t }) {
-  const [by, count] = useState("due"),
+  const phone = usePhone(),
+    [by, count] = useState("due"),
     { data: d, error } = useServerData(true, "fin/ar/ageing", "", { scope, by }, "", true);
   if (!d) return <Wait error={error} t={t} />;
   const bands = [...(by === "due" ? [["notDue", "Not due"]] : []), ...arBands.map(([k, , label]) => [k, label])],
@@ -184,7 +189,7 @@ function Ageing({ go, hasPath, scope, t }) {
   return (
     <div className="siteScroll siteList">
       <section className="siteCard">
-        <DeskSection title={t("Ageing by client")} icon={Clock} summary={money(d.total.openPaise)}>
+        <DeskSection title={t("Ageing by client")} icon={Clock} summary={phone ? undefined : money(d.total.openPaise)}>
           <form className="siteForm qaForm">
             <label>
               {t("Count the days")}
@@ -333,7 +338,8 @@ function ShortPayments({ actor, go, hasPath, scope, t }) {
 }
 // ---------- the tax that the clients cut ----------
 function Taxes({ scope, t }) {
-  const { data: d, error } = useServerData(true, "fin/ar/taxes", "", { scope }, "", true);
+  const phone = usePhone(),
+    { data: d, error } = useServerData(true, "fin/ar/taxes", "", { scope }, "", true);
   if (!d) return <Wait error={error} t={t} />;
   const from = (r) => t(r.where === "PAYMENT" ? "From the payment advice" : "From the certificate");
   return (
@@ -345,7 +351,7 @@ function Taxes({ scope, t }) {
         ]}
       />
       <section className="siteCard">
-        <DeskSection title={t("Tax cut by clients")} icon={Percent} count={d.rows.length} summary={t("This financial year")}>
+        <DeskSection title={t("Tax cut by clients")} icon={Percent} count={d.rows.length} summary={phone ? undefined : t("This financial year")}>
           <p className="siteNote">{t("Not matched yet: the match with Form 26AS and GSTR-7 comes with the tax returns.")}</p>
           <Register
             name="taxes"

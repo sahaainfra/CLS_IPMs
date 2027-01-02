@@ -19,3 +19,6 @@
   font-size: var(--detail-size);
   font-weight: 400;
 }
+.arNumber {
+  white-space: nowrap;
+}
