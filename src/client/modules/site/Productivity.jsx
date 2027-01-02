@@ -13,6 +13,7 @@ import {
 import {
   gapWords,
   groupings,
+  noForeman,
   pageParts,
   productivityPath,
   toneOf,
@@ -34,14 +35,18 @@ export default function Productivity({ actor, go, route, scope, hasPath }) {
     project = scope || "all",
     part = Object.hasOwn(pageParts, route.q) ? route.q : "output",
     // What the list below reads, so that the file holds the same.
-    [query, tell] = useState({}),
+    // What was told for another project or part is not asked again.
+    at = project + part,
+    [told, keep] = useState({ at, query: {} }),
+    query = told.at === at ? told.query : {},
+    tell = (next) => keep({ at, query: next }),
     [fault, fail] = useState("");
   async function paper(format) {
     fail("");
     try {
       const { blob } = await paperFile("site/productivity/reports/" + part, {
-        ...query,
         projectId: project,
+        ...query,
         format,
       });
       saveBlob(blob, `productivity-${part}-${project}.${format}`);
@@ -81,17 +86,16 @@ export default function Productivity({ actor, go, route, scope, hasPath }) {
             type="button"
             data-part={k}
             aria-pressed={part === k}
-            onClick={() => {
-              tell({});
-              go(productivityPath, "All", "", project, k === "output" ? {} : { q: k });
-            }}
+            onClick={() =>
+              go(productivityPath, "All", "", project, k === "output" ? {} : { q: k })
+            }
           >
             {t(label)}
           </button>
         ))}
       </DeskTabs>
       {/* Another project or part begins anew: no choice of before stays behind. */}
-      <Part key={project + part} {...{ actor, t, project, go, hasPath, tell }} />
+      <Part key={at} {...{ actor, t, project, go, hasPath, tell }} />
     </div>
   );
 }
@@ -105,13 +109,18 @@ const nameOf = {
   month: (r) => r.month,
   project: (r) => r.projectId,
 };
+// A row is one work or gang of one project, so its days are those of that project.
 const focusOf = {
-  activity: (r) => ({ activityId: r.activityId }),
+  activity: (r) => ({ projectId: r.projectId, activityId: r.activityId }),
   gang: (r) => ({
+    projectId: r.projectId,
     subcontractorId: r.subcontractorId ?? "OWN",
-    ...(r.foreman && { gang: r.foreman }),
+    gang: r.foreman || noForeman,
   }),
-  subcontractor: (r) => ({ subcontractorId: r.subcontractorId ?? "OWN" }),
+  subcontractor: (r) => ({
+    projectId: r.projectId,
+    subcontractorId: r.subcontractorId ?? "OWN",
+  }),
 };
 function Output({ t, project, tell }) {
   const [by, group] = useState("activity"),

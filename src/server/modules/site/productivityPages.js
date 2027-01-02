@@ -7,6 +7,7 @@ import { measureCreate, settingsEdit } from "../../../shared/site.js";
 import {
   alertOption,
   gapWords,
+  noForeman,
   normSources,
   productivityFlag as flag,
   productivityOption,
@@ -69,13 +70,14 @@ export function getProductivity(deps, { actor, query: q = {} }) {
   const read = list.map((g) => ({ g, ...dailyRows(g, from, to) })),
     wanted = (r) =>
       (!q.activityId || r.activityId === q.activityId) &&
-      (!q.gang || (r.foreman ?? "") === q.gang) &&
+      (!q.gang || (r.foreman || noForeman) === q.gang) &&
       (!q.subcontractorId ||
         (r.subcontractorId ?? "OWN") === q.subcontractorId),
     rows = read.flatMap((r) => r.rows).filter(wanted),
     // A year of days is no picture: longer periods are drawn by month.
     trendBy = offset(from, 62) >= to ? "day" : "month",
-    groups = grouped(rows, by, { trendBy }),
+    oneGang = !!(q.gang || q.subcontractorId),
+    groups = grouped(rows, by, { trendBy, oneGang }),
     gangs = grouped(rows, "gang", { trendBy }).filter((x) => x.bp !== null),
     codes = JSON.stringify(list.map((g) => g.projectId));
   return {
@@ -91,7 +93,7 @@ export function getProductivity(deps, { actor, query: q = {} }) {
     // Where the person may see money in one project only, the other has none.
     money: list.some((g) => may(g, "bud.ledger.view")),
     rows: groups,
-    total: summed(rows),
+    total: summed(rows, oneGang),
     best: gangs.length > 1 ? gangs.at(-1) : null,
     worst: gangs.length > 1 ? gangs[0] : null,
     low: list.flatMap((g) => lowWorks(g)).filter((a) => wanted(a)).map(lowView),

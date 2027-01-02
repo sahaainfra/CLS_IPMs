@@ -6,6 +6,8 @@ export const productivityFlag = "ff.site.p0524",
   productivityPath = "/site/productivity",
   productivityOption = "site.opt.productivity",
   alertOption = "site.prod.alert_pct";
+// The gang of a measurement that names no foreman, as a question asks for it.
+export const noForeman = "NONE";
 // So many days of work in a row below the limit make a reminder.
 export const alertDays = 3;
 export const groupings = {
