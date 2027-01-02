@@ -388,7 +388,7 @@ function One({ actor, go, id, scope, t }) {
         )}
         {d.dispute && <Dispute x={d.dispute} t={t} />}
         <Carried {...{ actor, refresh, t }} rows={d.carried} projectId={d.projectId} can={d.can.clear} />
-        {d.stage === "CERTIFIED" && !["RECORDED", "RETURNED"].includes(d.state) && !d.earlier.length && (
+        {d.stage === "CERTIFIED" && !["RECORDED", "RETURNED"].includes(d.state) && d.source === "ERP" && (
           <section className="siteCard cbFlow">
             <DeskSection title={t("Acceptance")} icon={BadgeCheck}>
               <ApprovalProtocol docType={d.docType} docId={d.id} language={actor.language} onChange={refresh} quiet={d.can.giveBack} summary={t("Net certified") + " " + money(d.netPaise)} />

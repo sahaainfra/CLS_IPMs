@@ -506,6 +506,7 @@ export function readCertification(g, id) {
     reference: c.reference,
     stage: c.stage,
     state: c.state,
+    source: c.source,
     byName: c.certified_by_name ?? c.recommended_by_name ?? c.checked_by_name,
     on: c.certified_on ?? c.recommended_on ?? c.checked_on,
     docRef: c.client_doc_ref,
