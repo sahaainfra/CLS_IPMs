@@ -214,5 +214,6 @@
   "A component is not in use yet. Finish it first": {"en": "A component is not in use yet. Finish it first", "te": "ఒక భాగం ఇంకా వాడకంలో లేదు. ముందు అది పూర్తి చేయండి", "hi": "एक हिस्सा अभी इस्तेमाल में नहीं है। पहले उसे पूरा करें", "state": "new"},
   "The asset of this component left its project": {"en": "The asset of this component left its project", "te": "ఈ భాగం ఉన్న ఆస్తి ప్రాజెక్ట్ నుంచి వెళ్లిపోయింది", "hi": "इस हिस्से की संपत्ति प्रोजेक्ट से जा चुकी है", "state": "new"},
   "Assets stand on the accounts of this class. Make a new class": {"en": "Assets stand on the accounts of this class. Make a new class", "te": "ఈ క్లాస్ ఖాతాల్లో ఆస్తులు ఉన్నాయి. కొత్త క్లాస్ చేయండి", "hi": "इस क्लास के खातों में संपत्तियां हैं। नई क्लास बनाएं", "state": "new"},
-  "The depreciation is confirmed for all projects together": {"en": "The depreciation is confirmed for all projects together", "te": "తగ్గిన విలువను అన్ని ప్రాజెక్టులకూ కలిపి ఖాయం చేస్తారు", "hi": "घटी कीमत सभी प्रोजेक्ट की एक साथ पक्की होती है", "state": "new"}
+  "The depreciation is confirmed for all projects together": {"en": "The depreciation is confirmed for all projects together", "te": "తగ్గిన విలువను అన్ని ప్రాజెక్టులకూ కలిపి ఖాయం చేస్తారు", "hi": "घटी कीमत सभी प्रोजेक्ट की एक साथ पक्की होती है", "state": "new"},
+  "Value at the year end": {"en": "Value at the year end", "te": "ఏడాది చివర విలువ", "hi": "साल के अंत की कीमत", "state": "new"}
 }

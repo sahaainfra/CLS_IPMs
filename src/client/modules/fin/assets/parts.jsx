@@ -62,7 +62,7 @@ export function PapersWord({ of, lang, t }) {
   );
 }
 export const percent = (bp) =>
-  bp == null ? "—" : (bp / 100).toFixed(bp % 100 ? 2 : 0) + " %";
+  bp == null ? "—" : (bp / 100).toFixed(bp % 100 ? 2 : 0) + "\u00a0%";
 export const years = (months, lang) =>
   months % 12
     ? say(lang, "{n} months", { n: months })

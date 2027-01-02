@@ -108,6 +108,19 @@
   max-width: 100%;
   margin: 0;
 }
+/* The box stands before its words. */
+.frame .accForm .finCheck:has(> input) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+}
+.frame .accForm .finCheck > input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+}
 .assetCosts {
   display: grid;
   gap: 8px;

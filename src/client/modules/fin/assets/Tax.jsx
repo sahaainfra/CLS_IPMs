@@ -19,7 +19,8 @@ const shown = {
 };
 export function Tax({ tools, frame }) {
   const { lang, t } = tools,
-    wide = !usePhone(1023),
+    // Nine columns of money need a wide screen. Below it each machine is a card.
+    wide = !usePhone(1599),
     phone = usePhone(699),
     [year, choose] = useState(null),
     [by, show] = useState("block"),
@@ -137,7 +138,7 @@ const Block = ({ b, lang, t }) => (
           </small>
         )}
       </Fact>
-      <Fact label="Closing value" t={t}>{money(b.closingPaise)}</Fact>
+      <Fact label="Value at the year end" t={t}>{money(b.closingPaise)}</Fact>
       {shown[b.word] && (
         <Fact label={shown[b.word][0]} t={t}>
           <State tone="bad">{money(b[shown[b.word][1]])}</State>
