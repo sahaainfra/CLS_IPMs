@@ -60,11 +60,12 @@ export const tiles = [
   {
     key: "hindrances",
     labelKey: "Hindrances open",
-    shortKey: "Hindrances",
-    text: (x, t) =>
-      x.value
+    shortKey: "Hindrances|tile",
+    // A tile of a phone has the number alone.
+    text: (x, t, phone) =>
+      x.value && !phone
         ? x.value + " · " + t("{count} days", { count: x.days })
-        : "0",
+        : String(x.value),
     note: (x, t) => x.causes.map((c) => t(c.cause) + " " + c.count).join(", "),
   },
   { key: "reports", labelKey: "Reports waiting", shortKey: "Reports" },

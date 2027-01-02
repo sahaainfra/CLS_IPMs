@@ -61,5 +61,9 @@
   "Progress reports of the month approved": {"en": "Progress reports of the month approved", "te": "నెల ప్రోగ్రెస్ రిపోర్టులు అప్రూవ్ అయ్యాయి", "hi": "महीने की प्रोग्रेस रिपोर्ट मंज़ूर", "state": "new"},
   "On plan within": {"en": "On plan within", "te": "ప్లాన్‌లో ఉందని అనే హద్దు", "hi": "प्लान पर मानने की सीमा", "state": "new"},
   "Work is on plan when what is done is within this many percentage points of what should be done by now.": {"en": "Work is on plan when what is done is within this many percentage points of what should be done by now.", "te": "ఇప్పటికి జరగాల్సినదానికి, జరిగినదానికి తేడా ఇన్ని శాతం పాయింట్లలోపు ఉంటే పని ప్లాన్‌లో ఉన్నట్టు.", "hi": "अब तक होने वाले काम और हुए काम का अंतर इतने प्रतिशत अंक के अंदर हो तो काम प्लान पर है.", "state": "new"},
-  "Short|tile": {"en": "Short", "te": "తక్కువ", "hi": "कम", "state": "new"}
+  "Short|tile": {"en": "Short", "te": "తక్కువ", "hi": "कम", "state": "new"},
+  "{done} of {total}": {"en": "{done} of {total}", "te": "{total}లో {done}", "hi": "{total} में से {done}", "state": "new"},
+  "{project} {line} is over budget.": {"en": "{project} {line} is over budget.", "te": "{project} {line} బడ్జెట్ దాటింది.", "hi": "{project} {line} बजट से ऊपर है.", "state": "new"},
+  "{project} {line} is close to its budget.": {"en": "{project} {line} is close to its budget.", "te": "{project} {line} బడ్జెట్‌కు దగ్గరైంది.", "hi": "{project} {line} बजट के करीब है.", "state": "new"},
+  "Hindrances|tile": {"en": "Hindrances", "te": "అడ్డంకులు", "hi": "रुकावटें", "state": "new"}
 }

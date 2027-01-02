@@ -203,7 +203,10 @@ function Week({ data, t, names }) {
                 <b>{r.title}</b>
                 <small>
                   {names.size > 1 && names.get(r.projectId) + " · "}
-                  {amount(r.doneMilli)} {t("of")} {quantity(r.plannedMilli, r.unit)}
+                  {t("{done} of {total}", {
+                    done: amount(r.doneMilli),
+                    total: quantity(r.plannedMilli, r.unit),
+                  })}
                   {r.crew != null && r.crewNeeded != null &&
                     " · " + t("crew {count} of {needed}", { count: r.crew, needed: r.crewNeeded })}
                 </small>
@@ -261,7 +264,7 @@ function WorkRows({ data, t, chip, pick, names, follow }) {
                   {r.crew != null && r.crewNeeded != null &&
                     " · " + t("crew {count} of {needed}", { count: r.crew, needed: r.crewNeeded })}
                   {r.actual != null && r.planned != null &&
-                    " · " + amount(r.actual) + " " + t("of") + " " + quantity(r.planned, r.unit)}
+                    " · " + t("{done} of {total}", { done: amount(r.actual), total: quantity(r.planned, r.unit) })}
                   {r.blockedBy && " · " + t("waiting for {what}", { what: r.blockedBy })}
                 </small>
               </span>
@@ -401,7 +404,7 @@ function Labour({ data, t, names }) {
                 </small>
                 {p.firms.map((f) => (
                   <small key={f.firm}>
-                    {f.firm} {f.present} {t("of")} {f.committed}
+                    {f.firm} · {t("{done} of {total}", { done: f.present, total: f.committed })}
                   </small>
                 ))}
               </span>

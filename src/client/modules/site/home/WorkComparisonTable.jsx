@@ -34,6 +34,12 @@ export const Bar = ({ bp, label }) => (
     <span style={{ width: Math.min(100, (bp ?? 0) / 100) + "%" }} />
   </span>
 );
+const monthName = (month) =>
+  new Date(month + "-01T00:00:00Z").toLocaleDateString("en-GB", {
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  });
 const money = (paise) => (paise == null ? "—" : cash(paise));
 
 // `gang`: the month's cost of our gangs for each project, money only.
@@ -103,7 +109,7 @@ export function WorkComparisonTable({ rows, gang = [], seesMoney, names, t }) {
             <tr key={"gang-" + g.projectId} data-gang={g.projectId}>
               <th scope="row">
                 <b>{t("Our gang labour")}</b>
-                <small>{names.size > 1 ? names.get(g.projectId) : g.month}</small>
+                <small>{names.size > 1 ? names.get(g.projectId) : monthName(g.month)}</small>
               </th>
               <td />
               <td />
@@ -133,8 +139,12 @@ export function WorkComparisonTable({ rows, gang = [], seesMoney, names, t }) {
             <small>{r.name}</small>
             <Bar bp={r.doneBp} label={t("Done") + " " + percent(r.doneBp)} />
             <small>
-              {t("Done to date")} {amount(r.doneMilli)} {t("of")}{" "}
-              {quantity(r.budgetMilli, r.unit ?? "")} · {percent(r.doneBp)}
+              {t("Done to date")}{" "}
+              {t("{done} of {total}", {
+                done: amount(r.doneMilli),
+                total: quantity(r.budgetMilli, r.unit ?? ""),
+              })}{" "}
+              · {percent(r.doneBp)}
             </small>
             <small>
               {t("Planned to date")} {quantity(r.plannedMilli, r.unit ?? "")}
