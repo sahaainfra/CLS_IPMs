@@ -103,7 +103,7 @@ everySize(
     await dialog.getByLabel("Report number").fill("SSTL/26/1240");
     for (const [label, value] of [["0.2 % proof stress", "565.2"], ["Tensile strength", "648.9"], ["Elongation", "16.4"]])
       await dialog.getByLabel(label).fill(value);
-    for (const pick of await dialog.getByLabel("Result", { exact: true }).all()) await pick.selectOption("yes");
+    for (const pick of await dialog.locator('select[name^="ok-"]').all()) await pick.selectOption("yes");
     await file();
     await review(page, w, "report", { full: false });
     if (decide) {
