@@ -43,8 +43,10 @@
   color: var(--brand-desk-action);
   border-color: var(--brand-desk-icon-edge);
   background-color: var(--surface);
+  max-width: 100%;
   font-weight: 650;
   text-align: start;
+  white-space: normal;
 }
 .stockWords {
   display: inline-grid;
@@ -80,6 +82,14 @@
   text-align: end;
 }
 @media (max-width: 899px) {
+  /* A long value takes the line below its name. */
+  .stockTable td {
+    flex-wrap: wrap;
+    gap: 0 12px;
+  }
+  .stockTable td > * {
+    min-width: 0;
+  }
   .stockTable td.num {
     text-align: end;
   }
