@@ -712,7 +712,7 @@ test("what a person owes today, and the menu and My work before and after the pa
   assert.deepEqual(["/site/settings", "/site/desk", "/site/labour", "/site/measure", "/site/requisitions", "/site/hindrances", "/work"].map(sitePageBuilt), [true, true, true, true, true, true, true]);
   assert.deepEqual(
     all("SELECT label FROM ui_navigation_entries WHERE group_name='Site work' ORDER BY position").flat(),
-    ["Site work dashboard", "My work desk", "Daily planning", "Requisitions from site", "Daily labour", "Daily measurement", "Hindrances", "Daily progress report", "Site work approvals", "Site work reports", "Site options", "Element quantities", "Site diary (DPR)"],
+    ["Site work dashboard", "My work desk", "Daily planning", "Requisitions from site", "Daily labour", "Daily measurement", "Hindrances", "Daily progress report", "Productivity", "Site work approvals", "Site work reports", "Site options", "Element quantities", "Site diary (DPR)"],
   );
   const entries = [{ path: "/home" }, { path: "/work", name: "My work" }, { path: "/site/desk" }],
     slot = (roles, list = entries) => phoneSlots(list, roles).compactBar[1].path;

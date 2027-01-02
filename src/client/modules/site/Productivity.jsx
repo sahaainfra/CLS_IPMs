@@ -264,7 +264,7 @@ const people = (r, t) =>
     .map((x) => (x.trade ?? t("People of the measurement")) + " " + amount(x.milli))
     .concat(r.otMilli ? [t("Overtime hours") + " " + amount(r.otMilli)] : [])
     .join(" · ");
-const normName = (r, t) => r.norm && r.norm.code + " · " + r.norm.title;
+const normName = (r) => r.norm && r.norm.code + " · " + r.norm.title;
 function Table({ data, by, t, several, open }) {
   const trend = data.rows.some((r) => r.trend.length > 1),
     machine = data.rows.some((r) => r.machineMilli);
@@ -295,7 +295,8 @@ function Table({ data, by, t, several, open }) {
                 nameOf[by](r, t)
               )}
               {several && by !== "project" && <small>{r.projectId}</small>}
-              {r.norm && <small>{normName(r, t)}</small>}
+              {r.norm && <small>{normName(r)}</small>}
+              {r.sources && <small data-sources>{r.sources.join(" · ")}</small>}
               <Gaps r={r} t={t} />
             </th>
             <td className="num">{r.unit ? quantity(r.doneMilli, r.unit) : "—"}</td>
@@ -347,6 +348,7 @@ function Cards({ data, by, t, several, open }) {
                   {r.machineBp !== null && " · " + share(r.machineBp)}
                 </small>
               )}
+              {r.sources && <small data-sources>{r.sources.join(" · ")}</small>}
               <Gaps r={r} t={t} />
             </span>
             <span className="measureEnd">

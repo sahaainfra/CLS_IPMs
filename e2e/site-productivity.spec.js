@@ -86,6 +86,7 @@ everySize(
     await row(shuttering).getByRole("button").click();
     await expect(root.locator(".outputFocus")).toContainText(shuttering);
     await expect(row("15 Dec 2026")).toContainText("79.00 %");
+    await expect(row("15 Dec 2026").locator("[data-sources]")).toHaveText("DMS-0057");
     await expect(row(shuttering)).toHaveCount(0);
     await button(root, "Show all").click();
     await expect(row(bending)).toBeVisible();

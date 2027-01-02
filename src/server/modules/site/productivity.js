@@ -145,9 +145,7 @@ export function dailyRows(g, from, to) {
         foreman: r.foreman_name,
         places: [...new Set(list.map((x) => x.location))],
         doneMilli: list.reduce((n, x) => n + x.quantity_milli, 0),
-        sheets: [...new Map(list.map((x) => [x.sheet_id, x.sheet_no]))].map(
-          ([id, ref]) => ({ id, ref }),
-        ),
+        sheets: [...new Set(list.map((x) => x.sheet_no))],
         // The people that the measurement itself names. On several rows they may be
         // the same people, so then they say nothing.
         crew: crews.length === 1 ? crews[0].crew : null,
@@ -160,15 +158,16 @@ export function dailyRows(g, from, to) {
       };
     }),
     byDay = Map.groupBy(rows, (r) => r.day),
-    loose = [],
-    looseMachines = [];
+    loose = [];
   for (const p of labourParts(g, from, to)) {
     const here = (byDay.get(p.day) ?? []).filter(
         (r) =>
           r.siteId === p.siteId &&
           r.own === p.own &&
           r.subcontractorId === (p.own ? null : p.subcontractorId) &&
-          (p.activityId ? r.activityId === p.activityId : r.wbsCode === p.wbsCode),
+          (p.activityId
+            ? r.activityId === p.activityId
+            : !!p.wbsCode && r.wbsCode === p.wbsCode),
       ),
       mine = here.filter((r) => p.foreman && r.foreman === p.foreman),
       fit = mine.length ? mine : here;
@@ -187,10 +186,7 @@ export function dailyRows(g, from, to) {
     const fit = (byDay.get(x.day) ?? []).filter((r) => r.activityId === x.activity_id),
       machine = { machine: x.machine, code: x.machine_code, log: x.log_no, milli: x.hours_milli };
     // Work in two units under one activity: the hours belong to neither of them.
-    if (new Set(fit.map((r) => unitKey(r.unit))).size !== 1) {
-      looseMachines.push({ day: x.day, activityId: x.activity_id, ...machine });
-      continue;
-    }
+    if (new Set(fit.map((r) => unitKey(r.unit))).size !== 1) continue;
     // Two gangs on one work share the machine. Its hours stand once, against the
     // work of both, and no single gang is compared by them.
     const [r] = fit;
@@ -199,16 +195,14 @@ export function dailyRows(g, from, to) {
     r.machineShared = fit.length > 1;
     if (fit.some((f) => f.waits)) r.machineWaits = true;
   }
-  return {
-    rows: rows.map((r) => compared(r, { book, chosen, rateOf })),
-    loose,
-    looseMachines,
-  };
+  return { rows: rows.map((r) => compared(r, { book, chosen, rateOf })), loose };
 }
 function compared(r, { book, chosen, rateOf }) {
   const { crew, undivided, waits, machineWaits, ...row } = r,
-    fromPaper = r.labour.length > 0,
-    labour = undivided ? [] : fromPaper ? r.labour : crew ? [{ trade: null, milli: crew * 1000 }] : [],
+    fromPaper = r.labour.length > 0 && !undivided,
+    // Where no paper says how many days this work took, the people that the
+    // measurement names for it were there for the day.
+    labour = fromPaper ? r.labour : crew ? [{ trade: null, milli: crew * 1000 }] : [],
     spentMilli = labour.reduce((n, l) => n + l.milli, 0),
     machineMilli = machineWaits ? 0 : r.machines.reduce((n, m) => n + m.milli, 0),
     { norm, source, word: normWord } = book.norm({
@@ -256,7 +250,6 @@ function compared(r, { book, chosen, rateOf }) {
   };
 }
 // ---------- the sums ----------
-const firmOf = (r) => r.firm ?? null;
 const keys = {
   activity: (r) => [r.projectId, r.activityId, unitKey(r.unit)],
   gang: (r) => [r.projectId, r.subcontractorId ?? "OWN", r.foreman ?? ""],
@@ -342,11 +335,23 @@ export function grouped(rows, by, { trendBy = "day" } = {}) {
           places: [...new Set(list.flatMap((x) => x.places))],
         }),
         ...(gang && {
-          firm: firmOf(r),
+          firm: r.firm,
           subcontractorId: r.subcontractorId,
         }),
         ...(by === "gang" && { foreman: r.foreman }),
-        ...(by === "day" && { day: r.day }),
+        // A day names the papers that its figures come from.
+        ...(by === "day" && {
+          day: r.day,
+          sources: [
+            ...new Set(
+              list.flatMap((x) => [
+                ...x.sheets,
+                ...(x.labourSource === "PAPER" ? x.papers : []),
+                ...x.machines.map((m) => m.log),
+              ]),
+            ),
+          ],
+        }),
         ...(by === "month" && { month: r.day.slice(0, 7) }),
         ...total,
         trend: ["day", "month"].includes(by)

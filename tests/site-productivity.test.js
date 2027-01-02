@@ -140,6 +140,9 @@ test("output per labour day from the daily labour, the trades and the correction
   assert.deepEqual([r.labourSource, r.spentMilli, r.otMilli, r.earnedMicro], ["PAPER", 8000, 8000, 8000000]);
   const d = await (await as("ramesh.p"))(`site/productivity?projectId=${lake}&from=${today}&to=${today}&activityId=${shuttering.id}`);
   assert.deepEqual([d.rows.length, d.rows[0].outputMilli, d.rows[0].labourBp, d.rows[0].costPaise], [1, 12000, 10000, 0]);
+  const byDay = await (await as("ramesh.p"))(`site/productivity?projectId=${lake}&from=${today}&groupBy=day&activityId=${shuttering.id}`),
+    sheet = one("SELECT h.reference r FROM site_daily_measure_sheets h WHERE h.day=? AND h.state='APPROVED' AND h.site_id IS NULL AND h.project_id=?", today, lake).r;
+  assert.deepEqual(byDay.rows[0].sources, [sheet, one("SELECT reference r FROM site_daily_labour WHERE id=?", paper).r]);
   // A correction of the paper changes the figure, and the older paper leaves it.
   db.prepare("UPDATE site_daily_labour SET reversed_at=? WHERE id=?").run(new Date(clock()).toISOString(), paper);
   assert.equal(row().labourSource, "CREW");
