@@ -10,7 +10,8 @@ import { registerMyDaySection } from "../../ui/myDaySections.js";
 import { atomic, offset, store, today } from "../../updates/store.js";
 import { companyScope, markFor, registerRows } from "./register.js";
 const prefix = "fin-guarantee-";
-// One row for a guarantee and a mark. The mark of a step is its word.
+// One row for a guarantee, its last day and a mark, so that a guarantee that was extended is
+// told again. The mark of a step is its word.
 const markOfRow = (x) => {
   if (x.end || x.paying) return null;
   const mark = markFor(x);
@@ -41,7 +42,7 @@ export function reviewGuarantees(deps, companyId) {
     tell = (role, x, path, right) => {
       const who = s.role(role, x.projectId) ?? (role === "ACC" ? s.role("ACCMGR", x.projectId) : null);
       if (!who || !can(s.person(who.id), right, { projectId: x.projectId })) return;
-      const id = prefix + role.toLowerCase() + "-" + x.id + "-" + markOfRow(x),
+      const id = prefix + role.toLowerCase() + "-" + x.id + "-" + (x.validTo ?? "0") + "-" + markOfRow(x),
         need = needOf(x);
       wanted.add(id);
       s.assign(id, who.id, x.projectId, "fin", need.title, need.detail, need.due ?? day, path, right);

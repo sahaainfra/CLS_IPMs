@@ -32,7 +32,7 @@ definePostingCheck({
   module,
   label: "Margin money, commission and EMD",
   sql: `SELECT m.id,m.reference no,m.project_id project,m.amount_paise amount FROM fin_guarantee_money m JOIN fin_guarantees g ON g.id=m.guarantee_id
-   WHERE m.company_id=?1 AND m.state='APPROVED' AND g.source_type<>'TENDER' AND m.on_day BETWEEN ?2 AND ?3 AND m.deleted_at IS NULL`,
+   WHERE m.company_id=?1 AND m.state='APPROVED' AND (g.source_type<>'TENDER' OR m.kind NOT LIKE 'EMD%') AND m.on_day BETWEEN ?2 AND ?3 AND m.deleted_at IS NULL`,
   events: Object.values(moneyKinds).map((k) => "fin.guarantee." + k.event),
   figures: ["amount"],
   side: "DR",

@@ -315,6 +315,28 @@ test("the earnest money of a tender ends on the tender, and its money goes by th
     assert.equal(row("SELECT event_name n FROM core_posting_queue WHERE doc_id=?", m.id).n, "bd.post.emd_refunded");
     assert.equal(of("EMD-0027").word, "RETURNED");
   });
+  // The commission for the guarantee of a tender is a cost of the head office, month by month.
+  inside(() => {
+    const { id } = of("EMD-0027"),
+      before = [balance("160004"), balance("540002")],
+      c = money(id, { kind: "COMMISSION", amountPaise: rupees(9700), on: "2026-11-24" });
+    approveMoney(c.id);
+    run();
+    assert.equal(row("SELECT event_name n FROM core_posting_queue WHERE doc_id=?", c.id).n, "fin.guarantee.commission_paid");
+    assert.equal(balance("160004") - before[0], rupees(9700));
+    const { totalPaise } = runAccruals(now, accounts(), { projectId: lake, month: "2026-11" });
+    confirmAccruals(now, actor("lakshmi.v"), { projectId: lake, month: "2026-11", totalPaise });
+    assert.equal(balance("540002") - before[1], rupees(700));
+  });
+});
+test("money on a client guarantee holds it against a new wording of the terms", () => {
+  inside(() => {
+    const { id } = bridgePg(),
+      source = () => row("SELECT source s FROM proj_guarantees WHERE id=(SELECT source_id FROM fin_guarantees WHERE id=?)", id).s;
+    assert.equal(source(), "TERMS");
+    money(id, { kind: "MARGIN", amountPaise: 100, fileId: paper(bridge) });
+    assert.equal(source(), "REGISTER");
+  });
 });
 test("a letter: drafted, approved by the CFO, sent by a person, and its answer changes the guarantee", () => {
   inside(() => {
@@ -442,12 +464,14 @@ test("the alerts come 90, 60, 30 and 7 days before the end, once each, and leave
     assert.equal(mine("suresh.b").length, 5, "the CFO hears the same");
     db.prepare("UPDATE fin_guarantees SET valid_to='2029-01-31' WHERE id=?").run(id);
     assert.deepEqual(on("2027-06-01"), []);
+    // Extended, it is told again before its new end.
+    assert.deepEqual(on("2028-11-02"), ["d90"]);
   });
   inside(() => {
     reviewGuarantees(now, "CLS");
     const pg = bridgePg().id;
     assert.deepEqual(
-      all("SELECT u.login FROM ui_work_items w JOIN iam_users u ON u.id=w.user_id WHERE w.id LIKE '%' || ? || '-extension' ORDER BY u.login", pg).map((x) => x.login),
+      all("SELECT u.login FROM ui_work_items w JOIN iam_users u ON u.id=w.user_id WHERE w.id LIKE '%' || ? || '%-extension' ORDER BY u.login", pg).map((x) => x.login),
       ["naveen.k", "suresh.b", "venkat.s"],
     );
   });

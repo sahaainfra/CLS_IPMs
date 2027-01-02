@@ -7,7 +7,6 @@ import {
   directions,
   forms,
   guaranteesCreate,
-  guaranteesFlag,
   isDeposit,
   kinds,
   limitsEdit,
@@ -25,11 +24,10 @@ import { receive } from "../../ctr/guarantees.js";
 import { check, valid } from "../../eng/validators.js";
 import { photosShown } from "../../qa/testFiles.js";
 import { atomic } from "../../updates/store.js";
-import { finScope } from "../access.js";
 import { accountsOf } from "../paymentRuns.js";
 import { partnerOf } from "../posting/parts.js";
 import { lettersNow } from "./letters.js";
-import { emdLeft, keepMoney, kindsNow, takenMonths } from "./money.js";
+import { emdLeft, holdHome, keepMoney, kindsNow, takenMonths } from "./money.js";
 import { guaranteeScope, letterTable, limitRows, limitsOn, liveOn, numberOf, oneRow, registerRows, table } from "./register.js";
 // ---------- the list ----------
 const inView = {
@@ -110,11 +108,12 @@ export function listLimits(deps, a, q = {}) {
 /** The limit that a bank sanctioned, from its day. An earlier one stays. */
 export function enterLimit(deps, a, b = {}, key) {
   online(b);
-  const s = finScope(deps, a, limitsEdit, guaranteesFlag),
+  const { s, whole: company } = guaranteeScope(deps, a, limitsEdit),
     g = { deps, actor: a, s, projectId: filedUnder(s) },
     bank = textOf(b.bank, "Enter the bank", { needed: true, most: 120 }),
     from = dayOf(b.from, "Enter from when the limit counts", { needed: true }),
     names = Array.isArray(b.names) ? b.names : [];
+  check(company, 403, "The limits of the banks are for the whole company");
   check(whole(b.limitPaise, 0), 422, "Enter the amount");
   check(names.length <= 10 && names.every((n) => typeof n === "string" && n.trim().length > 1 && n.length <= 120), 422, "Check the other names of the bank");
   check(
@@ -458,10 +457,11 @@ export function actOnGuarantee(deps, a, id, act, b = {}, key) {
     const values = acts[act]();
     if (act === "copy" && row.source === "PROJ") {
       check(can(a, guaranteeManage, { projectId: g.projectId }), 403, "Client billing access denied");
-      s.save("proj_guarantees", values, s.find("proj_guarantees", row.sourceId));
+      s.save("proj_guarantees", { ...values, source: "REGISTER" }, s.find("proj_guarantees", row.sourceId));
       linkPaper(g, "proj_guarantees", row.sourceId, values.file_id, row.number, key);
     } else {
       s.save(table, values, kept);
+      if (act === "claim") holdHome(g, row);
       const file = values.file_id ?? values.claim_file_id;
       if (file) linkPaper(g, table, kept.id, file, kept.number, key);
     }

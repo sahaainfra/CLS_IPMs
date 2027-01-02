@@ -22,7 +22,8 @@ import { check } from "../../eng/validators.js";
 import { atomic, store } from "../../updates/store.js";
 import { accountsOf } from "../paymentRuns.js";
 import { letterTable, moneyTable, numberOf, oneRow, table } from "./register.js";
-export const eventOf = (kind, source) => (source === "TENDER" ? "bd.post." : "fin.guarantee.") + moneyKinds[kind].event;
+// The earnest money of a tender goes by the events of Tenders; a margin and a commission are ours.
+export const eventOf = (kind, source) => (source === "TENDER" && kind.startsWith("EMD_") ? "bd.post." : "fin.guarantee.") + moneyKinds[kind].event;
 for (const { event } of Object.values(moneyKinds))
   defineEvent("fin.guarantee." + event, {
     module: "fin",
@@ -128,6 +129,12 @@ const paperOf = (g, b, file) => {
   const id = b.fileId ?? file;
   return id && id === file ? id : clientPaper(g, id, "Attach the advice of the bank or the letter");
 };
+/** From the first money, claim or copy on, a new wording of the contract terms does not replace
+ * a client guarantee any more (the rule of ERP-140): what hangs on it would be lost. */
+export function holdHome(g, row) {
+  const x = row.source === "PROJ" && g.s.find("proj_guarantees", row.sourceId);
+  if (x && x.source !== "REGISTER") g.s.save("proj_guarantees", { source: "REGISTER" }, x);
+}
 /** Saves an entry and sends it for approval. Called inside a save. */
 export function keepMoney(g, row, money, b, key) {
   const values = moneyFields(g, row, money, b),
@@ -136,6 +143,7 @@ export function keepMoney(g, row, money, b, key) {
     file = b.kept ?? paperOf(g, b, charged),
     reference = numberOf(g.s, "GTM", g.day),
     id = g.s.save(moneyTable, { project_id: g.projectId, guarantee_id: row.id, reference, file_id: file, ...values });
+  holdHome(g, row);
   if (b.fileId) linkPaper(g, moneyTable, id, file, reference, key);
   send(g, g.s.find(moneyTable, id), key + ":send");
   return id;
