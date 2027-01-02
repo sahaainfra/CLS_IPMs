@@ -1,0 +1,10 @@
+DELETE FROM wf_definitions WHERE id='BILL_GUARANTEE:1';
+DROP INDEX IF EXISTS bill_receipts_release_id_idx;
+ALTER TABLE bill_receipts DROP COLUMN release_id;
+DROP TABLE IF EXISTS bill_guarantee_charges;
+DROP TABLE IF EXISTS bill_security_requests;
+DROP INDEX IF EXISTS proj_guarantees_file_id_idx;
+ALTER TABLE proj_guarantees DROP COLUMN returned_on;
+ALTER TABLE proj_guarantees DROP COLUMN file_id;
+ALTER TABLE proj_guarantees DROP COLUMN required_by;
+ALTER TABLE proj_guarantees DROP COLUMN source;

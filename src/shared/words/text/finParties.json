@@ -77,6 +77,7 @@
   "Enter who answered": {"en": "Enter who answered", "te": "ఎవరు జవాబు ఇచ్చారో రాయండి", "hi": "किसने जवाब दिया, लिखें", "state": "new"},
   "Paper in the books": {"en": "Paper in the books", "te": "పుస్తకాల్లో పేపర్", "hi": "बही का कागज़", "state": "new"},
   "Certified bill": {"en": "Certified bill", "te": "సర్టిఫై అయిన బిల్లు", "hi": "प्रमाणित बिल", "state": "new"},
+  "Released money": {"en": "Released money", "te": "విడుదలైన డబ్బు", "hi": "छूटा पैसा", "state": "new"},
   "Sent to the client": {"en": "Sent to the client", "te": "క్లయింట్‌కు పంపారు", "hi": "क्लाइंट को भेजा", "state": "new"},
   "Differs|balance": {"en": "Differs", "te": "తేడా ఉంది", "hi": "फ़र्क है", "state": "new"},
   "Not checked yet|books": {"en": "Not checked yet", "te": "ఇంకా చెక్ చేయలేదు", "hi": "अभी जांचा नहीं", "state": "new"},

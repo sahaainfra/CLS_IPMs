@@ -71,6 +71,25 @@ definePostingEvent("bill.post.client_deduction", {
     ],
   }),
 });
+// What the client gives back of the retention and the deposit (ERP-140).
+definePostingEvent("bill.post.retention_release", {
+  module,
+  step,
+  label: "Retention released by the client",
+  read: whole,
+});
+definePostingEvent("bill.post.sd_release", {
+  module,
+  step,
+  label: "Security deposit released by the client",
+  read: whole,
+});
+definePostingEvent("bill.post.guarantee_charges", {
+  module,
+  step,
+  label: "Bank charges on a guarantee",
+  memo: "Accounts enters the charges from the bank",
+});
 const memo = "Accounts enters the receipt from the bank";
 definePostingEvent("bill.post.receipt_memo", {
   module,
@@ -94,16 +113,6 @@ for (const [name, label, act] of [
     "bill.invoice.cancelled",
     "Tax invoice cancelled",
     "Client billing cancels the tax invoice",
-  ],
-  [
-    "bill.post.retention_release",
-    "Retention released by the client",
-    "The client releases the retention",
-  ],
-  [
-    "bill.post.sd_release",
-    "Security deposit released by the client",
-    "The client releases the deposit",
   ],
   [
     "bill.post.credit_note",
@@ -132,6 +141,14 @@ definePostingCheck({
   label: "Advances received from clients",
   sql: `SELECT id,reference no,project_id project,amount_paise amount FROM bill_advance_receipts WHERE company_id=?1 AND state='APPROVED' AND received_on BETWEEN ?2 AND ?3 AND deleted_at IS NULL`,
   events: ["bill.post.advance_received"],
+  figures: ["amount"],
+  side: "DR",
+});
+definePostingCheck({
+  module,
+  label: "Retention and deposits released by clients",
+  sql: `SELECT id,reference no,project_id project,released_paise amount FROM bill_security_requests WHERE company_id=?1 AND state IN ('RELEASED','CLOSED') AND released_paise IS NOT NULL AND answered_on BETWEEN ?2 AND ?3 AND deleted_at IS NULL`,
+  events: ["bill.post.retention_release", "bill.post.sd_release"],
   figures: ["amount"],
   side: "DR",
 });

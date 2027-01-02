@@ -57,7 +57,13 @@ export function paymentTerms(g, p = projectData(g)) {
   check(p, 404, "Contract not found");
   const pack = activePack(g);
   const clientContract = contractSnapshot(g);
-  const data = termsOf({ ...p, clientContract }, null, today(g.deps));
+  // The last day that the bank gave since (ERP-140) counts, not the one of the signed terms.
+  const given = list(g, "proj_guarantees").find((x) => x.kind === "PERFORMANCE" && x.source === "REGISTER");
+  const data = termsOf(
+    { ...p, clientContract, ...(given && { contract: { ...p.contract, guaranteeValidTo: given.valid_to } }) },
+    null,
+    today(g.deps),
+  );
   const checks = commercialChecks(data);
   const canEdit =
     permitted(g, "proj.baseline_pack.edit") &&

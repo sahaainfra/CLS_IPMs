@@ -88,6 +88,7 @@ export const series = {
   BILL_CLI: { prefix: "CLI", createPermission: makes },
   BILL_WHD: { prefix: "WHD", createPermission: makes },
   BILL_CLD: { prefix: "CLD", createPermission: makes },
+  BILL_GRQ: { prefix: "GRQ", createPermission: makes },
   BILL_BCL: { prefix: "BCL", createPermission: makes },
   BILL_BTC: { prefix: "BTC", createPermission: makes },
   // ERP-138: a dispute about a certificate, a reminder to the client
@@ -139,6 +140,9 @@ export const paperTables = {
   bill_carried_lines: "cleared_file_id",
   bill_disputes: "decided_file_id",
   bill_short_reasons: "file_id",
+  proj_guarantees: "file_id",
+  bill_security_requests: "answer_file_id",
+  bill_guarantee_charges: "file_id",
 };
 // Who sees the measurement book sees the sheet that the client signed and what the client
 // asked for.

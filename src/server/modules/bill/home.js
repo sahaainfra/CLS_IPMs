@@ -10,6 +10,7 @@ import {
   certificationRecord,
   deductionDecide,
   deductionsPath,
+  guaranteeFlag,
   homeView,
   measureCreate,
   measurePath,
@@ -26,6 +27,7 @@ import { variationNeeds } from "./deviationNeeds.js";
 import { offset, store, today } from "../updates/store.js";
 import { alertLevel, certNewPath, receiptsPath } from "../../../shared/billCert.js";
 import { daysAfter, dueSteps } from "./followups.js";
+import { guaranteeNeeds } from "./guaranteeNeeds.js";
 import { openBills } from "./receipts.js";
 import { flagOn } from "./service.js";
 const words = {
@@ -133,6 +135,7 @@ export function billNeeds(deps, actor, projectId) {
       "SELECT id,reference,description,updated_at FROM bill_client_deductions WHERE company_id=? AND project_id=? AND certification_id IS NOT NULL AND penalty_id IS NULL AND state='EXPECTED' AND decision IS NULL AND deleted_at IS NULL ORDER BY updated_at LIMIT 50",
     ))
       need(d, "Client deduction to decide", d.description, null, deductionsPath, "&q=client");
+  if (flagOn(deps, actor, guaranteeFlag)) needs.push(...guaranteeNeeds(g, has));
   return needs;
 }
 // My profile of a Quantity Surveyor opens with the way to the QS dashboard.

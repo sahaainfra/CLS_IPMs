@@ -17,6 +17,7 @@ import { atomic } from "../updates/store.js";
 import { sum } from "./calc.js";
 import { postMoney, tell } from "./events.js";
 import { openStep } from "./followups.js";
+import { closeRelease } from "./securityRequests.js";
 import {
   billScope,
   clientPaper,
@@ -178,6 +179,7 @@ const approvedOn = (g, billId) =>
 function approve(deps, x, row) {
   const g = billScope(deps, x.actor, x.projectId, homeView, flag);
   g.s.save(table, { state: "APPROVED" }, row);
+  if (row.release_id) closeRelease(g, row);
   for (const a of allocationsOf(g, row.id)) {
     const bill = own(g, "bill_bills", a.bill_id);
     g.s.save(

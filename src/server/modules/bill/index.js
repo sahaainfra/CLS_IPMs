@@ -23,6 +23,8 @@ import { deviationAnswerResolver, deviationResolver } from "./deviations.js";
 import { extraAnswerResolver, extraResolver } from "./extraItems.js";
 import { deviationAnswerType, deviationType, extraAnswerType, extraType } from "../../../shared/billDeviation.js";
 import "../../../shared/words/billDeviation.js";
+import { requestResolver } from "./securityRequests.js";
+import { requestType } from "../../../shared/billGuarantees.js";
 import { termsResolver } from "./contractTerms.js";
 import { termsType } from "../../../shared/billTerms.js";
 import "../../../shared/words/billTerms.js";
@@ -31,6 +33,7 @@ import "../../../shared/words/billRa.js";
 import "../../../shared/words/billDeductions.js";
 import "../../../shared/words/billPrice.js";
 import "../../../shared/words/billCert.js";
+import "../../../shared/words/billGuarantees.js";
 import { billRoutes } from "./routes.js";
 import { sendPaper } from "../core/documentFormats.js";
 import { online, paperFiles } from "./service.js";
@@ -53,6 +56,7 @@ const resolvers = {
   [extraAnswerType]: extraAnswerResolver,
   [deviationType]: deviationResolver,
   [deviationAnswerType]: deviationAnswerResolver,
+  [requestType]: requestResolver,
 };
 // The papers of Client billing in the approval engine, and the client's papers.
 // A decision that a phone kept while it was offline is refused here for all.
@@ -115,6 +119,8 @@ export const bill = {
     "disputes",
     "short_reasons",
     "reminders",
+    "security_requests",
+    "guarantee_charges",
   ].map((t) => "bill_" + t),
   mount(api, deps) {
     for (const [method, path, , answer, created = 200] of billRoutes)

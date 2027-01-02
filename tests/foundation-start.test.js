@@ -218,6 +218,7 @@ test("seed refusal, audit and repeatability", (t) => {
     122 + // The twelve letters of the design submittals, their approvals and answers, and three stamped sheets
     3 + // The tax numbers of the three consultants
     195 + // Harish N, the bills of both projects with their lines, entries, certificates, receipts, registers and guarantees, and their numbers and files
+    2 + // The bank of the two performance guarantees (ERP-140)
     167 + // Two BIM models of Lakeview with their files, checks, release and options, and the sample BOQ part of 20 items
     166 + // Two quantity surveyors, seven partners, two WBS codes, five budget lines, three subcontractors and the three work orders placed before the ERP with their approvals and commitments
     8 + // The material reconciliation of the cement and the steel

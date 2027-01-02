@@ -7,6 +7,7 @@ import { rows } from "../proj/provision.js";
 import { sum } from "./calc.js";
 import { securedOutstanding } from "./deductions.js";
 import { daysAfter } from "./followups.js";
+import { guaranteeFacts, releasedPaise } from "./guaranteeWords.js";
 import { openBills } from "./receipts.js";
 const one = (g, sql, ...args) => g.s.one(sql, g.s.c, g.projectId, ...args),
   all = (g, sql, ...args) => g.s.all(sql, g.s.c, g.projectId, ...args);
@@ -21,28 +22,20 @@ export const planUpTo = (months, day) =>
     ? sum(months.filter((m) => m.month < day.slice(0, 7)), "billing_paise")
     : null;
 export const billingPlan = (g) => planUpTo(planMonths(g), g.day);
-// Guarantees that end before the work or the defect period is over (Step 11),
-// or within 60 days.
-export function guaranteesToAct(g) {
-  const { end_date: completion } = g.projects[0],
-    soon = new Date(Date.parse(g.day) + 60 * 86400000).toISOString().slice(0, 10);
-  return rows(g.s, "proj_guarantees", g.projectId)
-    .filter((x) => x.valid_to)
+// Guarantees that end before the work or the defects period is over, or within 60 days,
+// as the register says (ERP-140).
+const toAct = { EXTENSION_NEEDED: "EXTENSION_NEEDED", EXPIRING: "EXPIRING", ENDED: "EXPIRING" };
+export const guaranteesToAct = (g) =>
+  guaranteeFacts(g)
+    .facts.filter((x) => toAct[x.word])
     .map((x) => ({
       id: x.id,
-      number: x.number,
-      kind: x.kind,
-      amountPaise: x.amount_paise,
-      validTo: x.valid_to,
-      word:
-        x.kind === "PERFORMANCE" && x.valid_to < completion
-          ? "EXTENSION_NEEDED"
-          : x.valid_to <= soon
-            ? "EXPIRING"
-            : "VALID",
-    }))
-    .filter((x) => x.word !== "VALID");
-}
+      number: x.row.number,
+      kind: x.row.kind,
+      amountPaise: x.row.amount_paise,
+      validTo: x.row.valid_to,
+      word: toAct[x.word],
+    }));
 export function billingFigures(g) {
   const month = g.day.slice(0, 7),
     salePaise = g.projects[0].value_paise,
@@ -72,13 +65,13 @@ export function billingFigures(g) {
       `SELECT count(*) count,coalesce(sum(i.amount_paise),0) amountPaise FROM bill_client_bill_items i JOIN bill_bills b ON b.id=i.bill_id
        WHERE i.company_id=? AND i.project_id=? AND i.held=1 AND i.deleted_at IS NULL AND b.deleted_at IS NULL AND b.state IN ('DRAFT','IN_APPROVAL','APPROVED')`,
     ),
-    // What the client has in hand by certified bills; the ledger of Step 11.
-    kept = (kind) =>
+    // What the client has in hand by certified bills, less what it released.
+    kept = (kind, released) =>
       one(
         g,
         "SELECT coalesce(sum(amount_paise),0) n FROM bill_deductions WHERE company_id=? AND project_id=? AND kind=? AND party_type='CLIENT' AND deleted_at IS NULL",
         kind,
-      ).n,
+      ).n - releasedPaise(g, released),
     advances = rows(g.s, "bill_advances", g.projectId).filter(
       (r) => r.activation_id && r.direction === "received",
     );
@@ -112,8 +105,8 @@ export function billingFigures(g) {
       month,
     ).n,
     held,
-    retentionPaise: kept("Retention"),
-    securityPaise: kept("Security deposit"),
+    retentionPaise: kept("Retention", "RETENTION"),
+    securityPaise: kept("Security deposit", "SECURITY"),
     withheldPaise: one(
       g,
       "SELECT coalesce(sum(amount_paise),0) n FROM bill_withheld WHERE company_id=? AND project_id=? AND state IN ('WITHHELD','REFUND_ASKED') AND deleted_at IS NULL",

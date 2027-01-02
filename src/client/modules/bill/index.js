@@ -8,6 +8,7 @@ import {
   certificationRecord,
   deductionFlag,
   deductionsPath,
+  guaranteeFlag,
   homeView,
   measureFlag,
   measurePath,
@@ -20,6 +21,7 @@ import {
 } from "../../../shared/bill.js";
 import { certFlag, certNewPath, certsPath, receiptsPath } from "../../../shared/billCert.js";
 import { checkPath } from "../../../shared/billBook.js";
+import { guaranteesPath } from "../../../shared/billGuarantees.js";
 import { billNewPath, billSheetPath } from "../../../shared/billRa.js";
 import { deviationFlag, deviationsPath, extrasPath, instructionsPath } from "../../../shared/billDeviation.js";
 import { homeFlag, homePath, qsFlag, qsPath, qsView } from "../../../shared/billHome.js";
@@ -191,6 +193,14 @@ export const billPages = [
   },
   // ERP-139
   // ERP-140
+  {
+    path: guaranteesPath,
+    label: "Guarantees and retention",
+    permission: homeView,
+    flag: guaranteeFlag,
+    icon: "files",
+    Page: lazy(() => import("./Guarantees")),
+  },
   // ERP-141
   // ERP-142
   // ERP-143

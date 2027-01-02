@@ -442,6 +442,23 @@ const papers = [
       ["140005", "Cr", 88],
     ],
   ],
+  // ERP-140
+  [
+    "bill.post.retention_release",
+    () => ({ amountPaise: 99, party: "CL-LDL", docType: "BILL_RELEASE" }),
+    [
+      ["140001", "Dr", 99],
+      ["140002", "Cr", 99],
+    ],
+  ],
+  [
+    "bill.post.sd_release",
+    () => ({ projectId: road, amountPaise: 98, party: "CL-NHAI", docType: "BILL_RELEASE" }),
+    [
+      ["140001", "Dr", 98],
+      ["140004", "Cr", 98],
+    ],
+  ],
   [
     "proj.milestone.released",
     () => ({ projectId: road, amountPaise: 77, party: "CL-NHAI" }),

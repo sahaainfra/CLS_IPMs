@@ -260,6 +260,8 @@ export function seedBillRows(db, config) {
         project_id: projectId,
         number,
         kind: "ADVANCE",
+        bank: "SBI",
+        source: "REGISTER",
         amount_paise: rupees(amount),
         valid_to,
       });
