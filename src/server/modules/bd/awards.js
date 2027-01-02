@@ -2,6 +2,7 @@ import { submissionFlag as flag } from "../../../shared/bd.js";
 import { check } from "../eng/validators.js";
 import { atomic, today } from "../updates/store.js";
 import { bdPaper, numbered, openTender } from "./access.js";
+import { refundsDue } from "./deposits.js";
 import { amount, day, note, orNull, text } from "./fields.js";
 import { paperOfTender, send } from "./papers.js";
 import { moveTender } from "./stages.js";
@@ -92,12 +93,7 @@ export const resolvers = (deps) => ({
     // The last yes wins the tender, and our earnest money is due back.
     onApproved(s, row) {
       moveTender(s, row.tender_id, "WON", { reason: row.reference });
-      for (const held of s.all(
-        "SELECT * FROM tdr_emd WHERE company_id=? AND tender_id=? AND kind='EMD' AND outcome='HELD' AND deleted_at IS NULL",
-        s.c,
-        row.tender_id,
-      ))
-        s.save("tdr_emd", { refund_due_on: today(s.deps) }, held);
+      refundsDue(s, row.tender_id);
     },
   }),
   BD_DIRECT_AWARD: bdPaper(deps, {
