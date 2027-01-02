@@ -1,5 +1,6 @@
 import { BookOpenText, CalendarClock, ChartNoAxesColumn, IndianRupee, LayoutDashboard, ListChecks, Plus } from "lucide-react";
 import { eventWords, newTenderPath, stageWords, tenderCalendarPath, tenderDashPath, tendersPath } from "../../../../shared/tenders";
+import { depositsPath } from "../../../../shared/tenderMoney";
 import { useServerData } from "../../../platform/shell/useNavigation";
 import { PageHeader, usePhone } from "../../../platform/workdesk/PageHeader";
 import { Card, Line, None, Word } from "../tenderParts";
@@ -22,7 +23,7 @@ export default function TenderDashboard({ actor, route, go, scope, hasPath }) {
     tiles = d && [
       ["open", "Open tenders", d.open.count, d.open.references.join(", "), () => list("")],
       ["due", "Bids due in 7 days", d.due.count, d.due.first ? d.due.first.reference + " · " + moment(d.due.first.at) : "—", () => list("due")],
-      ["emd", "EMD paid and not back", d.deposits ? money(d.deposits.paise) : "—", d.deposits ? t("Tenders: {n}", { n: d.deposits.tenders }) : t("No access"), null],
+      ["emd", "EMD paid and not back", d.deposits ? money(d.deposits.paise) : "—", d.deposits ? t("Tenders: {n}", { n: d.deposits.tenders }) : t("No access"), d.deposits && hasPath(depositsPath) ? () => go(depositsPath, "All", "", scope) : null],
       [
         "wins",
         t("Win rate {year}", { year: d.year }),

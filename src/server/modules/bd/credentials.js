@@ -185,7 +185,7 @@ export function credentialRecord(deps, a, id) {
 export function endingCredentials(deps, a) {
   const s = store(deps, a),
     day = today(deps);
-  if (!isEnabled(deps.db, submissionFlag, deps.config.mode, a.companyId) || !can(a, manage) || !bdOption(s, "credentials.expiry_alerts")) return [];
+  if (!isEnabled(deps.db, submissionFlag, deps.config.mode, a.companyId) || !can(a, manage) || !bdOption(s, "bd.credentials.expiry_alerts")) return [];
   return s
     .all(
       "SELECT c.*,0 AS used FROM tdr_credentials c WHERE c.company_id=? AND c.state='APPROVED' AND c.expires_on BETWEEN ? AND ? AND c.deleted_at IS NULL ORDER BY c.expires_on,c.reference",

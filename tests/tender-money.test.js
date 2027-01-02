@@ -67,7 +67,7 @@ test("a refund: due, late in its bucket, paid back once and sent to the books on
   undone(() => {
     const id = depositOf("EMD-0027"),
       enter = (day, b) => settleDeposit(at(day), accounts, id, b),
-      events = () => one("SELECT count(*) n FROM wf_outbox WHERE event_name='bd.post.bg_released'").n,
+      events = () => one("SELECT count(*) n FROM wf_outbox WHERE event='bd.post.bg_released'").n,
       before = events();
     fails(403, () => settleDeposit(deps, naveen, id, { outcome: "REFUNDED", on: "2026-12-20" }));
     fails(422, () => enter("2026-12-20", { outcome: "REFUNDED", on: "2026-12-21" }));
@@ -135,7 +135,8 @@ test("a credential that ends stands on My day while the option is on", () =>
     assert.deepEqual(names(deps, actor("vamsi.d")), []);
     const mine = myDay(deps, naveen).sections.filter((x) => x.code === "bd.credentials");
     assert.deepEqual(mine.map((x) => x.rows.length), [1]);
-    db.prepare("INSERT INTO bd_options(id,company_id,created_at,created_by,updated_at,updated_by,key,value) SELECT 'o',company_id,created_at,created_by,created_at,created_by,'credentials.expiry_alerts','false' FROM tdr_credentials WHERE id=?").run(id);
+    db.exec("PRAGMA defer_foreign_keys=ON");
+    db.prepare("INSERT INTO bd_options(id,company_id,created_at,created_by,updated_at,updated_by,key,value,reason,change_id) SELECT 'o',company_id,created_at,created_by,created_at,created_by,'bd.credentials.expiry_alerts','false','Test','none' FROM tdr_credentials WHERE id=?").run(id);
     assert.deepEqual(names(deps, naveen), []);
   }));
 test("bids, openings and awards hold the figures of the records", () => {
