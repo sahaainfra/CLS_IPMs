@@ -43,14 +43,13 @@ everySize(
   "the pipeline, the ageing and the short payment of SPS-13",
   async (page, w) => {
     const root = page.locator(".sitePage"),
+      steps = root.locator("[data-steps]"),
       step = (k) => root.locator(`[data-step="${k}"]`),
       row = (name, k) => root.locator(`[data-register="${name}"] [data-row="${k}"]`);
     await page.clock.setFixedTime(clock);
     await projectSession(page, "naveen.k", () => code);
     await page.goto(page_);
-    await expect(step("UNCERTIFIED")).toContainText("₹6,27,76,200.00");
-    await expect(step("CERTIFIED")).toContainText("₹5,74,94,000.00");
-    await expect(step("SHORT")).toContainText("₹12,40,000.00");
+    for (const sum of ["₹2,29,30,150.00", "₹6,27,76,200.00", "₹5,74,94,000.00", "₹12,40,000.00"]) await expect(steps).toContainText(sum);
     await expect(row("money", "LVR-A/RA-17")).toContainText("₹4,08,60,000.00");
     await expect(row("money", "NH44-B/SPS-14")).toContainText("25 Dec 2026");
     await expect(root.locator("[data-held]")).toContainText("₹5,75,40,000.00");
@@ -60,7 +59,7 @@ everySize(
     for (const l of ["te", "hi"]) {
       await language(page, l);
       await page.reload();
-      await expect(step("SHORT")).toContainText("₹12,40,000.00");
+      await expect(steps).toContainText("₹12,40,000.00");
       await review(page, w, "pipeline-" + l);
     }
     await language(page, "en");
@@ -115,5 +114,5 @@ test("a receipt from its payment advice, and the letter of a short payment", asy
   await expect(sheet).toHaveCount(0);
   const made = one("SELECT * FROM bill_receipts WHERE bank_ref='DEMO-UTR-168'");
   expect([made.state, made.amount_paise, JSON.parse(made.advice_deductions_json)[0].amountPaise]).toEqual(["SUBMITTED", 1500000000, 4200000]);
-  await expect(root.locator('[data-step="SHORT"]')).toContainText("₹15,92,000.00");
+  await expect(root.locator("[data-steps]")).toContainText("₹15,92,000.00");
 });

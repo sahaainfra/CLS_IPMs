@@ -64,20 +64,19 @@ function Pipeline({ actor, go, hasPath, scope, t }) {
     );
   return (
     <div className="siteScroll siteList">
-      <div className="arSteps" role="group" aria-label={t("Pipeline of the money")}>
-        {d.steps.map((s) => (
-          <button key={s.key} type="button" data-step={s.key} aria-pressed={s.key === chosen} onClick={() => choose(s.key)}>
-            <span>{t(arSteps[s.key])}</span>
-            <b data-tone={s.key === "SHORT" && s.amountPaise ? "bad" : undefined}>{money(s.amountPaise)}</b>
-            <small>
-              {t("Bills")} {s.key === "UNBILLED" ? s.rows.reduce((n, r) => n + r.drafts.length, 0) : s.count}
-            </small>
-          </button>
-        ))}
+      <div data-steps>
+        <Tiles list={d.steps.map((x) => [t(arSteps[x.key]), money(x.amountPaise), x.key === "SHORT" && x.amountPaise ? "bad" : undefined])} />
       </div>
       {!phone && button && <div className="siteButtons">{button}</div>}
       <section className="siteCard" data-rows={chosen}>
-        <DeskSection title={t(arSteps[chosen])} icon={Layers} count={step.count}>
+        <DeskSection title={t("Pipeline of the money")} icon={Layers} summary={money(step.amountPaise)}>
+          <DeskTabs label={t("Pipeline of the money")}>
+            {d.steps.map((x) => (
+              <button key={x.key} type="button" data-step={x.key} aria-pressed={x.key === chosen} onClick={() => choose(x.key)}>
+                {t(arSteps[x.key])} {x.count}
+              </button>
+            ))}
+          </DeskTabs>
           {chosen === "UNBILLED" ? <Unbilled rows={step.rows} t={t} /> : <Money rows={step.rows} {...{ chosen, go, hasPath, t }} />}
           {chosen === "CERTIFIED" && d.withoutInvoicePaise > 0 && (
             <p className="siteNote">
@@ -96,6 +95,7 @@ function Pipeline({ actor, go, hasPath, scope, t }) {
           <DeskSection title={t("By project")} icon={FolderOpen} count={d.projects.length}>
             <Register
               name="projects"
+              narrow={1099}
               empty="Nothing stands here"
               rows={d.projects}
               keyOf={(r) => r.projectId}
@@ -199,6 +199,7 @@ function Ageing({ go, hasPath, scope, t }) {
           </form>
           <Register
             name="ageing"
+            narrow={1099}
             empty="Every certified bill is paid in full"
             rows={d.rows.filter((r) => r.openPaise)}
             keyOf={(r) => r.client.code}
@@ -348,6 +349,7 @@ function Taxes({ scope, t }) {
           <p className="siteNote">{t("Not matched yet: the match with Form 26AS and GSTR-7 comes with the tax returns.")}</p>
           <Register
             name="taxes"
+            narrow={1023}
             empty="No client cut tax this year"
             rows={d.rows}
             keyOf={(r) => r.no + "-" + r.kind + "-" + r.where}
