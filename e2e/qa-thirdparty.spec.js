@@ -65,9 +65,9 @@ everySize(
         if (!(await own.count())) await button(bar, "More").click();
         await button(bar, name).click();
       },
-      file = async () => {
+      file = async (shown = "service-after.png") => {
         await dialog.locator('input[type="file"]').last().setInputFiles(paper);
-        await expect(dialog).toContainText("service-after.png");
+        await expect(dialog).toContainText(shown);
       };
     await page.clock.setFixedTime(clock);
 
@@ -133,7 +133,7 @@ everySize(
     await dialog.locator(".contractChoices input").first().check();
     await dialog.getByLabel("What the pieces are").fill("cube samples");
     await dialog.getByLabel("Seal number").fill("S-44" + w);
-    await file();
+    await file("Photos 1");
     await review(page, w, "pack", { full: false });
     if (decide) {
       await button(dialog, "Seal the package").click();
