@@ -18,6 +18,8 @@
   "Bills of work": {"en": "Bills of work", "te": "పని బిల్లులు", "hi": "काम के बिल", "state": "new"},
   "Work out again": {"en": "Work out again", "te": "మళ్లీ లెక్కించండి", "hi": "फिर से हिसाब करें", "state": "new"},
   "Make the statement of {period}": {"en": "Make the statement of {period}", "te": "{period} స్టేట్‌మెంట్ చేయండి", "hi": "{period} का स्टेटमेंट बनाएं", "state": "new"},
+  "New statement": {"en": "New statement", "te": "కొత్త స్టేట్‌మెంట్", "hi": "नया स्टेटमेंट", "state": "new"},
+  "Next statement": {"en": "Next statement", "te": "తర్వాతి స్టేట్‌మెంట్", "hi": "अगला स्टेटमेंट", "state": "new"},
   "Index table": {"en": "Index table", "te": "ఇండెక్స్ టేబుల్", "hi": "इंडेक्स का टेबल", "state": "new"},
   "Enter an index": {"en": "Enter an index", "te": "ఇండెక్స్ నమోదు చేయండి", "hi": "इंडेक्स दर्ज करें", "state": "new"},
   "No index is entered yet": {"en": "No index is entered yet", "te": "ఇంకా ఇండెక్స్ నమోదు చేయలేదు", "hi": "अभी कोई इंडेक्स दर्ज नहीं हुआ", "state": "new"},

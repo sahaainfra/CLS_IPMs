@@ -1,18 +1,14 @@
 /* Price variation and consumption (ERP-136). Cards, tables and rows come from the bill (ra.css)
    and the deductions; sizes from src/client/platform/layout.css. */
-.pvPage .pvPick {
-  min-height: 0;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--brand-desk-action);
-  font: inherit;
-  font-weight: 650;
-  text-align: start;
+.pvPage .siteView[aria-pressed="true"] {
+  background: var(--brand-desk-section);
 }
-.pvPage .pvPick[aria-pressed="true"] {
-  text-decoration: underline;
-  text-underline-offset: 3px;
+/* On a tablet the value of the work and the share of the subcontractors stand on the
+   statement itself, right below the list. */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .cbTable[data-register="statements"] tr > :is(:nth-child(3), :nth-last-child(2):nth-child(6)) {
+    display: none;
+  }
 }
 .pvPage .pvWaits {
   display: grid;

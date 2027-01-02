@@ -90,7 +90,7 @@ export function workOut(g, rules, from, to) {
   const formula = formulaOf(rules),
     waiting = [],
     named = formula.components.every((c) => c.index);
-  if (!formula.components.length || !named || !formula.value) waiting.push({ kind: "FORMULA" });
+  if (!formula.components.length || !named || !formula.value || !formula.cycle) waiting.push({ kind: "FORMULA" });
   if (!formula.baseMonth) waiting.push({ kind: "BASE" });
   const work = workValue(g, formula, from, to),
     months = monthsOf(from, to),

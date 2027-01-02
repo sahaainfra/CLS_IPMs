@@ -162,7 +162,10 @@ test("The index of December is entered by one person and checked by another", as
   await button(index, "Mark as checked").click();
   await expect(index).toContainText("Checked");
   await expect(index.getByRole("link")).toBeVisible();
-  // Cement is still missing, so the statement still waits for December.
+  // The person of the bills works the statement out again. Cement is still missing, so it
+  // still waits for December.
+  await projectSession(page, "pavan.r", () => code);
+  await page.goto("/#/bill/price-variation?project=LVR-A");
   await button(root, "Work out again").click();
   await expect(root.locator('[data-statement="ESC-04"] [data-waits]')).toContainText("Cement, demo index");
   await expect(root.locator('[data-statement="ESC-04"] [data-waits]')).not.toContainText("Steel, demo index");

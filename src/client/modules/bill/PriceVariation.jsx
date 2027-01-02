@@ -9,6 +9,7 @@ import { termsPath } from "../../../shared/billTermPaths.js";
 import { fullDate } from "../../../shared/longDate";
 import { useServerData } from "../../platform/shell/useNavigation";
 import { DeskSection } from "../../platform/workdesk/DeskParts";
+import { usePhone } from "../../platform/workdesk/PageHeader";
 import { LinkButton } from "../qa/rfiParts";
 import { EntryForm, FilePick, useSend } from "../qa/testParts";
 import { Facts } from "../site/deskParts";
@@ -44,6 +45,7 @@ const StatementWord = ({ s, language, t }) => (
 function Variation({ actor, d, id, go, refresh, t }) {
   const [form, open] = useState(null),
     { busy, run, error } = useSend(t),
+    phone = usePhone(),
     f = d.formula,
     lang = actor.language,
     month = (m) => monthName(m, lang),
@@ -74,7 +76,7 @@ function Variation({ actor, d, id, go, refresh, t }) {
             onClick={() => run((send) => send("bill/escalation-statements", { projectId: d.projectId }), refresh)}
           >
             <Calculator size={16} aria-hidden="true" />
-            {t("Make the statement of {period}").replace("{period}", period(d.next))}
+            {phone ? t("New statement") : t("Make the statement of {period}").replace("{period}", period(d.next))}
           </button>
         ),
         d.can.enter && (
@@ -86,14 +88,14 @@ function Variation({ actor, d, id, go, refresh, t }) {
       ]}
     >
       {error}
-      <Formula {...{ d, f, month, go, t }} />
+      <Formula {...{ d, f, month, period, go, t }} />
       <Statements {...{ d, id, lang, span, month, go, busy, run, refresh, t }} />
       <Indices {...{ d, month, busy, run, refresh, t }} change={open} />
       {form && <IndexForm {...{ actor, d, t, done }} row={form} close={() => open(null)} />}
     </Shell>
   );
 }
-function Formula({ d, f, month, go, t }) {
+function Formula({ d, f, month, period, go, t }) {
   const base = (c) => d.indices.find((i) => i.name === c.index && i.month === f.baseMonth)?.valueMilli,
     total = f.components.reduce((n, c) => n + c.bp, 0);
   return (
@@ -105,6 +107,7 @@ function Formula({ d, f, month, go, t }) {
             [t("Basis"), f.basis],
             [t("Base month"), f.baseMonth ? month(f.baseMonth) : t("Not entered yet")],
             [t("Statement"), t(f.cycle ? priceCycles[f.cycle] : "Not entered yet")],
+            [t("Next statement"), d.next && period(d.next)],
             [t("Value of the work from"), t(f.value ? priceValues[f.value] : "Not entered yet")],
             [t("Parts"), f.parts.map((p) => p.part).join(", ")],
           ]}
@@ -144,7 +147,7 @@ function Statements({ d, id, lang, span, month, go, busy, run, refresh, t }) {
     s = d.statements.find((x) => x.billId === (picked || id)) ?? d.statements[0],
     beside = d.statements.some((x) => x.down),
     name = (x) => (
-      <button type="button" className="pvPick" aria-pressed={x === s} onClick={() => pick(x.billId)}>
+      <button type="button" className="siteView" aria-pressed={x === s} onClick={() => pick(x.billId)}>
         {shortOf(x.reference)}
         {x.revision ? " Rev " + x.revision : ""}
       </button>
