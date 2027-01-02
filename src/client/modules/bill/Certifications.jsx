@@ -451,7 +451,7 @@ const Dispute = ({ x, t }) => (
           [t("Who decides it"), x.authority],
           [t("Opened"), fullDate(x.openedOn) + " · " + x.by],
           [t("Decided on"), x.decidedOn && [fullDate(x.decidedOn), x.decidedRef].filter(Boolean).join(" · ")],
-          [t("Decided for us"), x.wonPaise !== null && money(x.wonPaise)],
+          [t("Decided for us"), x.wonPaise === null ? null : money(x.wonPaise)],
         ]}
       />
       <ul className="bookDays">

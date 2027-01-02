@@ -104,6 +104,9 @@ export function giveReason(deps, r, key) {
       short_paise: short.shortPaise,
     });
     linkPaper(g, "bill_short_reasons", id, file, bill.reference, key);
+    // A letter that is not approved yet says that no reason was given: the next one says it.
+    for (const old of g.s.all("SELECT * FROM bill_reminders WHERE company_id=? AND bill_id=? AND kind='SHORT' AND state='DRAFT' AND deleted_at IS NULL", g.s.c, bill.id))
+      g.s.save("bill_reminders", { state: "DROPPED", dropped_reason: "The client gave its reason" }, old);
     return shortPayments(g).find((x) => x.billId === bill.id);
   });
 }

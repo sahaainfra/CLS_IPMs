@@ -78,8 +78,11 @@ function allocate(g, b, amount, advicePaise) {
   const rows = [];
   for (const bill of open) {
     if (!left) break;
-    const part = Math.min(left, bill.openPaise);
-    rows.push({ bill, amountPaise: part, advicePaise: rows.length ? 0 : advicePaise });
+    // What the advice took off belongs to the first bill, so less money closes it.
+    const off = rows.length ? 0 : advicePaise,
+      part = Math.min(left, bill.openPaise - off);
+    check(part > 0, 422, "Check the amount for each bill");
+    rows.push({ bill, amountPaise: part, advicePaise: off });
     left -= part;
   }
   check(!left, 422, "This is more than the open bills");

@@ -282,6 +282,18 @@ test("the Project Manager disputes a cut: the certified money is booked once and
       const end = decide();
       fails(() => decide(), 409);
       assert.deepEqual([end.state, end.wonPaise, carried().state], won ? ["WON", 1290000000, "CLEARED"] : ["LOST", 0, "CLOSED"]);
+      // What we lost never stands in the next bill again, until a paper of the client allows it.
+      // Also when Quality closes the NCR of pier P6: only a new paper of the client brings a lost cut back.
+      db.prepare("UPDATE qa_ncrs SET status='CLOSED' WHERE reference='NCR-0020' AND project_id=?").run(bridge);
+      const next = () => {
+        const p = previewBill(deps, ask("mounika.s", { projectId: bridge, periodFrom: "2026-12-19", periodTo: "2026-12-31" }));
+        return ["lines", "held"].map((k) => p[k].filter((l) => l.code === "02-P-P6").map((l) => [l.amountPaise, l.held?.reason ?? null]));
+      };
+      if (!won) {
+        assert.deepEqual(next(), [[], [[1290000000, "The dispute was decided against us"]]]);
+        clearCarried(deps, ask("mounika.s", { on: "2026-12-18", note: "The client took its letter back", fileId: paper(bridge, "mounika.s") }, carried().id), key());
+      }
+      assert.deepEqual(next(), [[[1290000000, null]], []]);
     });
   dispute(true);
   dispute(false);
@@ -313,6 +325,10 @@ test("SPS-13 came short by 12,40,000 and is 21 days late; the reason comes from 
     fails(() => give("naveen.k", { billId: billOf("NH44-B/SPS-14").id }), 409, "This bill is not short");
     assert.deepEqual([give("naveen.k").reason.kind, bill().reason.words, bill().openPaise], ["RECOVERY", "Testing of the piles", 124000000]);
     assert.deepEqual(shortPayments(scope(bridge)).map((x) => [x.reference, x.shortPaise]), [["NH44-B/SPS-13", 124000000]]);
+    // The draft that said "no written reason" falls away, and the next letter names the reason.
+    assert.equal(one("SELECT count(*) n FROM bill_reminders WHERE bill_id=? AND state='DRAFT'", bill().id).n, 0);
+    const letter = askClient(deps, ask("harish.n", { projectId: bridge, billId: bill().id }), key()).paragraphs.at(-1);
+    assert.match(letter, /^You gave this reason on 17 Dec 2026: Testing of the piles\. /);
   }));
 test("a payment goes to the bill that was certified first, with what the advice took off, and is told once", () =>
   inside(() => {
@@ -321,6 +337,15 @@ test("a payment goes to the bill that was certified first, with what the advice 
       a = receive({ amountPaise: 200000000, bankRef: "UTR-A" });
     assert.deepEqual(a.allocations.map((x) => [x.billId === sps14.id, x.amountPaise]), [[false, 124000000], [true, 76000000]]);
     const fileId = paper(bridge, "naveen.k"),
+      // The advice took 4,00,000 off the first bill: 8,40,000 close it, and the rest is for the next one.
+      cut = { adviceFileId: fileId, adviceDeductions: [{ kind: "TDS", amountPaise: 40000000 }] };
+    db.exec("SAVEPOINT advice");
+    db.prepare("UPDATE bill_receipts SET state='WITHDRAWN' WHERE id=?").run(a.id);
+    const c = receive({ amountPaise: 100000000, bankRef: "UTR-C", ...cut });
+    assert.deepEqual(c.allocations.map((x) => [x.amountPaise, x.advicePaise, x.billId === sps14.id]), [[84000000, 40000000, false], [16000000, 0, true]]);
+    fails(() => receive({ amountPaise: 1, bankRef: "UTR-D", ...cut, adviceDeductions: [{ kind: "TDS", amountPaise: 2000000000 }] }), 422);
+    db.exec("ROLLBACK TO advice;RELEASE advice");
+    const
       named = { amountPaise: 1400000000, bankRef: "UTR-B", adviceFileId: fileId, adviceDeductions: [{ kind: "TDS", amountPaise: 30000000 }, { kind: "OTHER", words: "Water", amountPaise: 1000000 }] };
     fails(() => receive({ ...named, allocations: [{ billId: sps14.id, amountPaise: 1400000000, advicePaise: 5 }] }), 422, "Check the advice");
     fails(() => receive({ ...named, adviceDeductions: [{ kind: "OTHER", amountPaise: 5 }] }), 422, "Say what the advice names");

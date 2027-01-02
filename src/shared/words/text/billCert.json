@@ -73,6 +73,7 @@
   "Guarantee ends soon": {"en": "Guarantee ends soon", "te": "గ్యారంటీ త్వరలో ముగుస్తుంది", "hi": "गारंटी जल्द खत्म होगी", "state": "new"},
   "How": {"en": "How", "te": "ఎలా", "hi": "कैसे", "state": "new"},
   "In dispute": {"en": "In dispute", "te": "వివాదంలో ఉంది", "hi": "विवाद में", "state": "new"},
+  "The dispute was decided against us": {"en": "The dispute was decided against us", "te": "వివాదం మనకు వ్యతిరేకంగా తీర్పు అయింది", "hi": "विवाद का फ़ैसला हमारे ख़िलाफ़ हुआ", "state": "new"},
   "In dispute with the client": {"en": "In dispute with the client", "te": "క్లయింట్‌తో వివాదంలో ఉంది", "hi": "क्लाइंट के साथ विवाद में", "state": "new"},
   "In words, as on the paper": {"en": "In words, as on the paper", "te": "పేపర్‌లో ఉన్నట్టు మాటల్లో", "hi": "कागज़ जैसा, शब्दों में", "state": "new"},
   "It comes back when a paper clears it": {"en": "It comes back when a paper clears it", "te": "కారణం తీరినట్టు పేపర్ వస్తే తిరిగి వస్తుంది", "hi": "वजह खत्म होने का कागज़ आने पर वापस आएगी", "state": "new"},
