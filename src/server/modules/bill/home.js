@@ -21,6 +21,7 @@ import { billPageBuilt } from "../../../shared/billPages.js";
 import { qsFlag, qsPath, qsView } from "../../../shared/billHome.js";
 import { registerMyDaySection } from "../ui/myDaySections.js";
 import { registerProfileSection } from "../updates/profile.js";
+import { deviationFlag } from "../../../shared/billDeviation.js";
 import { variationNeeds } from "./deviationNeeds.js";
 import { offset, store, today } from "../updates/store.js";
 import { alertLevel, certNewPath, receiptsPath } from "../../../shared/billCert.js";
@@ -120,7 +121,7 @@ export function billNeeds(deps, actor, projectId) {
         receiptsPath,
       );
   }
-  variationNeeds(g, has, need);
+  if (flagOn(deps, actor, deviationFlag)) variationNeeds(g, has, need);
   // The letters that the ERP wrote: the Project Manager reads them, a person sends them.
   if (has(certificationAccept) || has(billSubmit))
     for (const r of list(

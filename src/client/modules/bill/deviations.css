@@ -50,14 +50,8 @@
   color: var(--muted);
   font-size: var(--detail-size);
 }
-.varItems > li {
-  flex-wrap: wrap;
-}
 .varItems .varWord {
-  flex: none;
-}
-.varItems > li > span:first-child {
-  flex: 1 1 100%;
+  margin-top: 6px;
 }
 .varTools {
   display: flex;
@@ -65,7 +59,8 @@
   gap: 6px 12px;
   margin-top: 4px;
 }
-.varFilter [aria-pressed="true"] {
+.frame.frame .varFilter [aria-pressed="true"] {
+  background: var(--brand-primary-tint);
   font-weight: 700;
 }
 .varStages {
@@ -74,7 +69,7 @@
 }
 .varStage {
   display: grid;
-  grid-template-columns: 88px minmax(0, 1fr) 72px;
+  grid-template-columns: 112px minmax(0, 1fr) 64px;
   gap: 8px;
   align-items: end;
 }
@@ -98,9 +93,26 @@
   .varTable .siteState {
     white-space: normal;
   }
+  .varTable td:last-child {
+    min-width: 116px;
+  }
 }
 /* On a phone the state goes under the name of the item. */
 @media (max-width: 767px) {
+  .frame.frame .content .varStack .deskRow {
+    flex-wrap: wrap;
+  }
+  .frame.frame .content .varStack .deskRow > span:first-child {
+    flex: 1 1 100%;
+  }
+  .frame.frame .content .varStack .deskRow > .bookEnd {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+    max-width: none;
+    text-align: start;
+  }
   .varPage .siteHead {
     display: grid;
     justify-items: start;

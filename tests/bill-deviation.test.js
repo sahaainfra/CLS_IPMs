@@ -12,7 +12,7 @@ import { priced, shareOf } from "../src/server/modules/bill/calc.js";
 import { answerStatement, itemsAgainstLimit, listStatements, saveForecast, saveStatement, sendStatement, submitStatement } from "../src/server/modules/bill/deviations.js";
 import { answerExtra, linkWork, listExtras, saveExtraItem, sendExtra, submitExtra } from "../src/server/modules/bill/extraItems.js";
 import { decideInstruction, listInstructions, recordInstruction } from "../src/server/modules/bill/instructions.js";
-import { saveEntry } from "../src/server/modules/bill/measurements.js";
+import { saveEntry, submitEntry } from "../src/server/modules/bill/measurements.js";
 import { putSettings } from "../src/server/modules/bill/options.js";
 import { billNeeds } from "../src/server/modules/bill/home.js";
 import { billScope } from "../src/server/modules/bill/service.js";
@@ -266,6 +266,29 @@ test("the alert at 80 % and at 100 % of the limit, each once, to the surveyor an
   fails(() => set(1000, "harish.n"), 403);
   fails(() => saveForecast(deps, ask("pavan.r", { projectId: lake, itemKey: line.id, forecastMilli: 1, version: 1 })), 409);
   s.save("bill_qty_forecasts", { deleted_at: "2026-12-18" }, one("SELECT * FROM bill_qty_forecasts WHERE boq_line_id=?", line.id));
+});
+test("a measurement brings the alert when it is approved, and nothing waits for a page that is switched off", () => {
+  const approve = (line, quantityMilli) => {
+      const e = saveEntry(deps, ask("pavan.r", { projectId: lake, boqLineId: line.id, quantityMilli, place: "Tower B", measuredOn: "2026-12-17" }), key());
+      submitEntry(deps, ask("pavan.r", {}, e.id), key());
+      for (const who of ["kiran.j", "harish.n"]) act(who, "BILL_MB", e.id);
+      assert.equal(s.find("bill_mb_entries", e.id).state, "APPROVED");
+      return e.id;
+    },
+    line = boqLine("LVR-A.03.004"),
+    count = () => one("SELECT count(*) n FROM bill_deviation_alerts WHERE item_key=?", line.id).n;
+  for (const on of [0, 1]) {
+    db.exec("SAVEPOINT trial");
+    try {
+      db.prepare("DELETE FROM bill_deviation_alerts WHERE item_key=?").run(line.id);
+      db.prepare("UPDATE core_feature_flags SET enabled=? WHERE flag='ff.bill.p2217'").run(on);
+      approve(line, 23000000);
+      assert.equal(count(), on);
+      assert.equal(billNeeds(deps, actor("pavan.r"), lake).some((n) => n.link.includes("/bill/deviations")), !!on);
+    } finally {
+      db.exec("ROLLBACK TO trial; RELEASE trial");
+    }
+  }
 });
 test("a bill is split at the limit: the rest waits for the statement, then has the rate of the clause", () => {
   const line = boqLine("LVR-A.03.001"),
