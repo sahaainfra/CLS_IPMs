@@ -177,7 +177,9 @@ function List({ data, go, phone, page, change, t }) {
                     </td>
                     <td>
                       {source(x, t)}
-                      <FileLink file={x.file} t={t} />
+                      <div>
+                        <FileLink file={x.file} t={t} />
+                      </div>
                     </td>
                     <td>{x.leadsTo ? t(outcomes[x.leadsTo]) : "—"}</td>
                     <td>
