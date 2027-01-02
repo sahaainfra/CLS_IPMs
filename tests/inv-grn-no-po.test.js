@@ -50,7 +50,8 @@ const evening = moment("2026-12-18T10:50:00Z"),
   later = moment("2026-12-22T05:00:00Z"),
   sand = "M-sand",
   yard = "LVR-YD",
-  start = [15332301000, 80649000];
+  // 45000: the first aid of a closed incident of the demo (ERP-123).
+  start = [15332301000, 80649000 + 45000];
 const see = (id, who = "ramesh.p", deps = approval) =>
   oneGrn(deps, actor(who), id);
 const reminders = (id, day) =>

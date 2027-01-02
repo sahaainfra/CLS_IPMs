@@ -27,7 +27,6 @@ import { addGasTest, authorisePermit, checkPermit, closePermit, decideExtension,
 import { decideRules, requestRules } from "../src/server/modules/hse/penaltyRules.js";
 import { listPenalties } from "../src/server/modules/hse/penaltyMonth.js";
 import { permitDraft } from "../src/server/modules/hse/permitWork.js";
-import { saveRule } from "../src/server/modules/hse/permitTypes.js";
 import { createHira, createJsa, decideHira, sendHira } from "../src/server/modules/hse/risk.js";
 import { hseRoutes } from "../src/server/modules/hse/routes.js";
 import { hseScope, nextNumber } from "../src/server/modules/hse/service.js";
