@@ -293,3 +293,7 @@
 .alFailed {
   color: var(--error);
 }
+.apOpen {
+  display: grid;
+  margin-top: 8px;
+}

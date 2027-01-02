@@ -9,7 +9,6 @@ import { useServerData } from "../../platform/shell/useNavigation";
 import { ApiState } from "../../platform/workdesk/ApiState";
 import { DeskSection } from "../../platform/workdesk/DeskParts";
 import { PageHeader, usePhone } from "../../platform/workdesk/PageHeader";
-import { PhoneActionBar } from "../../platform/workdesk/PhoneActionBar";
 import { RecordFiles } from "../../platform/workdesk/RecordFiles";
 import { workflowPage } from "../workflow";
 import "../fin/accountSettings.css";
@@ -98,6 +97,8 @@ export default function Approval({ actor, route, go, hasPath, scope }) {
             ))}
           </dl>
           <Terms d={d} t={t} />
+          {/* On a phone the head has room for the number of the paper, not for a button too. */}
+          {phone && <div className="apOpen">{paper}</div>}
         </DeskSection>
       </section>
       <section className="accCard">
@@ -148,8 +149,6 @@ export default function Approval({ actor, route, go, hasPath, scope }) {
           </DeskSection>
         </section>
       )}
-      {/* On a phone the head has room for the number of the paper, not for a button too. */}
-      {phone && <PhoneActionBar t={t}>{paper}</PhoneActionBar>}
     </div>
   );
 }
