@@ -218,12 +218,12 @@ function compared(r, { book, chosen, rateOf }) {
       ? allowed(r.machineDoneMilli, norm?.machineMicro)
       : null,
     compares = !waits && (earnedMicro !== null || machineEarnedMicro !== null),
-    costs = [];
+    costs = {};
   if (compares && rateOf) {
     if (earnedMicro !== null)
-      costs.push(costOf(spentMilli * 1000 - earnedMicro, norm.labour, (l) => rateOf(r.wbsCode, l, "day")));
+      costs.labour = costOf(spentMilli * 1000 - earnedMicro, norm.labour, (l) => rateOf(r.wbsCode, l, "day"));
     if (machineEarnedMicro !== null)
-      costs.push(costOf(machineMilli * 1000 - machineEarnedMicro, norm.machines, (l) => rateOf(r.wbsCode, l, "hour")));
+      costs.machine = costOf(machineMilli * 1000 - machineEarnedMicro, norm.machines, (l) => rateOf(r.wbsCode, l, "hour"));
   }
   return {
     ...row,
@@ -236,8 +236,7 @@ function compared(r, { book, chosen, rateOf }) {
     norm,
     normSource: source,
     counts: !waits,
-    costPaise: costs.length ? costs.reduce((n, c) => n + c.paise, 0) : null,
-    costFromBudget: costs.every((c) => c.budget),
+    costs,
     word: waits
       ? "WAITS"
       : compares
@@ -264,7 +263,8 @@ const bpOf = (earnedMicro, spentMilli) =>
   spentMilli ? share(earnedMicro, 10, spentMilli) : null;
 // The sum of some rows. An output is told only where all of them are one work in
 // one unit. The share of the norm adds up over works: the days that the norm allows
-// for what was done, over the days that were spent.
+// for what was done, over the days that were spent. byGang: the rows are those of one
+// gang, so a machine that several gangs shared tells nothing about it.
 export function summed(list, byGang = false) {
   const counted = list.filter((r) => r.counts),
     work = counted.filter((r) => r.spentMilli),
@@ -283,7 +283,9 @@ export function summed(list, byGang = false) {
     machineBp = bpOf(machineEarned, sum(machineNorm, "machineMilli")),
     trades = new Map(),
     words = new Map(),
-    costs = counted.filter((r) => r.costPaise !== null);
+    costs = counted
+      .flatMap((r) => [r.costs.labour, !(byGang && r.machineShared) && r.costs.machine])
+      .filter(Boolean);
   for (const r of work)
     for (const l of r.labour) trades.set(l.trade, (trades.get(l.trade) ?? 0) + l.milli);
   for (const r of list)
@@ -310,18 +312,22 @@ export function summed(list, byGang = false) {
     machineBp,
     // The one figure of a row: by labour, and by the machine where no labour is compared.
     bp: labourBp ?? machineBp,
-    costPaise: costs.length ? sum(costs, "costPaise") : null,
-    costFromBudget: costs.every((r) => r.costFromBudget),
+    costPaise: costs.length ? sum(costs, "paise") : null,
+    costFromBudget: costs.every((c) => c.budget),
     words: [...words].map(([word, rows]) => ({ word, rows })),
   };
 }
-/** The rows of dailyRows as groups, the lowest share of the norm first. */
-export function grouped(rows, by, { trendBy = "day" } = {}) {
+/**
+ * The rows of dailyRows as groups, the lowest share of the norm first. oneGang: the
+ * rows were narrowed to one gang or firm before.
+ */
+export function grouped(rows, by, { trendBy = "day", oneGang = false } = {}) {
   return [...Map.groupBy(rows, (r) => keys[by](r).join("|"))]
     .map(([id, list]) => {
       const [r] = list,
         gang = ["gang", "subcontractor"].includes(by),
-        total = summed(list, gang);
+        alone = gang || oneGang,
+        total = summed(list, alone);
       return {
         id,
         projectId: r.projectId,
@@ -357,7 +363,7 @@ export function grouped(rows, by, { trendBy = "day" } = {}) {
         trend: ["day", "month"].includes(by)
           ? []
           : [...Map.groupBy(list, (x) => (trendBy === "day" ? x.day : x.day.slice(0, 7)))]
-              .map(([at, part]) => ({ at, ...summed(part, gang) }))
+              .map(([at, part]) => ({ at, ...summed(part, alone) }))
               .filter((x) => x.bp !== null || x.outputMilli !== null)
               .map((x) => ({ at: x.at, bp: x.bp, outputMilli: x.outputMilli })),
       };

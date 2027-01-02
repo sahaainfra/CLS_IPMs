@@ -151,6 +151,8 @@ test("output per labour day from the daily labour, the trades and the correction
   const pm = await as("ramesh.p"),
     earlier = await pm(`site/productivity?projectId=${lake}&from=2026-12-15&to=2026-12-15&groupBy=gang`);
   assert.deepEqual(earlier.rows.filter((x) => x.bp !== null).map((x) => [x.foreman, x.doneMilli]), [["Mallesh T", 94800], ["Srisailam V", 1030]]);
+  // A gang without a foreman has its own days, not those of the whole firm.
+  assert.equal((await pm(`site/productivity?projectId=${lake}&from=2026-12-14&gang=NONE`)).rows.some((x) => x.activityId === shuttering.id), false);
   // The steps of the grouping.
   for (const [by, n] of [["day", 4], ["month", 1], ["subcontractor", 2], ["project", 1]])
     assert.equal((await pm(`site/productivity?projectId=${lake}&from=2026-12-14&groupBy=${by}`)).rows.filter((x) => x.projectId === lake).length >= n, true, by);
@@ -171,7 +173,7 @@ test("labour on a WBS code with two measured works is not divided by the page", 
   ], site);
   labour([["Carpenter", 7, [[{ wbsCode: shuttering.wbs_code }, 7000]]]], site);
   const rows = dailyRows(scope(), today, today).rows.filter((r) => r.siteId === site);
-  assert.deepEqual(rows.map((r) => [r.word, r.spentMilli, r.costPaise]), [["UNDIVIDED", 0, null], ["UNDIVIDED", 0, null]]);
+  assert.deepEqual(rows.map((r) => [r.word, r.spentMilli, r.costs]), [["UNDIVIDED", 0, {}], ["UNDIVIDED", 0, {}]]);
   // The sheet of the whole project keeps its own labour.
   assert.equal(dailyRows(scope(), today, today).rows.find((r) => r.activityId === shuttering.id && !r.siteId).spentMilli, 8000);
 });
@@ -242,6 +244,24 @@ test("the hours of a machine on the works of its day", async () => {
   // 1.050 MT allow 6.300 hours. The norm of the shuttering names no machine.
   assert.deepEqual([of(bending).machineMilli, of(bending).machineEarnedMicro], [4000, 6300000]);
   assert.deepEqual([of(shuttering).machineMilli, of(shuttering).machineEarnedMicro], [2000, null]);
+  // Two gangs on one work share the machine: it counts once for the work, and for no
+  // single gang, neither in its group nor on its own days, nor in its cost.
+  const own = one("SELECT id FROM site_daily_measures WHERE activity_id=? AND day='2026-12-16' AND deleted_at IS NULL", bending.id).id,
+    { id: _i, version: _v, company_id: _c, created_at: _a, updated_at: _b, created_by: _d, updated_by: _e, ...fields } = s.find("site_daily_measures", own),
+    second = s.save("site_daily_measures", { ...fields, foreman_name: "Another gang", quantity_milli: 150, crew: 1 }),
+    pm = await as("ramesh.p"),
+    ask = (more) => pm(`site/productivity?projectId=${lake}&from=2026-12-16&to=2026-12-16&activityId=${bending.id}${more}`),
+    work = await ask("");
+  assert.deepEqual([work.rows[0].machineMilli, work.rows[0].doneMilli, work.rows[0].machineOutputMilli], [4000, 1200, 300]);
+  const gangs = await ask("&groupBy=gang");
+  assert.deepEqual(gangs.rows.map((r) => r.machineMilli), [0, 0]);
+  for (const g of gangs.rows) {
+    const days = await ask("&groupBy=day&gang=" + encodeURIComponent(g.foreman));
+    assert.deepEqual([days.rows[0].machineMilli, days.total.machineMilli], [0, 0]);
+    assert.equal(days.rows[0].costPaise, g.costPaise);
+  }
+  assert.notEqual(work.total.costPaise, gangs.rows.reduce((n, r) => n + r.costPaise, 0));
+  db.prepare("UPDATE site_daily_measures SET deleted_at=? WHERE id=?").run(new Date(clock()).toISOString(), second);
   // Hours go away with an empty list.
   const none = await raju(path, "PUT", { known: done.parts.map((p) => p.id + ":" + p.version), parts: [] });
   assert.equal(none.givenMilli, 0);
