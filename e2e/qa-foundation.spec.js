@@ -168,6 +168,8 @@ everySize(
     await review(page, w, "samples", { full: false });
     await dialog.getByLabel("Spare cubes").fill("1");
     await save("One spare cube for each set");
+    // The page reads itself again; on a phone its sheet comes back with the saved value.
+    await expect(level("LVR-A")).toContainText("One spare cube for each set");
     await leave();
     await tab("Where it counts").click();
     await expect(
