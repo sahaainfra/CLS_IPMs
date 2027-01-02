@@ -1,0 +1,11 @@
+DELETE FROM ui_navigation_entries WHERE id='/bill/consumption';
+DROP INDEX IF EXISTS bill_consumption_checks_explained_by_idx;
+ALTER TABLE bill_consumption_checks DROP COLUMN explained_at;
+ALTER TABLE bill_consumption_checks DROP COLUMN explained_by;
+ALTER TABLE bill_consumption_checks DROP COLUMN explanation;
+ALTER TABLE bill_consumption_checks DROP COLUMN rate_paise;
+ALTER TABLE bill_consumption_checks DROP COLUMN working_json;
+ALTER TABLE bill_consumption_checks DROP COLUMN from_on;
+DROP INDEX IF EXISTS ctr_pv_indices_source_file_id_idx;
+ALTER TABLE ctr_pv_indices DROP COLUMN source_file_id;
+DROP TABLE IF EXISTS bill_escalation_statements;

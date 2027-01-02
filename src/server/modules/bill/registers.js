@@ -177,6 +177,8 @@ export function saveConsumption(deps, r, past = {}) {
         difference_bp: bp,
         beyond_milli: beyondMilli,
         word,
+        // The rate on the paper of an earlier check.
+        ...(past.source === "EARLIER" && { rate_paise: m.ratePaise ?? null }),
         ...past,
       });
     }

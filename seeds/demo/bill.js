@@ -206,6 +206,29 @@ export function seedBillRows(db, config) {
         registersRule: "ALTERNATE",
         // The secured advance is for reinforcement steel (ERP-135).
         securedItems: ["ITM-00125"],
+        // Invented shares and quantities of the demonstration contract (ERP-136). The price of
+        // steel and cement moves the certified bills of a quarter. The E&M lot of the paper book
+        // has no quantity of steel or cement, so RA-19 is not known yet.
+        values: {
+          priceComponents: [
+            { name: "Steel", bp: 2000, index: "Steel, demo index" },
+            { name: "Cement", bp: 1000, index: "Cement, demo index" },
+          ],
+          priceCycle: "QUARTERLY",
+          priceValue: "CERTIFIED",
+          consumptionNorms: [
+            { code: "C-2.05", material: "Steel", milli: 1000 },
+            { code: "C-2.08", material: "Steel", milli: 0 },
+            { code: "C-3.02", material: "Cement", milli: 420 },
+            { code: "C-3.03", material: "Cement", milli: 380 },
+          ],
+          consumptionRule:
+            "Above the limit is the contractor's own wastage. Below the limit the contractor explains the use to the client.",
+        },
+        consumptionItems: [
+          ["Steel", "ITM-00125"],
+          ["Cement", "CEM-00019"],
+        ],
         sourceNote: "Demo contract LDL/CIV/2024/11, invented terms",
       }),
     );
@@ -217,6 +240,15 @@ export function seedBillRows(db, config) {
           { step: "CERTIFIED", by: "PIU", word: "approves" },
         ],
         stagePartClaim: false,
+        // Invented shares and indices of the price adjustment, every month (ERP-136).
+        values: {
+          priceComponents: [
+            { name: "Steel", bp: 4000, index: "Steel for bridges, demo index" },
+            { name: "Labour", bp: 2500, index: "Labour, demo index" },
+          ],
+          priceCycle: "MONTHLY",
+          priceValue: "CLAIMED",
+        },
         sourceNote: "Demo contract NHAI/PIU-KNL/NH44/BR/2025/03, invented terms",
       }),
     );
@@ -425,8 +457,8 @@ export function seedBillRows(db, config) {
         billId: bill18,
         on: "2026-12-08",
         materials: [
-          { material: "Steel", unit: "MT", theoreticalMilli: 6240000, actualMilli: 6402240 },
-          { material: "Cement", unit: "MT", theoreticalMilli: 18420000, actualMilli: 18198960 },
+          { material: "Steel", unit: "t", theoreticalMilli: 6240000, actualMilli: 6402240, ratePaise: rupees(58400) },
+          { material: "Cement", unit: "t", theoreticalMilli: 18420000, actualMilli: 18198960 },
         ],
       }),
       { reference: "MCC-03", source: "EARLIER" },

@@ -14,10 +14,12 @@ import { check } from "../eng/validators.js";
 import { own } from "../proj/provision.js";
 import { atomic } from "../updates/store.js";
 import { priced } from "./calc.js";
+import { changed } from "./contractTerms.js";
 import { fillDeductions } from "./deductions.js";
 import { openStep } from "./followups.js";
 import { stockItems } from "./materialsAtSite.js";
 import { contractRules } from "./options.js";
+import { asColumns } from "./termRows.js";
 import {
   billScope,
   clientPaper,
@@ -327,7 +329,10 @@ export function recordEarlierBook(deps, r, key) {
 export function recordSignedTerms(deps, r) {
   const { actor, body: b = {} } = r,
     g = billScope(deps, actor, b.projectId, "bill.terms.edit", flag),
-    { contract } = contractRules(g);
+    rules = { ...g, ...contractRules(g) },
+    { contract } = rules,
+    // A stock item by its code.
+    stock = (code) => ({ itemId: stockItems(g).find((i) => i.code === code)?.id });
   check(
     !g.s.one(
       "SELECT 1 FROM bill_contract_terms WHERE company_id=? AND contract_id=? AND deleted_at IS NULL",
@@ -345,16 +350,16 @@ export function recordSignedTerms(deps, r) {
     registers_rule: b.registersRule ?? null,
     stage_part_claim: b.stagePartClaim == null ? null : Number(b.stagePartClaim),
     labour_documents: b.labourDocuments == null ? null : Number(b.labourDocuments),
-    // The stock items that the contract lists for the secured advance, by their code.
-    ...(b.securedItems && {
-      more_json: JSON.stringify({
-        securedItems: b.securedItems.map((code) => {
-          const item = stockItems(g).find((i) => i.code === code);
-          check(item, 422, "Choose a material that Stores keeps for this project");
-          return { itemId: item.id, code: item.code, name: item.name };
+    // What Step 11 has no field for, checked as the form of the terms checks it.
+    more_json: asColumns(
+      changed(rules, {}, {
+        ...b.values,
+        ...(b.securedItems && { securedItems: b.securedItems.map(stock) }),
+        ...(b.consumptionItems && {
+          consumptionItems: b.consumptionItems.map(([material, code]) => ({ material, ...stock(code) })),
         }),
       }),
-    }),
+    ).more_json,
     source_note: textOf(b.sourceNote, "Say where it stands", { needed: true, most: 300 }),
   });
 }

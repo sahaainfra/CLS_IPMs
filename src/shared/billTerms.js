@@ -52,7 +52,15 @@ export const ownFields = [
   { key: "securityByPart", card: "SECURITY", label: "Security deposit for each part on its own", kind: "YESNO" },
   { key: "sacCode", card: "TAX", label: "SAC code", kind: "SAC" },
   { key: "priceComponents", card: "PRICE", label: "Shares of the price formula", kind: "COMPONENTS" },
+  // ERP-136
+  { key: "priceCycle", card: "PRICE", label: "Statement of the price variation", kind: "PRICE_CYCLE" },
+  { key: "priceValue", card: "PRICE", label: "Value of the work in the formula", kind: "PRICE_VALUE" },
+  { key: "priceParts", card: "PRICE", label: "Parts that get the price variation", kind: "PARTS" },
   { key: "extraOnAccountBp", card: "DEVIATION", label: "Extra items paid before approval", kind: "PERCENT", most: 10000 },
+  // ERP-136
+  { key: "consumptionNorms", card: "DEVIATION", label: "Material in one unit of an item", kind: "NORMS" },
+  { key: "consumptionItems", card: "DEVIATION", label: "Stock items of each material", kind: "STOCK_MATERIALS" },
+  { key: "consumptionRule", card: "DEVIATION", label: "Rule beyond the limit of consumption", kind: "TEXT", most: 300 },
   { key: "registersRule", card: "DOCUMENTS", label: "Registers with the bill", kind: "REGISTERS" },
   { key: "labourDocuments", card: "DOCUMENTS", label: "No bill without the labour documents", kind: "YESNO" },
   { key: "labourList", card: "DOCUMENTS", label: "Labour documents asked for", kind: "TEXT", most: 300 },

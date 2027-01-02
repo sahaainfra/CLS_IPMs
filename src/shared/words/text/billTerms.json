@@ -179,5 +179,20 @@
   "Interest on the mobilisation advance, a year": {"en": "Interest on the mobilisation advance, a year", "te": "మొబిలైజేషన్ అడ్వాన్స్‌పై ఏడాది వడ్డీ", "hi": "मोबिलाइज़ेशन एडवांस पर सालाना ब्याज", "state": "new"},
   "Materials for the secured advance": {"en": "Materials for the secured advance", "te": "సెక్యూర్డ్ అడ్వాన్స్‌కి మెటీరియల్", "hi": "सिक्योर्ड एडवांस के मटेरियल", "state": "new"},
   "Add a material": {"en": "Add a material", "te": "మెటీరియల్ చేర్చండి", "hi": "मटेरियल जोड़ें", "state": "new"},
-  "Choose a material that Stores keeps for this project": {"en": "Choose a material that Stores keeps for this project", "te": "ఈ ప్రాజెక్ట్ స్టోర్‌లో ఉన్న మెటీరియల్ ఎంచుకోండి", "hi": "इस प्रोजेक्ट के स्टोर का मटेरियल चुनें", "state": "new"}
+  "Choose a material that Stores keeps for this project": {"en": "Choose a material that Stores keeps for this project", "te": "ఈ ప్రాజెక్ట్ స్టోర్‌లో ఉన్న మెటీరియల్ ఎంచుకోండి", "hi": "इस प्रोजेक्ट के स्टोर का मटेरियल चुनें", "state": "new"},
+  "Statement of the price variation": {"en": "Statement of the price variation", "te": "ధరల తేడా స్టేట్‌మెంట్", "hi": "कीमत के फ़र्क का स्टेटमेंट", "state": "new"},
+  "Value of the work in the formula": {"en": "Value of the work in the formula", "te": "ఫార్ములాలో పని విలువ", "hi": "फ़ॉर्मूले में काम की कीमत", "state": "new"},
+  "Parts that get the price variation": {"en": "Parts that get the price variation", "te": "ధరల తేడా వచ్చే భాగాలు", "hi": "जिन भागों को कीमत का फ़र्क मिलता है", "state": "new"},
+  "Certified bills": {"en": "Certified bills", "te": "సర్టిఫై అయిన బిల్లులు", "hi": "प्रमाणित बिल", "state": "new"},
+  "Bills sent to the client": {"en": "Bills sent to the client", "te": "క్లయింట్‌కి పంపిన బిల్లులు", "hi": "क्लाइंट को भेजे बिल", "state": "new"},
+  "Index it follows": {"en": "Index it follows", "te": "ఏ ఇండెక్స్ ప్రకారం", "hi": "किस इंडेक्स के हिसाब से", "state": "new"},
+  "Material in one unit of an item": {"en": "Material in one unit of an item", "te": "ఒక యూనిట్ పనికి పట్టే మెటీరియల్", "hi": "काम की एक यूनिट में मटेरियल", "state": "new"},
+  "Stock items of each material": {"en": "Stock items of each material", "te": "ప్రతి మెటీరియల్ స్టాక్ ఐటమ్‌లు", "hi": "हर मटेरियल के स्टॉक आइटम", "state": "new"},
+  "Rule beyond the limit of consumption": {"en": "Rule beyond the limit of consumption", "te": "వాడకం లిమిట్ దాటితే షరతు", "hi": "खपत की लिमिट के बाहर की शर्त", "state": "new"},
+  "Add an item": {"en": "Add an item", "te": "పని చేర్చండి", "hi": "काम जोड़ें", "state": "new"},
+  "Add a stock item": {"en": "Add a stock item", "te": "స్టాక్ ఐటమ్ చేర్చండి", "hi": "स्टॉक आइटम जोड़ें", "state": "new"},
+  "Number of the item": {"en": "Number of the item", "te": "పని నంబర్", "hi": "काम का नंबर", "state": "new"},
+  "Enter the number of the item": {"en": "Enter the number of the item", "te": "పని నంబర్ వేయండి", "hi": "काम का नंबर डालें", "state": "new"},
+  "Material of the contract": {"en": "Material of the contract", "te": "కాంట్రాక్ట్ మెటీరియల్", "hi": "कॉन्ट्रैक्ट का मटेरियल", "state": "new"},
+  "Quantity in one unit": {"en": "Quantity in one unit", "te": "ఒక యూనిట్‌లో ఎంత", "hi": "एक यूनिट में कितना", "state": "new"}
 }

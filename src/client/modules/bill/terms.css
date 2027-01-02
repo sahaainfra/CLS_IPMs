@@ -225,6 +225,16 @@
 .termForm [data-field="certifyingChain"] .termLine > input {
   flex: 1 0 100%;
 }
+/* Three fields of a line: the last one takes the line below (ERP-136). */
+.termForm :is([data-field="priceComponents"], [data-field="consumptionNorms"], [data-field="consumptionItems"]) .termLine {
+  flex-wrap: wrap;
+}
+.termForm .termLine > :is([placeholder], [required]):is(input, select):not(.termSmall) {
+  min-width: 120px;
+}
+.termForm [data-field="priceComponents"] .termLine > input[placeholder] {
+  flex: 1 1 calc(100% - 60px);
+}
 .termThree {
   display: grid;
   gap: 10px;

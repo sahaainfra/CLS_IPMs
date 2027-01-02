@@ -77,6 +77,18 @@ export function billTerms(g, contract) {
     paymentDays: contract.payment_days,
     deviationBp: contract.deviation_bp,
     priceVariation: get("Price escalation")?.Applies === "Yes",
+    // The formula of the price variation beyond what Step 11 holds (ERP-136).
+    price: {
+      components: more.priceComponents ?? [],
+      cycle: more.priceCycle ?? null,
+      value: more.priceValue ?? null,
+      parts: more.priceParts ?? [],
+    },
+    // What an item of the BOQ takes of a material by the contract, and which stock items are
+    // that material (ERP-136).
+    norms: more.consumptionNorms ?? [],
+    normItems: more.consumptionItems ?? [],
+    consumptionRule: more.consumptionRule ?? null,
     consumption: (Array.isArray(materials) ? materials : [])
       .map((r) => ({
         material: r.item,

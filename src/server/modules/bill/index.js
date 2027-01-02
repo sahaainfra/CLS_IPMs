@@ -25,6 +25,7 @@ import "../../../shared/words/billTerms.js";
 import "../../../shared/words/billBook.js";
 import "../../../shared/words/billRa.js";
 import "../../../shared/words/billDeductions.js";
+import "../../../shared/words/billPrice.js";
 import { billRoutes } from "./routes.js";
 import { online, paperFiles } from "./service.js";
 import "./events.js";
@@ -97,6 +98,7 @@ export const bill = {
     "papers",
     "advance_receipts",
     "type_changes",
+    "escalation_statements",
   ].map((t) => "bill_" + t),
   mount(api, deps) {
     for (const [method, path, , answer, created = 200] of billRoutes)

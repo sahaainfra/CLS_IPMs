@@ -1,5 +1,6 @@
 // The bills to the client: the list of a project, one bill with its parts, its gates, its
 // approval and its papers, and the lines of the checklist that a contract follows.
+import { pricePath } from "../../../shared/billPrice";
 import { useEffect, useState } from "react";
 import { CheckCheck, FileClock, Files, History, ListChecks, Paperclip, Plus, ReceiptIndianRupee, Settings2, ShieldAlert } from "lucide-react";
 import { billKinds, billsPath, billStates, clientSteps, holdSources } from "../../../shared/bill";
@@ -244,6 +245,11 @@ function Bill({ actor, id, go, t }) {
       d.can.change && (
         <button key="lines" type="button" onClick={() => go(billNewPath, "All", d.id, d.projectId)}>
           {t("Change the lines")}
+        </button>
+      ),
+      d.statementLink && (
+        <button key="statement" type="button" onClick={() => go(pricePath, "All", d.id, d.projectId)}>
+          {t("Open the statement")}
         </button>
       ),
       d.can.send && (

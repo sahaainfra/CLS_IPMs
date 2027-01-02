@@ -14,6 +14,7 @@ import {
   termsPath,
   termsType,
 } from "../../../shared/billTerms.js";
+import { priceCycles, priceValues } from "../../../shared/billPrice.js";
 import { homeView } from "../../../shared/bill.js";
 import { billPageBuilt } from "../../../shared/billPages.js";
 import { check, valid } from "../eng/validators.js";
@@ -151,6 +152,8 @@ function readTerms(g, id) {
     project: g.projects[0].name,
     canEdit: may(g, termsEdit),
     parts: partsOf(g),
+    // The materials with a limit of consumption in the contract (ERP-136).
+    limited: g.terms.consumption.map((m) => m.material),
     ...(may(g, termsEdit) && { stockItems: stockItems(g).map(({ id, code, name }) => ({ id, code, name })) }),
     version: row && {
       id: row.id,
@@ -361,6 +364,8 @@ const take = {
     const rows = listOf(v, wrong, 12).map((r) => ({
       name: textOf(r?.name, wrong, { needed: true, most: 60 }),
       bp: (check(whole(r?.bp, 0, 10000), 422, wrong), r.bp),
+      // The published index that the share follows (ERP-136).
+      ...(r.index && { index: textOf(r.index, wrong, { most: 120 }) }),
     }));
     check(
       rows.length &&
@@ -375,7 +380,39 @@ const take = {
     );
     return rows;
   },
+  // ERP-136
+  PRICE_CYCLE: (g, f, v) => (check(Object.hasOwn(priceCycles, v ?? ""), 422, wrong), v),
+  PRICE_VALUE: (g, f, v) => (check(Object.hasOwn(priceValues, v ?? ""), 422, wrong), v),
+  PARTS: (g, f, v) => {
+    const rows = listOf(v, wrong, 60);
+    check(rows.length && new Set(rows.map((r) => r?.partId)).size === rows.length, 422, wrong);
+    return rows.map((r) => (check(valid(r?.partId), 422, wrong), partOf(g, { partId: r.partId })));
+  },
+  // What one unit of an item of the BOQ takes of a material of the contract. 0: none.
+  NORMS: (g, f, v) => {
+    const rows = listOf(v, wrong, 300).map((r) => {
+      check(whole(r?.milli, 0), 422, wrong);
+      return { code: textOf(r.code, "Enter the number of the item", { needed: true, most: 60 }), material: limited(g, r.material), milli: r.milli };
+    });
+    check(rows.length && new Set(rows.map((r) => r.code + "\n" + r.material)).size === rows.length, 422, wrong);
+    return rows;
+  },
+  STOCK_MATERIALS: (g, f, v) => {
+    const all = stockItems(g),
+      rows = listOf(v, wrong, 60).map((r) => {
+        const item = all.find((i) => i.id === r?.itemId);
+        check(item, 422, "Choose a material that Stores keeps for this project");
+        return { material: limited(g, r.material), itemId: item.id, code: item.code, name: item.name };
+      });
+    check(rows.length && new Set(rows.map((r) => r.itemId)).size === rows.length, 422, wrong);
+    return rows;
+  },
 };
+// A material that the contract has a limit of consumption for.
+function limited(g, material) {
+  check(g.terms.consumption.some((m) => m.material === material), 422, "The contract has no limit for this material");
+  return material;
+}
 // A part of this contract, with its name. Without a part it is the whole one.
 function partOf(g, { partId, part }) {
   if (!partId) return part ? { part: textOf(part, wrong, { most: 120 }) } : {};

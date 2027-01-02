@@ -12,6 +12,8 @@ const events = {
   "certification.accepted": ["projectId", "docId", "docNo", "certifiedPaise"],
   // The Project Director approved another billing type for these parts of the contract.
   "part_type.changed": ["projectId", "docId", "docNo", "parts"],
+  // The use of a material is above the limit of the contract (ERP-136).
+  "consumption.above": ["projectId", "docId", "docNo", "material", "beyondMilli", "amountPaise"],
   "gate.held": ["projectId", "docId", "docNo", "gate", "sourceNo", "amountPaise"],
   "gate.released": ["projectId", "docId", "docNo", "gate", "sourceNo", "amountPaise"],
 };
