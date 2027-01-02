@@ -350,6 +350,8 @@ export async function printPaper(
   {
     formatNo,
     data,
+    // The registration of this paper, when it is not the one of the head office.
+    gstin,
     projectId = null,
     // The kind and id of the paper; its first print keeps the revision of the format.
     docType,
@@ -370,7 +372,7 @@ export async function printPaper(
   if (formatNo === "CLS/BIL/F-30") {
     const missing = missingInvoiceParts({
       ...data,
-      company: letterhead(deps.db, s.c),
+      company: { ...letterhead(deps.db, s.c), ...(gstin !== undefined && { gstin }) },
     });
     check(!missing.length, 422, "Tax invoice: missing " + missing.join(", "));
   }
@@ -404,6 +406,7 @@ export async function printPaper(
       layout_json: JSON.stringify(kept),
     });
   const look = await dress(deps, actor);
+  if (gstin) look.company = { ...look.company, gstin };
   Object.assign(look.images, pictures);
   // With another kind of signing the boxes hold names and no picture.
   if ((kept.signature ?? "image") === "image")

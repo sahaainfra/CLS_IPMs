@@ -206,6 +206,7 @@ export function seedBillRows(db, config) {
         registersRule: "ALTERNATE",
         // The secured advance is for reinforcement steel (ERP-135).
         securedItems: ["ITM-00125"],
+        sacCode: "9954",
         sourceNote: "Demo contract LDL/CIV/2024/11, invented terms",
       }),
     );
@@ -217,6 +218,7 @@ export function seedBillRows(db, config) {
           { step: "CERTIFIED", by: "PIU", word: "approves" },
         ],
         stagePartClaim: false,
+        sacCode: "9954",
         sourceNote: "Demo contract NHAI/PIU-KNL/NH44/BR/2025/03, invented terms",
       }),
     );

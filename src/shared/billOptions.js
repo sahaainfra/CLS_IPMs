@@ -46,6 +46,7 @@ export const billOptions = [
   option("labour_cess", "MONEY", "Labour cess", "The labour cess shows as an expected deduction, at the rate of the contract. " + adviser, null),
   option("invoice_on", "MONEY", "When the tax invoice is made", "The GST tax invoice is made on the certification, on the submission or on the payment. " + adviser, "CERTIFICATION", { unit: "INVOICE" }),
   option("e_invoice", "MONEY", "E-invoice (IRN)", "The tax invoice gets an IRN when the company has to use e-invoices. " + adviser, false),
+  option("secured_advance_taxable", "MONEY", "GST on the secured advance", "The secured advance counts in the taxable value of the bill and of its tax invoice. " + adviser, false, { key: "bill.tax.secured_advance_taxable" }),
   option("price_variation", "MONEY", "Price variation bills", "Escalation bills by the clause of the contract, with its parts, its indices and its base month.", null),
   option("consumption_check", "GATE", "Material consumption check", "The use of cement, steel and bitumen is compared with the theory before each bill, with the limits of the contract.", null),
   option("extra_on_account", "BILL", "Extra items on account", "An extra item is billed at a provisional rate before the client approves it, up to the share that the contract allows.", false),

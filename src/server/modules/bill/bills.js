@@ -37,6 +37,7 @@ import { shareOf, sum } from "./calc.js";
 import { checklist, refuseMissing, releasedLines } from "./checklist.js";
 import { fillDeductions } from "./deductions.js";
 import { postMoney, tell } from "./events.js";
+import { invoiceAt } from "./taxInvoices.js";
 import { openStep } from "./followups.js";
 import { eligibility } from "./gates.js";
 import { contractRules } from "./options.js";
@@ -513,6 +514,7 @@ export function sendToClient(deps, r, key = r.params.id) {
       on,
     });
     memo(g, bill, terms, on, bill.gross_paise);
+    invoiceAt(g, "SUBMISSION", bill.id);
     return readBill(g, bill.id);
   });
 }

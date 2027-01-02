@@ -73,6 +73,7 @@ export function billTerms(g, contract) {
     bankRateBp: more.bankRateBp ?? null,
     minimumPaise: paise(get("Minimum interim bill")?.Amount),
     gstBp: contract.gst_bp,
+    sacCode: own?.sac_code ?? null,
     tdsBp: taken("Income tax TDS"),
     gstTdsBp: taken("GST TDS"),
     cessBp: taken("Labour cess"),

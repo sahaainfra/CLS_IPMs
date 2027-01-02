@@ -71,6 +71,32 @@ definePostingEvent("bill.post.client_deduction", {
     ],
   }),
 });
+// The tax invoice and its notes (ERP-139): each tax, the GST that waited on the certified
+// bills, and what a note changes in the money and the value.
+for (const [event, label] of [
+  ["bill.invoice.issued", "Tax invoice issued"],
+  ["bill.post.credit_note", "Credit note to the client"],
+  ["bill.post.debit_note", "Debit note to the client"],
+]) {
+  definePostingEvent(event, {
+    module,
+    step,
+    label,
+    read: ({ s, row }) => ({
+      common: { partner: partnerOf(s, row.party), reference: row.doc_no },
+      parts: Object.entries(JSON.parse(row.tax_split)).map(([figure, amountPaise]) => ({ figure, amountPaise })),
+    }),
+  });
+  const kind = { "bill.invoice.issued": "INVOICE", "bill.post.credit_note": "CREDIT", "bill.post.debit_note": "DEBIT" }[event];
+  definePostingCheck({
+    module,
+    label,
+    sql: `SELECT id,reference no,project_id project,cgst_paise+sgst_paise+igst_paise amount FROM bill_tax_invoices WHERE company_id=?1 AND doc_kind='${kind}' AND source='ERP' AND state='APPROVED' AND invoice_on BETWEEN ?2 AND ?3 AND deleted_at IS NULL`,
+    events: [event],
+    figures: ["cgst", "sgst", "igst"],
+    side: kind === "CREDIT" ? "DR" : "CR",
+  });
+}
 const memo = "Accounts enters the receipt from the bank";
 definePostingEvent("bill.post.receipt_memo", {
   module,
@@ -86,11 +112,6 @@ definePostingEvent("bill.post.wip_memo", {
 });
 for (const [name, label, act] of [
   [
-    "bill.invoice.issued",
-    "Tax invoice issued",
-    "Client billing issues the tax invoice",
-  ],
-  [
     "bill.invoice.cancelled",
     "Tax invoice cancelled",
     "Client billing cancels the tax invoice",
@@ -104,16 +125,6 @@ for (const [name, label, act] of [
     "bill.post.sd_release",
     "Security deposit released by the client",
     "The client releases the deposit",
-  ],
-  [
-    "bill.post.credit_note",
-    "Credit note to the client",
-    "Client billing issues the credit note",
-  ],
-  [
-    "bill.post.debit_note",
-    "Debit note to the client",
-    "Client billing issues the debit note",
   ],
 ])
   awaitPostingEvent(name, { module, step, label, act });

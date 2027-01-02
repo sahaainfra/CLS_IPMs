@@ -371,6 +371,7 @@ export function recordSignedTerms(deps, r) {
     certifying_chain_json: JSON.stringify(b.certifyingChain ?? []),
     registers_rule: b.registersRule ?? null,
     stage_part_claim: b.stagePartClaim == null ? null : Number(b.stagePartClaim),
+    sac_code: b.sacCode ?? null,
     labour_documents: b.labourDocuments == null ? null : Number(b.labourDocuments),
     // The stock items that the contract lists for the secured advance, by their code.
     ...(b.securedItems && {

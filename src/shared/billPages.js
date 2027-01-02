@@ -31,7 +31,7 @@ export const billPages = {
   "/bill/certification-new": true,
   "/bill/receipts": true,
   // ERP-139
-  "/bill/tax-invoices": false,
+  "/bill/tax-invoices": true,
   // ERP-140
   "/bill/guarantees": false,
   // ERP-141

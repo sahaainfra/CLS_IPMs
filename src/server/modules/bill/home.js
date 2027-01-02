@@ -23,6 +23,7 @@ import { registerMyDaySection } from "../ui/myDaySections.js";
 import { registerProfileSection } from "../updates/profile.js";
 import { offset, store, today } from "../updates/store.js";
 import { alertLevel, certNewPath, receiptsPath } from "../../../shared/billCert.js";
+import { invoiceCreate, invoiceFlag, invoicesPath } from "../../../shared/billInvoice.js";
 import { daysAfter, dueSteps } from "./followups.js";
 import { openBills } from "./receipts.js";
 import { flagOn } from "./service.js";
@@ -125,6 +126,12 @@ export function billNeeds(deps, actor, projectId) {
       "SELECT r.id,r.reference,r.subject,r.state,r.updated_at FROM bill_reminders r WHERE r.company_id=? AND r.project_id=? AND r.state IN ('DRAFT','APPROVED') AND r.deleted_at IS NULL ORDER BY r.written_on LIMIT 50",
     ))
       need(r, r.state === "DRAFT" ? "Reminder to approve" : "Reminder to send", r.subject, null, trackerPath, "&q=letters");
+  // ERP-139: a draft of a tax invoice or a note waits for the person who sends it on.
+  if (has(invoiceCreate) && flagOn(deps, actor, invoiceFlag))
+    for (const i of list(
+      "SELECT i.id,i.doc_kind,i.sent_back,i.updated_at,b.reference FROM bill_tax_invoices i JOIN bill_bills b ON b.id=i.bill_id WHERE i.company_id=? AND i.project_id=? AND i.state IN ('DRAFT','RETURNED') AND i.deleted_at IS NULL ORDER BY i.updated_at LIMIT 50",
+    ))
+      need(i, i.doc_kind === "INVOICE" ? "Tax invoice to send for approval" : "Note to the client to send for approval", i.sent_back ?? "", null, invoicesPath);
   if (has(deductionDecide))
     for (const d of list(
       "SELECT id,reference,description,updated_at FROM bill_client_deductions WHERE company_id=? AND project_id=? AND certification_id IS NOT NULL AND penalty_id IS NULL AND state='EXPECTED' AND decision IS NULL AND deleted_at IS NULL ORDER BY updated_at LIMIT 50",

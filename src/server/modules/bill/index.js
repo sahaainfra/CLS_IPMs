@@ -23,6 +23,9 @@ import "../../../shared/words/billBook.js";
 import "../../../shared/words/billRa.js";
 import "../../../shared/words/billDeductions.js";
 import "../../../shared/words/billCert.js";
+import { invoiceType } from "../../../shared/billInvoice.js";
+import "../../../shared/words/billInvoice.js";
+import { invoiceResolver } from "./taxInvoices.js";
 import { billRoutes } from "./routes.js";
 import { sendPaper } from "../core/documentFormats.js";
 import { online, paperFiles } from "./service.js";
@@ -40,6 +43,7 @@ const resolvers = {
   [checklistType]: checklistResolver,
   [advanceType]: advanceResolver,
   [deductionType]: clientDeductionResolver,
+  [invoiceType]: invoiceResolver,
 };
 // The papers of Client billing in the approval engine, and the client's papers.
 // A decision that a phone kept while it was offline is refused here for all.
@@ -98,6 +102,8 @@ export const bill = {
     "disputes",
     "short_reasons",
     "reminders",
+    "tax_invoices",
+    "invoice_counters",
   ].map((t) => "bill_" + t),
   mount(api, deps) {
     for (const [method, path, , answer, created = 200] of billRoutes)
