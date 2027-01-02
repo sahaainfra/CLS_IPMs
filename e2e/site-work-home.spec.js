@@ -67,7 +67,7 @@ everySize(
     await expect(page.locator("h1")).toHaveText("Site work dashboard");
     // The Project Manager decides: on a phone the four of a decider.
     await expect(tile("behind")).toContainText("2 lines");
-    await expect(tile("short")).toContainText(w < 768 ? "27.50 %" : "1 gangs");
+    await expect(tile("short")).toContainText(w < 768 ? "27.50 %" : "1 gang");
     if (w >= 768) {
       await expect(tile("items")).toContainText("5");
       await expect(tile("due")).toContainText("2");

@@ -104,7 +104,8 @@ export default function SiteWorkHomePage({ actor, route, go, scope, hasPath }) {
                 const x = data.tiles.find((y) => y.key === key),
                   { labelKey, shortKey, note, text } = all.find((y) => y.key === key);
                 if (!x) return null;
-                const words = note?.(x, t),
+                // A tile of a phone has its label and its figure only.
+                const words = phone ? null : note?.(x, t),
                   open = follow(x.link);
                 return (
                   <FigureTile
