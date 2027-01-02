@@ -16,6 +16,7 @@ import { mountPayrollPlant } from "./payrollPlant.js";
 import { mountPayments } from "./paymentRoutes.js";
 import { withStandIns } from "./protocol.js";
 import { mountProtocol } from "./protocolRoutes.js";
+import { mountStock } from "./stock/routes.js";
 import { exceptionType, runType } from "../../../shared/payments.js";
 // The papers of Accounts beside the change request of its masters.
 export const withFinance = (input) => {
@@ -91,5 +92,6 @@ export const fin = {
     mountPayrollPlant(api, deps);
     mountProtocol(api, deps);
     mountBudgetActual(api, deps);
+    mountStock(api, deps);
   },
 };

@@ -6,7 +6,6 @@
   "Make the statement": {"en": "Make the statement", "te": "లెక్క తయారు చేయండి", "hi": "स्टेटमेंट बनाएं", "state": "new"},
   "Items against the limit": {"en": "Items against the limit", "te": "లిమిట్‌తో పోల్చిన ఐటమ్‌లు", "hi": "लिमिट के सामने आइटम", "state": "new"},
   "Near the limit": {"en": "Near the limit", "te": "లిమిట్ దగ్గర", "hi": "लिमिट के पास", "state": "new"},
-  "Beyond the limit": {"en": "Beyond the limit", "te": "లిమిట్ దాటింది", "hi": "लिमिट के पार", "state": "new"},
   "The alerts are switched off for this contract": {"en": "The alerts are switched off for this contract", "te": "ఈ కాంట్రాక్ట్‌కి అలర్ట్‌లు ఆఫ్‌లో ఉన్నాయి", "hi": "इस कॉन्ट्रैक्ट के अलर्ट बंद हैं", "state": "new"},
   "Near the limit or beyond": {"en": "Near the limit or beyond", "te": "లిమిట్ దగ్గర, దాటినవి", "hi": "लिमिट के पास या पार", "state": "new"},
   "No item is near its limit": {"en": "No item is near its limit", "te": "ఏ ఐటమ్ లిమిట్ దగ్గర లేదు", "hi": "कोई आइटम लिमिट के पास नहीं है", "state": "new"},

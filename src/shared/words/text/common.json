@@ -997,5 +997,6 @@
   "{name} sent this back.": {"en": "{name} sent this back.", "term": "name_sent_this_back", "state": "new"},
   "₹": {"en": "₹", "term": "rupee", "state": "new"},
   "{n} of {total}": {"en": "{n} of {total}", "te": "{total} లో {n}", "hi": "{total} में से {n}", "state": "new"},
-  "To confirm": {"en": "To confirm", "te": "ఖాయం చేయాలి", "hi": "पक्का करना है", "state": "new"}
+  "To confirm": {"en": "To confirm", "te": "ఖాయం చేయాలి", "hi": "पक्का करना है", "state": "new"},
+  "Beyond the limit": {"en": "Beyond the limit", "te": "లిమిట్ దాటింది", "hi": "लिमिट के पार", "state": "new"}
 }

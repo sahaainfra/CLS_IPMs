@@ -44,6 +44,7 @@ import {
   vouchersPath,
   vouchersView,
 } from "../../../shared/finBooks.js";
+import { stockFlag, stockPath, stockRight } from "../../../shared/finStock.js";
 import {
   payrollPlantFlag,
   payrollPlantPath,
@@ -110,6 +111,14 @@ export const finPages = [
     flag: payrollPlantFlag,
     icon: "folder",
     Page: lazy(() => import("./payrollPlant/PayrollPlant")),
+  },
+  {
+    path: stockPath,
+    label: "Stock in the books",
+    permission: stockRight,
+    flag: stockFlag,
+    icon: "folder",
+    Page: lazy(() => import("./stock/Stock")),
   },
   {
     path: booksPath,

@@ -15,6 +15,7 @@ import { seedBooks } from "../seeds/demo/books.js";
 import { seedPayrollPlant } from "../seeds/demo/payrollPlant.js";
 import { seedApprovalAlerts } from "../seeds/demo/approvalAlerts.js";
 import { seedAccruals } from "../seeds/demo/accruals.js";
+import { seedFinStock } from "../seeds/demo/finStock.js";
 import { seedPayments } from "../seeds/demo/payments.js";
 import { seedProtocol } from "../seeds/demo/protocol.js";
 const config = loadConfig();
@@ -72,6 +73,12 @@ try {
   console.log(
     "Daily progress report rows including audit:",
     seedSiteDprRows(db, config),
+  );
+  // The opening stock of every store in the books, also of the desk above. It takes
+  // the number series of the balances from before the ERP.
+  console.log(
+    "Opening stock in the books, rows including audit:",
+    seedFinStock(db, config),
   );
   // The groups of the chat tell the approvals of every step before, so they come last.
   console.log(

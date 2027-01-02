@@ -519,5 +519,6 @@
   "qa.external_sample.view": ["QCE", "QCMGR", "LABTECH", "SE", "CM", "PM", "PD"],
   "qa.tpqa.record": ["QCE", "QCMGR"],
   "bill.instruction.record": ["SE", "QS", "BILLMGR", "PM"],
-  "site.productivity.view": ["SUPERVISOR", "SE", "CM", "PM", "PD", "DIR", "PCMGR", "PLAN", "QS"]
+  "site.productivity.view": ["SUPERVISOR", "SE", "CM", "PM", "PD", "DIR", "PCMGR", "PLAN", "QS"],
+  "fin.stock.view": ["CFO", "ACCMGR", "ACC", "DIR", "PD", "PM"]
 }

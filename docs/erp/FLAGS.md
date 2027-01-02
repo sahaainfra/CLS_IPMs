@@ -192,6 +192,8 @@ The API checks the IAM flag on sign-in and on authenticated IAM requests. Root a
 | ff.fin.p2335 | Statutory dues and labour cess | OFF | ON | ON | ON | OFF | OFF |
 | ff.fin.p2336 | Payroll and plant in the books: the employer share, concrete charged to the works, own and hired machines, diesel of the store against the log (ERP-177) | OFF | ON | ON | ON | OFF | OFF |
 | ff.fin.p2337 | Accounts, the step of ERP-178 | OFF | ON | ON | ON | OFF | OFF |
+| ff.fin.p2336 | Machines as profit centres | OFF | ON | ON | ON | OFF | OFF |
+| ff.fin.p2337 | Stock in the books: value of each store against the ledger, material at site, theoretical against actual use, slow stock (ERP-178) | OFF | ON | ON | ON | OFF | OFF |
 | ff.fin.p2338 | Fixed assets and depreciation | OFF | ON | ON | ON | OFF | OFF |
 | ff.fin.p2339 | Revenue over time | OFF | ON | ON | ON | OFF | OFF |
 | ff.fin.p2340 | Cost value reconciliation and cost to complete | OFF | ON | ON | ON | OFF | OFF |

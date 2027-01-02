@@ -25,7 +25,7 @@ import { averageRate, post, share, stockOf, unitOf } from "./posting.js";
 import { invScope, nextNumber, quantity } from "./service.js";
 import { costIn, homeOf, landedParts } from "./transferCost.js";
 import { holds } from "./transferRead.js";
-import { reducedOf } from "./reductionBook.js";
+import { bookedOn, reducedOf } from "./reductionBook.js";
 import { expiredLots } from "./uses.js";
 // One paper for every difference that is not a receipt, an issue or a return:
 // a count, a loss on the road, and what is written off. Stock and cost change
@@ -256,6 +256,8 @@ function postAdjustment(g, a) {
   }
   // A loss is positive. What was found more takes from it.
   const total = lines.reduce((n, l) => n + l.amountPaise, 0),
+    released = lines.filter((l) => l.releasePaise),
+    releasedTotal = released.reduce((n, l) => n + l.releasePaise, 0),
     sent = emit(deps, actor, "inv.adjust.posted", {
       projectId: a.project_id,
       docNo: a.reference,
@@ -276,6 +278,28 @@ function postAdjustment(g, a) {
     amountPaise: total,
     postingDate: day,
   });
+  // The books take the stock out at its whole value, and what was taken off it
+  // before comes back from the provision: only the rest is the loss. The budget
+  // has the rest already, which `inLoss` tells it.
+  if (releasedTotal)
+    queuePosting(deps, actor, {
+      eventId: emit(deps, actor, "inv.value_reduction.released", {
+        projectId: a.project_id,
+        docNo: a.reference,
+        docId: a.id,
+        amountPaise: -releasedTotal,
+        inLoss: true,
+        lines: released.map((l) => bookedOn(g, l.itemId, l.id, -l.releasePaise)),
+      }),
+      module: "inv",
+      eventName: "inv.value_reduction.released",
+      docType: adjustType,
+      docId: a.id,
+      docNo: a.reference,
+      projectId: a.project_id,
+      amountPaise: -releasedTotal,
+      postingDate: day,
+    });
   s.save(
     "inv_adjustments",
     {

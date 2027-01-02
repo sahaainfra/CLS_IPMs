@@ -1020,6 +1020,14 @@ Centres are not a table. `centreBook(s)` in `fin/centres/places.js` gives each l
 
 The prompts say vendor invoices of 22.06 and `ap.js` of part 23.03. Here: `fin/ap.js` keeps the bill (`createBill`, `stand`, `assertPayable` before any payment), `apMatch.js` matches it (`hireEvidence(basis)`, `registerHireSource`), `apTax.js` reads the dated masters (`tdsOf`, `advanceTds`, `registerGstStatement` for GSTR-2B), `apFlow.js` approves and posts (`ap.invoice.matched`, `ap.expense.approved`, `ap.debit_note.approved`). `PO-0412` and `GRN-0003` of the prompt are not in the demo; `PO-0398` and `GRN-0002` stand for them.
 
+### Stock in the books (ERP-178)
+
+| Page | Gate | Permission |
+| --- | --- | --- |
+| /finance/stock (tabs with `q`: none for Valuation, `site`, `use`, `slow`; `from` and `to` are the days) | ff.fin.p2337 | fin.stock.view |
+
+`closingStock(stockScope(deps, actor, { projectId, day }))` in `fin/stock/ledger.js` is the closing stock of a day by project, store and category, with the same figure in the books and a reason for every paper that differs; for the drawing power (ERP-184) and the statements (ERP-187). The accounts stand in `stockAccounts` and `provisionAccounts` of `src/shared/finStock.js` and in the item categories. The theory comes from `pulled` and `judged` of `inv/reconciliations.js`, the client's check from `bill_consumption_checks`. `inv.opt.site_stock` of the prompts is read as a project setting; Stores has no page for it yet.
+
 ### Books, ledger and manual vouchers (ERP-161)
 
 | Page | Gate | Permission |

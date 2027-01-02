@@ -1,0 +1,117 @@
+/* Stock in the books (ERP-178). Cards, rows and tables come from accountSettings.css, the
+   figures and facts from postings.css and centres.css. */
+.stockPage .deskTabs button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.stockDays {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 8px;
+}
+.stockDays > label {
+  display: grid;
+  gap: 3px;
+  color: var(--muted);
+  font-size: var(--detail-size);
+}
+.frame.frame .content .stockDays input {
+  width: auto;
+  max-width: 100%;
+  margin: 0;
+}
+.stockTable {
+  margin-top: 7px;
+}
+.stockTable :is(th, td) small {
+  display: block;
+  color: var(--muted);
+  font-size: var(--detail-size);
+  font-weight: 400;
+}
+.stockTable .num {
+  white-space: nowrap;
+}
+.frame.frame .stockOpen {
+  --target-margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+  color: var(--brand-desk-action);
+  border-color: var(--brand-desk-icon-edge);
+  background-color: var(--surface);
+  max-width: 100%;
+  font-weight: 650;
+  text-align: start;
+  white-space: normal;
+}
+.stockWords {
+  display: inline-grid;
+  justify-items: start;
+  gap: 2px;
+}
+.frame .content .stockProject {
+  margin: 0;
+  padding: 2px 6px 7px;
+  font-weight: 700;
+}
+.stockWords .accState {
+  max-width: none;
+  white-space: nowrap;
+}
+/* A second section in the same card keeps its distance from the first. */
+.stockPage .accCard > :not(.stockProject) + :is([data-secured], [data-stores], [data-free], [data-scrap]) {
+  margin-top: 12px;
+}
+.frame .content .stockSum {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 12px;
+  margin: 7px 0 0;
+  padding: 7px 8px;
+  border-top: 1px solid var(--edge);
+  font-weight: 650;
+}
+.frame .content .stockWord {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  margin: 8px 6px 2px;
+}
+.stockPage .centreFacts dd {
+  text-align: end;
+}
+.frame .content .stockGroup {
+  display: none;
+}
+@media (max-width: 899px) {
+  .frame .content .stockGroup {
+    display: block;
+    margin: 0;
+    padding: 5px 6px;
+    color: var(--muted);
+    background: var(--brand-desk-section);
+    font-size: var(--detail-size);
+    font-weight: 650;
+  }
+  /* A long value takes the line below its name. */
+  .stockTable td {
+    flex-wrap: wrap;
+    gap: 0 12px;
+  }
+  .stockTable td > * {
+    min-width: 0;
+  }
+  .stockTable td.num {
+    text-align: end;
+  }
+  .stockWords {
+    justify-items: end;
+    text-align: end;
+  }
+}

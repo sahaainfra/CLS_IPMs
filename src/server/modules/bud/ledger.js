@@ -828,6 +828,8 @@ for (const name of [
   on(name, bookReduction);
 }
 function bookReduction(p, actor, deps) {
+  // A write-off took only the rest as its loss, so the budget has it already.
+  if (p.inLoss) return;
   const s = store(deps, actor),
     g = { s, actor, deps, projectId: p.projectId };
   check(
