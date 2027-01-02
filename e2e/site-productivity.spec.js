@@ -167,6 +167,9 @@ everySize(
       await review(page, w, "output-" + language);
     }
     await speak(page, "en");
+    // The next width begins with the hours of the demo.
+    data.prepare("UPDATE site_productivity_machines SET deleted_at=updated_at WHERE hours_milli=2000").run();
+    data.prepare("UPDATE site_productivity_machines SET hours_milli=6000 WHERE deleted_at IS NULL").run();
   },
-  test,
+  400000,
 );
