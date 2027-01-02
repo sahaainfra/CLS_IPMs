@@ -1,6 +1,8 @@
 // The tiles and words of the Site work dashboard. The figures come from the
 // server; a tile that the server leaves out (no right, switched off) is not shown.
 import { say } from "../../../../shared/words/say";
+// A few of its words are those of the dashboards of Client billing.
+import "../../../../shared/words/billHome";
 import "../../../../shared/words/siteHome";
 import { cash } from "../../../../shared/rupees";
 import { fullDate } from "../../../../shared/longDate";
@@ -37,7 +39,7 @@ export const tiles = [
   {
     key: "short",
     labelKey: "Labour short",
-    shortKey: "Short",
+    shortKey: "Short|tile",
     text: (x, t, phone) =>
       !x.value
         ? "0"
@@ -82,7 +84,7 @@ export const tiles = [
     text: (x, t) => t("{count} lines", { count: x.value }),
     note: (x, t) => x.of > 0 && t("of {count} with work", { count: x.of }),
   },
-  { key: "approvals", labelKey: "Waiting with me" },
+  { key: "approvals", labelKey: "Waiting with me", shortKey: "With me" },
 ];
 export const desktopTiles = [
   "items",

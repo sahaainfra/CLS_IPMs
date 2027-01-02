@@ -26,7 +26,7 @@
   "Our gang labour": {"en": "Our gang labour", "te": "మన గ్యాంగ్ లేబర్", "hi": "हमारी गैंग की लेबर", "state": "new"},
   "Certified before the ERP": {"en": "Certified before the ERP", "te": "ERP కంటే ముందు సర్టిఫై అయింది", "hi": "ERP से पहले सर्टिफ़ाई हुआ", "state": "new"},
   "No place given": {"en": "No place given", "te": "చోటు చెప్పలేదు", "hi": "जगह नहीं दी", "state": "new"},
-  "{count} gangs": {"en": "{count} gangs", "te": "{count} గ్యాంగులు", "hi": "{count} गैंग", "state": "new"},
+  "{count} gangs": {"en": {"one": "{count} gang", "other": "{count} gangs"}, "te": {"one": "{count} గ్యాంగ్", "other": "{count} గ్యాంగులు"}, "hi": {"one": "{count} गैंग", "other": "{count} गैंग"}, "state": "new"},
   "on {day}": {"en": "on {day}", "te": "{day} న", "hi": "{day} को", "state": "new"},
   "{count} behind": {"en": "{count} behind", "te": "వెనకబడినవి: {count}", "hi": "पीछे: {count}", "state": "new"},
   "of {count} works": {"en": "of {count} works", "te": "పనులు మొత్తం {count}", "hi": "कुल {count} काम", "state": "new"},
@@ -60,5 +60,6 @@
   "Hindrances of the month decided": {"en": "Hindrances of the month decided", "te": "నెల అడ్డంకులపై నిర్ణయం అయింది", "hi": "महीने की रुकावटों पर फ़ैसला हुआ", "state": "new"},
   "Progress reports of the month approved": {"en": "Progress reports of the month approved", "te": "నెల ప్రోగ్రెస్ రిపోర్టులు అప్రూవ్ అయ్యాయి", "hi": "महीने की प्रोग्रेस रिपोर्ट मंज़ूर", "state": "new"},
   "On plan within": {"en": "On plan within", "te": "ప్లాన్‌లో ఉందని అనే హద్దు", "hi": "प्लान पर मानने की सीमा", "state": "new"},
-  "Work is on plan when what is done is within this many percentage points of what should be done by now.": {"en": "Work is on plan when what is done is within this many percentage points of what should be done by now.", "te": "ఇప్పటికి జరగాల్సినదానికి, జరిగినదానికి తేడా ఇన్ని శాతం పాయింట్లలోపు ఉంటే పని ప్లాన్‌లో ఉన్నట్టు.", "hi": "अब तक होने वाले काम और हुए काम का अंतर इतने प्रतिशत अंक के अंदर हो तो काम प्लान पर है.", "state": "new"}
+  "Work is on plan when what is done is within this many percentage points of what should be done by now.": {"en": "Work is on plan when what is done is within this many percentage points of what should be done by now.", "te": "ఇప్పటికి జరగాల్సినదానికి, జరిగినదానికి తేడా ఇన్ని శాతం పాయింట్లలోపు ఉంటే పని ప్లాన్‌లో ఉన్నట్టు.", "hi": "अब तक होने वाले काम और हुए काम का अंतर इतने प्रतिशत अंक के अंदर हो तो काम प्लान पर है.", "state": "new"},
+  "Short|tile": {"en": "Short", "te": "తక్కువ", "hi": "कम", "state": "new"}
 }

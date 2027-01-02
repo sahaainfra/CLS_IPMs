@@ -139,18 +139,14 @@ export function WorkComparisonTable({ rows, gang = [], seesMoney, names, t }) {
             <small>
               {t("Planned to date")} {quantity(r.plannedMilli, r.unit ?? "")}
             </small>
-            <div className="homeTop">
-              <span>
-                {seesMoney && r.budgetPaise != null && (
-                  <small>
-                    {t("Budget")} {cash(r.budgetPaise)} · {t("Committed")}{" "}
-                    {money(r.committedPaise)} · {t("Actual")} {money(r.actualPaise)} ·{" "}
-                    {t("Balance")} {money(r.balancePaise)}
-                  </small>
-                )}
-              </span>
-              <BudgetWord word={r.budgetWord} t={t} />
-            </div>
+            {seesMoney && r.budgetPaise != null && (
+              <small>
+                {t("Budget")} {cash(r.budgetPaise)} · {t("Committed")}{" "}
+                {money(r.committedPaise)} · {t("Actual")} {money(r.actualPaise)} ·{" "}
+                {t("Balance")} {money(r.balancePaise)}
+              </small>
+            )}
+            <BudgetWord word={r.budgetWord} t={t} />
           </li>
         ))}
         {gang.map((g) => (

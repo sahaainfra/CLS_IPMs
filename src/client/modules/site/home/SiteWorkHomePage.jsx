@@ -123,9 +123,9 @@ export default function SiteWorkHomePage({ actor, route, go, scope, hasPath }) {
               },
             )}
           </div>
+          <Compare {...{ data, t, names, project }} />
           <div className="homeSplit">
             <div className="homeMain">
-              <Compare {...{ data, t, names, project }} />
               {data.week?.rows.length > 0 && <Week {...{ data, t, names }} />}
               <WorkRows {...{ data, t, chip, pick, names, follow }} />
               <Charts {...{ data, t, names }} />
@@ -252,7 +252,7 @@ function WorkRows({ data, t, chip, pick, names, follow }) {
               <span>
                 <small>{names.get(r.projectId)}</small>
                 <b>
-                  {r.reference} {r.title}
+                  {r.reference} {r.name}
                 </b>
                 <small>
                   {r.holder}

@@ -120,7 +120,9 @@ function deskPart(deps, actor, asked, scopes) {
         reference: r.reference,
         projectId: r.projectId,
         project: r.projectId,
-        title: r.title,
+        // The strip of alerts says the number; the list says what the work is.
+        title: r.reference,
+        name: r.title,
         holder: r.holder.name,
         word,
         label: word,
