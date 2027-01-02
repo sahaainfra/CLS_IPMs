@@ -24,7 +24,9 @@ export const billPages = {
   // ERP-136
   "/bill/price-variation": false,
   // ERP-137
-  "/bill/deviations": false,
+  "/bill/deviations": true,
+  "/bill/extra-items": true,
+  "/bill/instructions": true,
   // ERP-138
   "/bill/tracker": false,
   // ERP-139

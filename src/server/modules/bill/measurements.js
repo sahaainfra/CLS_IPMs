@@ -4,6 +4,7 @@
 // the site measurements, bookPages.js reads it, clientChecks.js keeps what the staff of
 // the client measured again.
 import {
+  homeView,
   measureCreate,
   measureFlag as flag,
   measurePath,
@@ -16,6 +17,8 @@ import { outsideKind } from "../proj/outsideBoq.js";
 import { own } from "../proj/provision.js";
 import { atomic } from "../updates/store.js";
 import { siteSource } from "../../../shared/billBook.js";
+import { deviationFlag } from "../../../shared/billDeviation.js";
+import { raiseAlerts } from "./deviations.js";
 import { tell } from "./events.js";
 import {
   billScope,
@@ -49,6 +52,23 @@ export function quantityOf(b) {
 // What the entry measures: an item of the approved BOQ, with its rate, or a
 // payment stage. A rate that the phone sends is not read.
 function subject(g, b) {
+  // Extra work is measured under its own number. Its rate is the one that the client
+  // approved, or ours until then; the bill holds it back (ERP-137).
+  if (b.extraItemId) {
+    const extra = own(g, "bill_extra_items", b.extraItemId);
+    check(extra.kind !== "CHANGE_OF_SCOPE" && ["WITH_CLIENT", "APPROVED"].includes(extra.state), 422, "Choose an extra item that is with the client or approved");
+    return {
+      stage_id: null,
+      boq_line_id: null,
+      extra_item_id: extra.id,
+      part_id: extra.part_id,
+      item_code: extra.reference,
+      description: extra.description,
+      unit: extra.unit,
+      rate_paise: extra.approved_rate_paise ?? extra.rate_paise,
+      wbs_code: extra.wbs_code,
+    };
+  }
   if (b.stageId) {
     const stage = own(g, "proj_payment_stages", b.stageId);
     return {
@@ -241,6 +261,8 @@ export const measureResolver = (deps) =>
         docNo: row.reference,
         quantityMilli: row.quantity_milli,
       });
+      // It may bring its item to the deviation limit (ERP-137).
+      if (row.boq_line_id) raiseAlerts(billScope(deps, g.actor, g.projectId, homeView, deviationFlag), row.boq_line_id);
     },
     returned: (g, row, remark) =>
       g.s.save(table, { state: "DRAFT", sent_back: remark }, row),

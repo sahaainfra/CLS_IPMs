@@ -128,6 +128,8 @@ export const paperTables = {
   bill_mb_checks: "file_id",
   bill_papers: "file_id",
   bill_type_changes: "file_id",
+  bill_extra_items: "approval_file_id",
+  bill_deviation_statements: "answer_file_id",
 };
 // Who sees the measurement book sees the sheet that the client signed.
 const paperRights = { bill_mb_checks: measureView };

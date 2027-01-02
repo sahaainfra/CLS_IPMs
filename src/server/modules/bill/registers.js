@@ -7,7 +7,6 @@ import {
   billPrepare,
   clientDeductionKinds,
   deductionFlag,
-  deviationFlag,
   variationFlag,
 } from "../../../shared/bill.js";
 import { check } from "../eng/validators.js";
@@ -88,112 +87,6 @@ export function recordClientDeduction(deps, r, key) {
         expected_bill_id: bill?.id ?? null,
       });
     linkPaper(g, "bill_client_deductions", id, file, reference, key);
-    return { id, reference };
-  });
-}
-// ---------- what the client asks for ----------
-const channels = ["LETTER", "SITE_ORDER_BOOK", "MINUTES", "MAIL", "DRAWING"],
-  outcomes = ["WITHIN_BOQ", "EXTRA", "SUBSTITUTED", "DEVIATION", "CHANGE_OF_SCOPE", "NO_COST"];
-export function recordInstruction(deps, r, key, past = {}) {
-  const { actor, body: b = {} } = r,
-    g = billScope(deps, actor, b.projectId, billPrepare, deviationFlag);
-  check(
-    channels.includes(b.channel),
-    422,
-    "Ask the client for it in writing; the site order book entry counts",
-  );
-  check(!b.leadsTo || outcomes.includes(b.leadsTo), 422, "Choose what it leads to");
-  const file = clientPaper(g, b.fileId, "Attach the client's document"),
-    contract = contractOf(g);
-  return atomic(deps.db, () => {
-    const reference = nextNumber(g, "BILL_CLI", key),
-      id = g.s.save("bill_client_instructions", {
-        project_id: g.projectId,
-        contract_id: contract.id,
-        reference,
-        given_on: dayOf(b.givenOn, "Check the day", { needed: true, latest: g.day }),
-        given_by: textOf(b.givenBy, "Name who gave it", { needed: true }),
-        firm: textOf(b.firm, "Check the firm"),
-        channel: b.channel,
-        document_ref: textOf(b.documentRef, "Check the number", { most: 80 }),
-        document_file_id: file,
-        description: textOf(b.description, "Say what the client asks", {
-          needed: true,
-          most: 1000,
-        }),
-        leads_to: b.leadsTo ?? null,
-        ...past,
-      });
-    linkPaper(g, "bill_client_instructions", id, file, reference, key);
-    return { id, reference };
-  });
-}
-export function saveExtraItem(deps, r, past = {}) {
-  const { actor, body: b = {} } = r,
-    g = billScope(deps, actor, b.projectId, billPrepare, deviationFlag),
-    contract = contractOf(g),
-    scope = b.kind === "CHANGE_OF_SCOPE",
-    note = b.instructionId ? own(g, "bill_client_instructions", b.instructionId) : null;
-  check(["EXTRA", "SUBSTITUTED", "CHANGE_OF_SCOPE"].includes(b.kind), 422, "Choose the kind");
-  check(scope || note, 422, "Record the client's instruction first");
-  check(
-    scope ? whole(b.amountPaise, 1) : whole(b.quantityMilli, 1) && whole(b.ratePaise, 1),
-    422,
-    "Enter the quantity and the rate",
-  );
-  return atomic(deps.db, () => {
-    const reference =
-        past.reference ?? contractNumber(g, "bill_extra_items", scope ? "COS" : "EI"),
-      id = g.s.save("bill_extra_items", {
-        project_id: g.projectId,
-        contract_id: contract.id,
-        reference,
-        kind: b.kind,
-        instruction_id: note?.id ?? null,
-        description: textOf(b.description, "Say what the item is", {
-          needed: true,
-          most: 500,
-        }),
-        unit: scope ? null : textOf(b.unit, "Enter the unit", { needed: true, most: 20 }),
-        quantity_milli: scope ? null : b.quantityMilli,
-        rate_paise: scope ? null : b.ratePaise,
-        amount_paise: scope ? b.amountPaise : priced(b.quantityMilli, b.ratePaise),
-        rate_basis: textOf(b.rateBasis, "Check the basis of the rate"),
-        wbs_code: textOf(b.wbsCode, "Check the WBS code", { most: 60 }),
-        ...past,
-      });
-    return { id, reference };
-  });
-}
-// ---------- an item past its contract quantity ----------
-export function saveDeviation(deps, r, past = {}) {
-  const { actor, body: b = {} } = r,
-    g = billScope(deps, actor, b.projectId, billPrepare, deviationFlag),
-    { contract, terms } = contractRules(g);
-  check(
-    whole(b.contractMilli, 1) && whole(b.executedMilli) && whole(b.forecastMilli),
-    422,
-    "Check the quantities",
-  );
-  return atomic(deps.db, () => {
-    const reference =
-        past.reference ?? contractNumber(g, "bill_deviation_statements", "DS"),
-      id = g.s.save("bill_deviation_statements", {
-        project_id: g.projectId,
-        contract_id: contract.id,
-        reference,
-        item_code: textOf(b.itemCode, "Choose the item", { needed: true, most: 60 }),
-        description: textOf(b.description, "Choose the item", { needed: true }),
-        unit: textOf(b.unit, "Enter the unit", { needed: true, most: 20 }),
-        contract_milli: b.contractMilli,
-        executed_milli: b.executedMilli,
-        forecast_milli: b.forecastMilli,
-        deviation_bp: variance(b.executedMilli + b.forecastMilli, b.contractMilli),
-        limit_bp: terms.deviationBp,
-        reason: textOf(b.reason, "The reason is too long", { most: 500 }),
-        statement_on: dayOf(b.on, "Check the day", { needed: true, latest: g.day }),
-        ...past,
-      });
     return { id, reference };
   });
 }

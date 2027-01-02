@@ -82,6 +82,8 @@ export function billTerms(g, contract) {
       (JSON.parse(own?.more_json ?? "{}").partMinimum ?? []).map((r) => [r.partId, r.paise]),
     ),
     stagePartClaim: own?.stage_part_claim == null ? null : !!own.stage_part_claim,
+    // The share of its rate that an extra item is paid before the client approves it.
+    extraOnAccountBp: own?.extra_on_account_bp ?? null,
     checkShare: own?.check_share_json ? JSON.parse(own.check_share_json) : null,
     labourDocuments: !!own?.labour_documents,
     registersRule: own?.registers_rule ?? "NONE",

@@ -256,7 +256,11 @@ function variations(g) {
       withClient: d.state === "WITH_CLIENT",
       days: age(g, since),
       rateNeeded: false,
-      link: link("/bill/deviations", g.projectId, d.id),
+      link: link(
+        kind === "Deviation" ? "/bill/deviations" : kind === "Client instruction" ? "/bill/instructions" : "/bill/extra-items",
+        g.projectId,
+        d.id,
+      ),
     });
   return [
     ...all(

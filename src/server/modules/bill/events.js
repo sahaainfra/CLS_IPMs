@@ -12,6 +12,11 @@ const events = {
   "certification.accepted": ["projectId", "docId", "docNo", "certifiedPaise"],
   // The Project Director approved another billing type for these parts of the contract.
   "part_type.changed": ["projectId", "docId", "docNo", "parts"],
+  // An item came to 80 % or to 100 % of its deviation limit.
+  "deviation.alert": ["projectId", "docId", "docNo", "levelBp", "usedBp"],
+  "deviation.answered": ["projectId", "docId", "docNo", "answer"],
+  // The client decided an extra item or a change of scope. What it approved raises the sale value.
+  "extra_item.decided": ["projectId", "docId", "docNo", "answer", "amountPaise"],
   "gate.held": ["projectId", "docId", "docNo", "gate", "sourceNo", "amountPaise"],
   "gate.released": ["projectId", "docId", "docNo", "gate", "sourceNo", "amountPaise"],
 };
