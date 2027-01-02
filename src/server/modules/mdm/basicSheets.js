@@ -49,7 +49,18 @@ function readSurvey(l, day) {
     ),
   };
 }
-function readLine(s, l, day, kept) {
+// One resource is one thing everywhere: its unit and kind do not change by place. What is
+// on its way to a release counts too.
+function oneThing(s, l, sheetId = "") {
+  const known = s.one(
+    `SELECT r.unit,r.kind FROM ${rates} r JOIN ${table} h ON h.id=r.sheet_id AND h.state IN ('SUBMITTED','RETURNED','APPROVED') AND h.deleted_at IS NULL WHERE r.company_id=? AND r.code=? AND h.id<>? AND r.deleted_at IS NULL LIMIT 1`,
+    s.c,
+    l.code,
+    sheetId,
+  );
+  check(!known || (sameUnit(known.unit, l.unit) && known.kind === l.kind), 422, "This code stands for another unit or kind elsewhere");
+}
+function readLine(s, l, day, kept, sheetId) {
   check(
     typeof l?.code === "string" &&
       /^[A-Z0-9][A-Z0-9./-]{0,29}$/.test(l.code) &&
@@ -70,13 +81,7 @@ function readLine(s, l, day, kept) {
   );
   const survey = l.basis === "MARKET_SURVEY" ? readSurvey(l, day) : null;
   check(survey || (Number.isSafeInteger(l.ratePaise) && l.ratePaise > 0 && l.ratePaise <= 1e11), 422, "Check the rate");
-  // One resource is one thing everywhere: its unit and kind do not change by place.
-  const known = s.one(
-    `SELECT r.unit,r.kind FROM ${rates} r JOIN ${table} h ON h.id=r.sheet_id AND h.state='APPROVED' WHERE r.company_id=? AND r.code=? AND r.deleted_at IS NULL LIMIT 1`,
-    s.c,
-    l.code,
-  );
-  check(!known || (sameUnit(known.unit, l.unit) && known.kind === l.kind), 422, "This code stands for another unit or kind elsewhere");
+  oneThing(s, l, sheetId);
   check(!l.bookItemId || basicItemOf(s, l.bookItemId), 422, "Choose a basic rate of a released book");
   return {
     code: l.code,
@@ -116,7 +121,7 @@ export function saveSheet(deps, a, b, state = "DRAFT") {
     p = old ? placeIn(old) : placeOf(s, b),
     before = old ? linesOf(s, old.id) : [];
   check(Array.isArray(b.lines) && b.lines.length > 0 && b.lines.length <= 500, 422, "Add a rate first");
-  const lines = b.lines.map((l) => readLine(s, l, today(deps), before));
+  const lines = b.lines.map((l) => readLine(s, l, today(deps), before, old?.id));
   check(new Set(lines.map((l) => l.code)).size === lines.length, 422, "Each resource stands once");
   return atomic(deps.db, () => {
     const place = { level: p.level, state_code: p.state, city: p.city },
@@ -148,6 +153,7 @@ export function releaseSheet(deps, a, id, key) {
   check(row.created_by === s.me, 403, "Only the maker can do this");
   const lines = linesOf(s, id);
   check(lines.length, 422, "Add a rate first");
+  for (const l of lines) oneThing(s, l, id);
   notWaiting(s, row, lines.map((l) => l.code));
   sendForRelease(deps, a, row, { docNo: row.reference, projectId: row.filed_under, type: ownRateType }, key);
   return { id };

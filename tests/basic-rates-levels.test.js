@@ -149,6 +149,11 @@ test("a sheet: the survey of three, the checks, the approval and the newest day"
     ["Bhopal", [[38000, 38500]]],
   );
   const other = sheet(bhopal, [line("CEM43", 37000)]);
+  // A new code is one thing from its first release on, also between two drafts.
+  const tiles = (unit) => sheet(unit === "sqm" ? bhopal : { state: "TS" }, [line("TILE", 90000, { name: "Tiles", unit })]),
+    [first, second] = [tiles("sqm"), tiles("nos")];
+  releaseSheet(deps, maker, first, key());
+  fails(422, () => releaseSheet(deps, maker, second, key()), "another unit");
   releaseSheet(deps, maker, id, key());
   fails(409, () => releaseSheet(deps, maker, other, key()), "waiting");
   // A draft counts nowhere, and nobody releases their own.
