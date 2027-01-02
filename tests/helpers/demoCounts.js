@@ -30,6 +30,7 @@ export const waitsForManager = sum([
     "with the stock adjustment ADJ-0001, the pump that is not back from its repair, the pending Lakeview extension and PO-0398 Rev 1",
   ],
   [1, "ERP-115: the penalty of the client CSP-0001"],
+  [2, "ERP-138: the certification of RA-18 and the payment of RA-17 are overdue"],
 ]);
 // tests/demo-two-projects.test.js: the numbers given to papers, table core_number_issues.
 export const issuedNumbers = sum([
@@ -58,4 +59,5 @@ export const issuedNumbers = sum([
   ],
   [4, "ERP-390: a return and a repair of shuttering and the hire bill of November"],
   [1, "ERP-107: the debit note SDN-0003 of NCR-0019"],
+  [1, "ERP-138: the reminder RMD-0001 about SPS-13"],
 ]);

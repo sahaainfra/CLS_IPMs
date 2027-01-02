@@ -10,7 +10,7 @@ import { saveBill } from "../src/server/modules/bill/bills.js";
 import { previewBill } from "../src/server/modules/bill/billPreview.js";
 import { clearCarried } from "../src/server/modules/bill/carried.js";
 import { certificationForm, getCertification, listCertifications, previewCertification } from "../src/server/modules/bill/certificationView.js";
-import { acceptCertification, recordCertification, submitCertification } from "../src/server/modules/bill/certifications.js";
+import { acceptCertification, checkCertification, recordCertification, returnCertification, submitCertification } from "../src/server/modules/bill/certifications.js";
 import { decideClientDeduction, recordClientDeduction } from "../src/server/modules/bill/clientDeductions.js";
 import { decideDispute, disputeCertification } from "../src/server/modules/bill/disputes.js";
 import { billNeeds } from "../src/server/modules/bill/home.js";
@@ -70,7 +70,7 @@ const certify = (reference, more = {}) => {
     who = surveyor[bill.project_id];
   return recordCertification(deps, ask(who, { billId: bill.id, stage: "CERTIFIED", on: "2026-12-18", byName: "The client", fileId: paper(bill.project_id, who), ...more }), key());
 };
-const checked = (c, comment = "The cut is as on the paper") => act("harish.n", "BILL_CERTIFICATION", c.id, { action: "approve", comment });
+const checked = (c, note = "The cut is as on the paper") => checkCertification(deps, ask("harish.n", { note }, c.id), key());
 const accepted = (reference, more) => {
   const c = certify(reference, { submit: true, ...more });
   checked(c);
@@ -98,6 +98,22 @@ test("a certification is entered only from the client's paper, by the Quantity S
   fails(() => record("mounika.s", { fileId, items: [{ ...cut, ncrNo: "NCR-9999" }] }), 422, "This NCR is not in this project");
   fails(() => certificationForm(deps, ask("venkat.s", { billId: id })), 403);
 });
+test("a certificate that comes back is entered again, and only the new one counts", () =>
+  inside(() => {
+    const water = { kind: "WATER_POWER", description: "Water of November", amountPaise: 2500000 },
+      first = certify("LVR-A/RA-18", { clientDeductions: [water], submit: true }),
+      back = (who, reason = "The paper says 25,500") => returnCertification(deps, ask(who, { reason }, first.id), key());
+    fails(() => certify("LVR-A/RA-18"), 409, "The client is past this step");
+    fails(() => back("ramesh.p"), 403);
+    fails(() => back("harish.n", ""), 422);
+    assert.equal(back("harish.n").state, "RETURNED");
+    assert.deepEqual(getCertification(deps, ask("pavan.r", {}, first.id)).can, { submit: true, again: true, check: false, giveBack: false, accept: false, decide: false, clear: true });
+    const second = certify("LVR-A/RA-18", { clientDeductions: [{ ...water, amountPaise: 2550000 }] });
+    assert.equal(submitCertification(deps, ask("pavan.r", {}, second.id), key()).state, "SUBMITTED");
+    assert.equal(s.find("bill_certifications", first.id).state, "WITHDRAWN");
+    // The deduction that only the first one named went with it.
+    assert.deepEqual(all("SELECT amount_paise,state FROM bill_client_deductions WHERE kind='WATER_POWER' ORDER BY rowid").map(Object.values), [[2500000, "CLOSED"], [2550000, "EXPECTED"]]);
+  }));
 test("SPS-15 is approved at 2,06,40,000 with pier P6 carried forward, accepted by two and posted once", () =>
   inside(() => {
     const bill = billOf("NH44-B/SPS-15"),

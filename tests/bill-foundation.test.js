@@ -5,6 +5,7 @@ import { advance, clock } from "./helpers/auth.js";
 import { seedBillRows } from "../seeds/demo/bill.js";
 import { withBill } from "../src/server/modules/bill/index.js";
 import { billingFigures } from "../src/server/modules/bill/figures.js";
+import { clearCarried } from "../src/server/modules/bill/carried.js";
 import { billNeeds } from "../src/server/modules/bill/home.js";
 import { contractRules, optionsOf } from "../src/server/modules/bill/options.js";
 import { askOverride, saveBill, sendToClient, submitBill } from "../src/server/modules/bill/bills.js";
@@ -369,7 +370,7 @@ test("a held stage is released by the Project Director, and the bill then runs t
   fails(() => certify({ fileId, items: [{ itemId: pile.id, certifiedBp: 10001 }] }), 422, "The client cannot certify more than we claimed");
   fails(() => certify({ fileId, items: [{ itemId: pile.id, certifiedBp: 5000 }] }), 422, "Give the reason of each difference");
   // Entered wrongly, sent on and returned: it is entered again from the paper.
-  const part = (certifiedBp) => ({ fileId: paper(bridge, "mounika.s"), items: [{ itemId: pile.id, certifiedBp, reason: "PART_CLAIM" }] }),
+  const part = (certifiedBp) => ({ fileId: paper(bridge, "mounika.s"), items: [{ itemId: pile.id, certifiedBp, reason: "PART_CLAIM", note: "Half of the piles are tested" }] }),
     first = certify(part(4000));
   submitCertification(deps, ask("mounika.s", {}, first.id), key());
   fails(() => certify(part(5000)), 409, "The client is past this step");
@@ -380,7 +381,9 @@ test("a held stage is released by the Project Director, and the bill then runs t
   assert.deepEqual([done.certifiedPaise, done.differences.length], [774000000, 1]);
   assert.equal(ledger().paise, before.paise);
   submitCertification(deps, ask("mounika.s", {}, done.id), key());
-  act("harish.n", "BILL_CERTIFICATION", done.id);
+  // A big difference needs the note of the Billing Manager (ERP-138).
+  fails(() => act("harish.n", "BILL_CERTIFICATION", done.id), 422);
+  act("harish.n", "BILL_CERTIFICATION", done.id, { action: "approve", comment: "As the paper says" });
   const advances = () => one("SELECT sum(recovered_paise) n FROM bill_advances WHERE project_id=? AND deleted_at IS NULL", bridge).n,
     recovered = advances(),
     queued = () => all("SELECT event_name,amount_paise FROM core_posting_queue WHERE doc_id=?", id);
@@ -441,7 +444,11 @@ test("a stage certified at less is read again when the next draft leaves", () =>
   off();
   const free = registerGate("NCR", () => null);
   fails(() => saveBill(deps, ask("mounika.s", { ...body, stages: [...body.stages, ...body.stages], version: held.version }, held.id)), 409, "This stage is in a bill already");
-  const draft = saveBill(deps, ask("mounika.s", { ...body, version: held.version }, held.id));
+  // What the client cut waits until a paper says that the reason is gone (ERP-138).
+  const waiting = saveBill(deps, ask("mounika.s", { ...body, version: held.version }, held.id));
+  assert.deepEqual([waiting.grossPaise, waiting.lines[0].held.source], [0, "CLIENT_DEFERRED"]);
+  clearCarried(deps, ask("mounika.s", { on: "2026-12-18", note: "All piles are tested", fileId: paper(bridge, "mounika.s") }, one("SELECT id FROM bill_carried_lines WHERE stage_id=?", stage.id).id), key());
+  const draft = saveBill(deps, ask("mounika.s", { ...body, version: waiting.version }, held.id));
   assert.equal(one("SELECT count(*) n FROM bill_gate_log WHERE bill_id=? AND state='OPEN'", held.id).n, 0);
   assert.deepEqual(draft.lines.map((l) => [l.previousBp, l.claimedBp, l.amountPaise]), [[5000, 5000, 774000000]]);
   const ledger = one("SELECT * FROM bill_client_lines WHERE stage_id=? AND deleted_at IS NULL", stage.id);
@@ -470,8 +477,9 @@ test("the menu has the pages in order, and opens only those that are there", asy
   const { groups } = await (await as("ramesh.p"))("ui/navigation"),
     paths = (title) => groups.find((x) => x.title === title)?.pages.map((p) => p.path);
   // ERP-131 opens the dashboard and the desk of the QS, ERP-132 the billing terms and
-  // ERP-133 the measurement book, ERP-134 the bills, ERP-135 the deductions.
-  assert.deepEqual(paths("Client billing"), ["/bill/home", "/bill/qs", "/bill/terms", "/bill/mb-entries", "/bill/client-bills", "/bill/deductions", "/bill/settings"]);
+  // ERP-133 the measurement book, ERP-134 the bills, ERP-135 the deductions, ERP-138 the
+  // tracker and the money received.
+  assert.deepEqual(paths("Client billing"), ["/bill/home", "/bill/qs", "/bill/terms", "/bill/mb-entries", "/bill/client-bills", "/bill/deductions", "/bill/tracker", "/bill/receipts", "/bill/settings"]);
   assert.deepEqual(paths("More billing pages")?.sort(), ["/bill/advances", "/bill/retention"]);
   assert.deepEqual(
     all("SELECT label FROM ui_navigation_entries WHERE group_name='Client billing' AND menu=1 ORDER BY position").flat(),
@@ -486,6 +494,7 @@ test("the menu has the pages in order, and opens only those that are there", asy
       "Price variation",
       "Deviations and extra items",
       "Certification and payments",
+      "Money received",
       "Tax invoices",
       "Guarantees and retention",
       "Back-to-back",
@@ -530,9 +539,9 @@ test("what a bill leaves out can be claimed again, and an older bill never reads
   assert.deepEqual([next.reference, next.lines[0].code, next.lines[0].amountPaise], ["LVR-A/RA-20", held.item_code, held.amount_paise]);
   fails(() => saveBill(deps, ask("pavan.r", { ...month, version: next.version, mbEntryIds: [...out, ...unpaid] }, next.id)), 409, "This measurement is in a bill already");
   // The client takes nothing of one line now: it can be claimed again later.
-  const done = recordCertification(deps, ask("pavan.r", { billId: id, stage: "CERTIFIED", on: "2026-12-18", byName: "Arvind S", fileId: paper(lake, "pavan.r"), items: [{ itemId: deferred.id, certifiedMilli: 0, reason: "DEFERRED" }] }), key());
+  const done = recordCertification(deps, ask("pavan.r", { billId: id, stage: "CERTIFIED", on: "2026-12-18", byName: "Arvind S", fileId: paper(lake, "pavan.r"), items: [{ itemId: deferred.id, certifiedMilli: 0, reason: "DEFERRED", note: "Paid in January" }] }), key());
   submitCertification(deps, ask("pavan.r", {}, done.id), key());
-  act("harish.n", "BILL_CERTIFICATION", done.id);
+  act("harish.n", "BILL_CERTIFICATION", done.id, { action: "approve", comment: "As the paper says" });
   act("ramesh.p", "BILL_CERTIFICATION", done.id);
   assert.deepEqual(entries(deferred), []);
   const again = saveBill(deps, ask("pavan.r", { ...month, version: next.version, mbEntryIds: [...out, ...unpaid] }, next.id));

@@ -283,6 +283,11 @@ function One({ actor, go, id, scope, t }) {
       </>
     );
   const buttons = [
+    d.can.check && (
+      <button key="check" type="button" className="primary" onClick={() => open("check")}>
+        {t("Pass it on")}
+      </button>
+    ),
     d.can.accept && (
       <button key="accept" type="button" className="primary" disabled={busy} onClick={() => run((send) => send(`bill/certifications/${id}/accept`, {}), refresh)}>
         {t("Accept")}
@@ -291,6 +296,11 @@ function One({ actor, go, id, scope, t }) {
     d.can.accept && d.cuts.length > 0 && (
       <button key="dispute" type="button" onClick={() => open("dispute")}>
         {t("Dispute")}
+      </button>
+    ),
+    d.can.giveBack && (
+      <button key="back" type="button" onClick={() => open("back")}>
+        {t("Send back")}
       </button>
     ),
     d.can.submit && (
@@ -349,7 +359,7 @@ function One({ actor, go, id, scope, t }) {
               <button type="button" className="siteView" onClick={() => go(billsPath, "All", d.billId, d.projectId)}>
                 {t("Open the bill")}
               </button>
-              {!phone && buttons}
+              {phone ? buttons.slice(2) : buttons}
             </div>
           </DeskSection>
         </section>
@@ -381,12 +391,29 @@ function One({ actor, go, id, scope, t }) {
         {d.stage === "CERTIFIED" && !["RECORDED", "RETURNED"].includes(d.state) && !d.earlier.length && (
           <section className="siteCard cbFlow">
             <DeskSection title={t("Acceptance")} icon={BadgeCheck}>
-              <ApprovalProtocol docType={d.docType} docId={d.id} language={actor.language} onChange={refresh} summary={t("Net certified") + " " + money(d.netPaise)} />
+              <ApprovalProtocol docType={d.docType} docId={d.id} language={actor.language} onChange={refresh} quiet={d.can.giveBack} summary={t("Net certified") + " " + money(d.netPaise)} />
             </DeskSection>
           </section>
         )}
       </div>
-      {phone && buttons.length > 0 && <PhoneActionBar t={t}>{buttons}</PhoneActionBar>}
+      {phone && buttons.length > 0 && <PhoneActionBar t={t}>{buttons.slice(0, 2)}</PhoneActionBar>}
+      {form === "check" && (
+        <EntryForm title={t("Pass it on") + " · " + d.bill.reference} press="Pass it on" close={() => open("")} {...{ done, t }} save={(v, send) => send(`bill/certifications/${id}/check`, { note: v.note || undefined })}>
+          <label>
+            {t("Note for the Project Manager")}
+            <textarea name="note" rows={3} minLength={d.bigDifference ? 5 : 0} maxLength={500} required={d.bigDifference} />
+          </label>
+        </EntryForm>
+      )}
+      {form === "back" && (
+        <EntryForm title={t("Send back") + " · " + d.bill.reference} press="Send back" close={() => open("")} {...{ done, t }} save={(v, send) => send(`bill/certifications/${id}/return`, { reason: v.reason })}>
+          <p className="siteNote">{t("The Quantity Surveyor enters it again from the client's paper.")}</p>
+          <label>
+            {t("Reason")}
+            <textarea name="reason" rows={3} minLength={5} maxLength={500} required />
+          </label>
+        </EntryForm>
+      )}
       {form === "dispute" && <DisputeForm {...{ d, done, t }} close={() => open("")} />}
       {form === "decide" && <DecisionForm {...{ actor, d, done, t }} close={() => open("")} />}
     </>
