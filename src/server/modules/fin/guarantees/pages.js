@@ -7,6 +7,7 @@ import {
   directions,
   forms,
   guaranteesCreate,
+  guaranteesFlag,
   isDeposit,
   kinds,
   limitsEdit,
@@ -25,7 +26,6 @@ import { check, valid } from "../../eng/validators.js";
 import { photosShown } from "../../qa/testFiles.js";
 import { atomic } from "../../updates/store.js";
 import { finScope } from "../access.js";
-import { guaranteesFlag } from "../../../../shared/finGuarantees.js";
 import { accountsOf } from "../paymentRuns.js";
 import { partnerOf } from "../posting/parts.js";
 import { lettersNow } from "./letters.js";
@@ -103,6 +103,7 @@ export function listLimits(deps, a, q = {}) {
   return {
     ...limitsOn(g, registerRows(g), on),
     history: limitRows(g.s).map((r) => ({ id: r.id, bank: r.bank, limitPaise: r.limit_paise, from: r.valid_from, sanction: r.sanction_ref, by: g.s.find("iam_users", r.created_by)?.name ?? null })),
+    filedUnder: filedUnder(g.s),
     can: { limit: can(a, limitsEdit) },
   };
 }

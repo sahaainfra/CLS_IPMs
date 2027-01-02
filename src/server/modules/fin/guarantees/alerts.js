@@ -1,7 +1,7 @@
 // Who hears of a guarantee that ends or needs a step: Accounts, the CFO and the person who
 // runs the project, in My work, 90, 60, 30 and 7 days before its end and when it has ended.
 // The review runs once a day; what is settled leaves the list by itself.
-import { actionWords, guaranteesCreate, guaranteesFlag, guaranteesPath, guaranteesView, kinds, words } from "../../../../shared/finGuarantees.js";
+import { actionWords, guaranteesCreate, guaranteesFlag, guaranteesPath, guaranteesView, kinds } from "../../../../shared/finGuarantees.js";
 import { homeView } from "../../../../shared/bill.js";
 import { guaranteesPath as clientPath } from "../../../../shared/billGuarantees.js";
 import { can } from "../../../platform/authz/index.js";
@@ -16,10 +16,18 @@ const markOfRow = (x) => {
   const mark = markFor(x);
   return mark !== null ? "d" + mark : actionWords.includes(x.word) ? x.word.toLowerCase() : null;
 };
+const needs = {
+  CLAIM: "Claim lodged",
+  EXPIRED: "Guarantee has ended",
+  EXTENSION: "Guarantee to extend",
+  SHORT: "Guarantee is too small",
+  NO_DATE: "Guarantee without its last day",
+  TO_RETURN: "To be returned",
+};
 const needOf = (x) => {
   const mark = markFor(x);
   return {
-    title: x.number + " · " + (mark === 0 ? "Guarantee has ended" : x.word === "TO_RETURN" ? "To be returned" : actionWords.includes(x.word) ? words[x.word] : "Guarantee ends"),
+    title: x.number + " · " + (needs[x.word] ?? "Guarantee ends"),
     detail: [kinds[x.kind], x.party].filter(Boolean).join(" · "),
     due: mark === null ? null : x.validTo,
     since: mark === null ? null : offset(x.validTo, -mark),

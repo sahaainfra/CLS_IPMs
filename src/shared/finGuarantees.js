@@ -70,7 +70,7 @@ export const alertDays = [90, 60, 30, 7];
 /** The mark that a guarantee has passed: 90, 60, 30, 7, or 0 when it has ended.
  * @param {number|null} daysLeft */
 export const markOf = (daysLeft) =>
-  daysLeft === null || daysLeft > alertDays[0] ? null : daysLeft < 0 ? 0 : (alertDays.findLast((n) => daysLeft <= n) ?? null);
+  daysLeft === null || daysLeft > alertDays[0] ? null : daysLeft < 0 ? 0 : (alertDays.filter((n) => daysLeft <= n).at(-1) ?? null);
 /** What the dates and the money say of a guarantee or a deposit.
  * @param {{form:string,end?:string|null,claimOpen?:boolean,paying?:boolean,over?:boolean,validTo:string|null,neededUntil?:string|null,amountPaise:number,coverPaise?:number|null,reduceToPaise?:number|null}} x
  * @param {number|null} daysLeft */

@@ -8,6 +8,7 @@ import { store } from "../../updates/store.js";
 import { changeLetter, draftLetter, letterAnswer, letterResolver, letterSent, printLetter, submitLetter, withdrawLetter } from "./letters.js";
 import { changeMoney, enterMoney, moneyResolver, withdrawMoney } from "./money.js";
 import { actOnGuarantee, enterGuarantee, enterLimit, guaranteeChoices, listGuarantees, listLimits, readGuarantee } from "./pages.js";
+import "../../../../shared/words/finGuarantees.js";
 import "./alerts.js";
 // The routes of guarantees, earnest money and margin money (ERP-171). The third column is
 // the right of the route.
