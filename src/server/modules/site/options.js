@@ -26,6 +26,11 @@ export const registerKept = (deps, actor, projects) => {
   const s = store(deps, actor);
   return projects.some((p) => optionOf(s, p.code, "site.opt.hindrance"));
 };
+// The page of the productivity goes with its option.
+export const productivityKept = (deps, actor, projects) => {
+  const s = store(deps, actor);
+  return projects.some((p) => optionOf(s, p.code, "site.opt.productivity"));
+};
 export const routes = [
   ["get", "/site/settings", settingsEdit, getSettings],
   ["put", "/site/settings", settingsEdit, putSettings],

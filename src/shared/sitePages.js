@@ -22,6 +22,8 @@ export const sitePages = {
   "/site/dprs": true,
   // ERP-098
   "/site/approvals": true,
+  // ERP-394
+  "/site/productivity": true,
   // ERP-099
   "/site/reports": false,
 };

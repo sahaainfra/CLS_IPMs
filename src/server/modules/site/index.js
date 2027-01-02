@@ -75,6 +75,8 @@ export const site = {
     "dpr_equipment",
     "dpr_photos",
     "dpr_notes",
+    "productivity_norms",
+    "productivity_machines",
   ].map((t) => "site_" + t),
   mount: (api, deps) => mountRoutes(api, deps, siteRoutes),
 };

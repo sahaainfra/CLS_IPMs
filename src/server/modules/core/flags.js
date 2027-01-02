@@ -103,6 +103,7 @@ export const flags = [
   "ff.site.p1909",
   "ff.site.p1910",
   "ff.site.p1911",
+  "ff.site.p0524",
   "ff.bim.p3101",
   "ff.qa.p2001",
   "ff.qa.p2002",

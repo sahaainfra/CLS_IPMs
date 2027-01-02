@@ -4,6 +4,7 @@ import { openDatabase } from "../src/server/platform/db/index.js";
 import { seedDemo } from "../seeds/demo/index.js";
 import { seedSiteDprRows } from "../seeds/demo/siteDpr.js";
 import { seedSiteLabourRows } from "../seeds/demo/siteLabour.js";
+import { seedSiteProductivityRows } from "../seeds/demo/siteProductivity.js";
 import { seedAccountsPeople } from "../seeds/demo/users.js";
 import { seedSiteRequestRows } from "../seeds/demo/siteRequests.js";
 import { seedCentres } from "../seeds/demo/centres.js";
@@ -51,6 +52,11 @@ try {
   console.log(
     "Requisitions of the desk, rows including audit:",
     seedSiteRequestRows(db, config),
+  );
+  // The work of Block C with its norms, before the reports of its days.
+  console.log(
+    "Productivity rows including audit:",
+    seedSiteProductivityRows(db, config),
   );
   // They gather the labour and the measurement, so they come last.
   console.log(
