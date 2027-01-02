@@ -100,7 +100,8 @@ test("the work orders placed before the ERP are approved and committed once", as
     ["WOP-0001", "COMMITTED", "LVR-A.04.002", 3320100_00],
     ["WOP-0002", "COMMITTED", "NH44-B.03.002", 3612300_00],
   ]);
-  assert.equal(committed("LVR-A"), 153323010_00);
+  // 450.00 is the first aid of a closed incident of the demo (ERP-123).
+  assert.equal(committed("LVR-A"), 153323010_00 - 450_00);
   const steel = one(
     "SELECT f.issued_milli-f.accounted_milli n FROM ctr_wo_free_issue f JOIN ctr_work_orders o ON o.id=f.work_order_id WHERE o.reference='WOP-0001'",
   );

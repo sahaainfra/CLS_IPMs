@@ -27,7 +27,6 @@ import { addGasTest, authorisePermit, checkPermit, closePermit, decideExtension,
 import { decideRules, requestRules } from "../src/server/modules/hse/penaltyRules.js";
 import { listPenalties } from "../src/server/modules/hse/penaltyMonth.js";
 import { permitDraft } from "../src/server/modules/hse/permitWork.js";
-import { saveRule } from "../src/server/modules/hse/permitTypes.js";
 import { createHira, createJsa, decideHira, sendHira } from "../src/server/modules/hse/risk.js";
 import { hseRoutes } from "../src/server/modules/hse/routes.js";
 import { hseScope, nextNumber } from "../src/server/modules/hse/service.js";
@@ -709,7 +708,7 @@ test("the sign-off chain, the menu and the migration", () => {
   assert.deepEqual(all("SELECT generated_by_role,approved_by_role,authorised_by_role FROM core_signoff_chains WHERE report_key='safety'"), [["HSEE", "HSEMGR", "PM"]]);
   assert.deepEqual(
     all("SELECT label FROM ui_navigation_entries WHERE group_name='Safety' ORDER BY position").flat(),
-    ["Safety dashboard", "Safety portal", "Safety plan", "Hazards and risks (HIRA)", "Job safety analysis (JSA)", "Permits needed", "Permits to work", "Request a permit", "Permit board", "Permits waiting for me", "Workers and training", "Worker gate", "Safety induction", "Toolbox talks", "Labour documents", "Issue PPE", "PPE register", "Safety inspections", "Safety observations", "Scaffolds", "Safety equipment", "Safety checklists", "Violations and penalties", "Report an incident", "Penalty schedule", "Client penalties", "Incidents", "Contract and client inspections", "Welfare and drills", "Safety rounds and display", "Subcontractor safety score", "Safety approvals", "Safety reports", "Safety options"],
+    ["Safety dashboard", "Safety portal", "Safety plan", "Hazards and risks (HIRA)", "Job safety analysis (JSA)", "Permits needed", "Permits to work", "Request a permit", "Permit board", "Permits waiting for me", "Workers and training", "Worker gate", "Safety induction", "Toolbox talks", "Labour documents", "Issue PPE", "PPE register", "Safety inspections", "Safety observations", "Scaffolds", "Safety equipment", "Safety checklists", "Violations and penalties", "Penalty schedule", "Client penalties", "Report an incident", "Incidents", "Contract and client inspections", "Welfare and drills", "Safety rounds and display", "Subcontractor safety score", "Safety approvals", "Safety reports", "Safety options"],
   );
   const folder = mkdtempSync(join(tmpdir(), "hse-"));
   try {

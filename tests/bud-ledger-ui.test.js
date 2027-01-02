@@ -30,9 +30,11 @@ test("Cost events consume commitments once and alert the manager", async () => {
     amountPaise: 10000,
     eventId: "order",
   };
-  const before = (
-    await get("bud/availability?projectId=LVR-A&wbsCode=LVR-A.04.002")
-  ).committed;
+  const { committed: before, actual: spent } = await get(
+    "bud/availability?projectId=LVR-A&wbsCode=LVR-A.04.002",
+  );
+  // The first aid of a closed incident of the demo (ERP-123).
+  assert.equal(spent, 45000);
   assert.equal(before, 14180010000 + 332010000);
   emit(deps, a, "proc.po.approved", p);
   const entry = {
@@ -48,7 +50,7 @@ test("Cost events consume commitments once and alert the manager", async () => {
     "bud/availability?projectId=LVR-A&wbsCode=LVR-A.04.002",
   );
   assert.equal(left.committed, before + 6000);
-  assert.equal(left.actual, 4000);
+  assert.equal(left.actual, spent + 4000);
   // An issue takes what the receipt brought to cost. It adds nothing.
   const issue = {
     ...p,

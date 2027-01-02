@@ -1,5 +1,18 @@
 /* Sizes come from src/client/platform/layout.css. Rows are those of the schedules. */
-.placeSwitch {
+.placeBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+  min-width: 0;
+}
+.placeBar > .deskTabs,
+.placeBar > .raTabs {
+  min-width: 0;
+  margin: 0;
+}
+.frame .placeSwitch.placeSwitch {
   display: flex;
   align-items: center;
   gap: 10px;

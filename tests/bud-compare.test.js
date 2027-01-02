@@ -31,7 +31,8 @@ test("Dashboard comparisons use approved project scope", async () => {
       assert.equal(
         data.rows.reduce((n, r) => n + r.actual, 0),
         projectId === "LVR-A" && ["mdm", "est", "proj", "plan"].includes(module)
-          ? 80649000
+          // The first aid of a closed incident of the demo (ERP-123) is no material.
+          ? 80649000 + (module === "mdm" ? 0 : 45000)
           : 0,
         module,
       );

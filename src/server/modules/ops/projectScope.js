@@ -238,7 +238,7 @@ export const scope = {
   ),
   ...list(
     "company",
-    `ra_cost_indexes ra_own_rates ra_ohp_profiles ra_ohp_lines bd_options bd_changes
+    `ra_cost_indexes ra_own_rates ra_ohp_profiles ra_ohp_lines bd_options bd_changes hse_statutory_rules
      ra_ohp_options bd_ohp_norms bd_ohp_book_years
      ra_rate_sheets ra_resource_rates ra_lead_lift
      bd_leads bd_opportunities bd_contacts bd_interactions bd_stage_log bd_amendments
