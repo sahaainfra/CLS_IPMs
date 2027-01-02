@@ -1050,6 +1050,14 @@ Server: `src/server/platform/notify/approval-alerts/` and `src/server/modules/ms
 
 `costFacts(g, day)` in `fin/budgetActual.js` gives every budget line, commitment and cost of a project once, each from one source: the cost ledger of the budget (`entries(g, until)` in `bud/ledger.js`), the measured work without a bill (`unbilledWork` in `site/measures.js`), and from the books only what `bookedSources` in `src/shared/budgetActual.js` names. A new event whose cost is in the books and not in the cost ledger gets its line there. `collect` in `fin/accrualSources.js` reads what a month has used without a bill. The gate of the budget asks `registerRelease`, and `onCost` tells of each cost the moment it stands in the ledger.
 
+## Guarantees, EMD and margin money (ERP-171)
+
+| Page | Gate | Permission |
+| --- | --- | --- |
+| /finance/guarantees (`q` the view, `id` one guarantee) | ff.fin.p2330 | fin.guarantee.view; to enter guarantees, money and letters fin.guarantee.create; the limit of a bank fin.guarantee.limit |
+
+Server: `src/server/modules/fin/guarantees/`. `registerRows(g)` in `register.js` gives every guarantee and deposit of both sides with its word, read from its home: `ctr_bank_guarantees` of the prompts is `proj_guarantees` (client contracts, ERP-140) and `ctr_sub_guarantees` (subcontractors), the earnest money of a tender is `tdr_emd`. A saved row of these tables takes its number by itself (`onSaved`). `limitsOn(g, rows, day)` and `contingentOn(deps, companyId, day)` are for the treasury (ERP-184) and the note on contingent liabilities (ERP-187). The commission reaches the cost by the accruals of a month: `commissionDue` in `money.js`, read by `fin/accrualSources.js`. Events: `fin.guarantee.margin_blocked`, `margin_released`, `commission_paid`, `emd_paid`, `emd_refunded`, `emd_forfeited`, `emd_to_security`; the money of a tender goes by `bd.post.emd_*`. ERP-370 gives the figure of these as `amount`. Letters to a bank have the chain `FIN_BANK_LETTER`, money `FIN_GUARANTEE_MONEY`.
+
 ## Violations and penalties (ERP-122)
 
 | Page | Flag | Right to read; to act |

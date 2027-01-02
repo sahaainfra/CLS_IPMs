@@ -183,7 +183,7 @@ The API checks the IAM flag on sign-in and on authenticated IAM requests. Root a
 | ff.fin.p2327 | Accounts, the step of ERP-168 | OFF | ON | ON | ON | OFF | OFF |
 | ff.fin.p2328 | Retention and security deposits | OFF | ON | ON | ON | OFF | OFF |
 | ff.fin.p2329 | Advances and their recovery | OFF | ON | ON | ON | OFF | OFF |
-| ff.fin.p2330 | Guarantees and earnest money | OFF | ON | ON | ON | OFF | OFF |
+| ff.fin.p2330 | Guarantees and EMD: the register of both sides, limits of the banks, margin money, commission, letters (ERP-171) | OFF | ON | ON | ON | OFF | OFF |
 | ff.fin.p2331 | Bank reconciliation and imprest | OFF | ON | ON | ON | OFF | OFF |
 | ff.fin.p2332 | GST of the month | OFF | ON | ON | ON | OFF | OFF |
 | ff.fin.p2333 | GST credit and the e-way bill check | OFF | ON | ON | ON | OFF | OFF |
