@@ -205,7 +205,7 @@ function RegisterFiles({ actor, query, t }) {
         stage: stageWords[r.stage].split("|")[0],
         owner: r.owner,
       })),
-      totals: null,
+      totals: {},
     });
   }
   return <DownloadButtons report={load} t={t} />;

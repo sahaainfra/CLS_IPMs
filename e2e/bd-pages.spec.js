@@ -8,7 +8,9 @@ import { projectSession } from "./two-projects-fixture";
 // calendar, on 20 Dec 2026 at ten in the morning.
 const clock = Date.parse("2026-12-20T04:30:00Z");
 let code,
-  now = clock;
+  now = clock,
+  // Tenders that an earlier width of this test has made on the same server.
+  made = 0;
 test.use({ actionTimeout: 25000, timezoneId: "Asia/Kolkata" });
 usePersonalServer(
   () => {},
@@ -60,7 +62,7 @@ everySize(
     }
     await as("kavitha.j");
     await open("/bd/tender-dashboard", "Tender dashboard");
-    await expect(root.locator('[data-tile="open"]')).toContainText("5");
+    await expect(root.locator('[data-tile="open"] strong')).toHaveText(String(5 + made));
     await expect(root.locator('[data-tile="due"]')).toContainText("TDR-0021 · 23 Dec 2026, 3:00 PM");
     await expect(root.locator('[data-stage="IN_APPROVAL"]')).toContainText("₹151.20 Cr");
     await expect(root.locator('[data-stage="COSTING"]')).toContainText("₹24.86 Cr");
@@ -76,7 +78,7 @@ everySize(
     await expect(row("TDR-0021")).toContainText("76 h left");
     await expect(row("TDR-0021")).toContainText("No costing yet");
     await open("/bd/tenders", "Tender register");
-    await expect(root.locator("[data-tender]")).toHaveCount(5);
+    await expect(root.locator("[data-tender]")).toHaveCount(5 + made);
     await expect(row("TDR-0027")).toContainText("CPWD-DSR-CIV 2023");
     await review("register");
     await root.getByRole("searchbox").fill("kurnool");
@@ -86,7 +88,7 @@ everySize(
     await page.reload();
     await expect(root.locator("[data-tender]")).toHaveCount(2);
     await open("/bd/tenders?status=all&sort=cost", "Tender register");
-    await expect(root.locator("[data-tender]")).toHaveCount(9);
+    await expect(root.locator("[data-tender]")).toHaveCount(9 + made);
     await expect(row("TDR-0015")).toContainText("No bid");
     for (const format of ["Excel", "PDF"]) {
       const wait = page.waitForEvent("download");
@@ -135,7 +137,7 @@ everySize(
     await expect(root.locator('[data-day="2027-01-06"]')).toContainText("TDR-0027");
     // A new tender from its NIT.
     await open("/bd/tender/new", "New tender");
-    await root.getByLabel("Client", { exact: true }).selectOption("OTHER");
+    await root.getByLabel(/^Client/).selectOption("OTHER");
     await root.getByLabel("Name of the client").fill("Town council " + w);
     await root.getByLabel("NIT number").fill("NIT/TANK/" + w);
     await root.getByLabel("Tender portal").selectOption({ label: "CPPP" });
@@ -161,6 +163,7 @@ everySize(
     await root.getByLabel("Bids close").fill("2027-06-20T15:00");
     await root.getByRole("button", { name: "Save the tender" }).click();
     await expect(page.locator("h1")).toHaveText(/^TDR-\d{4}$/);
+    made++;
     await expect(card("facts")).toContainText("20 Jun 2027, 3:00 PM");
     await expect(card("facts")).toContainText("₹5,24,00,000.00");
     await expect(root.locator('[data-ready="TENDER"]')).toBeVisible();
