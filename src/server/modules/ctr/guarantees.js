@@ -302,3 +302,20 @@ export function early(g, part, kind, id, amount) {
   );
   return !!bg?.checked_on;
 }
+// The bank extended the guarantee of a subcontractor. Accounts holds its letter (ERP-171).
+export function extendGuarantee(d, actor, id, validTo, reason) {
+  const g = scope(d, actor, advance, null, bgTable, id),
+    { s, paper: bg } = g;
+  check(!bg.returned_on, 409, "The guarantee was returned");
+  check(date(validTo) && validTo > bg.valid_to, 422, "The new last day has to be after the old one");
+  s.save(
+    bgTable,
+    {
+      valid_to: validTo,
+      ...(bg.decision === "Extension requested" && { decision: null }),
+      history: JSON.stringify([...JSON.parse(bg.history), { ...history(g, "EXTENDED", reason), from: bg.valid_to, to: validTo }]),
+    },
+    bg,
+  );
+  if (bg.purpose === "ADVANCE") sync(g);
+}

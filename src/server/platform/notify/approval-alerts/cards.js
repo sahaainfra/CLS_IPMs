@@ -41,6 +41,7 @@ const moneyRights = {
   FIN_VOUCHER: "fin.journal.view",
   FIN_JOURNAL: "fin.posting.view",
   FIN_CENTRE_TRANSFER: "fin.posting.view",
+  FIN_GUARANTEE_MONEY: "fin.guarantee.view",
   RECEIPT: "fin.receipt.view",
   PAYMENT: "fin.payment.view",
 };

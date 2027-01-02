@@ -95,7 +95,7 @@ export function runOf(deps, a, id, right = payView) {
   return { g, s: g.s, r };
 }
 // ---------- our own account ----------
-const accountsOf = (s) =>
+export const accountsOf = (s) =>
   s
     .all(
       "SELECT f.*,b.bank,b.branch FROM fin_bank_accounts f JOIN mdm_banks b ON b.id=f.bank_id WHERE f.company_id=? AND f.state='ACTIVE' AND f.account_type<>'DEPOSIT' AND f.deleted_at IS NULL ORDER BY f.is_main DESC,f.code",

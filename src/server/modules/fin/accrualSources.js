@@ -1,3 +1,5 @@
+import { moneyType } from "../../../shared/finGuarantees.js";
+import { commissionDue } from "./guarantees/money.js";
 import {
   accrualAccounts,
   monthEnds,
@@ -415,6 +417,25 @@ function spreadShares(s, projectId, month) {
       });
     });
 }
+// The commission of a bank guarantee, by the days of each month (ERP-171).
+const commissions = (s, projectId, month) =>
+  commissionDue(s, projectId, month).map((x) => {
+    const entry = [{ account: accrualAccounts.commission, project: x.project, paise: x.paise }];
+    return {
+      kind: "SPREAD",
+      posted: "RUN",
+      sourceType: moneyType,
+      sourceId: x.id + ":" + x.month,
+      paperId: x.id,
+      sourceNo: x.reference + " · " + x.guarantee,
+      sourceOn: x.month + "-01",
+      partner: null,
+      title: "GUARANTEE",
+      basis: "MONTH",
+      entry,
+      paise: x.paise,
+    };
+  });
 /** The lines of an entry for another amount, in the same proportion. */
 export function shared(entry, paise) {
   const parts = distribute(
@@ -441,6 +462,7 @@ export function collect(s, projectId, month) {
     ...tested(s, projectId, month),
     ...expenses(s, projectId, month, end),
     ...spreadShares(s, projectId, month),
+    ...commissions(s, projectId, month),
   ].map((x) => ({
     ...x,
     ...(x.posted === "RUN" && {

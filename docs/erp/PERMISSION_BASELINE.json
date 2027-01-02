@@ -517,5 +517,8 @@
   "qa.audit.create": ["QCMGR"],
   "qa.contract_rules.edit": ["QCMGR", "PM"],
   "qa.external_sample.view": ["QCE", "QCMGR", "LABTECH", "SE", "CM", "PM", "PD"],
-  "qa.tpqa.record": ["QCE", "QCMGR"]
+  "qa.tpqa.record": ["QCE", "QCMGR"],
+  "fin.guarantee.view": ["CFO", "ACCMGR", "ACC", "DIR"],
+  "fin.guarantee.create": ["ACCMGR", "ACC"],
+  "fin.guarantee.limit": ["CFO"]
 }

@@ -6,6 +6,7 @@ import {
   definePostingEvent,
 } from "../fin/posting/registry.js";
 import { partnerOf } from "../fin/posting/parts.js";
+import { read as readEntry } from "../fin/guarantees/posting-events.js";
 const module = "bd",
   step = 10,
   read = ({ s, row }) => ({
@@ -35,18 +36,27 @@ definePostingEvent("bd.post.bg_released", {
   label: "Bank guarantee of a tender returned",
   memo,
 });
+// What became of the earnest money. Accounts enters it in the register of guarantees
+// (ERP-171); a paper of Tenders itself (ERP-370) gives its figure as "amount" too.
+const readEnd = (x) =>
+  x.row.doc_type === "FIN_GUARANTEE_MONEY"
+    ? readEntry(x)
+    : {
+        common: { partner: partnerOf(x.s, x.row.party) },
+        parts: [{ figure: "amount", amountPaise: x.row.amount_paise, accounts: {} }],
+      };
 for (const [name, label] of [
   ["emd_refunded", "Earnest money refunded"],
   ["emd_forfeited", "Earnest money forfeited"],
   ["emd_to_security", "Earnest money kept as security deposit"],
-  ["bid_cost", "Cost of a bid"],
 ])
-  awaitPostingEvent("bd.post." + name, {
-    module,
-    step,
-    label,
-    act: "Tendering enters it on the tender",
-  });
+  definePostingEvent("bd.post." + name, { module, step, label, read: readEnd });
+awaitPostingEvent("bd.post.bid_cost", {
+  module,
+  step,
+  label: "Cost of a bid",
+  act: "Tendering enters it on the tender",
+});
 definePostingCheck({
   module,
   label: "Tender fees and earnest money paid",

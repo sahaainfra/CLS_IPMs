@@ -26,6 +26,8 @@ import {scheduledWeather} from "./modules/qa/weather.js";
 import {scheduledPartyCheck} from "./modules/fin/parties/check.js";
 import {scheduledPartyLetters} from "./modules/fin/parties/letters.js";
 import {scheduledPayrollPlant} from "./modules/fin/payrollPlant.js";
+import {scheduledGuarantees} from "./modules/fin/guarantees/alerts.js";
+import {completeGuarantees} from "./modules/fin/guarantees/register.js";
 import {completeAlerts,scheduledAlerts} from "./platform/notify/approval-alerts/queue.js";
 import {scheduledCharges} from "./modules/fin/centres/machines.js";
 import { mkdtempDisposableSync } from "node:fs";
@@ -70,6 +72,7 @@ try {
     ["Monthly charge of own machines failed", () => scheduledCharges({db,config})],
     ["Employer share and concrete charge failed", () => scheduledPayrollPlant({db,config})],
     ["Accruals to take back failed", () => scheduledTakeBack({db,config})],
+    ["Review of guarantees failed", () => scheduledGuarantees({db,config})],
     ["Accruals of the month failed", () => scheduledAccruals({db,config})],
     ["Postings failed", () => scheduledPostings({db,config})],
     ["Check of the party ledgers failed", () => scheduledPartyCheck({db,config})],
@@ -81,6 +84,12 @@ try {
     completeLinks({ db, config });
   } catch (error) {
     console.error("Links of papers failed", error.message);
+  }
+  // The guarantees that were saved before the register of Accounts take their number.
+  try {
+    completeGuarantees({ db, config });
+  } catch (error) {
+    console.error("Register of guarantees failed", error.message);
   }
   // The groups of the chat, and the papers whose approval is told in them.
   try {
