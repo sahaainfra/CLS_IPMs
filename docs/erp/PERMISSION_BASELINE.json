@@ -520,5 +520,6 @@
   "qa.tpqa.record": ["QCE", "QCMGR"],
   "bill.instruction.record": ["SE", "QS", "BILLMGR", "PM"],
   "site.productivity.view": ["SUPERVISOR", "SE", "CM", "PM", "PD", "DIR", "PCMGR", "PLAN", "QS"],
-  "fin.stock.view": ["CFO", "ACCMGR", "ACC", "DIR", "PD", "PM"]
+  "fin.stock.view": ["CFO", "ACCMGR", "ACC", "DIR", "PD", "PM"],
+  "fin.retention.view": ["CFO", "ACCMGR", "ACC", "DIR", "PD", "PM", "BILLMGR", "QS"]
 }

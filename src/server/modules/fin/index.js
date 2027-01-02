@@ -6,6 +6,8 @@ import { payableFiles, payableResolvers } from "./apFlow.js";
 import { mountPayables } from "./apRoutes.js";
 import { centreResolvers } from "./centres/transfers.js";
 import { mountCentres } from "./centres/routes.js";
+import "../../../shared/words/finRetention.js";
+import { mountRetention } from "./retention/routes.js";
 import { mountBooks } from "./books/routes.js";
 import { mountBudgetActual } from "./budgetRoutes.js";
 import { releaseResolvers } from "./budgetAlerts.js";
@@ -87,6 +89,7 @@ export const fin = {
     mount(api, deps);
     mountPayables(api, deps);
     mountCentres(api, deps);
+    mountRetention(api, deps);
     mountBooks(api, deps);
     mountPayments(api, deps);
     mountPayrollPlant(api, deps);

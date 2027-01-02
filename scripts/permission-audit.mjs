@@ -146,12 +146,14 @@ import {bdRoutes} from "../src/server/modules/bd/routes.js";
 import {billRoutes as clientBillRoutes} from "../src/server/modules/bill/routes.js";
 import {shutRoutes} from "../src/server/modules/shut/routes.js";
 import {invRoutes} from "../src/server/modules/inv/routes.js";
+import {retentionRoutes} from "../src/server/modules/fin/retention/routes.js";
 // One line for each module, so that prompts built side by side join easily.
 const moduleRoutes=[
   stockRoutes,
   payableRoutes,
   centreRoutes,
   payrollPlantRoutes,
+  retentionRoutes,
   bookRoutes,
   budgetActualRoutes,
   paymentRoutes,

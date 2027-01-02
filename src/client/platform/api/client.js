@@ -32,6 +32,7 @@ export async function api(
     !/^fin\/centres\/(?:[\w-]|%[A-F\d]{2})+(?:\.(?:[\w-]|%[A-F\d]{2})+)*\/statement$/.test(path) &&
     !/^approvals\/[\w.]+\/(?:[\w.-]|%[A-F\d]{2})+$/.test(path) &&
     !/^ntf\/approval-(?:routes|follows)\/[\w.]+$/.test(path) &&
+    !/^fin\/retention\/(?:[\w-]|%3A)+\/release$/.test(path) &&
     !/^ui\/agentic\/(?:suggestions\/)?[\w:-]+\/[\w-]+$/.test(path)
   )
     throw Error("Expected a relative API path");

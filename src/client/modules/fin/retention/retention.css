@@ -1,0 +1,53 @@
+/* Retention and deposits (ERP-169). Cards, tables and figures come from the finance pages
+   (accountSettings.css, postings.css, centres.css). */
+.heldWhen {
+  display: grid;
+  gap: 2px;
+}
+.heldWord {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+/* A word never breaks inside itself: it takes the width that it needs. */
+.heldWord .accState {
+  max-width: 100%;
+  overflow-wrap: normal;
+}
+.heldTable td.num {
+  white-space: nowrap;
+}
+.heldTable td > span small {
+  font-weight: 400;
+}
+/* One below the other, the words of a cell stand at the end of their line. */
+@media (max-width: 899px) {
+  .heldTable td > span {
+    text-align: end;
+  }
+  .heldTable .heldWord {
+    justify-content: flex-end;
+  }
+}
+.heldPage .deskTabs {
+  justify-self: start;
+}
+/* Side by side every word is whole, and the name of the contract gives way first. */
+@media (min-width: 900px) {
+  .heldTable {
+    overflow-x: auto;
+  }
+  .heldTable :is(th, td) {
+    padding-inline: 6px;
+  }
+  .heldTable tbody th {
+    min-width: 170px;
+  }
+  .heldTable td {
+    overflow-wrap: normal;
+  }
+  .heldTable .accState {
+    white-space: nowrap;
+  }
+}
