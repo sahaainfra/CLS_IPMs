@@ -199,6 +199,9 @@
   justify-items: start;
   text-align: start;
 }
+.frame.frame .content .permitCard > .siteState {
+  display: block;
+}
 .permitCard small {
   color: var(--muted);
   font-size: var(--detail-size);
