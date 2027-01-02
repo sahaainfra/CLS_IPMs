@@ -66,7 +66,7 @@ export function StageTree({ lines, sum, part, partClaim, edit = null, t }) {
         <table>
           <thead>
             <tr>
-              <th>{t("S. No.")}</th>
+              <th className="bookNumber">{t("S. No.")}</th>
               <th>{t("Activity")}</th>
               <th className="bookNumber">{t("Breakup %")}</th>
               <th className="bookNumber">{t("% of item")}</th>
@@ -82,9 +82,12 @@ export function StageTree({ lines, sum, part, partClaim, edit = null, t }) {
                   <th scope="row" colSpan={2}>
                     {x.totalOf.sno ?? x.totalOf.code} {t("Total")}
                   </th>
-                  <td className="bookNumber" colSpan={4}>
+                  <td className="bookNumber stageGap">
                     <Sum r={x.totalOf.total} t={t} />
                   </td>
+                  <td />
+                  <td />
+                  <td />
                   <td>
                     {edit && (
                       <button type="button" className="siteView" onClick={() => edit.add(x.totalOf)}>
@@ -102,9 +105,11 @@ export function StageTree({ lines, sum, part, partClaim, edit = null, t }) {
                 <th scope="row" colSpan={2}>
                   {part.name} {t("Total")}
                 </th>
-                <td className="bookNumber" colSpan={3}>
+                <td className="bookNumber stageGap">
                   <Sum r={sum} t={t} />
                 </td>
+                <td />
+                <td />
                 <td className="bookNumber">{money(part.valuePaise)}</td>
                 <td />
               </tr>
@@ -121,22 +126,22 @@ function Row({ x, group, isOpen, turn, edit, partClaim, t }) {
     free = edit && !x.kept;
   return (
     <tr data-line={x.code} data-level={x.level ?? ""} data-off={x.off || undefined} data-group={group || undefined}>
-      <td className="stageNo">{x.sno ?? x.code}</td>
+      <td className="bookNumber stageNo">{x.sno ?? x.code}</td>
       <th scope="row" style={{ paddingInlineStart: 8 + x.depth * 14 }}>
-        {group ? (
-          <button type="button" className="rfiOpen stageOpen" aria-expanded={isOpen} onClick={turn}>
-            <Turn size={15} aria-hidden="true" /> <span>{x.name}</span>
+        {group && (
+          <button type="button" className="stageTurn" aria-expanded={isOpen} aria-label={t(isOpen ? "Close this level" : "Open this level") + " " + (x.sno ?? x.code) + " " + x.name} onClick={turn}>
+            <Turn size={16} aria-hidden="true" />
           </button>
-        ) : free && !x.fresh ? (
-          <button type="button" className="rfiOpen stageOpen" onClick={() => edit.open(x)}>
-            <span>{x.name}</span>
-          </button>
-        ) : (
-          x.name
-        )}{" "}
+        )}
+        <span className="stageName">{x.name}</span>{" "}
         <Marks {...{ x, t }} />
         {(note || x.annexure) && <small>{[["BLOCK", "SUBTYPE", "GROUP"].includes(x.level) && x.annexure && t("Annexure no.") + " " + x.annexure, note].filter(Boolean).join(" · ")}</small>}
         <small className="stageProof">{proof(x, t)}</small>
+        {free && !group && !x.fresh && (
+          <button type="button" className="siteView" onClick={() => edit.open(x)}>
+            {t("Evidence needed")}
+          </button>
+        )}
         {x.claimedBp > 0 && (
           <small>
             {t("In a bill")} {pct(x.claimedBp)}

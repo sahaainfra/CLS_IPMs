@@ -1,4 +1,4 @@
-// "PTC Shivpuri NIT, template test, not a live project" (ERP-146, ERP-148): the contract
+// PTC Shivpuri NIT, a template test and not a live project (ERP-146, ERP-148): the contract
 // NIT-PTC-T on the project SBX-PTC, paid by the stages of the tender. Its two schedules come
 // from the templates through the protocol, like those of any contract. It is no part of the
 // demo, whose totals are those of two projects: `npm run seed:demo -- --tender-sandbox`.
@@ -17,7 +17,8 @@ export const sandboxProject = "SBX-PTC";
 // The quoted figures: the civil part is item 1.1 ₹31,13,28,357.00 and item 2.1 ₹7,16,09,715.00.
 const civil = 31132835700 + 7160971500,
   services = 11527073600,
-  name = "PTC Shivpuri NIT, template test, not a live project";
+  // Short, because the project picker of a phone has one line for it.
+  name = "PTC Shivpuri NIT (test)";
 export function seedPtcSandbox({ db, config }) {
   if (!config.demo || !["development", "test"].includes(config.mode)) throw Error("Demo seeding disabled");
   const time = { now: Date.parse("2026-12-17T11:00:00+05:30") },

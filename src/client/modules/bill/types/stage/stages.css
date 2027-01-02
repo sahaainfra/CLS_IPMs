@@ -11,16 +11,19 @@
 .stageTable tr[data-group] > :is(th, td) {
   font-weight: 650;
 }
-.frame.frame .stageTable .stageOpen {
+/* The arrow stands before the name, and a long name goes on in lines of its own. */
+.frame.frame .stageTable .stageTurn {
+  float: inline-start;
   display: inline-flex;
-  align-items: flex-start;
-  gap: 4px;
-  font-weight: inherit;
-  white-space: normal;
-}
-.stageTable .stageOpen svg {
-  flex: none;
-  margin-top: 2px;
+  align-items: center;
+  justify-content: center;
+  width: var(--small-control);
+  height: var(--small-control);
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--brand-desk-action);
 }
 .stageTable tr[data-off] > :is(th, td) {
   color: var(--muted);
@@ -29,8 +32,14 @@
   background: var(--brand-desk-record);
   font-weight: 650;
 }
+.stageTable .bookNumber.stageGap {
+  white-space: normal;
+}
 .stageTable .stageProof {
   display: none;
+}
+.stageTable :is(th, td) {
+  vertical-align: middle;
 }
 .stagePage [data-tone="good"]:is(b, span) {
   color: var(--good);
@@ -50,8 +59,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: var(--target, 32px);
-  min-height: var(--target, 32px);
+  min-width: max(28px, var(--touch));
+  min-height: max(28px, var(--touch));
 }
 .stageTools {
   display: flex;
@@ -133,6 +142,7 @@
 @media (min-width: 768px) and (max-width: 1023px) {
   .rfiTable.stageTable tr:not(.stageTotal) > :is(th, td):nth-child(4),
   .rfiTable.stageTable[data-editing="false"] tr:not(.stageTotal) > :is(th, td):nth-child(7),
+  .rfiTable.stageTable .stageTotal > td:nth-child(3),
   .rfiTable.stageTable[data-editing="false"] .stageTotal > td:last-child {
     display: none;
   }
