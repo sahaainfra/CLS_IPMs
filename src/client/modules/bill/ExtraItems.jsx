@@ -432,7 +432,7 @@ function ItemForm({ old, instructionId = "", choices, close, done, t }) {
           {kind === "SUBSTITUTED" && (
             <label>
               {t("In place of")}
-              <select name="replaces" required defaultValue="">
+              <select name="replaces" required defaultValue={old?.replaces?.id ?? ""}>
                 <option value="">{t("Choose")}</option>
                 {c.items.map((i) => (
                   <option key={i.id} value={i.id}>

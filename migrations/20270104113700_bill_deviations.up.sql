@@ -46,11 +46,12 @@ CREATE TABLE IF NOT EXISTS bill_qty_forecasts (
  unit TEXT NOT NULL,
  contract_milli INTEGER CHECK(contract_milli>0),
  earlier_milli INTEGER NOT NULL DEFAULT 0 CHECK(earlier_milli>=0),
- forecast_milli INTEGER NOT NULL CHECK(forecast_milli>=0),
- forecast_on TEXT NOT NULL,
+ forecast_milli INTEGER CHECK(forecast_milli>=0),
+ forecast_on TEXT,
  note TEXT,
  source TEXT NOT NULL DEFAULT 'ERP' CHECK(source IN ('ERP','EARLIER')),
  CHECK((boq_line_id IS NULL)=(contract_milli IS NOT NULL)),
+ CHECK((forecast_milli IS NULL)=(forecast_on IS NULL)),
  FOREIGN KEY(company_id,project_id) REFERENCES proj_projects(company_id,code)
 );
 CREATE INDEX IF NOT EXISTS bill_qty_forecasts_scope_idx ON bill_qty_forecasts(company_id,project_id);

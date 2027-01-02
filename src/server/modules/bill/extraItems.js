@@ -283,7 +283,7 @@ function view(g, row, works, parts) {
         }
       : null,
     replaces: replaced
-      ? { code: replaced.item_code ?? wbs?.code, name: replaced.item_title ?? wbs?.name, unit: replaced.unit, ratePaise: replaced.rate_paise }
+      ? { id: replaced.id, code: replaced.item_code ?? wbs?.code, name: replaced.item_title ?? wbs?.name, unit: replaced.unit, ratePaise: replaced.rate_paise }
       : null,
     sentOn: row.sent_on,
     sentRef: row.sent_ref,

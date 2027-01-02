@@ -151,7 +151,7 @@ export function saveForecast(deps, { actor, body: b = {} }) {
 export function openingItem(deps, { actor, body: b = {} }) {
   const g = billScope(deps, actor, b.projectId, billPrepare, flag),
     contract = contractOf(g);
-  check(whole(b.contractMilli, 1) && whole(b.earlierMilli) && whole(b.forecastMilli), 422, "Check the quantities");
+  check(whole(b.contractMilli, 1) && whole(b.earlierMilli) && (b.forecastMilli == null || whole(b.forecastMilli)), 422, "Check the quantities");
   return atomic(deps.db, () => {
     const id = g.s.save(forecasts, {
       project_id: g.projectId,
@@ -161,8 +161,8 @@ export function openingItem(deps, { actor, body: b = {} }) {
       unit: textOf(b.unit, "Enter the unit", { needed: true, most: 20 }),
       contract_milli: b.contractMilli,
       earlier_milli: b.earlierMilli,
-      forecast_milli: b.forecastMilli,
-      forecast_on: g.day,
+      forecast_milli: b.forecastMilli ?? null,
+      forecast_on: b.forecastMilli == null ? null : g.day,
       source: "EARLIER",
     });
     raiseAlerts(g, b.itemCode);
