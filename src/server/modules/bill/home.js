@@ -21,6 +21,7 @@ import { qsFlag, qsPath, qsView } from "../../../shared/billHome.js";
 import { registerMyDaySection } from "../ui/myDaySections.js";
 import { registerProfileSection } from "../updates/profile.js";
 import { store, today } from "../updates/store.js";
+import { variationNeeds } from "./deviationNeeds.js";
 import { dueSteps } from "./followups.js";
 import { openBills } from "./receipts.js";
 import { flagOn } from "./service.js";
@@ -107,6 +108,7 @@ export function billNeeds(deps, actor, projectId) {
         trackerPath,
       );
   }
+  variationNeeds(g, has, need);
   if (has(deductionDecide))
     for (const d of list(
       "SELECT id,reference,description,updated_at FROM bill_client_deductions WHERE company_id=? AND project_id=? AND state='DEDUCTED' AND decision IS NULL AND deleted_at IS NULL ORDER BY updated_at LIMIT 50",

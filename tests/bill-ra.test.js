@@ -105,7 +105,8 @@ test("RA-19 from the eligible work: its parts, the figures before it, and what i
   assert.deepEqual([slab.previousMilli, slab.thisMilli, slab.cumulativeMilli], [398500, 199250, 597750]);
   assert.deepEqual(p.checklist.filter((l) => l.word === "MISSING").map((l) => l.key), ["REGISTERS"]);
   // The civil part was billed by its items, so its stages are not claimed beside them.
-  assert.deepEqual(p.left.map((l) => [l.reason, l.name]), [["This part is billed by its measured items, not by its stages", "Civil and structure"]]);
+  // EI-04 waits for the client and is named (ERP-137).
+  assert.deepEqual(p.left.map((l) => [l.reason, l.name]), [["Held: extra item not approved", "Chasing and making good for conduits in RCC walls"], ["This part is billed by its measured items, not by its stages", "Civil and structure"]]);
   // The site has measured slab 14, but it stands in no entry of the book yet.
   assert.deepEqual(p.site.map((x) => [x.place, x.quantityMilli, x.stop])[0], ["Tower B, slab 14", 7500, "Waiting for RFI"]);
   // A preview writes nothing.

@@ -13,7 +13,7 @@ test("Estimates totals, work, approval, newest BOQ and allocation agree in all s
   ]) {
     const h = await get("est/home?projectId=" + scope);
     assert.deepEqual(tiles(h), expected);
-    assert.equal(h.work.length, scope === "all" ? 6 : 3);
+    assert.equal(h.work.length, scope === "all" ? 7 : scope === "LVR-A" ? 4 : 3) /* RA-EI-04 of Lakeview (ERP-137) */;
     assert.equal(h.rates.length, 4);
     for (const [index, t] of h.tiles.entries()) {
       const response = await get(

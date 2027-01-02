@@ -1,5 +1,6 @@
 import {seedWoRevision} from "./woRevision.js";
 import {seedWorkOrders} from "./workOrders.js";
+import {seedExtraWork} from "./billDeviations.js";
 import { seedWorkRfqs } from "./workRfqs.js";
 import {seedWords} from "./words.js";
 import {seedRegistrations} from "./registrations.js";
@@ -42,6 +43,7 @@ export function seedDemo(db, config) {
     seedCalendar(db, config);
     if(!config.baselineOnly)seedWords(db,config);
     if(!config.baselineOnly&&!config.skipPlanning&&!config.skipFinance&&!config.skipProcurement){seedWorkRfqs(db,config);seedWorkOrders(db,config);seedWoRevision(db,config);}
+    if(!config.baselineOnly)seedExtraWork(db,config);
     ensureSchedules({db},{companyId:"CLS",userId:"seed"});
     return changes() - before;
   });

@@ -188,6 +188,8 @@ export const chains = {
   BILL_OVERRIDE: [{"code":"PD","role":"PD","label":"Project Director"}],
   BILL_RECEIPT: [{"code":"ACCMGR","role":"ACCMGR","label":"Accounts Manager"}],
   BILL_TERMS: [{"code":"PM","role":"PM","label":"Project Manager","when":{"field":"makerIsPm","equals":false},"reason":"The Project Manager made the change"},{"code":"PD","role":"PD","label":"Project Director","when":{"any":[{"field":"billed","equals":true},{"field":"makerIsPm","equals":true}]},"reason":"No bill follows these terms yet"}],
+  BILL_VARIATION: [{"code":"BILLMGR","role":"BILLMGR","label":"Billing and Commercial Manager"},{"code":"PM","role":"PM","label":"Project Manager"}],
+  BILL_VARIATION_ANSWER: [{"code":"BILLMGR","role":"BILLMGR","label":"Billing and Commercial Manager"},{"code":"PM","role":"PM","label":"Project Manager"},{"code":"PD","role":"PD","label":"Project Director","when":{"field":"scope","equals":true},"reason":"The contract does not change"}],
   BILL_TYPE_CHANGE: [{"code":"PM","role":"PM","label":"Project Manager","when":{"field":"makerRole","except":"PM"},"reason":"The Project Manager made the change"},{"code":"PD","role":"PD","label":"Project Director"}],
   CLIENT_BILL: [{"code":"BILLMGR","role":"BILLMGR","label":"Billing and Commercial Manager"},{"code":"PM","role":"PM","label":"Project Manager"},{"code":"PD","role":"PD","label":"Project Director","when":{"any":[{"field":"final","equals":true},{"field":"override","equals":true}]},"reason":"Not a final bill and no gate override"}],
   // Supplier bills. The rows of wf_definitions decide.

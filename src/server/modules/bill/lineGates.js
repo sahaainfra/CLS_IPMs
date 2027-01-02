@@ -2,8 +2,8 @@
 // measured on, and the quantity of the contract. A line is { entries } of the
 // measurement book, or { stage }.
 import { refStates } from "../engg/drawingRefs.js";
-import { shareOf, sum } from "./calc.js";
-import { contractOf } from "./service.js";
+import { beyondGate, mostOf } from "./beyond.js";
+import { sum } from "./calc.js";
 const json = JSON.stringify,
   figure = (milli) =>
     (milli / 1000).toLocaleString("en-IN", {
@@ -74,8 +74,12 @@ export function limitOf(g, line) {
     mine = new Set(entries.map((e) => e.id)),
     last = entries.length ? all.findLastIndex((e) => mine.has(e.id)) : all.length - 1,
     done = sum(all.slice(0, last + 1), "quantity_milli") + (line.rows ? sum(line.rows, "quantity_milli") : 0),
-    most = boq.quantity_milli + shareOf(boq.quantity_milli, contractOf(g).deviation_bp ?? 0),
+    most = mostOf(g, boq.quantity_milli),
     words = `${figure(done)} of ${figure(boq.quantity_milli)} ${boq.unit}`;
+  // A line of a bill is on one side of the limit (ERP-137): what is past it follows its
+  // statement. A row that stands in no bill yet is only compared.
+  if (line.beyond === true) return beyondGate(g, { ...line, boqLineId: boqId }, words + " in the contract");
+  if (line.beyond === false) return { word: "ELIGIBLE", reason: words };
   return done > most
     ? { id: boq.id, no: null, reason: words + " in the contract" }
     : { word: "ELIGIBLE", reason: words };

@@ -1360,7 +1360,7 @@ const db=seeded(t);
 const deps={db,config:loadConfig(env)};
 const read=(p)=>register(estScope(deps,identity(db,db.prepare("SELECT * FROM iam_users WHERE login='lakshmi.k'").get()),p));
 const a=read("LVR-A"),b=read("NH44-B");
-assert.equal(read("all").rows.length,6);
+assert.equal(read("all").rows.length,7); // with RA-EI-04, the analysis of an extra item (ERP-137)
 assert.deepEqual(a.totals,{inProgress:2,unpriced:14,stale:3,waiting:2});
 assert.deepEqual(b.totals,{inProgress:2,unpriced:15,stale:6,waiting:1});
 const ra=a.rows.find(r=>r.source_code==="RA-0231");

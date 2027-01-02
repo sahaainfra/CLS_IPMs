@@ -1,0 +1,109 @@
+/* Deviations, extra items and client instructions. Cards, rows and tables come from Site
+   work and the bill; sizes from src/client/platform/layout.css. */
+.varPage > .deskTabs {
+  margin: 0;
+}
+.varBar {
+  position: relative;
+  display: block;
+  width: 100%;
+  max-width: 220px;
+  height: 8px;
+  margin-top: 5px;
+  border-radius: 4px;
+  background: var(--edge);
+  overflow: hidden;
+}
+.varBar > .varFill {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  display: block;
+  background: var(--good);
+}
+.varBar[data-tone="warn"] > .varFill {
+  background: var(--caution);
+}
+.varBar[data-tone="bad"] > .varFill {
+  background: var(--error);
+}
+/* The marks of 80 % and of 100 %; the bar ends at 125 %. */
+.varBar::before,
+.varBar::after {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 64%;
+  width: 2px;
+  background: var(--surface);
+}
+.varBar::after {
+  inset-inline-start: 80%;
+  background: var(--ink);
+}
+.varWord {
+  display: grid;
+  justify-items: start;
+  gap: 3px;
+}
+.varWord small {
+  color: var(--muted);
+  font-size: var(--detail-size);
+}
+.varItems > li {
+  flex-wrap: wrap;
+}
+.varItems .varWord {
+  flex: none;
+}
+.varItems > li > span:first-child {
+  flex: 1 1 100%;
+}
+.varTools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  margin-top: 4px;
+}
+.varFilter [aria-pressed="true"] {
+  font-weight: 700;
+}
+.varStages {
+  display: grid;
+  gap: 8px;
+}
+.varStage {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr) 72px;
+  gap: 8px;
+  align-items: end;
+}
+.varBeside {
+  display: block;
+  color: var(--muted);
+  font-size: var(--detail-size);
+}
+.varPage .siteState[data-tone="warn"] {
+  color: var(--caution);
+}
+/* On a tablet the unit goes under its figure, so that every column stays. */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .rfiTable.varTable tr > :is(th, td):nth-child(n) {
+    display: table-cell;
+    padding-inline: 5px;
+  }
+  .rfiTable.varTable .bookNumber {
+    white-space: normal;
+  }
+  .varTable .siteState {
+    white-space: normal;
+  }
+}
+/* On a phone the state goes under the name of the item. */
+@media (max-width: 767px) {
+  .varPage .siteHead {
+    display: grid;
+    justify-items: start;
+    gap: 6px;
+  }
+}

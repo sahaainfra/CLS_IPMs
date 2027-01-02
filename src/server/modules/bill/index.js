@@ -19,6 +19,10 @@ import { clientDeductionResolver } from "./clientDeductions.js";
 import { typeChangeResolver } from "./partTypes.js";
 import { typeChangeType } from "../../../shared/billTypes.js";
 import "../../../shared/words/billTypes.js";
+import { deviationAnswerResolver, deviationResolver } from "./deviations.js";
+import { extraAnswerResolver, extraResolver } from "./extraItems.js";
+import { deviationAnswerType, deviationType, extraAnswerType, extraType } from "../../../shared/billDeviation.js";
+import "../../../shared/words/billDeviation.js";
 import { termsResolver } from "./contractTerms.js";
 import { termsType } from "../../../shared/billTerms.js";
 import "../../../shared/words/billTerms.js";
@@ -43,6 +47,10 @@ const resolvers = {
   [advanceType]: advanceResolver,
   [deductionType]: clientDeductionResolver,
   [typeChangeType]: typeChangeResolver,
+  [extraType]: extraResolver,
+  [extraAnswerType]: extraAnswerResolver,
+  [deviationType]: deviationResolver,
+  [deviationAnswerType]: deviationAnswerResolver,
 };
 // The papers of Client billing in the approval engine, and the client's papers.
 // A decision that a phone kept while it was offline is refused here for all.
@@ -99,6 +107,8 @@ export const bill = {
     "advance_receipts",
     "type_changes",
     "escalation_statements",
+    "qty_forecasts",
+    "deviation_alerts",
   ].map((t) => "bill_" + t),
   mount(api, deps) {
     for (const [method, path, , answer, created = 200] of billRoutes)

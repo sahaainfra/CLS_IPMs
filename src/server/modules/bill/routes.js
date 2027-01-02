@@ -19,6 +19,9 @@ import "./siteGates.js";
 import { routes as priceVariation } from "./priceVariation.js";
 import { routes as settings } from "./options.js";
 import { routes as partTypes } from "./partTypes.js";
+import { routes as instructions } from "./instructions.js";
+import { routes as extraItems } from "./extraItems.js";
+import { routes as deviations } from "./deviations.js";
 import { routes as qs } from "./qsDashboard.js";
 import { routes as receipts } from "./receipts.js";
 import { routes as terms } from "./termTemplates.js";
@@ -46,4 +49,7 @@ export const billRoutes = [
   ...dashboard,
   ...qs,
   ...partTypes,
+  ...instructions,
+  ...extraItems,
+  ...deviations,
 ];

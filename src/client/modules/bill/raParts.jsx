@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Ban, Layers, Lock } from "lucide-react";
 import { billStates, clientSteps, holdSources } from "../../../shared/bill";
+import { rateRules } from "../../../shared/billDeviation";
 import { billPapers, checkTones, checkWords, lineKinds } from "../../../shared/billRa";
 import { DeskSection } from "../../platform/workdesk/DeskParts";
 import { usePhone } from "../../platform/workdesk/PageHeader";
@@ -50,6 +51,7 @@ function Lines({ lines, tool = undefined, t }) {
             <li key={l.id ?? i} data-line={l.code}>
               <span>
                 <b>{nameOf(l)}</b>
+                {l.rateRule && <small data-rule={l.rateRule}>{[t(rateRules[l.rateRule]), money(l.ratePaise) + " / " + l.unit].join(" · ")}</small>}
                 <small>
                   {t("Previous")} {before} · {t("This bill")} {now} · {t("Cumulative")} {all}
                 </small>
@@ -91,7 +93,7 @@ function Lines({ lines, tool = undefined, t }) {
                 <th scope="row">
                   {nameOf(l)}
                   <small>
-                    {[l.ratePaise && money(l.ratePaise) + " / " + l.unit, l.photos > 0 && t("Photos") + " " + l.photos]
+                    {[l.rateRule && t(rateRules[l.rateRule]), l.ratePaise && money(l.ratePaise) + " / " + l.unit, l.photos > 0 && t("Photos") + " " + l.photos]
                       .filter(Boolean)
                       .join(" · ")}
                   </small>

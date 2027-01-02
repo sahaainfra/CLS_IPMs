@@ -131,9 +131,12 @@ export const paperTables = {
   bill_type_changes: "file_id",
   // The paper that an index was read from (ERP-136).
   ctr_pv_indices: "name",
+  bill_extra_items: "approval_file_id",
+  bill_deviation_statements: "answer_file_id",
 };
-// Who sees the measurement book sees the sheet that the client signed.
-const paperRights = { bill_mb_checks: measureView };
+// Who sees the measurement book sees the sheet that the client signed and what the client
+// asked for.
+const paperRights = { bill_mb_checks: measureView, bill_client_instructions: measureView };
 export const paperKind = "CLIENT_PAPER";
 export const paperFiles = (deps) =>
   Object.fromEntries(
@@ -142,12 +145,13 @@ export const paperFiles = (deps) =>
       (actor, id) => {
         const row = store(deps, actor).find(table, id);
         check(row, 404, "Record not found");
-        const scope = { projectId: row.project_id };
+        const scope = { projectId: row.project_id },
+          canView = can(actor, paperRights[table] ?? homeView, scope);
         return {
           ...scope,
-          canView: can(actor, paperRights[table] ?? homeView, scope),
+          canView,
           canAttach:
-            row.created_by === actor.userId || can(actor, makes, scope),
+            canView && (row.created_by === actor.userId || can(actor, makes, scope)),
           canRemove: false,
           attachmentKinds: [paperKind],
           entity: { [column]: row[column] },

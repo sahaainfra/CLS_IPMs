@@ -248,22 +248,8 @@ registerGate("MATERIAL_BILLS", (g, bill) =>
     ? { word: "ELIGIBLE", evidence: [["Attached", 1]] }
     : { reason: "Attach the self-attested bills", missing: ["MATERIAL_BILLS"] },
 );
-// An item past the deviation limit needs its statement with the client (ERP-137).
-registerGate("DEVIATION", (g, bill) => {
-  const codes = new Set(linesOf(g, bill).filter((i) => !i.held).map((i) => i.item_code)),
-    past = g.s
-      .all(
-        "SELECT reference,item_code,state,deviation_bp,limit_bp FROM bill_deviation_statements WHERE company_id=? AND project_id=? AND state<>'WITHDRAWN' AND deleted_at IS NULL ORDER BY reference",
-        g.s.c,
-        g.projectId,
-      )
-      .filter((d) => codes.has(d.item_code) && d.limit_bp != null && d.deviation_bp > d.limit_bp),
-    waits = past.filter((d) => !["WITH_CLIENT", "CLOSED"].includes(d.state));
-  return waits.length
-    ? { no: waits.map((d) => d.reference).join(", "), reason: "The deviation statement is not with the client yet" }
-    : { word: "ELIGIBLE", evidence: past.length ? [["Statement", past.map((d) => d.reference).join(", ")]] : [] };
-});
-// The price variation and the material check answer in priceVariation.js and consumption.js.
+// The deviation statements answer in deviations.js, the price variation and the material
+// check in priceVariation.js and consumption.js.
 // A guarantee that has ended stops the bill. What ends later is followed by ERP-140.
 registerGate("GUARANTEES", (g) => {
   const list = rows(g.s, "proj_guarantees", g.projectId).filter((x) => x.valid_to),

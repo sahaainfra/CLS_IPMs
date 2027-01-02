@@ -95,7 +95,7 @@ function apart(g, f) {
     ).n,
     extra = one(
       g,
-      `SELECT coalesce(sum(CASE WHEN state='APPROVED' THEN amount_paise END),0) approved,coalesce(sum(CASE WHEN state='WITH_CLIENT' THEN amount_paise END),0) waiting
+      `SELECT coalesce(sum(CASE WHEN state='APPROVED' THEN coalesce(approved_paise,amount_paise) END),0) approved,coalesce(sum(CASE WHEN state='WITH_CLIENT' THEN amount_paise END),0) waiting
        FROM bill_extra_items WHERE company_id=? AND project_id=? AND deleted_at IS NULL`,
     ),
     billed = one(

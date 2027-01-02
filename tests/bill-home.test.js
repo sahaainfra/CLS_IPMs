@@ -189,7 +189,8 @@ test("the QS dashboard: each block is the figure of its owner", () => {
   assert.deepEqual(blocks.variations.map((v) => [v.reference, v.amountPaise, v.days, v.withClient]), [
     ["COS-02", 624000000, 20, true],
     ["EI-04", 38400000, 13, true],
-    ["DS-03", 58500000, 8, true],
+    // 24,440.000 m against 18,800.000 m, as the picture of ERP-137 has them.
+    ["DS-03", 18330000, 8, true],
   ]);
   assert.deepEqual(of("escalation", lake).materials.map((m) => [m.material, m.differenceBp, m.word]), [
     ["Cement", -120, "WITHIN"],

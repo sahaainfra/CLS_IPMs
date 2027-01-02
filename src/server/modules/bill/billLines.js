@@ -8,7 +8,7 @@ import { partsOf, partWays, twice } from "./planning.js";
 import { dayOf, listOf } from "./service.js";
 import { billable, billingTypes, commonLine, typeOf, typeOfKind } from "./types/index.js";
 export { claimedOf } from "./types/stage/index.js";
-export { entriesOf, gatesOfItem, heldBy, partHasBills, partsOf, partWays, readHold } from "./planning.js";
+export { entriesOf, freeEntries, gatesOfItem, heldBy, partHasBills, partsOf, partWays, readHold, takeEntry } from "./planning.js";
 export function periodOf(g, b) {
   const from = dayOf(b.periodFrom, "Check the period", { needed: true }),
     to = dayOf(b.periodTo, "Check the period", { needed: true });
@@ -62,7 +62,7 @@ function contextOf(g, rules, body, { to, part = null, exceptId, kept = new Map()
 }
 // The records that a line stands for. None of them is in two lines of a bill.
 export const recordsOf = (l) =>
-  l.entries?.map((e) => e.id) ?? [l.fields.stage_id ?? l.fields.milestone_id ?? l.fields.part_id + "|" + l.code];
+  l.entries?.map((e) => (e.over ? "over:" : "") + e.id) ?? [l.fields.stage_id ?? l.fields.milestone_id ?? l.fields.part_id + "|" + l.code];
 export const chosenByHand = (b) => billingTypes().some((t) => b[t.picks] !== undefined);
 // The lines of a bill as a person would choose them again, for its next revision.
 export const choiceOf = (g, items) =>

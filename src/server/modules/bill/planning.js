@@ -86,11 +86,39 @@ export function partHasBills(g, part) {
   );
 }
 // ---------- the book ----------
+// The measurements of a line. One that goes over the limit of its item stands in two lines,
+// with its two parts (ERP-137).
 export const entriesOf = (g, itemId) =>
-  g.s.all(
-    "SELECT * FROM bill_mb_entries WHERE company_id=? AND item_id=? AND deleted_at IS NULL",
-    g.s.c,
-    itemId,
+  g.s
+    .all(
+      "SELECT * FROM bill_mb_entries WHERE company_id=? AND (item_id=? OR beyond_item_id=?) AND deleted_at IS NULL",
+      g.s.c,
+      itemId,
+      itemId,
+    )
+    .map((e) =>
+      e.beyond_item_id === itemId
+        ? { ...e, over: true, quantity_milli: e.beyond_milli }
+        : { ...e, quantity_milli: e.quantity_milli - (e.beyond_milli ?? 0) },
+    );
+// A line lets its measurements go. The two parts of one come together again when no line
+// has either of them.
+export function freeEntries(g, itemId) {
+  for (const { id, over } of entriesOf(g, itemId)) {
+    const e = g.s.find("bill_mb_entries", id),
+      alone = over ? !e.item_id : !e.beyond_item_id;
+    g.s.save("bill_mb_entries", { ...(over ? { beyond_item_id: null } : { item_id: null }), ...(alone && { beyond_milli: null }) }, e);
+  }
+}
+// Puts a measurement, or the part of it that lies past the limit, into a line.
+export const takeEntry = (g, itemId, e, gates) =>
+  g.s.save(
+    "bill_mb_entries",
+    {
+      ...(e.over ? { beyond_item_id: itemId, beyond_milli: e.quantity_milli } : { item_id: itemId }),
+      eligibility_json: JSON.stringify(gates),
+    },
+    g.s.find("bill_mb_entries", e.id),
   );
 export const photosIn = (e) => parse(e.photo_ids_json);
 // The gates of a line that stands for several entries: of each gate the worst answer.
@@ -152,6 +180,7 @@ export function lineOfItem(g, item) {
     entries: entriesOf(g, item.id),
     code: item.item_code,
     wbsCode: item.wbs_code,
+    billId: item.bill_id,
     ...type.recordOf(g, item),
   };
 }

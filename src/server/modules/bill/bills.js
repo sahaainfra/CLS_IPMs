@@ -22,7 +22,7 @@ import {
   choiceOf,
   chosenByHand,
   claimedOf,
-  entriesOf,
+  freeEntries,
   gatesOfItem,
   heldBy,
   periodOf,
@@ -30,6 +30,7 @@ import {
   readHold,
   seriesOf,
   seriesPart,
+  takeEntry,
 } from "./billLines.js";
 import { keepPaper } from "./billPapers.js";
 import { readBill } from "./billView.js";
@@ -53,11 +54,6 @@ import { typeOf, typeOfKind } from "./types/index.js";
 const table = "bill_bills",
   items = "bill_client_bill_items",
   log = "bill_gate_log";
-// The measurements of a line go back to the book, for another bill.
-export function freeEntries(g, itemId) {
-  for (const e of entriesOf(g, itemId))
-    g.s.save("bill_mb_entries", { item_id: null }, e);
-}
 export const itemsOf = (g, billId) =>
   g.s.all(
     "SELECT * FROM bill_client_bill_items WHERE company_id=? AND bill_id=? AND deleted_at IS NULL ORDER BY position",
@@ -112,12 +108,7 @@ function writeLines(g, bill, lines) {
         gates_json: JSON.stringify(line.gates),
         cumulative_paise: f.previous_paise + f.amount_paise,
       });
-    for (const e of line.entries ?? [])
-      g.s.save(
-        "bill_mb_entries",
-        { item_id: id, eligibility_json: JSON.stringify(line.gates) },
-        g.s.find("bill_mb_entries", e.id),
-      );
+    for (const e of line.entries ?? []) takeEntry(g, id, e, line.gates);
     if (line.hold) putHold(g, bill, g.s.find(items, id), line.hold);
   }
 }
