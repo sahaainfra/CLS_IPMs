@@ -10,6 +10,11 @@
   align-items: center;
   gap: 4px 8px;
 }
+/* A word never breaks inside itself: it takes the width that it needs. */
+.heldWord .accState {
+  max-width: 100%;
+  overflow-wrap: normal;
+}
 .heldTable td.num {
   white-space: nowrap;
 }

@@ -212,6 +212,7 @@ everySize(
       "/finance/overheads",
       "/finance/parties",
       "/finance/balance-confirmations",
+      "/finance/retention",
       "/finance/settings/accounts",
     ]);
     expect(paths("Finance")).toContain("/finance/setup");

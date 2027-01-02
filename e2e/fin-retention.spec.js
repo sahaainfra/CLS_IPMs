@@ -6,13 +6,16 @@ import { projectSession } from "./two-projects-fixture";
 // Retention and deposits on every size, on 18 Dec 2026 at 10:40: Lakshmi V reads what the
 // clients hold, what we hold, and what is blocked; on a desk Harish N asks for the
 // retention of NH-44 after its completion, with the bank guarantee in exchange.
-const clock = Date.parse("2026-12-18T05:10:00Z");
-let code, data;
+// A second sign-in of one person waits half a minute for its code, so the clock goes on.
+let passed = 0,
+  code,
+  data;
+const clock = () => Date.parse("2026-12-18T05:10:00Z") + passed;
 usePersonalServer(
   ({ db }) => {
     data = db;
   },
-  () => clock,
+  clock,
   (m) => {
     code = m.code ?? code;
   },
@@ -52,8 +55,9 @@ everySize(
     const root = page.locator(".heldPage"),
       row = (id) => root.locator(`[data-row="${id}"]`),
       figure = (name) => root.locator(`[data-figure="${name}"]`);
-    await page.clock.setFixedTime(clock);
+    await page.clock.setFixedTime(clock());
     await projectSession(page, "lakshmi.v", () => code);
+    passed += 60000;
     await page.goto("/#/finance/retention?project=all");
     await expect(figure("Held by clients")).toContainText("₹7,34,50,000.00");
     await expect(figure("Of this withheld")).toContainText("₹86,00,000.00");
@@ -100,7 +104,7 @@ test("a release against a guarantee makes the letter and the guarantee", async (
     row = root.locator('[data-row="client:NH44-B:RETENTION"]'),
     file = (name) => ({ name, mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4\n1 0 obj\n<<>>\nendobj\n%%EOF\n") });
   data.prepare("UPDATE proj_milestones SET actual='2026-12-17' WHERE project_id='NH44-B' AND contractual=1 AND actual IS NULL").run();
-  await page.clock.setFixedTime(clock);
+  await page.clock.setFixedTime(clock());
   await projectSession(page, "harish.n", () => code);
   await page.goto("/#/finance/retention?project=NH44-B");
   await expect(row).toContainText("Against guarantee");
@@ -113,7 +117,8 @@ test("a release against a guarantee makes the letter and the guarantee", async (
   await sheet.getByLabel("Valid to").fill("2031-12-31");
   await review(page, w, "release-form", "dialog");
   await button(sheet, "Send for approval").click();
-  await expect(sheet).toHaveCount(0);
+  // What stands in the window when it does not close says why.
+  await expect.poll(async () => ((await sheet.count()) ? sheet.locator("[role=alert]").allInnerTexts() : "closed"), { timeout: 15000 }).toBe("closed");
   await expect(row).toContainText("GRQ-0001");
   expect(data.prepare("SELECT r.state,x.number FROM bill_security_requests r JOIN proj_guarantees x ON x.id=r.guarantee_id").all().map((r) => [r.state, r.number])).toEqual([["IN_APPROVAL", "SBI/BG/31"]]);
   await button(row, "GRQ-0001").click();
