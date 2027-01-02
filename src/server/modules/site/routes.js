@@ -9,6 +9,7 @@ import { routes as settings } from "./options.js";
 import { routes as selections } from "./selections.js";
 import { routes as desk } from "./desk.js";
 import { routes as needs } from "./needs.js";
+import { routes as productivity } from "./productivityPages.js";
 import { routes as planning } from "./planning.js";
 import { routes as quantities } from "./quantities.js";
 import { routes as requisitions } from "./requisitions.js";
@@ -25,4 +26,5 @@ export const siteRoutes = [
   ...dprs,
   ...requisitions,
   ...approvals,
+  ...productivity,
 ];

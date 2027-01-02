@@ -29,6 +29,11 @@ import { requestsPath } from "../../../shared/siteRequisitions.js";
 import { hindrancePath } from "../../../shared/siteHindrance.js";
 import { labourPath } from "../../../shared/siteLabour.js";
 import { measurePath } from "../../../shared/siteMeasure.js";
+import {
+  productivityFlag,
+  productivityPath,
+  productivityView,
+} from "../../../shared/siteProductivity.js";
 /** @type {{path:string,label:string,permission:string,flag:string,icon:string,Page:any}[]} */
 export const siteModulePages = [
   // ERP-090
@@ -130,6 +135,15 @@ export const siteModulePages = [
     flag: approvalFlag,
     icon: "work",
     Page: lazy(() => import("./Approvals")),
+  },
+  // ERP-394
+  {
+    path: productivityPath,
+    label: "Productivity",
+    permission: productivityView,
+    flag: productivityFlag,
+    icon: "site",
+    Page: lazy(() => import("./Productivity")),
   },
   // ERP-099
 ];

@@ -36,6 +36,7 @@ Check `isEnabled(db, flag, config.mode, companyId)` in `src/server/modules/core/
 | ff.proc.p1513 | proc terms and conditions library, the terms of an order, the vendor's acceptance |
 | ff.inv.p1601 to p1610 | inv foundation and opening stock; goods receipts; requisitions; issues and returns; transfers and gate passes; stock, item card and reorder; counts, adjustments and scrap; ageing and value reductions; approvals and the Storekeeper's day; reports and material reconciliation |
 | ff.shut.p0519 | shut, shuttering and scaffolding (ERP-389) |
+| ff.site.p0524 | site, productivity against the norms (ERP-394) |
 | ff.ctr.p1701 to p1718 | ctr, subcontracts: one flag for each prompt ERP-061 to ERP-078 |
 | ff.engg.p1101 to p1105 | engg, drawings: register, site view, transmittals, technical queries, reports |
 | ff.engg.p1801 to p1809 | engg, drawings: one flag for each prompt ERP-081 to ERP-089 |
@@ -316,6 +317,7 @@ Check `can(actor, key, { projectId })` in `src/server/platform/authz/index.js`. 
 | site.hindrance.approve | CM | Reserved |
 | site.report.view | SE, CM, PM, PD, DIR, PLAN, QS | Reserved |
 | site.settings.edit | PM, PD | Current |
+| site.productivity.view | SUPERVISOR, SE, CM, PM, PD, DIR, PCMGR, PLAN, QS | Current |
 | qa.home.view | QCE, QCMGR, SE, CM, PM, PD, DIR, QS | Reserved |
 | qa.portal.view | QCE, QCMGR, LABTECH, PM | Reserved |
 | qa.itp.view | QCE, QCMGR, SUPERVISOR, SE, CM, PM, PD | Current |
@@ -508,6 +510,7 @@ Add each dashboard at `/<module>/home`. Migrate its existing row in `ui_navigati
 | /site/quantities | site | ERP-092; one sheet with `id`, a new one with `q=<revision>` | site.quantity.view | ff.site.p1903 |
 | /site/labour | site | ERP-094; one paper with `id`, its form with `id` and `q=edit`, a new one with `q=2026-12-18` | site.labour.view | ff.site.p1905 |
 | /site/dprs | site | ERP-097; one report with `id`, the words of a day without signal with `q=2026-12-18`. The older `/site` opens the same register | site.workhome.view | ff.site.p1908 |
+| /site/productivity | site | ERP-394; the parts with `q=norms`, `q=machines`, `q=concrete` | site.productivity.view | ff.site.p0524 and the option `site.opt.productivity` |
 | /site/approvals | site | ERP-098; one approval with `id` (the id of the record) and `q` (the kind of paper), the group of a project with `q=group` | site.desk.view | ff.site.p1909 |
 | /site/settings | site | ERP-090 | site.settings.edit | ff.site.p1901 |
 | /qa/settings | qa | ERP-101 | qa.settings.edit | ff.qa.p2001 |
@@ -1068,3 +1071,7 @@ Server: `src/server/platform/notify/approval-alerts/` and `src/server/modules/ms
 `penaltyRules.js` has the schedule: `ruleOf(g, code, orderId)` is the rule in force, `ruleAt` the one of an earlier moment, `rulesIn(g)` those of a project. `saveRule` of `permitTypes.js` is gone: `requestRules` and `decideRules` take its place. `violations.js` keeps `penaltyWorking`, `proposePenalty`, `recover`, `recoveryRecord` (a closed record that only carries a recovery, with `origin_id`) and `penaltiesOf(g, month)`, the figures for the dashboard. `penaltyMonth.js` answers the page, `warnings.js` has the letter (format `CLS/HSE/F-07`) and the removal list, `arrangements.js` the work that we did at the cost of the party. `notesOf` in `ctr/debitNotes.js` says how far the debit note of a safety record is.
 
 Safety before the work (ERP-117): `needs.js` says which permits a work needs (`permitNeeds`, `hiraOf`; HIRA, height, depth, crane) and is the only place for it; `risk.js` keeps the safety plan and the HIRA and the steps of the three papers; `jsa.js` the JSA with its crew and the briefing (`jsaFor`, `crewOfWork`, `briefCrew`); `needList.js` the permits of the next days and the safety part of one work (`GET /hse/permit-needs`, `/hse/work-safety`); `methodSafety.js` the safety aspects of a method statement, which Quality calls. Words of a risk, paths and states are in `src/shared/hseRisk.js`. `WorkSafety` in `src/client/modules/hse/WorkSafety.jsx` is the part that the work desk and the look-ahead show.
+
+### Productivity against the norms (ERP-394)
+
+The figures are not stored. `dailyRows(g, from, to)` in `src/server/modules/site/productivity.js` counts them from the approved measurement, the approved labour, the approved machine logs and the norm; `grouped(rows, by)` and `summed(rows)` add them up, `lowWorks(g)` names the works below the limit for three days. A later module (ERP-258, ERP-311) reads these and keeps no copy. `site_productivity` of the prompt is this read. The norm of a work is in `src/server/modules/est/norms.js` (`normBook(s, projectId).norm({ wbsCode, unit, day, chosen })`): the rate analysis that the estimate names for the WBS code and the unit, or the one that a person chose (`site_productivity_norms`). The hours of a machine log by work are in `site_productivity_machines`, written only by `putMachine`. Concrete by place is `concreteSupply` in `src/server/modules/rmc/siteSupply.js`.

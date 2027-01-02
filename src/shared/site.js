@@ -86,6 +86,7 @@ export const optionGroups = {
   MEASURE: "Daily measurement",
   HINDRANCE: "Hindrances",
   REPORT: "Daily progress report",
+  OUTPUT: "Productivity",
   OFFLINE: "Without signal",
 };
 // The options of the settings page. `standard` is the value before anyone
@@ -203,6 +204,25 @@ export const siteOptions = [
     unit: "SWITCH",
     standard: true,
     page: "/site/dprs",
+  },
+  {
+    key: "site.opt.productivity",
+    group: "OUTPUT",
+    label: "Productivity against the norms",
+    help: "Compares the output of each gang and machine with the norm of the rate analysis.",
+    unit: "SWITCH",
+    standard: true,
+    page: "/site/productivity",
+  },
+  {
+    key: "site.prod.alert_pct",
+    group: "OUTPUT",
+    label: "Remind when output is below",
+    help: "The Construction Manager and the Project Manager are reminded when a work stays below this share of its norm for three days of work.",
+    unit: "PERCENT",
+    standard: 80,
+    limit: true,
+    page: "/site/productivity",
   },
   // Not an option of the list: the limit of the entries saved without signal.
   {

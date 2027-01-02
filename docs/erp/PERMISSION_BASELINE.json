@@ -518,5 +518,6 @@
   "qa.contract_rules.edit": ["QCMGR", "PM"],
   "qa.external_sample.view": ["QCE", "QCMGR", "LABTECH", "SE", "CM", "PM", "PD"],
   "qa.tpqa.record": ["QCE", "QCMGR"],
-  "bill.instruction.record": ["SE", "QS", "BILLMGR", "PM"]
+  "bill.instruction.record": ["SE", "QS", "BILLMGR", "PM"],
+  "site.productivity.view": ["SUPERVISOR", "SE", "CM", "PM", "PD", "DIR", "PCMGR", "PLAN", "QS"]
 }

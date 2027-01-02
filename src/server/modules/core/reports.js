@@ -16,6 +16,7 @@ import {shutReportKeys,shutReports} from "../../../shared/shuttering.js";
 import {qaReportKeys} from "../../../shared/qa.js";
 import {bimReportKeys} from "../../../shared/bim.js";
 import {hindranceReportKeys} from "../../../shared/siteHindrance.js";
+import {productivityReportKeys} from "../../../shared/siteProductivity.js";
 import {setupReportPermissions} from "../../../shared/financeReports.js";
 import {partyReportKeys} from "../../../shared/finParties.js";
 import {bookReportKeys} from "../../../shared/finBooks.js";
@@ -144,6 +145,7 @@ export const reportPermissions = {...planPermissions,...budgetPermissions,...set
   ...qaReportKeys,
   ...hindranceReportKeys,
   ...bimReportKeys,
+  ...productivityReportKeys,
   "proc-comparison":"proc.cs.view",
   "engg-uses":"engg.use_log.view",
   "ctr-work-comparison":"ctr.workorder.view",
@@ -326,6 +328,11 @@ export function reports(deps, actor) {
       const data=readOwned("siteHindrances",deps,actor,reportKey,{...filters,projectId:project||"all"});
       check(filters.digest===data.digest&&rowCount===data.rows.length,409,"Report changed, refresh before printing");
       check(docId===data.single?.docId&&docType===data.single?.docType,403,"Report approval mismatch");
+    }
+    if(Object.hasOwn(productivityReportKeys,reportKey)){
+      const data=readOwned("siteProductivity",deps,actor,reportKey,{...filters,projectId:project||"all"});
+      check(filters.digest===data.digest&&rowCount===data.rows.length,409,"Report changed, refresh before printing");
+      check(!docType&&!docId,403,"Report approval mismatch");
     }
     const proj = Object.hasOwn(projectPermissions,reportKey)?projectReport(deps,actor,reportKey,{...filters,projectId:project||"all"},extension):null;
     if(proj){

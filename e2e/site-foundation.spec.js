@@ -71,10 +71,10 @@ everySize(
       await page.keyboard.press("Escape");
       await expect(dialog).toHaveCount(0);
     };
-    // The Project Director: ten options and the limit for entries without signal.
+    // The Project Director: eleven options and the limits for entries without signal.
     await projectSession(page, "mahesh.r", () => code);
     await open();
-    expect(siteOptions.filter((o) => !o.limit)).toHaveLength(10);
+    expect(siteOptions.filter((o) => !o.limit)).toHaveLength(11);
     for (const { key, label } of siteOptions)
       await expect(row(key)).toContainText(label);
     await expect(row("site.daily_entry_due_time")).toContainText("19:00");

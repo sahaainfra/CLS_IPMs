@@ -2,7 +2,8 @@ import {pageBuilt} from "../../../shared/enggPages.js";
 import {followsSubmittals} from "../engg/options.js";
 import {sitePageBuilt} from "../../../shared/sitePages.js";
 import {hindrancePath} from "../../../shared/siteHindrance.js";
-import {registerKept} from "../site/options.js";
+import {productivityKept,registerKept} from "../site/options.js";
+import {productivityPath} from "../../../shared/siteProductivity.js";
 import {billPageBuilt} from "../../../shared/billPages.js";
 import {qaPageBuilt} from "../../../shared/qaPages.js";
 import {additionKept} from "../qa/additions.js";
@@ -80,6 +81,7 @@ export function workspace(deps, actor, projectId) {
         (p.path!=="/engg/design-submittals" || followsSubmittals(deps,actor,scope)) &&
         sitePageBuilt(p.path) &&
         (p.path!==hindrancePath || registerKept(deps,actor,scope)) &&
+        (p.path!==productivityPath || productivityKept(deps,actor,scope)) &&
         billPageBuilt(p.path) &&
         qaPageBuilt(p.path) &&
         additionKept(deps,actor,p.path,p.permission,scope) &&
