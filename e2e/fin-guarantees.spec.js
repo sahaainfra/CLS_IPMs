@@ -1,4 +1,5 @@
 import { expect } from "@playwright/test";
+import { fullDate } from "../src/shared/longDate.js";
 import { cash } from "../src/shared/rupees.js";
 import { seedGuarantees } from "../seeds/demo/guarantees.js";
 import { everySize } from "./cls-page-helpers";
@@ -60,7 +61,7 @@ everySize(
     }
     const nh = given.rows.find((x) => x.amountPaise === 2580000000);
     await expect(row(nh.number)).toContainText("Extension needed");
-    await expect(row(nh.number)).toContainText("30 Sep 2027");
+    await expect(row(nh.number)).toContainText(fullDate("2027-09-30"));
     await expect(row(nh.number)).toContainText("₹2,58,00,000.00");
     for (const [view, n] of Object.entries(given.counts)) await expect(chip(view)).toContainText(String(n));
     // ---------- the limit of the bank ----------
@@ -138,11 +139,11 @@ everySize(
     // ---------- margin money ----------
     await button(pg, "Enter margin money").click();
     await dialog.getByLabel("Amount (₹)").fill("2580000");
-    await dialog.getByLabel("Our bank account").selectOption({ index: 1 });
+    await dialog.getByRole("combobox", { name: "Our bank account" }).selectOption({ index: 1 });
     await dialog.getByLabel("Bank reference (UTR)").fill("SBI/MM/" + w);
     await review("margin-form", false);
     await dialog.locator("input[type=file]:not([capture])").setInputFiles(pdf);
-    await expect(dialog.locator(".qaFiles")).toContainText(/pdf|1/i);
+    await expect(dialog).toContainText("advice.pdf");
     await button(dialog, "Send for approval").click();
     await expect(dialog).toHaveCount(0);
     const entry = pg.locator("[data-entry]").last();
@@ -152,9 +153,9 @@ everySize(
     // ---------- a new guarantee ----------
     await open();
     await button(page, "Enter a guarantee").click();
-    await dialog.getByLabel("What it is for").selectOption("EMD");
-    await dialog.getByLabel("Form", { exact: true }).selectOption("ONLINE");
-    await expect(dialog.getByLabel("Our bank account")).toBeVisible();
+    await dialog.getByRole("combobox", { name: "What it is for" }).selectOption("EMD");
+    await dialog.getByRole("combobox", { name: "Form", exact: true }).selectOption("ONLINE");
+    await expect(dialog.getByRole("combobox", { name: "Our bank account" })).toBeVisible();
     await review("new", false);
     await page.keyboard.press("Escape");
     // ---------- the CFO enters a limit ----------
