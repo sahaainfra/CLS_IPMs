@@ -2,10 +2,10 @@
 // its drawings and its crew. It is made from a work item, released by the Safety Engineer,
 // and read to the crew on the phone.
 import { useState } from "react";
-import { ClipboardList, HardHat, ListOrdered } from "lucide-react";
+import { ClipboardList, HardHat, ListChecks, ListOrdered } from "lucide-react";
 import { briefWays, hiraPath, jsaPath } from "../../../shared/hseRisk";
 import { useServerData } from "../../platform/shell/useNavigation";
-import { DeskSection } from "../../platform/workdesk/DeskParts";
+import { DeskSection, RecordLink } from "../../platform/workdesk/DeskParts";
 import { DrawingRefChips } from "../../platform/workdesk/DrawingRefPicker";
 import { ProjectPick, Wait } from "../qa/contractParts";
 import { EntryForm } from "../qa/testParts";
@@ -44,9 +44,12 @@ function Paper({ d, go, actor, buttons, t }) {
               [t("WBS code"), d.wbsCode],
               [
                 "HIRA",
-                <button key="h" type="button" className="riskLink" onClick={() => go(hiraPath, "All", d.hira.id, d.projectId)}>
-                  {d.hira.reference} · {d.hira.title}
-                </button>,
+                <span key="h" className="riskLink">
+                  <RecordLink icon={ListChecks} onOpen={() => go(hiraPath, "All", d.hira.id, d.projectId)}>
+                    {d.hira.reference}
+                  </RecordLink>
+                  <small>{d.hira.title}</small>
+                </span>,
               ],
               [t("Permits needed"), <TypeChips key="p" types={d.permitTypes} t={t} />],
               [t("Method statement"), d.method && `${d.method.reference} Rev ${d.method.revision} · ${d.method.title}`],

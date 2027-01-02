@@ -139,7 +139,7 @@ export function jsaDraft(deps, { actor, query: q }) {
     drawings: shownRefs({ deps, actor, projectId: g.projectId, refs: JSON.parse(work.item?.drawing_refs_json ?? "[]") }),
     methods: methodsFor(g, work.wbsCode),
     labour,
-    crew: people.map((p) => ({ ...workerShown(p.row, faults), picked: p.picked })),
+    crew: people.map((p) => ({ ...workerShown(p.row, faults), picked: p.picked })).sort((a, b) => Number(b.picked) - Number(a.picked)),
   };
 }
 // The open work of the project that a JSA can be made for, and whether its HIRA is there.

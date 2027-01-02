@@ -82,6 +82,7 @@ function Brief({ actor, d, refresh, t }) {
               <li key={n}>
                 <button
                   type="button"
+                  className="workRow"
                   aria-pressed={told.has(n)}
                   disabled={d.briefed.includes(n)}
                   onClick={() =>

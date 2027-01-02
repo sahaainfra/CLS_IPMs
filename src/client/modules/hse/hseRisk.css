@@ -60,28 +60,15 @@ dialog .riskList :is(p, small) {
   justify-items: center;
   gap: 1px;
 }
-.frame.frame .riskLink,
-dialog .riskLink {
-  --target-margin: 0;
-  display: inline;
-  width: auto;
-  min-height: 0;
-  height: auto;
-  margin: 0;
-  padding: 0;
-  color: var(--brand-desk-action);
-  background: none;
-  border: 0;
-  box-shadow: none;
-  font-weight: 600;
-  text-align: start;
-  white-space: normal;
+.riskLink {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 2px 8px;
 }
-@media (pointer: coarse), (max-width: 1023px) {
-  .frame.frame .riskLink,
-  dialog .riskLink {
-    min-height: 44px;
-  }
+.riskLink small {
+  font-weight: 400;
 }
 /* ---------- the permits of the next days ---------- */
 .riskEnd {
@@ -142,6 +129,25 @@ dialog .riskLink {
   color: var(--good);
   font-weight: 650;
 }
+@media (max-width: 699px) {
+  .frame .content .riskNeed {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+  }
+  .riskNeed > .riskEnd {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    max-width: none;
+  }
+}
+/* The word of a short list stays whole beside the search. */
+.frame.frame .hseRisk .kitToolbar > select {
+  flex: none;
+  width: auto;
+  min-width: 118px;
+}
 /* ---------- assembly points ---------- */
 .riskPlaces > li {
   display: grid;
@@ -157,6 +163,12 @@ dialog .riskLink {
 }
 .riskPlaces small {
   color: var(--muted);
+}
+.frame .content .hseRow > a[href^="tel:"] {
+  padding-inline: 8px 0;
+  color: var(--brand-desk-action);
+  font-weight: 650;
+  text-decoration: none;
 }
 /* ---------- rows that a person adds ---------- */
 .riskRows {
@@ -201,7 +213,6 @@ dialog .riskRowEdit > p {
   gap: 12px;
   width: 100%;
   height: auto;
-  min-height: 52px;
   margin: 0;
   padding: 8px 6px;
   color: var(--ink);

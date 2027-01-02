@@ -1,9 +1,9 @@
 // What Safety says of one activity of the plan or one work item: its HIRA, the permits it
 // needs, its JSA, and the next three days. Planning and the work desk show the same part.
-import { ShieldCheck } from "lucide-react";
+import { ClipboardList, ListChecks, ShieldCheck } from "lucide-react";
 import { hiraPath, jsaPath } from "../../../shared/hseRisk";
 import { useServerData } from "../../platform/shell/useNavigation";
-import { DeskSection } from "../../platform/workdesk/DeskParts";
+import { DeskSection, RecordLink } from "../../platform/workdesk/DeskParts";
 import { Facts, shortDay } from "../site/deskParts";
 import { askFor, canAskHere, NeedWord, whyWords } from "./PermitNeeds";
 import { Risk, TypeChips } from "./riskParts";
@@ -13,10 +13,13 @@ import { hseText } from "./words";
 function Part({ actor, projectId, activityId = undefined, workItemId = undefined, version = 0, go, t }) {
   const { data: d, error } = useServerData(true, "hse/work-safety", "", { projectId, ...(workItemId ? { workItemId } : { activityId }) }, String(version), true);
   if (!d) return <Wait error={error} t={t} />;
-  const link = (path, x) => (
-    <button type="button" className="riskLink" onClick={() => go(path, "All", x.id, projectId)}>
-      {x.reference} · {x.title}
-    </button>
+  const link = (path, x, icon) => (
+    <span className="riskLink">
+      <RecordLink icon={icon} onOpen={() => go(path, "All", x.id, projectId)}>
+        {x.reference}
+      </RecordLink>
+      <small>{x.title}</small>
+    </span>
   );
   return (
     <div data-safety={d.hira?.reference ?? "MISSING"}>
@@ -26,7 +29,7 @@ function Part({ actor, projectId, activityId = undefined, workItemId = undefined
             "HIRA",
             d.hira ? (
               <>
-                {link(hiraPath, d.hira)} <Risk score={d.hira.residual} t={t} />
+                {link(hiraPath, d.hira, ListChecks)} <Risk score={d.hira.residual} t={t} />
               </>
             ) : (
               <span className="siteState" data-tone="bad">
@@ -48,7 +51,7 @@ function Part({ actor, projectId, activityId = undefined, workItemId = undefined
               )}
             </>,
           ],
-          ["JSA", d.jsa ? link(jsaPath, d.jsa) : t("No released JSA")],
+          ["JSA", d.jsa ? link(jsaPath, d.jsa, ClipboardList) : t("No released JSA")],
         ]}
       />
       {!d.hira && <p className="siteNote">{t("Nobody has approved the hazards of this work. It gets no permit.")}</p>}
