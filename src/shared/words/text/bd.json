@@ -271,7 +271,6 @@
   "Number, name or client": {"en": "Number, name or client", "te": "నంబర్, పేరు, క్లయింట్", "hi": "नंबर, नाम या क्लाइंट", "state": "new"},
   "No credential here": {"en": "No credential here", "te": "ఇక్కడ అర్హత డాక్యుమెంట్ లేదు", "hi": "यहां योग्यता का कोई कागज़ नहीं", "state": "new"},
   "Date of the paper": {"en": "Date of the paper", "te": "డాక్యుమెంట్ తేదీ", "hi": "कागज़ की तारीख", "state": "new"},
-  "Used in {n} tenders": {"en": "Used in {n} tenders", "te": "{n} టెండర్లలో వాడారు", "hi": "{n} टेंडर में लगा", "state": "new"},
   "Change the credential": {"en": "Change the credential", "te": "డాక్యుమెంట్ వివరాలు మార్చండి", "hi": "कागज़ का ब्योरा बदलें", "state": "new"},
   "Name of the credential": {"en": "Name of the credential", "te": "డాక్యుమెంట్ పేరు", "hi": "कागज़ का नाम", "state": "new"},
   "The certificate": {"en": "The certificate", "te": "సర్టిఫికెట్", "hi": "प्रमाणपत्र", "state": "new"},

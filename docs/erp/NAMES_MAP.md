@@ -1009,3 +1009,15 @@ Pages of the tenders (ERP-359), flag `ff.bd.p0802`:
 | /bd/bid-decisions, /bd/bid-decision | bd.bid_decision.view |
 
 `src/server/modules/bd/tenderDesk.js` counts for them: `tenderDashboard`, `chipSql` and `registerExtras` of the register, `readinessOf` (what is missing before the bid), `tenderCalendar`, `decisionList`, `tenderOptions`. The cards of a tender stand once, in `src/client/modules/bd/TenderRecord.jsx`, and both record pages use them.
+
+Pages of ERP-360, flag `ff.bd.p0803`:
+
+| Path | Right |
+| --- | --- |
+| /bd/credentials | bd.credential.view |
+| /bd/emd, /bd/emd/record | bd.emd.view |
+| /bd/submission | bd.submission.view |
+| /bd/bid-results, /bd/award, /bd/awards | bd.award.view |
+| /bd/competitors | bd.competitor.view |
+
+`src/server/modules/bd/deposits.js` has the register of the EMD and the fees, the ageing of the refunds and `settleDeposit`; `maskNumber` and `heldSql` stand in `papers.js`. `credentials.js` has the library and `endingCredentials`, the one list of credentials that end (My day, later ERP-366). `results.js` reads the bids, the openings, the competitors and the awards. The words and paths are in `src/shared/tenderMoney.js`. Reads of a deposit are under `/bd/emd`, its writes under `/bd/deposits` as since ERP-356.

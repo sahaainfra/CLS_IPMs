@@ -75,7 +75,7 @@ function Library({ actor, route, go, scope }) {
                   [t("Value"), money(c.valuePaise)],
                   [t("Date of the paper"), date(c.issuedOn)],
                   c.expiresOn && [t("Valid until"), <Life key="life" {...{ c, date, t }} />],
-                  [t("Use"), c.used ? t("Used in {n} tenders", { n: c.used }) : t("Not used yet")],
+                  [t("Used in tenders"), c.used || t("Not used yet")],
                 ]}
               />
             ))}
