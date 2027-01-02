@@ -81,7 +81,9 @@ everySize(
       "1,58,19,500.00",
       "1,61,44,350.00",
       "BC/RA-18/26-27",
-      "Not item-wise",
+      // Since BTC-0001 (ERP-146) the client pays every part of Lakeview by its items, so the
+      // steel is compared with what the client certified.
+      "Paid ahead of the client",
       "Same",
     ]);
     await review("abstract");
