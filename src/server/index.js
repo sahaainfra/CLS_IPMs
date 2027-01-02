@@ -6,7 +6,6 @@ import {scheduledDebitNotes} from "./modules/ctr/debitNotes.js";
 import {withCtr} from "./modules/ctr/index.js";
 import {scheduledRegistrations} from "./modules/ctr/registrationLife.js";
 import {scheduledReleases} from "./modules/bill/moneyWithClient.js";
-import {withBill} from "./modules/bill/index.js";
 import {scheduledMilestones} from "./modules/proj/milestones.js";
 import {scheduledRates} from "./modules/plant/rates.js";
 import {withPlant} from "./modules/plant/service.js";

@@ -136,5 +136,6 @@
   "{quantity} at {rate}": {"en": "{quantity} at {rate}", "te": "{quantity}, రేటు {rate}", "hi": "{quantity}, दर {rate}", "state": "new"},
   "{rate} a year on {amount} for {days} days": {"en": "{rate} a year on {amount} for {days} days", "te": "{amount} పై ఏడాదికి {rate}, {days} రోజులకు", "hi": "{amount} पर सालाना {rate}, {days} दिन", "state": "new"},
   "{rate} of the contract value": {"en": "{rate} of the contract value", "te": "కాంట్రాక్ట్ విలువలో {rate}", "hi": "कॉन्ट्रैक्ट मूल्य का {rate}", "state": "new"},
-  "{rate} of {amount}": {"en": "{rate} of {amount}", "te": "{amount} లో {rate}", "hi": "{amount} का {rate}", "state": "new"}
+  "{rate} of {amount}": {"en": "{rate} of {amount}", "te": "{amount} లో {rate}", "hi": "{amount} का {rate}", "state": "new"},
+  "Open the bill": {"en": "Open the bill", "te": "బిల్లు తెరవండి", "hi": "बिल खोलें", "state": "new"}
 }

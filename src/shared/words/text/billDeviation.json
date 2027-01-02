@@ -5,7 +5,6 @@
   "Change what is to come": {"en": "Change what is to come", "te": "ఇంకా చేయాల్సింది మార్చండి", "hi": "बाकी काम बदलें", "state": "new"},
   "Make the statement": {"en": "Make the statement", "te": "లెక్క తయారు చేయండి", "hi": "स्टेटमेंट बनाएं", "state": "new"},
   "Items against the limit": {"en": "Items against the limit", "te": "లిమిట్‌తో పోల్చిన ఐటమ్‌లు", "hi": "लिमिट के सामने आइटम", "state": "new"},
-  "No limit in the contract": {"en": "No limit in the contract", "te": "కాంట్రాక్ట్‌లో లిమిట్ లేదు", "hi": "कॉन्ट्रैक्ट में लिमिट नहीं है", "state": "new"},
   "Near the limit": {"en": "Near the limit", "te": "లిమిట్ దగ్గర", "hi": "लिमिट के पास", "state": "new"},
   "Beyond the limit": {"en": "Beyond the limit", "te": "లిమిట్ దాటింది", "hi": "लिमिट के पार", "state": "new"},
   "The alerts are switched off for this contract": {"en": "The alerts are switched off for this contract", "te": "ఈ కాంట్రాక్ట్‌కి అలర్ట్‌లు ఆఫ్‌లో ఉన్నాయి", "hi": "इस कॉन्ट्रैक्ट के अलर्ट बंद हैं", "state": "new"},
