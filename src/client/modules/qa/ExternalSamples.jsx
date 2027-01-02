@@ -4,7 +4,7 @@
 import { useEffect, useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import { Check, FlaskConical, PackageCheck, Percent, UserCheck } from "lucide-react";
-import { clientLevels, externalPath, externalStages, shareWords } from "../../../shared/qaContract";
+import { clientLevels, externalPath, externalStages, externalType, shareWords } from "../../../shared/qaContract";
 import { fullDate } from "../../../shared/longDate";
 import { useServerData } from "../../platform/shell/useNavigation";
 import { DeskSection, DeskTabs } from "../../platform/workdesk/DeskParts";
@@ -13,6 +13,7 @@ import { PhoneActionBar } from "../../platform/workdesk/PhoneActionBar";
 import { Facts, rupees, shortDay } from "../site/deskParts";
 import { ContractTabs, DecisionForm, lateWords, SampleMark, SampleWord, Wait } from "./contractParts";
 import { ArriveForm, FileForm, InviteForm, PackForm, ReportForm, SendForm, WitnessForm } from "./externalForms";
+import { QaProtocol } from "./QaProtocol";
 import { moment } from "./rfiParts";
 import { Paper, planWord } from "./testParts";
 import { materialWord } from "./TestPlans";
@@ -338,6 +339,7 @@ function SampleDetail({ d, actor, phone, refresh, leave, t }) {
             )}
           </DeskSection>
         </section>
+        <QaProtocol {...{ actor, t }} docType={externalType} docId={d.id} projectId={d.projectId} />
       </div>
       {phone && buttons.length > 0 && <PhoneActionBar t={t}>{buttons}</PhoneActionBar>}
       {Form && <Form {...{ actor, d, t, done }} close={() => act(null)} />}

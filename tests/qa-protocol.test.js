@@ -351,6 +351,19 @@ test("an inspection and test plan is read and decided in the approvals", () =>
     assert.match(p.blocked, /^No planned points and not usable until Murali D approves$/);
   }));
 
+test("every record of the demo opens its approval, sent or not", () => {
+  const seen = {};
+  for (const [docType, { entity }] of Object.entries(qaPapers)) {
+    const rows = db.prepare(`SELECT id,project_id FROM ${entity} WHERE deleted_at IS NULL ORDER BY created_at LIMIT 12`).all();
+    for (const r of rows) {
+      const p = paper("murali.d", docType, r.id);
+      assert.ok(p.steps.length && p.card, docType);
+      seen[entity] = (seen[entity] ?? 0) + 1;
+    }
+  }
+  assert.ok(seen.qa_external_samples >= 4 && seen.qa_contract_rules >= 2, JSON.stringify(seen));
+});
+
 test("the thread of a record: people, files and links, and no word of it decides", () =>
   inside(() => {
     const id = rfi("RFI-0144"),
