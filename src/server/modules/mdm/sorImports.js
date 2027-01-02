@@ -22,6 +22,7 @@ import { urlOf } from "./partnerChanges.js";
 import { readFacts } from "./schedules.js";
 import { companyBook, editionItems, libraryRight } from "./sorLibrary.js";
 import { columnsOf, headingOf, learn, readSheets } from "./sorReader.js";
+import { personOf } from "./sorSource.js";
 const imports = "ra_sor_imports",
   maps = "ra_sor_import_maps",
   size = 100,
@@ -122,7 +123,6 @@ function importOf(s, id) {
   check(r, 404, "Import not found");
   return r;
 }
-const personOf = (s, id) => s.one("SELECT name FROM iam_users WHERE company_id=? AND id=?", s.c, id)?.name ?? "";
 function head(s, r) {
   const book = r.book_id && s.find("ra_sor_books", r.book_id);
   return {
@@ -391,12 +391,6 @@ const libraryFor = (deps, a) => {
     if ([403, 404].includes(e.status)) return null;
     throw e;
   }
-};
-/** The file behind an edition, for the page of the book. */
-export const sourceOf = (deps, a, s, book) => {
-  const r = s.one(`SELECT * FROM ${imports} WHERE company_id=? AND book_id=? AND state='SAVED' AND deleted_at IS NULL ORDER BY saved_at DESC LIMIT 1`, s.c, book.id),
-    file = r && s.find("core_files", r.file_id);
-  return file ? { name: file.name, sha256: r.sha256, by: personOf(s, r.created_by), at: r.saved_at, url: urlOf(deps, a, file.id) } : null;
 };
 /** GET /mdm/sor/books/:id/export.xlsx: the book in the columns that the import reads. */
 export function exportBook(deps, a, id) {

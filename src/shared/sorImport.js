@@ -62,6 +62,7 @@ export const warningWords = {
   ZERO: "Rate 0",
   SHORT: "The description is shorter than 10 letters",
   NO_RATE: "A unit without a rate",
+  LEFT: "Words that belong to no item, left out",
 };
 export const changeKinds = { NEW: "New", CHANGED: "Changed", DELETED: "Deleted", SAME: "Unchanged" };
 export const inputKinds = { LABOUR: "Labour", MATERIAL: "Material", MACHINERY: "Machinery", OTHER: "Other" };

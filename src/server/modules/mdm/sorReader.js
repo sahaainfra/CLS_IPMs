@@ -223,15 +223,19 @@ export function readSheets(book, sheets, units = {}) {
       }
       if (!mark && !unitWord && !priced) {
         if (!text) continue;
-        if (/^notes?\b/i.test(text) || (gap && !last)) {
-          const c = chapter && chapters.get(chapter);
-          if (c) c.notes = [c.notes, text].filter(Boolean).join("\n");
-          else skipped++;
-          last = null;
-        } else if (last) {
+        const c = chapter && chapters.get(chapter);
+        if (last && !gap && !/^notes?\b/i.test(text)) {
           last.text = (last.text + " " + text).trim();
           joined++;
-        } else skipped++;
+        } else if (c) {
+          // The general notes of a chapter stand under its name, or below its items.
+          c.notes = [c.notes, text].filter(Boolean).join("\n");
+          last = null;
+        } else {
+          fault(warnings, r.n, "LEFT", columnName("DESCRIPTION"), text);
+          last = null;
+          skipped++;
+        }
         continue;
       }
       // (a), (ii) under 5.1 is the code 5.1.A.
@@ -321,12 +325,12 @@ export function readSheets(book, sheets, units = {}) {
       }
     }
     if (i.kind === "NOT_PRICED" && parents.has(i) && !i.gone) i.item = false;
-    if (i.item && !i.gone) {
+    if (i.item && !i.gone && !i.faulty) {
       if (i.kind === "AS_PER_ANALYSIS" && i.rate === 0) say(warnings, "ZERO", "Rate", [i.code, i.note].filter(Boolean).join(" · "));
       if (i.kind === "NOT_PRICED") say(warnings, "NO_RATE", "Rate", i.code);
     }
-    if (i.text && i.text.length < 10 && !over(i.code)) say(warnings, "SHORT", "Description", i.code + " · " + i.text);
-    if (!chapters.has(i.chapter)) chapters.set(i.chapter, { code: i.chapter, title: byCode.get(i.chapter)?.text ?? "", notes: "" });
+    if (i.text && i.text.length < 10 && !i.faulty && !over(i.code)) say(warnings, "SHORT", "Description", i.code + " · " + i.text);
+    if (i.chapter && !chapters.has(i.chapter)) chapters.set(i.chapter, { code: i.chapter, title: byCode.get(i.chapter)?.text ?? "", notes: "" });
   }
   const good = items.filter((i) => !i.faulty && i.code),
     full = new Map(withWords(good.map((i) => ({ code: i.code, item_text: i.text, full_description: null }))).map((r) => [r.code, r.full_description])),

@@ -255,7 +255,8 @@ test("the demo books and profiles are the ones of the story", () => {
   assert.deepEqual(
     editions(s()).map((b) => [b.code, b.year_label, b.state, b.itemCount]),
     [
-      ["APRB-SSR-RB", "2025-26", "DRAFT", 52],
+      // 52 items of the year before, one deleted and four new: it is imported from Excel (ERP-362).
+      ["APRB-SSR-RB", "2025-26", "DRAFT", 55],
       ["APRB-SSR-RB", "2024-25", "APPROVED", 52],
       ["CPWD-DSR-CIV", "2023", "APPROVED", 64],
       ["CPWD-DSR-CIV", "2021", "SUPERSEDED", 64],

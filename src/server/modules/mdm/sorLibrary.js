@@ -14,6 +14,7 @@ import { editions, rateRight, released } from "./books.js";
 import { authorities, disciplines, states } from "./masters.js";
 import { urlOf } from "./partnerChanges.js";
 import { schedules } from "./schedules.js";
+import { sourceOf } from "./sorSource.js";
 // The library of the company's schedules, read only: each authority with its
 // disciplines, books and years, the items of one edition as they stand on a day,
 // and the search. An edition is never changed; the slips released up to the day
@@ -246,6 +247,7 @@ export function bookRecord(deps, a, id) {
     indexOn: indexOn(s),
     escalateOn: bdOption(s, "bd.rates.escalate_old_year"),
     places: places(s, book),
+    source: sourceOf(deps, a, s, book),
     slips: s
       .all(
         "SELECT c.*,u.name AS maker,f.name AS file_name FROM ra_sor_corrections c LEFT JOIN iam_users u ON u.id=c.created_by LEFT JOIN core_files f ON f.id=c.file_id WHERE c.company_id=? AND c.book_id=? AND c.deleted_at IS NULL ORDER BY c.effective_from DESC,c.created_at DESC",
