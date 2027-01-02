@@ -119,11 +119,17 @@ everySize(
     await expect(root.getByRole("button", { name: "Import from Excel" })).toHaveCount(0);
     // ---------- the page in Telugu ----------
     if (w === 360 || w === 1280) {
-      await open("lakshmi.k", path + "/import");
-      await inTelugu(page, async () => {
+      await open("lakshmi.k");
+      await inTelugu(page);
+      for (const [name, to] of [["telugu", "/import"], ["telugu-preview", null]]) {
+        if (to) {
+          await page.goto(path + to);
+          await page.reload();
+        } else await root.locator('[data-import="APRB-SSR-RB 2025-26"] button').click();
         await expect(page.locator("h1")).toHaveText(say("te", "Import a schedule"));
-        await review("telugu");
-      });
+        await expect(root.locator(to ? ".sorImports" : ".sorTiles")).toBeVisible();
+        await review(name);
+      }
     }
     expect(faults).toEqual([]);
   },
