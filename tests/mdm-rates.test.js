@@ -10,7 +10,8 @@ test("Scoped analyses, four-group costs, record, filters and rate gates", async 
     denied = await login("kiran.j"),
     pm = await login("ramesh.p");
   const list = await get(root + q);
-  assert.equal(list.rows.length, 3);
+  // The analysis of extra item EI-04 (ERP-137) is the fourth.
+  assert.equal(list.rows.length, 4);
   const row = list.rows.find((r) => r.code === "RA-0231");
   assert.equal(row.status, "Released");
   assert.equal(row.newerVersionReleased, false);
@@ -28,7 +29,7 @@ test("Scoped analyses, four-group costs, record, filters and rate gates", async 
     (await get(root + "?projectId=NH44-B&status=Draft")).rows[0].code,
     "RA-0244",
   );
-  assert.equal((await get(root + "?projectId=all")).rows.length, 7);
+  assert.equal((await get(root + "?projectId=all")).rows.length, 8);
   await get(root + q + "&status=unknown", "GET", undefined, 422);
   await get(root + q + "&scope=unknown", "GET", undefined, 422);
   await get(root + "/" + row.id + "?projectId=NH44-B", "GET", undefined, 404);
