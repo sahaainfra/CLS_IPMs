@@ -67,6 +67,19 @@ export function Month({ tools, frame }) {
                 .map((p) => [p.code, money(p.paise)]),
             ]}
           />
+          {d.confirmsInAll && (
+            <div className="accCard centreClear" data-confirm-in="all">
+              <span className="accNote">
+                {t("The depreciation is confirmed for all projects together")}
+              </span>
+              <button
+                type="button"
+                onClick={() => go(assetsPath, "All", "", "all", { q: "month", period: d.month })}
+              >
+                {t("All projects")}
+              </button>
+            </div>
+          )}
           {d.openRates && (
             <p className="accNote" data-open-rates="true">
               {t("Some lives and rates are demo values until the accountant confirms them.")}
@@ -143,7 +156,6 @@ export function Month({ tools, frame }) {
       )}
     </Loaded>,
     {
-      phoneAction: !!d?.canConfirm,
       primary: d?.canConfirm && (
         <button type="button" className="primary" onClick={() => ask(true)}>
           <CheckCheck size={16} aria-hidden="true" />

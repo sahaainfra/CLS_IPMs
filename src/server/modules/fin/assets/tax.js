@@ -27,12 +27,14 @@ export function blockYear(s, block, year, kept = new Map()) {
     rule = blockOn(s, block, end),
     opening = openingOf(s, block),
     assets = assetsOf(s, block, end),
-    first = Math.min(
-      opening?.year ?? Infinity,
-      ...assets.map((a) =>
-        a.tax_opening_paise == null ? yearOf(a.used_on) : Infinity,
+    // The opening value holds all that came before it.
+    first =
+      opening?.year ??
+      Math.min(
+        ...assets.map((a) =>
+          a.tax_opening_paise == null ? yearOf(a.used_on) : Infinity,
+        ),
       ),
-    ),
     before = year > first ? blockYear(s, block, year - 1, kept) : null;
   if (!rule || year < first) return null;
   const openingPaise =
@@ -67,7 +69,7 @@ export function blockYear(s, block, year, kept = new Map()) {
     basePaise = openingPaise + additionsPaise - moneyPaise,
     // What the opening value holds and no machine of the register explains.
     unsplitPaise = before
-      ? before.unsplitPaise
+      ? before.restPaise
       : openingPaise - sum(rows, (r) => r.openingPaise),
     empty = !rows.some((r) => !r.out) && unsplitPaise <= 0,
     gainPaise = basePaise < 0 ? -basePaise : 0,
@@ -118,6 +120,8 @@ export function blockYear(s, block, year, kept = new Map()) {
       lossPaise,
       word: gainPaise ? "GAIN" : empty ? "EMPTY" : "OPEN",
       unsplitPaise,
+      // The same after the depreciation of the year.
+      restPaise: closed ? 0 : unsplitPaise - shareOf(unsplitPaise, rule.rate_bp),
       rows,
     };
   kept.set(year, result);

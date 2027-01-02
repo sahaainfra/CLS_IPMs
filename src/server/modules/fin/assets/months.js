@@ -114,6 +114,8 @@ export function monthPage(deps, a, q = {}) {
     })),
     // The month is one for the company, so the person sees all of it.
     canConfirm: !run && !asked && whole && rows.length > 0 && !(last && month <= last),
+    // A person who looks at one project is led to all of them.
+    confirmsInAll: !run && !!asked && whole && all.length > 0 && !(last && month <= last),
   };
 }
 const projectCount = (s) =>

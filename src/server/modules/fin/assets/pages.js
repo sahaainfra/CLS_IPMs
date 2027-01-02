@@ -436,6 +436,18 @@ export function machineReturn(deps, a, q = {}) {
   const days = { from: monthDays(from)[0], to: monthDays(to)[1] },
     all = monthList(from, to),
     codes = new Set(g.projects.map((p) => p.code)),
+    // By the machine of each day: an asset that moved left its wear there.
+    wear = new Map(
+      s
+        .all(
+          "SELECT machine_id id,sum(amount_paise) paise FROM fin_asset_wear WHERE company_id=? AND machine_id IS NOT NULL AND project_id IN (SELECT value FROM json_each(?)) AND through_on BETWEEN ? AND ? AND deleted_at IS NULL GROUP BY machine_id",
+          s.c,
+          JSON.stringify([...codes]),
+          days.from,
+          days.to,
+        )
+        .map((w) => [w.id, w.paise]),
+    ),
     earned = new Map(
       machineResults(s, g.projects, days).map((m) => [m.machineId, m]),
     ),
@@ -445,26 +457,14 @@ export function machineReturn(deps, a, q = {}) {
         s.c,
       )
       .filter((x) => codes.has(x.project_id) && !(x.closed_on && x.closed_on < days.from)),
-    ids = [...new Set([...assets.map((x) => x.machine_id), ...earned.keys()])],
+    ids = [...new Set([...assets.map((x) => x.machine_id), ...earned.keys(), ...wear.keys()])],
     rows = ids.map((id) => {
       const own = assets.filter((x) => x.machine_id === id),
         main = own.find((x) => !x.parent_id),
         r = earned.get(id),
         sheets = costSheets(s, { machineId: id, from, to }),
         earnedPaise = r?.revenuePaise ?? 0,
-        depreciationPaise = sum(own, (x) =>
-          sum(
-            s.all(
-              "SELECT amount_paise FROM fin_asset_wear WHERE company_id=? AND asset_id=? AND machine_id=? AND through_on BETWEEN ? AND ? AND deleted_at IS NULL",
-              s.c,
-              x.id,
-              id,
-              days.from,
-              days.to,
-            ),
-            (w) => w.amount_paise,
-          ),
-        ),
+        depreciationPaise = wear.get(id) ?? 0,
         operatorPaise = sum(sheets, (x) => x.operator_paise),
         repairsPaise = sum(sheets, (x) => x.repairs_paise),
         costPaise = depreciationPaise + operatorPaise + repairsPaise,
@@ -594,7 +594,7 @@ export function taxPage(deps, a, q = {}) {
     })),
     waiting: [...waits("ASSET_CLASS"), ...waits("TAX_BLOCK"), ...waits("TAX_OPENING")],
     accounts: s.all(
-      "SELECT code,name,kind FROM fin_accounts WHERE company_id=? AND level='ACCOUNT' AND state='ACTIVE' AND kind IN ('ASSET','EXPENSE') AND (code LIKE '10%' OR code LIKE '11%' OR code LIKE '55%') AND deleted_at IS NULL ORDER BY code",
+      "SELECT code,name,kind FROM fin_accounts WHERE company_id=? AND level='ACCOUNT' AND state='ACTIVE' AND kind IN ('ASSET','EXPENSE') AND deleted_at IS NULL ORDER BY code",
       s.c,
     ),
     canPropose: can(a, "fin.change.create") && can(a, settingsRight),
@@ -617,7 +617,7 @@ export function assetChoices(deps, a, q = {}) {
     classes: classRows(s).flatMap(([r]) =>
       classOn(s, r.code, now) ? [{ code: r.code, name: r.name }] : [],
     ),
-    sources: sources(s, project),
+    sources: sources(s, project, String(q.q ?? "").trim().slice(0, 80)),
     parents: s.all(
       "SELECT id,number,name FROM fin_assets WHERE company_id=? AND project_id=? AND state='ACTIVE' AND parent_id IS NULL AND deleted_at IS NULL ORDER BY number",
       s.c,

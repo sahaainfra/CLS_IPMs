@@ -58,25 +58,26 @@ function projectIn(s, a, code, right = assetsCreate) {
 // A debit line of a bill, a receipt or a voucher on a cost account or on the
 // capital work in progress, as long as no asset has taken all of it.
 const sourceTypes = ["FIN_AP_BILL", "FIN_AP_DIRECT", "INV_GRN", "FIN_VOUCHER"];
-const openLines = (s, projectId, lineId = null, notPaper = "") =>
-  s
-    .all(
-      `SELECT l.*,a.code account,a.name account_name,j.number journal,j.posting_date,j.source_no,j.source_type,j.narration,j.project_id place,
+const openLines = (s, projectId, lineId = null, notPaper = "", find = "") =>
+  s.all(
+    `SELECT * FROM (SELECT l.*,a.code account,a.name account_name,j.number journal,j.posting_date,j.source_no,j.source_type,j.narration,j.project_id place,
        coalesce((SELECT j2.partner_name FROM fin_journal_lines j2 WHERE j2.journal_id=j.id AND j2.partner_name IS NOT NULL LIMIT 1),'') party,
        coalesce((SELECT sum(c.amount_paise) FROM fin_asset_costs c JOIN fin_asset_papers p ON p.id=c.paper_id WHERE c.line_id=l.id AND c.deleted_at IS NULL AND p.state IN ('SUBMITTED','RETURNED','APPROVED') AND p.id<>?5),0) taken
        FROM fin_journal_lines l JOIN fin_journals j ON j.id=l.journal_id JOIN fin_accounts a ON a.id=l.account_id
        WHERE l.company_id=?1 AND (?2 IS NULL OR j.project_id=?2) AND (?3 IS NULL OR l.id=?3) AND l.debit_paise>0 AND (a.kind='EXPENSE' OR a.code='${A.building}')
        AND j.source_type IN (SELECT value FROM json_each(?4)) AND ${standing}
-       AND NOT EXISTS(SELECT 1 FROM fin_vouchers v WHERE v.id=j.source_id AND v.reverse_on IS NOT NULL) ORDER BY j.posting_date DESC,j.number DESC,l.line_no LIMIT 300`,
-      s.c,
-      projectId,
-      lineId,
-      JSON.stringify(sourceTypes),
-      notPaper,
-    )
-    .filter((l) => l.debit_paise > l.taken);
-export const sources = (s, projectId) =>
-  openLines(s, projectId).map((l) => ({
+       AND NOT EXISTS(SELECT 1 FROM fin_vouchers v WHERE v.id=j.source_id AND v.reverse_on IS NOT NULL))
+       WHERE debit_paise>taken AND (?6='' OR instr(lower(coalesce(source_no,'')||' '||party||' '||coalesce(narration,'')),lower(?6))>0) ORDER BY posting_date DESC,journal DESC,line_no LIMIT 300`,
+    s.c,
+    projectId,
+    lineId,
+    JSON.stringify(sourceTypes),
+    notPaper,
+    find,
+  );
+/** The newest open costs of a project, or those that hold the words asked for. */
+export const sources = (s, projectId, find = "") =>
+  openLines(s, projectId, null, "", find).map((l) => ({
     id: l.id,
     sourceNo: l.source_no,
     journal: l.journal,
@@ -214,7 +215,10 @@ export function createAsset(deps, a, b, key) {
       parent = b.parentId ? s.find(assets, String(b.parentId)) : null;
     check(cls, 422, "Choose a class with a life on this day");
     check(
-      !b.parentId || (parent?.state === "ACTIVE" && !parent.parent_id),
+      !b.parentId ||
+        (parent?.state === "ACTIVE" &&
+          !parent.parent_id &&
+          parent.project_id === project),
       422,
       "Choose an asset in use",
     );
@@ -289,6 +293,22 @@ function assetIn(g, id, right = assetsCreate) {
   projectIn(g.s, g.actor, r.project_id, right);
   return r;
 }
+const componentsOf = (s, asset) =>
+  s.all(
+    `SELECT * FROM ${assets} WHERE company_id=? AND parent_id=? AND state IN ('WAITING','BUILDING','ACTIVE') AND deleted_at IS NULL ORDER BY number`,
+    s.c,
+    asset.id,
+  );
+/** An asset with the components that move with it. */
+function familyOf(s, asset) {
+  const components = componentsOf(s, asset);
+  check(
+    components.every((x) => x.state === "ACTIVE"),
+    409,
+    "A component is not in use yet. Finish it first",
+  );
+  return [asset, ...components];
+}
 const readers = {
   COST(g, asset, b, now) {
     check(asset.state === "BUILDING", 409, "The asset is in use. Enter a component");
@@ -323,7 +343,7 @@ const readers = {
     const day = dayIn(b.day, now),
       to = projectIn(s, actor, b.toProjectId);
     check(to !== asset.project_id, 422, "Choose another project");
-    checkDay(s, asset, day);
+    for (const one of familyOf(s, asset)) checkDay(s, one, day);
     return {
       fields: {
         day,
@@ -337,11 +357,7 @@ const readers = {
     const { s } = g;
     check(asset.state === "ACTIVE", 409, "The asset is not in use");
     check(
-      !s.one(
-        `SELECT 1 FROM ${assets} WHERE company_id=? AND parent_id=? AND state IN ('WAITING','ACTIVE') AND deleted_at IS NULL`,
-        s.c,
-        asset.id,
-      ),
+      !componentsOf(s, asset).length,
       409,
       "Close its components first",
     );
@@ -510,7 +526,14 @@ const startPlace = (s, asset, day) =>
   });
 const apply = {
   NEW(g, asset, p) {
-    const { s } = g;
+    const { s } = g,
+      parent = asset.parent_id && s.find(assets, asset.parent_id);
+    check(
+      !parent ||
+        (parent.state === "ACTIVE" && parent.project_id === asset.project_id),
+      409,
+      "The asset of this component left its project",
+    );
     if (asset.origin === "OPENING") {
       // Its cost and its wear are in the opening entry of the books.
       s.save(assets, { state: "ACTIVE" }, asset);
@@ -544,18 +567,10 @@ const apply = {
   // between projects. The wear of the days goes to the project of each day.
   MOVE(g, asset, p) {
     const { s } = g;
-    checkDay(s, asset, p.day);
     machineIn(s, p.to_project_id, p.to_machine_id);
     let id = null;
-    const family = [
-      asset,
-      ...s.all(
-        `SELECT * FROM ${assets} WHERE company_id=? AND parent_id=? AND state='ACTIVE' AND deleted_at IS NULL`,
-        s.c,
-        asset.id,
-      ),
-    ];
-    for (const [n, one] of family.entries()) {
+    for (const [n, one] of familyOf(s, asset).entries()) {
+      checkDay(s, one, p.day);
       const before = wearTo(g, one, p, offset(p.day, -1), ":wear" + n),
         { wearPaise, bookPaise } = bookOn(s, one),
         cls = classOn(s, one.class_code, p.day),

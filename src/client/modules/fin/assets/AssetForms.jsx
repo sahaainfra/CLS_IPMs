@@ -51,15 +51,20 @@ const Send = ({ busy, error, t }) => (
   </>
 );
 /** The costs that the books hold and no asset has taken, chosen with their part. */
-function CostPicker({ rows, costs, set, lang, t }) {
-  const change = (id, more) =>
+function CostPicker({ project, newest, costs, set, lang, t }) {
+  const [find, look] = useState(""),
+    words = find.trim(),
+    asked = words.length > 1,
+    found = useServerData(asked, "fin/assets/choices", "", { projectId: project, q: words }).data,
+    rows = asked ? (found?.sources ?? []) : newest,
+    change = (id, more) =>
       set(costs.map((c) => (c.lineId === id ? { ...c, ...more } : c))),
     left = rows.filter((r) => !costs.some((c) => c.lineId === r.id));
   return (
     <fieldset className="centreWide assetCosts">
       <legend>{t("What it cost, from the books")}</legend>
       {costs.map((c) => {
-        const r = rows.find((x) => x.id === c.lineId);
+        const r = c.row;
         return (
           <div key={c.lineId} className="assetCost" data-cost={r.sourceNo}>
             <span>
@@ -94,6 +99,17 @@ function CostPicker({ rows, costs, set, lang, t }) {
           </div>
         );
       })}
+      {(newest.length > 0 || costs.length > 0) && (
+        <input
+          type="search"
+          aria-label={t("Find a bill, a receipt or a party")}
+          placeholder={t("Find a bill, a receipt or a party")}
+          value={find}
+          maxLength={80}
+          onChange={(e) => look(e.target.value)}
+          onKeyDown={(e) => e.key === "Enter" && e.preventDefault()}
+        />
+      )}
       {left.length > 0 ? (
         <select
           aria-label={t("Add a cost of the books")}
@@ -102,7 +118,7 @@ function CostPicker({ rows, costs, set, lang, t }) {
             const r = rows.find((x) => x.id === e.target.value);
             set([
               ...costs,
-              { lineId: r.id, part: costs.length ? "FREIGHT" : "PRICE", amount: String(r.openPaise / 100) },
+              { row: r, lineId: r.id, part: costs.length ? "FREIGHT" : "PRICE", amount: String(r.openPaise / 100) },
             ]);
           }}
         >
@@ -114,8 +130,10 @@ function CostPicker({ rows, costs, set, lang, t }) {
           ))}
         </select>
       ) : (
-        !costs.length && (
-          <p className="accNote">{t("The books of this project have no open cost for an asset")}</p>
+        (asked ? found : !costs.length) && (
+          <p className="accNote">
+            {t(asked ? "Nothing found" : "The books of this project have no open cost for an asset")}
+          </p>
         )
       )}
       {costs.length > 0 && (
@@ -128,7 +146,7 @@ function CostPicker({ rows, costs, set, lang, t }) {
   );
 }
 const costsOf = (costs) =>
-  costs.map(({ amount, ...c }) => ({ ...c, amountPaise: rupees(amount) }));
+  costs.map(({ amount, row, ...c }) => ({ ...c, amountPaise: rupees(amount) }));
 export function AssetForm({ scope, close, done, lang, t }) {
   const [project, choose] = useState(scope && scope !== "all" ? scope : ""),
     choices = useServerData(true, "fin/assets/choices", "", { projectId: project || "all" }, "", true),
@@ -241,7 +259,7 @@ export function AssetForm({ scope, close, done, lang, t }) {
                   <Amount label="Its part of the tax block (₹)" t={t} name="tax" />
                 </>
               ) : (
-                <CostPicker rows={c.project === at ? c.sources : []} {...{ costs, set, lang, t }} />
+                <CostPicker key={at} project={at} newest={c.project === at ? c.sources : []} {...{ costs, set, lang, t }} />
               )}
               <Reason t={t} />
               <Send busy={busy || (!opening && !costs.length)} error={error} t={t} />
@@ -310,7 +328,7 @@ export function PaperForm({ kind, asset, close, done, lang, t }) {
             {kind !== "COST" && (
               <Input label="Date" t={t} type="date" name="day" required max={todayIST()} />
             )}
-            {kind === "COST" && <CostPicker rows={c.sources} {...{ costs, set, lang, t }} />}
+            {kind === "COST" && <CostPicker project={asset.project} newest={c.sources} {...{ costs, set, lang, t }} />}
             {kind === "MOVE" && (
               <>
                 <Pick

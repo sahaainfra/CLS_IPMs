@@ -141,7 +141,6 @@ export function AssetPage({ tools, frame, id }) {
       }}
     </Loaded>,
     {
-      phoneAction: !!d?.can.check,
       primary: phone
         ? d?.can.check && (
             <button type="button" className="primary" onClick={() => check(true)}>

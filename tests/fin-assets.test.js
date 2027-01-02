@@ -35,6 +35,7 @@ import {
 import { chargeMachines } from "../src/server/modules/fin/centres/machines.js";
 import { withFinance } from "../src/server/modules/fin/index.js";
 import { balanceOf } from "../src/server/modules/fin/journals.js";
+import { planReplay } from "../src/server/modules/fin/replay.js";
 import { store } from "../src/server/modules/updates/store.js";
 import { workflow } from "../src/server/platform/workflow/service.js";
 import { seedAccountsPeople } from "../seeds/demo/users.js";
@@ -387,6 +388,9 @@ test("A rate that the accountant did not confirm is never posted in silence", ()
       const id = opened(today);
       approved(today, id);
       assert.equal(monthPage(today, actor(lakshmi)).openRates, true);
+      // One project shows its part and leads to the whole company.
+      const part = monthPage(today, actor(lakshmi), { projectId: lake });
+      assert.deepEqual([part.canConfirm, part.confirmsInAll], [false, true]);
       refuses(() => confirm(today, "2026-11"), 422, /accountant/);
       assert.equal(confirm(today, "2026-11", suresh, { openRates: true }).run.openRates, true);
     },
@@ -570,6 +574,68 @@ test("The register by block and by machine makes the figures of the page, and th
     },
     { opening: 50000000 },
   ));
+
+test("An opening value holds the years before it, and its rest loses its rate each year", () =>
+  fresh(
+    () => {
+      // Used in the year before the opening value, with no part named for it.
+      propose({ kind: "TAX_OPENING", key: "PM", values: { year: 2026, amountPaise: 50000000 } });
+      const id = opened(today, { taxOpeningPaise: undefined, usedOn: "2025-05-01" });
+      approved(today, id);
+      assert.equal(year().openingPaise, 50000000);
+      assert.equal(year().rows[0].known, false);
+      assert.equal(blockYear(s(), "PM", 2025), null);
+      const next = year(2027, march);
+      assert.equal(next.openingPaise, 42500000);
+      assert.equal(next.unsplitPaise, 42500000);
+    },
+    { block: { effectiveFrom: "2020-04-01" } },
+  ));
+
+test("A component moves with its asset, and never before its own first day", () =>
+  fresh(() => {
+    const id = opened(today);
+    approved(today, id);
+    const { id: part } = bought(today, 20000000, { name: "New engine", parentId: id, usedOn: "2026-12-10", billOn: "2026-12-05" }),
+      move = (day) =>
+        createPaper(today, actor(naveen), id, { kind: "MOVE", version: asset(id).version, day, toProjectId: bridge, reason: "The bridge needs it" }, key());
+    confirm(today, "2026-11");
+    refuses(() => move("2026-12-11"), 409, /component is not in use/);
+    refuses(() => bought(today, 1000000, { projectId: bridge, parentId: id, usedOn: "2026-12-10" }), 422, /asset in use/);
+    approved(today, part);
+    refuses(() => move("2026-12-08"), 409, /in the books already/);
+    move("2026-12-12");
+    approved(today, id);
+    assert.deepEqual([asset(id).project_id, asset(part).project_id], [bridge, bridge]);
+    assert.equal(balanceOf(s(), "160011"), 0);
+  }));
+
+test("The accounts of a class stay while assets stand on them", () =>
+  fresh(() => {
+    const change = { kind: "ASSET_CLASS", key: "MACH", values: { effectiveFrom: "2026-12-01", assetAccount: "100002" } };
+    opened(today);
+    refuses(() => ask({ reason: "Other accounts", items: [change] }), 409, /Make a new class/);
+  }));
+
+test("A cost is found by the words of its bill", () =>
+  fresh(() => {
+    bill(1000000);
+    const no = "APB/T/" + n,
+      find = (q) => assetChoices(today, actor(naveen), { projectId: lake, q }).sources;
+    assert.deepEqual(find(no.toLowerCase()).map((x) => x.sourceNo), [no]);
+    assert.deepEqual(find("no such bill"), []);
+  }));
+
+test("A replay of a rule leaves the journal whose cost stands on an asset", () =>
+  fresh(() => {
+    const { id } = bought(today, 40000000),
+      looked = () => planReplay(s(), "ap.expense.approved 2026-10-05 2026-10-05").looked,
+      before = looked();
+    bill(1000000);
+    assert.equal(looked(), before + 1);
+    act(today, lakshmi, paperOf(id).id, "reject");
+    assert.equal(looked(), before + 2);
+  }));
 
 // ---------- the machine against its costs ----------
 test("The return of a machine is what it earned less its wear, operator and repairs", () =>

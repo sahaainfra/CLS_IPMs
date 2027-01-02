@@ -187,6 +187,12 @@ everySize(
       await open();
       await button(page, "New asset").click();
       await expect(dialog.getByLabel("Name")).toBeVisible();
+      const [cost] = (await read("/choices")).sources;
+      await dialog.getByLabel("Find a bill, a receipt or a party").fill(cost.sourceNo);
+      const pick = dialog.getByLabel("Add a cost of the books");
+      await expect(pick.locator("option").nth(1)).toContainText(cost.sourceNo);
+      await pick.selectOption(cost.id);
+      await expect(dialog.locator('[data-cost="' + cost.sourceNo + '"]')).toBeVisible();
       await review("form", false);
       await page.keyboard.press("Escape");
       const mixers = d.rows.filter((r) => r.name === "Transit mixer" && r.state === "ACTIVE"),

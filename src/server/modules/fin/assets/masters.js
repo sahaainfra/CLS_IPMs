@@ -140,6 +140,25 @@ export const assetKinds = {
         422,
         "Choose the tax block",
       );
+      const own = {
+          asset_account: account(s, v.assetAccount, "ASSET"),
+          wear_account: account(s, v.wearAccount, "ASSET"),
+          cost_account: account(s, v.costAccount, "EXPENSE"),
+        },
+        [old] = rowsOf(s, classes, key);
+      // What stands on an account stays there. Other accounts are another class.
+      check(
+        !old ||
+          (old.asset_account === own.asset_account &&
+            old.wear_account === own.wear_account) ||
+          !s.one(
+            "SELECT 1 FROM fin_assets WHERE company_id=? AND class_code=? AND state<>'DROPPED' AND deleted_at IS NULL",
+            s.c,
+            key,
+          ),
+        409,
+        "Assets stand on the accounts of this class. Make a new class",
+      );
       keep(
         s,
         classes,
@@ -150,9 +169,7 @@ export const assetKinds = {
           life_months: v.lifeMonths,
           residual_bp: v.residualBp,
           second_shift_bp: v.secondShiftBp ?? 0,
-          asset_account: account(s, v.assetAccount, "ASSET"),
-          wear_account: account(s, v.wearAccount, "ASSET"),
-          cost_account: account(s, v.costAccount, "EXPENSE"),
+          ...own,
           tax_block: v.taxBlock || null,
         },
         s.one(
