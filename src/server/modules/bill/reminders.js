@@ -15,7 +15,7 @@ import { atomic, instant, store, today } from "../updates/store.js";
 import { daysAfter } from "./followups.js";
 import { openBills } from "./receipts.js";
 import { billScope, contractOf, dayOf, listOf, nextNumber, online, recordScope, textOf } from "./service.js";
-import { chainOf, isShort, rulesIfApproved } from "./tracker.js";
+import { chainOf, isShort, rulesIfApproved, shortReasons } from "./tracker.js";
 const table = "bill_reminders";
 // What is late on a bill today: its certification, its payment, or a part of its payment.
 function late(g, bill) {
@@ -35,6 +35,7 @@ const last = (g, billId) =>
 function wordsOf(g, bill, x, days) {
   const due = fullDate(x.dueOn),
     lateBy = days > 0 ? `, ${days} days ago` : "",
+    reason = shortReasons(g, [bill.id]).get(bill.id),
     sent = `${bill.reference} for the work from ${fullDate(bill.period_from)} to ${fullDate(bill.period_to)}`;
   return {
     CERTIFICATION: {
@@ -58,7 +59,9 @@ function wordsOf(g, bill, x, days) {
       paragraphs: [
         `Our bill ${sent} was certified on ${fullDate(bill.certified_on)} for a net amount of ${cash(bill.certified_net_paise)}, due on ${due}.`,
         `We received ${cash(x.open?.receivedPaise ?? 0)}${last(g, bill.id) ? ", the last of it on " + fullDate(last(g, bill.id)) : ""}. An amount of ${cash(x.amountPaise)} is still open${days > 0 ? " and " + days + " days late" : ""}.`,
-        "We have no written reason for the difference. We request you to release the amount, or to send us the deduction memo with the clause under which it was held.",
+        reason
+          ? `You gave this reason on ${fullDate(reason.toldOn)}: ${reason.words.replace(/[.\s]+$/, "")}. We request you to release the amount, or to send us the deduction memo with the clause under which it is held.`
+          : "We have no written reason for the difference. We request you to release the amount, or to send us the deduction memo with the clause under which it was held.",
       ],
     },
   }[x.kind];

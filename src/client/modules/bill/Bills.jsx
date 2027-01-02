@@ -277,7 +277,7 @@ function Bill({ actor, id, go, t }) {
     <>
       <div className="siteScroll siteList" data-bill-page={revisionOf(d)} data-state={d.state}>
         <section className="siteCard">
-          <DeskSection title={revisionOf(d)} icon={ReceiptIndianRupee} summary={d.projectName}>
+          <DeskSection title={revisionOf(d)} icon={ReceiptIndianRupee} summary={phone ? undefined : d.projectName}>
             <div className="siteHead">
               <h3>
                 {t("Gross")} {money(d.grossPaise)}

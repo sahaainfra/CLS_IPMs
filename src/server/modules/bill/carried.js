@@ -82,21 +82,23 @@ export const carriedOf = (g, billId = null) =>
   g.s
     .all(select + " AND (? IS NULL OR c.bill_id=?) ORDER BY c.created_at,c.rowid", g.s.c, g.projectId, billId, billId)
     .map((r) => ({ ...carriedView(r), raw: r }));
-const holdOf = (r) =>
-  r.dispute_state === "OPEN"
-    ? { gate: "CLIENT_DEFERRED", id: r.id, no: r.dispute, reason: "In dispute with the client" }
-    : r.ncr_no
-      ? { gate: "NCR", id: r.ncr_id, no: r.ncr_no, reason: "The client did not certify it: the NCR is open" }
-      : { gate: "CLIENT_DEFERRED", id: r.id, no: r.certification, reason: r.note ?? "The client has deferred it in an earlier bill" };
-// Everything that waits or may be billed, read once for a plan:
+const holdOf = (r) => {
+  if (r.state !== "CLOSED" && r.dispute_state !== "OPEN" && r.ncr_no) return { gate: "NCR", id: r.ncr_id, no: r.ncr_no, reason: "The client did not certify it: the NCR is open" };
+  const hold = (no, reason) => ({ gate: "CLIENT_DEFERRED", id: r.id, no, reason });
+  if (r.state === "CLOSED") return hold(r.dispute, "The dispute was decided against us");
+  if (r.dispute_state === "OPEN") return hold(r.dispute, "In dispute with the client");
+  return hold(r.certification, r.note ?? "The client has deferred it in an earlier bill");
+};
+// Everything that waits or may be billed, read once for a plan. A cut whose dispute is lost
+// never comes back by itself; only a later paper of the client clears it.
 // hold(key) for a stage, a milestone or an entry, and the lines that stand for themselves.
 export function carriedForward(g, exceptId) {
-  const rows = g.s.all(select + " AND c.state IN ('WAITING','CLEARED') ORDER BY c.created_at,c.rowid", g.s.c, g.projectId),
+  const rows = g.s.all(select + " AND c.state IN ('WAITING','CLEARED','CLOSED') ORDER BY c.created_at,c.rowid", g.s.c, g.projectId),
     holds = new Map(),
     own = [];
   for (const r of rows) {
     const keys = [r.stage_id, r.milestone_id, ...parse(r.entry_ids_json)].filter(Boolean),
-      hold = stateOf(r) === "WAITING" ? holdOf(r) : null;
+      hold = stateOf(r) === "CLEARED" ? null : holdOf(r);
     if (!keys.length) own.push({ ...r, hold });
     else if (hold) for (const k of keys) holds.set(k, hold);
   }
@@ -117,7 +119,7 @@ export function carriedForward(g, exceptId) {
 }
 // The client certified a later bill: what stood in it is no longer carried.
 export function carriedBilled(g, items) {
-  const rows = g.s.all("SELECT * FROM bill_carried_lines WHERE company_id=? AND project_id=? AND state IN ('WAITING','CLEARED') AND deleted_at IS NULL", g.s.c, g.projectId);
+  const rows = g.s.all("SELECT * FROM bill_carried_lines WHERE company_id=? AND project_id=? AND state IN ('WAITING','CLEARED','CLOSED') AND deleted_at IS NULL", g.s.c, g.projectId);
   if (!rows.length) return;
   const keys = new Set(items.flatMap((i) => [i.carried_id, i.stage_id, i.milestone_id, ...(i.entryIds ?? [])]).filter(Boolean));
   for (const r of rows)
@@ -130,8 +132,8 @@ export function clearCarried(deps, r, key) {
     { body: b = {} } = r,
     now = g.s.one(select + " AND c.id=?", g.s.c, g.projectId, row.id);
   check(now.dispute_state !== "OPEN", 409, "The dispute is not decided yet");
-  check(!row.ncr_id, 409, "The NCR clears it when Quality closes it");
-  check(row.state === "WAITING", 409, "This line is cleared already");
+  check(!row.ncr_id || row.state === "CLOSED", 409, "The NCR clears it when Quality closes it");
+  check(["WAITING", "CLOSED"].includes(row.state), 409, "This line is cleared already");
   const file = clientPaper(g, b.fileId, "Attach the paper that clears it");
   return atomic(deps.db, () => {
     g.s.save(

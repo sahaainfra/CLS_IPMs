@@ -72,7 +72,7 @@
 .certPaper {
   margin-top: 8px;
 }
-.certPage [data-register="taken"] td .siteView {
+.frame .certPage [data-register="taken"] tr .siteView {
   margin-left: 8px;
 }
 .certPage [data-chosen="true"] {
