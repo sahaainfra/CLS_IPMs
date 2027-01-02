@@ -8,7 +8,7 @@ import { aboutText, stateWords } from "../../platform/messages/ApprovalCard";
 import { useServerData } from "../../platform/shell/useNavigation";
 import { ApiState } from "../../platform/workdesk/ApiState";
 import { DeskSection } from "../../platform/workdesk/DeskParts";
-import { PageHeader } from "../../platform/workdesk/PageHeader";
+import { PageHeader, usePhone } from "../../platform/workdesk/PageHeader";
 import { RecordFiles } from "../../platform/workdesk/RecordFiles";
 import { workflowPage } from "../workflow";
 import "../fin/accountSettings.css";
@@ -34,6 +34,7 @@ const actWords = {
 const actTones = { approve: "good", acknowledge: "good", return: "bad", reject: "bad" };
 export default function Approval({ actor, route, go, hasPath, scope }) {
   const lang = actor.language,
+    phone = usePhone(),
     t = (key, values = {}) => say(lang, key, values),
     known = !!route.docType && !!route.id,
     { data: d, error } = useServerData(
@@ -68,7 +69,12 @@ export default function Approval({ actor, route, go, hasPath, scope }) {
       ["Date", p.day && fullDate(p.day)],
       ["Amount", p.amountPaise != null ? cash(p.amountPaise) : p.hidesAmount ? t("No amount") : null],
       ["Waiting with", d.waitingWith.join(", ")],
-    ].filter(([, value]) => value);
+    ].filter(([, value]) => value),
+    paper = (
+      <button type="button" className="primary" onClick={own}>
+        {t("Open the paper")}
+      </button>
+    );
   return (
     <div className="accPage apPage">
       <PageHeader
@@ -78,11 +84,7 @@ export default function Approval({ actor, route, go, hasPath, scope }) {
         t={t}
         back={back}
         status={p.status ? <Word tone={tones[p.status]}>{t(stateWords[p.status])}</Word> : null}
-        primary={
-          <button type="button" className="primary" onClick={own}>
-            {t("Open the paper")}
-          </button>
-        }
+        primary={phone ? null : paper}
       />
       <section className="accCard">
         <DeskSection title={t("Paper")} icon={FileText}>
@@ -95,6 +97,8 @@ export default function Approval({ actor, route, go, hasPath, scope }) {
             ))}
           </dl>
           <Terms d={d} t={t} />
+          {/* On a phone the head has room for the number of the paper, not for a button too. */}
+          {phone && <div className="apOpen">{paper}</div>}
         </DeskSection>
       </section>
       <section className="accCard">

@@ -266,7 +266,11 @@
   min-height: 0;
   margin: 0;
 }
-/* A gutter between two targets that stand one above the other. */
+/* One person under another: a line between them, and a little more than the touch size,
+   because a sheet on the phone may start on a part of a pixel. */
+.frame.frame .alForm .alPeople > .alCheck {
+  min-height: max(calc(var(--touch) + 4px), var(--control));
+}
 .alPeople > .alCheck + .alCheck {
   border-top: 1px solid var(--edge);
 }
@@ -288,4 +292,8 @@
 }
 .alFailed {
   color: var(--error);
+}
+.apOpen {
+  display: grid;
+  margin-top: 8px;
 }
