@@ -113,6 +113,7 @@ everySize(
     await go("/qa/approvals?project=" + lake);
     await root.locator('[data-list="group"]').click();
     const group = root.locator(`[data-group="${lake}"]`);
+    await expect(group.locator("summary").first()).toHaveText(/^\d+ people$/);
     await group.getByLabel("Comment").fill("PC-0053 waits for RFI-0144, seen at " + w);
     await button(group, "Send").click();
     await expect(group.getByRole("link", { name: "RFI-0144" }).first()).toBeVisible();
@@ -148,6 +149,7 @@ everySize(
       await expect(step).toContainText("With Murali D");
       await as("murali.d");
       await go("/qa/hold-points?project=" + lake);
+      await expect(step).toContainText("Waiver asked by Sunitha K");
       await review(page, w, "waiver");
       await button(step, "Approval and thread").click();
       await expect(dialog).toContainText("The point stays open until Murali D approves");

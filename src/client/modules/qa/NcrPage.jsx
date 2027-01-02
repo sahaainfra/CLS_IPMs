@@ -78,7 +78,7 @@ export function NcrPage({ actor, d, phone, go, hasPath, refresh, t }) {
           <Cost {...shared} />
           <Held {...shared} />
           <section className="siteCard">
-            <DeskSection title={t("History")} icon={History} initial={false}>
+            <DeskSection title={t("Dates")} icon={History} initial={false}>
               <Facts
                 rows={[
                   [t("Raised by"), d.raisedBy],

@@ -15,7 +15,11 @@ const sentence = sentences({ ...qa, ...rfi, ...look, ...portal, ...tests, ...che
 export const qaText = (lang) => {
   const common = siteText(lang);
   return Object.assign(
-    (key) => (lang === "en" ? String(key).split("|")[0] : (sentence(lang, key) ?? common(key))),
+    // The shared parts of Site work give the figures of a sentence beside it.
+    (key, values) => {
+      const said = lang === "en" ? String(key).split("|")[0] : (sentence(lang, key) ?? common(key));
+      return values ? said.replace(/\{(\w+)\}/g, (_, k) => values[k]) : said;
+    },
     { lang },
   );
 };
