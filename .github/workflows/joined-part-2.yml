@@ -18,7 +18,7 @@ jobs:
     steps:
       - id: pick
         env:
-          MESSAGE: "[jobs walk-bud:mobile audit1:mobile] "
+          MESSAGE: "[jobs walk-plant:mobile walk-plant:tablet walk-plant:desktop] "
           ALL: |
             density2
             density4
@@ -87,7 +87,7 @@ jobs:
         env:
           PROJECT: ${{ matrix.project }}
           GROUP: ${{ matrix.group }}
-          MESSAGE: "[jobs walk-bud:mobile audit1:mobile] "
+          MESSAGE: "[jobs walk-plant:mobile walk-plant:tablet walk-plant:desktop] "
         run: |
           extra=$(echo "$MESSAGE" | sed -n 's/.*\[repeat \([0-9]*\)\].*/--repeat-each=\1/p')
           only=$(echo "$MESSAGE" | sed -n 's/.*\[specs \([^]]*\)\].*/\1/p')
