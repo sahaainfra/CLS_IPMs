@@ -23,3 +23,7 @@
   display: flex;
   margin: 8px 6px 4px;
 }
+.frame .content .typeHead {
+  display: grid;
+  gap: 2px;
+}

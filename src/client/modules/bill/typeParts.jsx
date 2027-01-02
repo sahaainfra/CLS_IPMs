@@ -11,7 +11,10 @@ import { Facts } from "../site/deskParts";
 import { money } from "./bookParts";
 import { uploadPaper } from "./raParts";
 import "./types.css";
-const paidFrom = (m, t) => m && [t(masterKinds[m.kind]), m.name].filter(Boolean).join(" ") + " · " + m.count;
+const paidFrom = (m, t) => {
+  const kind = t(masterKinds[m.kind]);
+  return (m.name?.startsWith(kind) ? m.name : [kind, m.name].filter(Boolean).join(" ")) + " · " + m.count;
+};
 /** @param {any} props */
 export const PartRows = ({ d, t }) => (
   <ul className="bookDays typeParts">
@@ -85,8 +88,9 @@ function ChangeForm({ d, types, actor, close, done, t }) {
       title={t("Change type") + " · " + d.project}
       press="Send for approval"
       {...{ close, done, t }}
-      save={async (v, send) =>
-        send(
+      save={async (v, send) => {
+        if (!files.length) throw Error("Attach the client's agreement");
+        return send(
           `bill/contracts/${d.id}/part-types`,
           {
             changes: free.filter((p) => v[p.id] !== (p.type ?? "")).map((p) => ({ partId: p.id, type: v[p.id] })),
@@ -94,8 +98,8 @@ function ChangeForm({ d, types, actor, close, done, t }) {
             fileId: await uploadPaper(actor, files, d.projectId),
           },
           { method: "PUT" },
-        )
-      }
+        );
+      }}
     >
       {free.map((p) => (
         <label key={p.id}>
@@ -133,8 +137,11 @@ export function ContractCard({ d, types, actor, phone, asked = "", done, t }) {
   return (
     <div className="typeContract" data-contract={d.projectId} data-word={d.word}>
       <section className="siteCard">
-        <DeskSection title={[d.project, d.client].filter(Boolean).join(" · ")} icon={Layers} summary={t(d.word)}>
-          <p className="siteNote">{d.contractNo}</p>
+        <DeskSection title={d.project} icon={Layers}>
+          <p className="siteNote typeHead">
+            <span>{[d.client, d.contractNo].filter(Boolean).join(" · ")}</span>
+            <b data-contract-word>{t(d.word)}</b>
+          </p>
           <PartRows {...{ d, t }} />
           {d.can.change &&
             (phone ? (
