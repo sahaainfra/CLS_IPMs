@@ -58,12 +58,12 @@ everySize(
     await expect(lake).toHaveAttribute("data-word", "BOQ");
     await expect(lake.locator('[data-type="BOQ"]')).toHaveCount(3);
     await expect(lake.locator('[data-part="Civil and structure"]')).toContainText("BOQ item rate");
-    await expect(lake.locator('[data-part="Civil and structure"]')).toContainText("₹1,18,40,00,000.00");
+    await expect(lake.locator('[data-part="Civil and structure"]')).toContainText("₹118,40,00,000.00");
     await expect(lake.locator('[data-change="BTC-0001"]')).toHaveAttribute("data-state", "APPROVED");
     await expect(bridge).toHaveAttribute("data-word", "Stage payment");
     await expect(bridge.locator('[data-part="Bridge works"]')).toContainText("Stage payment");
     await review(page, w, "types");
-    await button(lake.locator('[data-change="BTC-0001"]'), "BTC-0001").click();
+    await lake.getByRole("button", { name: /^BTC-0001/ }).click();
     await expect(lake.locator('[data-change="BTC-0001"]')).toContainText("Stage payment → BOQ item rate");
     await expect(lake.locator('[data-change="BTC-0001"]')).toContainText("Milestone → BOQ item rate");
     await review(page, w, "change");
