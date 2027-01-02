@@ -1,0 +1,391 @@
+/* The pages of the tenders. Cards and rows come from rateSetup.css and tenderData.css,
+   sizes from src/client/platform/layout.css. */
+.tdrCount {
+  margin-inline-start: 5px;
+  color: var(--muted);
+  font-size: var(--detail-size);
+}
+.tdrSort {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  color: var(--muted);
+  font-size: var(--detail-size);
+}
+.frame.frame .tdrSort select {
+  width: auto;
+  margin: 0;
+}
+/* ---------- the register and the decisions ---------- */
+.tdrRegister > ul {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tdrRegister > ul > li + li {
+  border-top: 1px solid var(--edge);
+}
+.frame.frame .content .tdrRow {
+  --target-margin: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px 12px;
+  width: 100%;
+  height: auto;
+  margin: 0;
+  padding: 9px 6px;
+  border: 0;
+  border-radius: 8px;
+  box-shadow: none;
+  background: none;
+  color: var(--ink);
+  font-weight: 400;
+  text-align: start;
+  white-space: normal;
+}
+.frame.frame .content .tdrRow:hover {
+  background: var(--brand-desk-section);
+}
+.frame.frame .content .tdrRow > span {
+  max-width: none;
+}
+.tdrRowMain {
+  display: grid;
+  gap: 2px;
+}
+.tdrRowMain small {
+  color: var(--muted);
+  font-size: var(--detail-size);
+  font-weight: 400;
+}
+.tdrRowName {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+.frame.frame .content .tdrRowEnd {
+  display: grid;
+  align-content: start;
+  justify-items: end;
+  gap: 5px;
+}
+.frame.frame .content .tdrRowFacts {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 12px;
+  font-size: var(--body-size);
+}
+.tdrRowFacts > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.tdrRowFacts > span > small {
+  display: block;
+  color: var(--muted);
+  font-size: var(--detail-size);
+}
+/* ---------- the record ---------- */
+.frame .content .tdrUnder {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  margin: 3px 6px 9px;
+  color: var(--muted);
+  font-size: var(--body-size);
+}
+.tdrUnder .rateState {
+  white-space: normal;
+}
+.tdrWay {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 4px;
+  margin: 0;
+  padding: 4px 6px 6px;
+  list-style: none;
+}
+.tdrWay > li {
+  padding-top: 7px;
+  border-top: 4px solid var(--edge);
+  color: var(--muted);
+  font-size: var(--detail-size);
+  line-height: 1.3;
+}
+.tdrWay > li[data-step="done"] {
+  border-color: var(--good);
+  color: var(--ink);
+}
+.tdrWay > li[data-step="now"] {
+  border-color: var(--brand-primary);
+  color: var(--ink);
+  font-weight: 650;
+}
+.tdrWay > li[data-step="over"] {
+  border-color: var(--error);
+  color: var(--ink);
+  font-weight: 650;
+}
+@media (max-width: 767px) {
+  .tdrWay {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+/* ---------- a decision ---------- */
+.tdrScore {
+  margin: 0;
+  padding: 0 6px;
+  list-style: none;
+}
+.tdrScore > li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 10px;
+  padding-block: 8px;
+}
+.tdrScore > li + li {
+  border-top: 1px solid var(--edge);
+}
+.tdrScore small {
+  display: block;
+  color: var(--muted);
+  font-size: var(--detail-size);
+}
+.tdrScore progress {
+  grid-column: 1 / -1;
+  width: 100%;
+  height: 8px;
+  accent-color: var(--brand-primary);
+}
+/* ---------- the calendar ---------- */
+.tdrMonth {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.frame .content .tdrMonth h2 {
+  margin: 0;
+  font-size: 17px;
+}
+.frame.frame .content .tdrMonth button {
+  min-width: 44px;
+}
+.frame .content .tdrDay h3 {
+  margin: 0;
+  padding: 10px 6px 5px;
+  font-size: var(--body-size);
+  font-weight: 700;
+  color: var(--brand-desk-heading);
+}
+.tdrDay + .tdrDay {
+  border-top: 1px solid var(--brand-desk-edge);
+}
+.tdrMonthBox {
+  overflow-x: auto;
+}
+.tdrMonthTable {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+.frame .content .tdrMonthTable :is(th, td) {
+  padding: 4px;
+  border: 1px solid var(--edge);
+  text-align: start;
+  vertical-align: top;
+  font-size: var(--detail-size);
+}
+.frame .content .tdrMonthTable td {
+  height: 84px;
+}
+.tdrMonthTable td > span {
+  display: inline-block;
+  padding: 1px 5px;
+  color: var(--muted);
+}
+.tdrMonthTable td[data-other] > span {
+  opacity: 0.55;
+}
+.tdrMonthTable td[data-today] > span {
+  border-radius: 9px;
+  background: var(--brand-primary);
+  color: var(--text-on-primary);
+  font-weight: 700;
+}
+.frame.frame .content .tdrEvent {
+  --target-margin: 0;
+  display: grid;
+  width: 100%;
+  min-width: 0;
+  height: auto;
+  margin: 3px 0 0;
+  padding: 4px 6px;
+  border: 0;
+  border-inline-start: 3px solid var(--brand-primary);
+  border-radius: 5px;
+  background: var(--brand-desk-section);
+  box-shadow: none;
+  color: var(--ink);
+  font-size: var(--detail-size);
+  font-weight: 400;
+  line-height: 1.3;
+  text-align: start;
+  white-space: normal;
+}
+.frame.frame .content .tdrEvent[data-kind="SUBMISSION"] {
+  border-inline-start-color: var(--error);
+}
+/* ---------- the dashboard ---------- */
+.frame.frame .content .tdrTiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--card-gap);
+}
+.frame.frame .content .tdrTiles > button {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 2px;
+  height: auto;
+  min-height: 78px;
+  margin: 0;
+  padding: 9px 11px;
+  border: 1px solid var(--edge);
+  border-radius: var(--card-corner);
+  box-shadow: none;
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 400;
+  text-align: start;
+  white-space: normal;
+  opacity: 1;
+}
+.tdrTiles strong {
+  font-size: 17px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.tdrTiles :is(small, span) {
+  max-width: 100%;
+  color: var(--muted);
+  font-size: var(--detail-size);
+  overflow-wrap: anywhere;
+}
+.tdrStages {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tdrStages > li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 30px minmax(104px, auto);
+  align-items: baseline;
+  gap: 10px;
+  padding: 8px 6px;
+}
+.tdrStages > li + li {
+  border-top: 1px solid var(--edge);
+}
+.tdrStages small {
+  color: var(--muted);
+  text-align: end;
+}
+/* ---------- a new tender ---------- */
+.tdrForm {
+  display: grid;
+  gap: var(--card-gap);
+}
+.tdrFields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 11px 14px;
+  padding: 9px 6px;
+}
+.tdrForm label {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  min-width: 0;
+  margin: 0;
+}
+.tdrForm :is(input:not([type="checkbox"]), select, textarea) {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  box-sizing: border-box;
+}
+.tdrWords {
+  min-height: 1.3em;
+  color: var(--muted);
+  font-size: var(--detail-size);
+}
+.tdrKinds {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2px 12px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.tdrKinds legend {
+  padding: 0 0 4px;
+}
+.frame.frame .tdrForm .tdrKinds label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: max(var(--control), calc(var(--touch) + 2px));
+}
+.frame.frame .tdrForm .tdrKinds input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  min-height: 0;
+  margin: 0;
+}
+.tdrBook {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 8px 10px;
+  padding: 9px 6px;
+}
+.tdrBook + .tdrBook {
+  border-top: 1px solid var(--edge);
+}
+.tdrBook > label:first-child {
+  grid-column: 1 / -1;
+}
+.frame.frame .content .tdrDrop {
+  min-width: 44px;
+  margin: 0;
+}
+.tdrActs {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+.frame .content .tdrWrong {
+  margin: 0;
+  color: var(--error);
+}
+@media (min-width: 900px) {
+  .frame.frame .content .tdrTiles {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .frame.frame .content .tdrRowFacts {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .tdrFields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .tdrWide {
+    grid-column: 1 / -1;
+  }
+}

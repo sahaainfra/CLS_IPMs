@@ -19,7 +19,12 @@ const at = (day = "2026-12-20", time = "10:00") =>
   one = (sql, ...args) => db.prepare(sql).get(...args),
   idOf = (ref) => one("SELECT id FROM tdr_tenders WHERE reference=?", ref).id,
   kavitha = actor("kavitha.j"),
-  naveen = actor("naveen.r"),
+  // Somebody of tenders who is on a part of them only.
+  some = db
+    .prepare("SELECT login FROM iam_users WHERE deleted_at IS NULL")
+    .all()
+    .map((u) => actor(u.login))
+    .find((a) => a.permissions.includes("bd.tender.view") && !a.permissions.includes("bd.tender.manage") && tenderList(deps, a, { chip: "live" }).page.total < 5),
   key = () => crypto.randomUUID();
 const list = (q, who = kavitha) => tenderList(deps, who, q),
   refs = (x) => x.rows.map((r) => r.reference);
@@ -76,8 +81,8 @@ test("the dashboard counts what the person may see", () => {
   assert.ok(d.deadlines.some((e) => e.kind === "SUBMISSION" && e.reference === "TDR-0021"));
   assert.ok(d.deadlines.every((e) => e.day >= "2026-12-20" && e.day <= "2027-01-03"));
   // A person who is on one tender counts one tender.
-  const his = tenderDashboard(deps, naveen),
-    seen = list({ chip: "live" }, naveen).page.total;
+  const his = tenderDashboard(deps, some),
+    seen = list({ chip: "live" }, some).page.total;
   assert.equal(his.open.count, seen);
   assert.ok(seen < 5);
 });
@@ -137,10 +142,10 @@ test("the routes: a right for each page, and no tender of another person", async
   const site = await login("kiran.j");
   for (const path of ["tender-reports/dashboard", "tender-calendar", "tender-options", "decisions", "decisions/x", "tenders"]) await site("bd/" + path, "GET", undefined, 403);
   // A person on some tenders reads no decision of another one.
-  const mine = new Set(decisionRow(naveen)),
+  const mine = new Set(decisionRow(some)),
     other = decisionRow(kavitha).find((id) => !mine.has(id));
-  if (actor("naveen.r").permissions.includes("bd.bid_decision.view")) assert.throws(() => decisionRecord(deps, naveen, other), { status: 404 });
-  else assert.throws(() => decisionList(deps, naveen), { status: 403 });
+  if (some.permissions.includes("bd.bid_decision.view")) assert.throws(() => decisionRecord(deps, some, other), { status: 404 });
+  else assert.throws(() => decisionList(deps, some), { status: 403 });
 });
 function decisionRow(who) {
   try {

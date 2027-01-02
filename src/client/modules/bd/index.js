@@ -6,7 +6,18 @@ import {
   tenderFlag,
   tenderView,
 } from "../../../shared/bd.js";
-import { tenderDataPath } from "../../../shared/tenders.js";
+import {
+  decisionPath,
+  decisionsPath,
+  decisionView,
+  newTenderPath,
+  tenderCalendarPath,
+  tenderCreate,
+  tenderDashPath,
+  tenderDataPath,
+  tenderPath,
+  tendersPath,
+} from "../../../shared/tenders.js";
 import {
   ohpFlag,
   ohpPath,
@@ -24,13 +35,32 @@ const setup = [
     Page: lazy(() => import("./RateSetup")),
   },
 ];
+// The pages of ERP-359. The list of ERP-356 keeps its address, the menu leads here.
+const page = (path, label, icon, load, more = {}) => ({
+  path,
+  label,
+  permission: tenderView,
+  flag: tenderFlag,
+  icon,
+  Page: lazy(load),
+  ...more,
+});
+const aside = { menu: false };
 const tenders = [
+  page(tenderDashPath, "Tender dashboard", "chart", () => import("./tenders/Dashboard")),
+  page(tendersPath, "Tender register", "folder", () => import("./tenders/Register")),
+  page(tenderPath, "Tender", "folder", () => import("./tenders/Tender"), aside),
+  page(newTenderPath, "New tender", "folder", () => import("./tenders/NewTender"), { ...aside, permission: tenderCreate }),
+  page(decisionsPath, "Go or no-go", "check", () => import("./tenders/Decisions"), { permission: decisionView }),
+  page(decisionPath, "Evaluation of a go or no-go", "check", () => import("./tenders/Decisions"), { ...aside, permission: decisionView }),
+  page(tenderCalendarPath, "Tender calendar", "calendar", () => import("./tenders/Calendar")),
   {
     path: tenderDataPath,
     label: "Tender data",
     permission: tenderView,
     flag: tenderFlag,
     icon: "folder",
+    menu: false,
     Page: lazy(() => import("./TenderData")),
   },
 ];
