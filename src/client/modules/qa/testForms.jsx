@@ -209,8 +209,9 @@ export function CubeForm({ d, tests, scan = null, ...props }) {
                 <input
                   type="number"
                   inputMode="decimal"
+                  // A browser counts the steps from the smallest value, so both are the same.
                   step={["weight", "load"].includes(k) ? "0.001" : "1"}
-                  min="0.001"
+                  min={["weight", "load"].includes(k) ? "0.001" : "1"}
                   required
                   value={c[k] ?? ""}
                   onChange={(e) => typed(i, k, e.target.value)}

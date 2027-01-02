@@ -14,14 +14,12 @@ import { qaText } from "./words";
 import "./additions.css";
 const plus = (day, n) => new Date(Date.parse(day) + n * 86400000).toISOString().slice(0, 10);
 const Count = ({ c, t }) => (
-  <>
-    <b data-tone={c.over ? "bad" : undefined}>
-      {c.count}
-      {c.over && " " + t("Over")}
-    </b>
-    {c.witnesses > 0 && <small>{`${c.witnesses} ${t("with")} ${c.witnessNames.join(", ") || t("the client")}`}</small>}
-  </>
+  <b data-tone={c.over ? "bad" : undefined}>
+    {c.count}
+    {c.over && " " + t("Over")}
+  </b>
 );
+const Witnesses = ({ c, t }) => c.witnesses > 0 && <small>{`${c.witnesses} ${t("with")} ${c.witnessNames.join(", ") || t("the client")}`}</small>;
 export default function Lookahead({ actor, go, scope, hasPath }) {
   const t = qaText(actor.language),
     phone = usePhone(),
@@ -63,6 +61,7 @@ export default function Lookahead({ actor, go, scope, hasPath }) {
                             <span>{shortDay(c.day)}</span>
                             <span className="lookCell">
                               <Count c={c} t={t} />
+                              <Witnesses c={c} t={t} />
                             </span>
                           </button>
                         </li>
@@ -103,6 +102,7 @@ export default function Lookahead({ actor, go, scope, hasPath }) {
                               ) : (
                                 "0"
                               )}
+                              <Witnesses c={c} t={t} />
                             </td>
                           ))}
                         </tr>

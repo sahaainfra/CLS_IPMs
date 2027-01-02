@@ -30,6 +30,7 @@ export const waitsForManager = sum([
     "with the stock adjustment ADJ-0001, the pump that is not back from its repair, the pending Lakeview extension and PO-0398 Rev 1",
   ],
   [1, "ERP-115: the penalty of the client CSP-0001"],
+  [1, "ERP-111: the weather warning of the pour PC-0052"],
 ]);
 // tests/demo-two-projects.test.js: the numbers given to papers, table core_number_issues.
 export const issuedNumbers = sum([
