@@ -32,7 +32,7 @@ export const offlineMark = (x) =>
 // A paper was entered without signal when its entry of that round says so.
 export function entryMarks(s, entity, d) {
   const saves = s.all(
-    `SELECT json_extract(after_json,'$.updated_at') at,json_extract(after_json,'$.entered_offline') entered_offline,json_extract(after_json,'$.made_at') made_at FROM core_audit
+    `SELECT json_extract(after_json,'$.updated_at') at,coalesce(json_extract(after_json,'$.entered_offline'),json_extract(after_json,'$.raised_offline')) entered_offline,json_extract(after_json,'$.made_at') made_at FROM core_audit
      WHERE company_id=? AND entity=? AND record_id=? AND json_extract(after_json,'$.made_at') IS NOT NULL ORDER BY at,rowid`,
     s.c,
     entity,

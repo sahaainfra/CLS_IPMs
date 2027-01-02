@@ -69,7 +69,7 @@ function paperRow(g, flow, id) {
     fact: factOf(s, docType, row),
     by: p.generatedBy.name,
     madeAt: p.generatedBy.at,
-    offline: !!row.entered_offline,
+    offline: !!(row.entered_offline ?? row.raised_offline),
     cycle: p.cycle,
     status: p.status,
     step: waiting?.step ?? null,
