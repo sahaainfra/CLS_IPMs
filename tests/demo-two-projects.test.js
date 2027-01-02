@@ -1426,13 +1426,13 @@ test("Project setup provisions approved contracts, mapped quantities, defects an
  ]);
  // Site work: the desk of each project and the hindrances, one still open.
  assert.deepEqual(db.prepare("SELECT project_id,state,count(*) FROM site_work_items GROUP BY 1,2 ORDER BY 1,2").all().map(Object.values),[
-   ["LVR-A","ASSIGNED",3],["LVR-A","CLOSED",3],["LVR-A","WORKING",2],
-   ["NH44-B","ASSIGNED",3],["NH44-B","BLOCKED",1],["NH44-B","ON_HOLD",1],["NH44-B","REVIEW",1],["NH44-B","WORKING",1]
+   ["LVR-A","ASSIGNED",5],["LVR-A","CLOSED",3],["LVR-A","WORKING",2],
+   ["NH44-B","ASSIGNED",4],["NH44-B","BLOCKED",1],["NH44-B","ON_HOLD",1],["NH44-B","REVIEW",1],["NH44-B","WORKING",1]
  ]);
  assert.deepEqual(db.prepare("SELECT reference,state,cause,days_lost,working_days FROM site_hindrances ORDER BY reference").all().map(Object.values),[
    ["HND-0006","CLOSED","WEATHER",52,45],["HND-0007","CLOSED","SUBCONTRACTOR",2,2],["HND-0008","OPEN","CLIENT",null,null]
  ]);
- assert.equal(db.prepare("SELECT count(*) n FROM site_work_item_events").get().n,37); // The welding of a pile cage, which waits for its permit (ERP-115), ten steps of the two older items (ERP-092)
+ assert.equal(db.prepare("SELECT count(*) n FROM site_work_item_events").get().n,40); // The work of 19 and 21 Dec that needs permits (ERP-117). // The welding of a pile cage, which waits for its permit (ERP-115), ten steps of the two older items (ERP-092)
  assert.equal(seedTwoProjects(db,env),0);
 });
 

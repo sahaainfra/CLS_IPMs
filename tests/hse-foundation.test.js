@@ -182,7 +182,7 @@ test("numbers have four digits and count for the company", () => {
       again = key();
     assert.deepEqual(
       [at(lake, "kiran.j", "PTW", again), at(bridge, "gopal.k", "PTW"), at(lake, "anil.r", "OBS"), at(bridge, "mahender.g", "INC"), at(lake, "anil.r", "HIRA"), at(lake, "raju.b", "JSA"), at(lake, "anil.r", "TBT"), at(lake, "naveen.t", "CSI"), at(lake, "naveen.t", "CSP")],
-      ["PTW-0313", "PTW-0314", "OBS-0454", "INC-0064", "HIRA-0006", "JSA-0006", "TBT-0419", "CSI-0010", "CSP-0002"],
+      ["PTW-0313", "PTW-0314", "OBS-0454", "INC-0064", "HIRA-0034", "JSA-0205", "TBT-0419", "CSI-0010", "CSP-0002"],
     );
     assert.equal(at(lake, "kiran.j", "PTW", again), "PTW-0313");
     fails(() => at(lake, "anil.r", "PTW"), 403);
@@ -224,7 +224,7 @@ test("a permit is asked, issued at the place, authorised, handed back and closed
     // The type is of high risk: HIRA and JSA first.
     fails(() => ask("raju.b", { type: "WAH", location: "Podium", wbsCode: lake + ".05" }), 422, "Approve the HIRA of this activity first");
     const draft = call(permitDraft, "raju.b", { projectId: lake, workItemId: item("WI-0101").id });
-    assert.deepEqual([draft.types, draft.location, draft.workOrder, draft.hira, draft.jsa], [["WAH"], "Tower B, slab 14", "WOP-0001", "HIRA-0001", "JSA-0001"]);
+    assert.deepEqual([draft.types, draft.location, draft.workOrder, draft.hira, draft.jsa], [["WAH"], "Tower B, slab 14", "WOP-0001", "HIRA-0021", "JSA-0204"]);
     const wah = { type: "WAH", workItemId: item("WI-0101").id, scaffoldTags: ["SCF-L-01"], from: later(3), to: later(8) };
     fails(() => ask("raju.b", { ...wah, from: later(1) }), 422, "Give 2 hours of notice, or say why it is urgent");
     fails(() => ask("raju.b", { ...wah, to: later(20) }), 422, "A permit of this type runs 12 hours at most");
@@ -676,7 +676,7 @@ test("every list opens for the Safety Manager, and asks in words for what is mis
       asks.push(path);
     }
   // The options belong to the Project Manager; the others need the work or the type.
-  assert.deepEqual(asks, ["/hse/settings", "/hse/permits/draft", "/hse/permit-gate", "/hse/inspections/form"]);
+  assert.deepEqual(asks, ["/hse/settings", "/hse/hira-form", "/hse/jsa-work", "/hse/jsa-draft", "/hse/work-safety", "/hse/permits/draft", "/hse/permit-gate", "/hse/inspections/form"]);
 });
 
 test("the safety budget and the penalties of December, as in the story", () => {
@@ -703,7 +703,7 @@ test("the sign-off chain, the menu and the migration", () => {
   assert.deepEqual(all("SELECT generated_by_role,approved_by_role,authorised_by_role FROM core_signoff_chains WHERE report_key='safety'"), [["HSEE", "HSEMGR", "PM"]]);
   assert.deepEqual(
     all("SELECT label FROM ui_navigation_entries WHERE group_name='Safety' ORDER BY position").flat(),
-    ["Safety dashboard", "Safety portal", "Permits to work", "Workers and training", "Worker gate", "Safety induction", "Toolbox talks", "Labour documents", "Issue PPE", "PPE register", "Safety inspections", "Safety observations", "Scaffolds", "Safety equipment", "Safety checklists", "Violations and penalties", "Penalty schedule", "Client penalties", "Incidents", "Contract and client inspections", "Welfare and drills", "Safety rounds and display", "Subcontractor safety score", "Safety approvals", "Safety reports", "Safety options"],
+    ["Safety dashboard", "Safety portal", "Safety plan", "Hazards and risks (HIRA)", "Job safety analysis (JSA)", "Permits needed", "Permits to work", "Workers and training", "Worker gate", "Safety induction", "Toolbox talks", "Labour documents", "Issue PPE", "PPE register", "Safety inspections", "Safety observations", "Scaffolds", "Safety equipment", "Safety checklists", "Violations and penalties", "Penalty schedule", "Client penalties", "Incidents", "Contract and client inspections", "Welfare and drills", "Safety rounds and display", "Subcontractor safety score", "Safety approvals", "Safety reports", "Safety options"],
   );
   const folder = mkdtempSync(join(tmpdir(), "hse-"));
   try {

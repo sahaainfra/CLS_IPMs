@@ -3,7 +3,7 @@ import { WorkRow } from "../../platform/workdesk/WorkList";
 import { DeskTabs } from "../../platform/workdesk/DeskParts";
 import { usePlanText } from "./text";
 import { Report } from "../updates/Dashboard";
-import { useState, useEffect } from "react";
+import { lazy, Suspense, useState, useEffect } from "react";
 import { Sheet, RecordFiles } from "../../platform/workdesk/RecordFiles";
 import { usePhone } from "../../platform/workdesk/PageHeader";
 import { PhoneActionBar } from "../../platform/workdesk/PhoneActionBar";
@@ -18,7 +18,9 @@ import {
 } from "../../platform/device/syncQueue";
 import { sendFile } from "../../platform/files/upload";
 
-export function Board({ g, t, run, go, Constraints, actor }) {
+// The part of Safety comes with the activity that is opened.
+const WorkSafety = lazy(() => import("../hse/WorkSafety").then((m) => ({ default: m.WorkSafety })));
+export function Board({ g, t, run, go, Constraints, actor, hasPath }) {
   const [week, choose] = useState(g.weeks[0]),
     [only, filter] = useState(false),
     [id, view] = useState("");
@@ -143,6 +145,11 @@ export function Board({ g, t, run, go, Constraints, actor }) {
               expanded
               {...{ t, run }}
             />
+            {hasPath("/hse/hira") && (
+              <Suspense fallback={<p>{t("Loading")}</p>}>
+                <WorkSafety {...{ actor, go }} projectId={g.project} activityId={selected.id} />
+              </Suspense>
+            )}
             <button onClick={() => view("")}>{t("Close")}</button>
           </div>
         </Sheet>

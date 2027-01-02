@@ -21,10 +21,12 @@ import {
 } from "../../../shared/siteDesk.js";
 import { qaPageBuilt } from "../../../shared/qaPages.js";
 import { raiseFromDesk, requestFlag } from "../../../shared/qa.js";
+import { riskFlag, riskView } from "../../../shared/hse.js";
 import { sitePageBuilt } from "../../../shared/sitePages.js";
 import { pageBuilt } from "../../../shared/enggPages.js";
 import { can } from "../../platform/authz/index.js";
 import { isEnabled } from "../core/flags.js";
+import { liftingMachines } from "../hse/checks.js";
 import { workHolds } from "../core/workHolds.js";
 import { optionOf as qaOption } from "../qa/options.js";
 import { current } from "../bud/service.js";
@@ -469,10 +471,18 @@ function detail(g, item) {
         ) ?? null)
       : null,
     today: g.day,
+    height: item.height_milli,
+    depth: item.depth_milli,
+    machines: liftingMachines(g)
+      .filter((m) => JSON.parse(item.machine_ids_json).includes(m.id))
+      .map((m) => m.tag + " · " + m.name),
     canCreate: may(g, deskCreate),
     ...requestFacts(g, item),
     // The pages of the day's work that are there to open.
     pages: {
+      // What Safety asks of this work: HIRA, permits and JSA.
+      safety:
+        !!item.wbs_code && may(g, riskView) && isEnabled(g.deps.db, riskFlag, g.deps.config.mode, g.actor.companyId),
       requisition: sitePageBuilt("/site/requisitions"),
       labour: sitePageBuilt("/site/labour"),
       measure: sitePageBuilt("/site/measure"),
@@ -502,6 +512,7 @@ export function getDeskForm(deps, { actor, query: q = {} }) {
     projectId: g.projectId,
     today: g.day,
     canAssign: may(g, deskAssign),
+    cranes: liftingMachines(g).map((m) => ({ id: m.id, name: m.tag + " · " + m.name })),
     people: s
       .all(
         "SELECT DISTINCT u.id FROM iam_users u JOIN iam_assignments a ON a.company_id=u.company_id AND a.user_id=u.id AND a.deleted_at IS NULL AND (a.project_id IS NULL OR a.project_id=?) WHERE u.company_id=? AND u.deleted_at IS NULL ORDER BY u.name",

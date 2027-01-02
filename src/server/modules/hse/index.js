@@ -11,6 +11,7 @@ import {
   incidentInvestigate,
   incidentType,
   incidentView,
+  jsaCreate,
   observationClose,
   observationCreate,
   observationView,
@@ -19,6 +20,9 @@ import {
   permitIssue,
   permitType,
   permitView,
+  riskCreate,
+  riskFlag,
+  riskView,
   workerEdit,
   workerFlag,
   workerView,
@@ -32,6 +36,7 @@ import { ppeIssueRight } from "../../../shared/hsePpe.js";
 import { arrangementType, removalType, rulesType } from "../../../shared/hsePenalties.js";
 import { debitView } from "../../../shared/debitNotes.js";
 import { can } from "../../platform/authz/index.js";
+import { check } from "../eng/validators.js";
 import { mountRoutes } from "../core/mountRoutes.js";
 import { mountEnergy } from "../rmc/powerRoutes.js";
 import { checklistResolver } from "./checklistSettings.js";
@@ -40,6 +45,7 @@ import { incidentResolver, incidents } from "./incidents.js";
 import { bookings, contents } from "./induction.js";
 import { labourDocuments } from "./labourDocuments.js";
 import { extensionResolver, permitResolver, permits } from "./permits.js";
+import { crews } from "./jsa.js";
 import { riskResolvers } from "./risk.js";
 import { hseRoutes } from "./routes.js";
 import { paperRule, photoRule } from "./service.js";
@@ -96,6 +102,14 @@ export function withHse(deps) {
       const row = can(actor, penaltyView) ? null : originFiles(actor, id);
       return row ?? paperRule(out, "hse_client_penalties", { view: penaltyView, edit: clientPenaltyRecord, flag: penaltyFlag, kinds: ["NOTICE"] })(actor, id);
     },
+    hse_plans: paperRule(out, "hse_plans", { view: riskView, edit: riskCreate, flag: riskFlag, kinds: ["PHOTO"] }),
+    // The signature on a briefing, for the people who work with the JSA.
+    [crews](actor, id) {
+      const makers = [jsaCreate, riskCreate],
+        rules = makers.filter((x) => can(actor, x)).map((right) => paperRule(out, crews, { view: right, edit: right, flag: riskFlag, kinds: ["SIGNATURE"] })(actor, id));
+      check(rules.length, 403, "Safety access denied");
+      return rules[0];
+    },
     hse_inspections: photoRule(out, "hse_inspections", checkView, [checkCreate]),
     hse_drills: photoRule(out, "hse_drills", checkView, [checkCreate]),
     hse_client_findings: photoRule(out, "hse_client_findings", contractView, [clientInspectionRecord, clientInspectionReply]),
@@ -118,6 +132,7 @@ export const hse = {
     "plans",
     "hira",
     "jsa",
+    "jsa_crew",
     "workers",
     "inductions",
     "medical_records",

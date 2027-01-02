@@ -16,6 +16,8 @@ import { routes as arrangements } from "./arrangements.js";
 import { routes as penaltyMonth } from "./penaltyMonth.js";
 import { routes as penaltyRules } from "./penaltyRules.js";
 import { routes as warnings } from "./warnings.js";
+import { routes as jsa } from "./jsa.js";
+import { routes as needs } from "./needList.js";
 import { routes as risk } from "./risk.js";
 import { routes as talks } from "./talks.js";
 import { routes as violations } from "./violations.js";
@@ -26,6 +28,8 @@ import { routes as kits } from "./ppeKits.js";
 export const hseRoutes = [
   ...settings,
   ...risk,
+  ...jsa,
+  ...needs,
   ...types,
   ...register,
   ...workers,

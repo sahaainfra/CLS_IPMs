@@ -77,13 +77,13 @@ everySize(
     await projectSession(page, "kiran.j", () => code);
     await page.goto("/#/site/desk?project=LVR-A");
     await expect(page.locator("h1")).toHaveText("My work desk");
-    // The first width finds the five of the demo; later ones also what it gave out.
+    // The first width finds the seven of the demo; later ones also what it gave out.
     const open = data
       .prepare(
         "SELECT count(*) n FROM site_work_items WHERE project_id='LVR-A' AND kind<>'REQUEST' AND state NOT IN ('CLOSED','REJECTED')",
       )
       .get().n;
-    if (w !== 390) expect(open).toBe(5);
+    if (w !== 390) expect(open).toBe(7);
     await expect(tab("monitoring")).toHaveText("Monitoring " + open);
     await expect(tab("requests")).toHaveText("Requests 0");
     await expect(root.locator(".deskRow")).toHaveCount(open);
@@ -165,7 +165,8 @@ everySize(
     await expect(unit("m²")).toContainText("120.000");
     await review(page, w, "planning");
     await button(root, "Tomorrow").click();
-    await expect(root.locator(".deskRow")).toHaveCount(2);
+    // The two that go on, and the slab edge of 19 Dec (ERP-117).
+    await expect(root.locator(".deskRow")).toHaveCount(3);
     await expect(root.locator(".deskRow").first()).toContainText("Open since");
     await root.locator('.deskRow[data-ref="WI-0102"]').click();
     // The drawing stands first, before anything is picked.

@@ -6,6 +6,7 @@ import { useServerData } from "../../platform/shell/useNavigation";
 import { DeskSection } from "../../platform/workdesk/DeskParts";
 import { DecisionForm } from "./contractParts";
 import { MethodBody } from "./MethodStatements";
+import { MethodSafety } from "./methodSafety";
 import { moment } from "./rfiParts";
 import { EntryForm } from "./testParts";
 export function ClientTests({ t }) {
@@ -34,6 +35,7 @@ export function ClientTests({ t }) {
                 </summary>
                 <div className="qaLineBody">
                   <MethodBody body={m.body} t={t} />
+                  {m.safety && <MethodSafety safety={m.safety} t={t} />}
                   {m.canDecide && (
                     <div className="siteButtons">
                       <button type="button" className="primary" onClick={() => act({ m, ok: true })}>

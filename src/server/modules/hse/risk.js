@@ -1,7 +1,6 @@
-// Before the work: the safety plan of the project, the hazards and risks of a kind
-// of work (HIRA) and the job safety analysis of a task (JSA). The HIRA says which
-// permits the work needs; the hard gate asks permitNeeds and nothing else.
-import { randomUUID } from "node:crypto";
+// Before the work: the safety plan of the project and the hazards and risks of a kind of
+// work (HIRA). Here too is what these two and the JSA share as papers: reading, sending,
+// deciding, and a revision that takes the place of the one before it.
 import {
   hiraType,
   jsaCreate,
@@ -12,15 +11,17 @@ import {
   riskFlag,
   riskView,
 } from "../../../shared/hse.js";
-import { attachDrawingRefs } from "../engg/drawingRefs.js";
+import { extremeAbove } from "../../../shared/hseRisk.js";
 import { listOf, textOf } from "../engg/service.js";
 import { check } from "../eng/validators.js";
-import { act, qaPaper, sendForApproval } from "../qa/papers.js";
-import { activityOf, wbsOf } from "../site/service.js";
-import { openItem } from "../site/workItems.js";
+import { pageOf } from "../inv/requisitions.js";
+import { act, qaPaper, sendForApproval, waitingWith } from "../qa/papers.js";
+import { photosShown } from "../qa/testFiles.js";
+import { activityOf, may, nameOf, sameVersion, wbsOf, wholeOf } from "../site/service.js";
 import { atomic, instant } from "../updates/store.js";
-import { isHighRisk } from "./permitTypes.js";
-import { hseRecord, hseScope, nextNumber, onlineOnly, shown } from "./service.js";
+import { createJsa, jsaExtra, updateJsa } from "./jsa.js";
+import { hseProjects, hseRecord, hseScope, linkPaper, nextNumber, onlineOnly, paperFileOf, shown } from "./service.js";
+export { createJsa, updateJsa };
 const plans = "hse_plans",
   hira = "hse_hira",
   jsa = "hse_jsa";
@@ -29,55 +30,160 @@ const typesOf = (list) => {
   check(codes.every((c) => Object.hasOwn(permitCodes, c)), 422, "Choose the permit types");
   return [...new Set(codes)];
 };
-// The next revision of a paper: 0 for a new one, one more than the approved one.
+// The revision that follows an approved paper. One is open at a time.
 function nextRevision(g, table, reference) {
   const last = g.s.one(
     `SELECT revision,state FROM ${table} WHERE company_id=? AND project_id=? AND reference=? AND deleted_at IS NULL ORDER BY revision DESC LIMIT 1`,
     g.s.c,
     g.projectId,
-    reference,
+    String(reference),
   );
   check(last, 422, "Choose a paper of this project");
   check(last.state === "APPROVED", 409, "The last revision is not approved yet");
   return last.revision + 1;
 }
-// ---------- the safety plan ----------
-export function createPlan(deps, { actor, body: b }, key) {
+// A new paper, the next revision of one, or the change of a draft by its maker.
+const saveOf = (table, prefix, fields, after) => (deps, { actor, params, body: b }, key) => {
+  if (params?.id) {
+    const { row, ...g } = ownDraft(deps, actor, table, params.id, b);
+    return atomic(deps.db, () => {
+      g.s.save(table, fields(g, b, row), row);
+      after?.(g, row.id, b);
+      return page(g, table, row.id);
+    });
+  }
   const g = hseScope(deps, actor, b?.projectId, riskCreate, riskFlag);
   return atomic(deps.db, () => {
-    const e = b.emergency ?? {},
-      words = (v) => textOf(v, "The text is too long", { most: 500 });
-    return page(
-      g,
-      plans,
-      g.s.save(plans, {
-        project_id: g.projectId,
-        reference: b.revisionOf ?? nextNumber(g, "HSP", key),
-        revision: b.revisionOf ? nextRevision(g, plans, b.revisionOf) : 0,
-        title: textOf(b.title, "Write the title", { needed: true }),
-        emergency_json: JSON.stringify({
-          contacts: words(e.contacts),
-          hospital: words(e.hospital),
-          assembly: words(e.assembly),
-          firstAid: words(e.firstAid),
-          fire: words(e.fire),
-        }),
-        permit_types_json: JSON.stringify(typesOf(b.permitTypes)),
-      }),
-    );
+    const id = g.s.save(table, {
+      project_id: g.projectId,
+      reference: b.revisionOf ?? nextNumber(g, prefix, key),
+      revision: b.revisionOf ? nextRevision(g, table, b.revisionOf) : 0,
+      ...fields(g, b, null),
+    });
+    after?.(g, id, b);
+    return page(g, table, id);
   });
+};
+// A draft is changed by the person who made it, on the version that was read.
+export function ownDraft(deps, actor, table, id, b) {
+  const found = hseRecord(deps, actor, table, id, kinds[table].make, riskFlag),
+    { row } = found;
+  onlineOnly(b);
+  sameVersion(row, b ?? {}, () => page(found, table, row.id));
+  check(row.created_by === actor.userId, 403, "Only the maker can do this");
+  check(row.state === "DRAFT", 409, "Only a draft can be changed");
+  return found;
+}
+// ---------- the safety plan ----------
+const short = (v, message, more) => textOf(v, message, { most: 200, ...more });
+const phoneOf = (v) => {
+  const phone = short(v, "Check the phone number", { most: 30 });
+  check(!phone || /^[0-9+][0-9 ()/-]{2,29}$/.test(phone), 422, "Check the phone number");
+  return phone;
+};
+// Who is called, the hospital with its way, where people gather, first aid and fire.
+function emergencyOf(g, e = {}, before = null) {
+  const kept = new Set((before?.assembly ?? []).map((a) => a.fileId).filter(Boolean)),
+    hospital = e.hospital ?? {};
+  return {
+    contacts: listOf(e.contacts, "Check the contacts", 20).map((c) => ({
+      name: short(c?.name, "Write the name of each contact", { needed: true }),
+      role: short(c?.role, "Check the name"),
+      phone: phoneOf(c?.phone),
+    })),
+    hospital: {
+      name: short(hospital.name, "Check the name"),
+      metres: wholeOf(hospital.metres, "Check the distance", { most: 1000000 }),
+      minutes: wholeOf(hospital.minutes, "Check the minutes", { most: 1000 }),
+      phone: phoneOf(hospital.phone),
+    },
+    assembly: listOf(e.assembly, "Check the assembly points", 20).map((a) => ({
+      place: short(a?.place, "Name the place", { needed: true }),
+      fileId: kept.has(a?.fileId) ? a.fileId : paperFileOf(g, a?.fileId, "Add the photo again", { needed: false }),
+    })),
+    aiders: listOf(e.aiders, "Check the first aiders", 40).map((a) => ({
+      name: short(a?.name, "Write the name of each first aider", { needed: true }),
+      phone: phoneOf(a?.phone),
+    })),
+    firstAid: textOf(e.firstAid, "The text is too long", { most: 500 }),
+    fire: textOf(e.fire, "The text is too long", { most: 500 }),
+  };
+}
+export const createPlan = saveOf(
+  plans,
+  "HSP",
+  (g, b, row) => {
+    const before =
+      row ??
+      (b.revisionOf
+        ? g.s.one(
+            "SELECT emergency_json FROM hse_plans WHERE company_id=? AND project_id=? AND reference=? AND state='APPROVED' AND deleted_at IS NULL",
+            g.s.c,
+            g.projectId,
+            b.revisionOf,
+          )
+        : null);
+    check(
+      row ||
+        b.revisionOf ||
+        !g.s.one("SELECT 1 FROM hse_plans WHERE company_id=? AND project_id=? AND state<>'REPLACED' AND deleted_at IS NULL", g.s.c, g.projectId),
+      409,
+      "This project has its safety plan. Make a new revision",
+    );
+    return {
+      title: textOf(b.title, "Write the title", { needed: true }),
+      emergency_json: JSON.stringify(emergencyOf(g, b.emergency, before && JSON.parse(before.emergency_json))),
+      permit_types_json: JSON.stringify(typesOf(b.permitTypes)),
+    };
+  },
+  (g, id, b) => {
+    const files = new Set(listOf(b.emergency?.assembly, "Check the assembly points", 20).map((a) => a?.fileId).filter(Boolean));
+    for (const fileId of files)
+      if (g.s.one("SELECT 1 FROM core_files WHERE id=? AND created_by=?", fileId, g.actor.userId)) linkPaper(g, plans, id, fileId, "PHOTO");
+  },
+);
+// What a plan needs before it goes for approval.
+function planComplete(row) {
+  const e = JSON.parse(row.emergency_json);
+  check(e.contacts?.length, 422, "Write who is called in an emergency");
+  check(e.hospital?.name, 422, "Name the nearest hospital");
+  check(e.assembly?.length, 422, "Name an assembly point");
+  check(e.fire, 422, "Write how a fire is fought at the site");
+}
+// The first-aid boxes and the extinguishers of the register, as they are today.
+function planExtra(g, row) {
+  const e = JSON.parse(row.emergency_json),
+    tools = (kind) =>
+      g.s
+        .all(
+          "SELECT tag,location,expires_on valid_to FROM hse_equipment WHERE company_id=? AND project_id=? AND kind=? AND deleted_at IS NULL ORDER BY tag LIMIT 50",
+          g.s.c,
+          row.project_id,
+          kind,
+        )
+        .map((x) => ({ tag: x.tag, location: x.location, validTo: x.valid_to, over: !!x.valid_to && x.valid_to < g.day }));
+  return {
+    emergency: {
+      ...e,
+      assembly: (e.assembly ?? []).map((a) => ({ ...a, photo: a.fileId ? (photosShown(g, [a.fileId])[0] ?? null) : null })),
+    },
+    boxes: tools("FIRST_AID_BOX"),
+    extinguishers: tools("EXTINGUISHER"),
+  };
 }
 // ---------- HIRA ----------
 const score = (v) => {
   check(Number.isInteger(v) && v >= 1 && v <= 5, 422, "Give a score from 1 to 5");
   return v;
 };
-export function createHira(deps, { actor, body: b }, key) {
-  const g = hseScope(deps, actor, b?.projectId, riskCreate, riskFlag),
-    activity = activityOf(g, b.activityId),
-    wbs = wbsOf(g, b.wbsCode ?? activity?.wbs_code),
+export const createHira = saveOf(hira, "HIRA", (g, b, row) => {
+  const activities = [...new Set([b.activityId, ...listOf(b.activityIds, "Check the activity", 200)].filter(Boolean))].map((id) =>
+      activityOf(g, id),
+    ),
+    wbs = wbsOf(g, b.wbsCode ?? activities[0]?.wbs_code),
     hazards = listOf(b.hazards, "Write the hazards", 60).map((h) => ({
       hazard: textOf(h?.hazard, "Write the hazards", { needed: true, most: 300 }),
+      who: textOf(h?.who, "Check who is at risk", { most: 120 }),
       controls: textOf(h?.controls, "Write what is done against each hazard", {
         needed: true,
         most: 500,
@@ -86,7 +192,8 @@ export function createHira(deps, { actor, body: b }, key) {
       severity: score(h.severity),
       residualLikelihood: score(h.residualLikelihood),
       residualSeverity: score(h.residualSeverity),
-    }));
+    })),
+    reference = row?.reference ?? b.revisionOf ?? "";
   check(wbs, 422, "Check the WBS code");
   check(hazards.length, 422, "Write the hazards");
   check(
@@ -96,136 +203,68 @@ export function createHira(deps, { actor, body: b }, key) {
     422,
     "The risk after the controls is not higher than before",
   );
-  return atomic(deps.db, () =>
-    page(
-      g,
-      hira,
-      g.s.save(hira, {
-        project_id: g.projectId,
-        reference: b.revisionOf ?? nextNumber(g, "HIRA", key),
-        revision: b.revisionOf ? nextRevision(g, hira, b.revisionOf) : 0,
-        title: textOf(b.title, "Write the title", { needed: true }),
-        activity_id: activity?.id ?? null,
-        wbs_code: wbs,
-        hazards_json: JSON.stringify(hazards),
-        risk: Math.max(...hazards.map((h) => h.likelihood * h.severity)),
-        residual: Math.max(...hazards.map((h) => h.residualLikelihood * h.residualSeverity)),
-        permit_types_json: JSON.stringify(typesOf(b.permitTypes)),
-      }),
-    ),
-  );
-}
-// The approved HIRA of a piece of work: the one of its activity first, then the one
-// of the nearest WBS code above it. A HIRA of another activity does not count.
-export function hiraOf(g, { activityId, wbsCode }) {
-  const wbs =
-    wbsCode ??
-    (activityId ? g.s.find("plan_activities", activityId)?.wbs_code : null) ??
-    "";
-  return (
-    g.s.one(
-      `SELECT * FROM hse_hira WHERE company_id=? AND project_id=? AND state='APPROVED' AND deleted_at IS NULL
-         AND ((activity_id IS NOT NULL AND activity_id=?) OR (activity_id IS NULL AND (wbs_code=? OR substr(?,1,length(wbs_code)+1)=wbs_code||'.')))
-       ORDER BY activity_id IS NULL,length(wbs_code) DESC,reference LIMIT 1`,
-      g.s.c,
-      g.projectId,
-      activityId ?? "",
-      wbs,
-      wbs,
-    ) ?? null
-  );
-}
-// The permit types that a piece of work needs. ERP-117 adds the height, the depth
-// and the machines of the work item here; every gate reads this one place.
-export function permitNeeds(g, work) {
-  const row = hiraOf(g, work);
-  return {
-    hiraId: row?.id ?? null,
-    hira: row?.reference ?? null,
-    types: row ? JSON.parse(row.permit_types_json) : [],
-  };
-}
-// ---------- JSA ----------
-export function createJsa(deps, { actor, body: b }, key) {
-  const g = hseScope(deps, actor, b?.projectId, jsaCreate, riskFlag),
-    { item } = b.workItemId ? openItem(deps, actor, b.workItemId) : {};
-  check(!item || item.project_id === g.projectId, 404, "Record not found");
-  const activity = activityOf(g, b.activityId ?? item?.activity_id),
-    wbs = wbsOf(g, b.wbsCode ?? item?.wbs_code ?? activity?.wbs_code),
-    location = textOf(b.location ?? item?.location, "Name the place", { needed: true }),
-    base = hiraOf(g, { activityId: activity?.id, wbsCode: wbs });
-  check(base, 422, "Approve the HIRA of this activity first");
-  // The hazards of the HIRA are the first steps; the supervisor adds the own ones.
-  const steps = [
-    ...JSON.parse(base.hazards_json).map((h) => ({ step: h.hazard, controls: h.controls })),
-    ...listOf(b.steps, "Check the steps", 60).map((x) => ({
-      step: textOf(x?.step, "Check the steps", { needed: true, most: 300 }),
-      controls: textOf(x?.controls, "Write what is done against each hazard", {
-        needed: true,
-        most: 500,
-      }),
-    })),
-  ];
-  return atomic(deps.db, () => {
-    const id = randomUUID(),
-      reference = nextNumber(g, "JSA", key),
-      refs = attachDrawingRefs({
-        deps,
-        actor,
-        projectId: g.projectId,
-        work: { wbsCode: wbs, activityId: activity?.id, locationId: location },
-        refs: b.drawingRefs,
-        removed: b.removedDrawings,
-        source: { module: "hse", docType: jsaType, docId: id, docNo: reference, fresh: true },
-      });
-    g.s.save(
-      jsa,
-      {
-        project_id: g.projectId,
-        reference,
-        hira_id: base.id,
-        title: textOf(b.title ?? item?.title, "Write the title", { needed: true }),
-        location,
-        activity_id: activity?.id ?? null,
-        wbs_code: wbs,
-        work_item_id: item?.id ?? null,
-        steps_json: JSON.stringify(steps),
-        drawing_refs_json: JSON.stringify(refs),
-        high_risk: Number(
-          JSON.parse(base.permit_types_json).some((code) => isHighRisk(g, code)),
-        ),
-      },
-      null,
-      id,
-    );
-    return page(g, jsa, id);
-  });
-}
-// A released JSA that covers this work: of the item, or else of the same activity
-// or WBS code.
-export const jsaFor = (g, { workItemId, activityId, wbsCode }) =>
-  g.s.one(
-    `SELECT * FROM hse_jsa WHERE company_id=? AND project_id=? AND state='APPROVED' AND deleted_at IS NULL
-       AND ((work_item_id IS NOT NULL AND work_item_id=?) OR (activity_id IS NOT NULL AND activity_id=?) OR (work_item_id IS NULL AND activity_id IS NULL AND wbs_code=?))
-     ORDER BY work_item_id IS NULL,approved_at DESC,id LIMIT 1`,
+  // One kind of work has one HIRA: two would answer differently for the same permit.
+  const other = g.s.one(
+    `SELECT reference FROM hse_hira WHERE company_id=? AND project_id=? AND reference<>? AND state<>'REPLACED' AND deleted_at IS NULL
+       AND (EXISTS (SELECT 1 FROM json_each(activities_json) a JOIN json_each(?) b ON b.value=a.value) OR (?=0 AND activity_id IS NULL AND wbs_code=?)) LIMIT 1`,
     g.s.c,
     g.projectId,
-    workItemId ?? "",
-    activityId ?? "",
-    wbsCode ?? "",
-  ) ?? null;
+    reference,
+    JSON.stringify(activities.map((a) => a.id)),
+    activities.length,
+    wbs,
+  );
+  check(!other, 409, `${other?.reference} is the HIRA of this work already`);
+  return {
+    title: textOf(b.title, "Write the title", { needed: true }),
+    activity_id: activities[0]?.id ?? null,
+    activities_json: JSON.stringify(activities.map((a) => a.id)),
+    wbs_code: wbs,
+    hazards_json: JSON.stringify(hazards),
+    risk: Math.max(...hazards.map((h) => h.likelihood * h.severity)),
+    residual: Math.max(...hazards.map((h) => h.residualLikelihood * h.residualSeverity)),
+    permit_types_json: JSON.stringify(typesOf(b.permitTypes)),
+  };
+});
+const hiraExtra = (g, row) => ({
+  activities: g.s
+    .all(
+      "SELECT id,code,title FROM plan_activities WHERE company_id=? AND id IN (SELECT value FROM json_each(?)) ORDER BY code",
+      g.s.c,
+      row.activities_json,
+    )
+    .map((a) => ({ ...a })),
+});
 // ---------- the three papers ----------
 const kinds = {
-  [plans]: { type: planType, make: riskCreate, prefix: "HSP" },
-  [hira]: { type: hiraType, make: riskCreate, prefix: "HIRA" },
-  [jsa]: { type: jsaType, make: jsaCreate, prefix: "JSA" },
+  [plans]: { type: planType, make: riskCreate, extra: planExtra, complete: planComplete },
+  [hira]: { type: hiraType, make: riskCreate, extra: hiraExtra },
+  [jsa]: { type: jsaType, make: jsaCreate, extra: jsaExtra },
 };
-const page = (g, table, id) => shown(g.s.find(table, id));
+export const page = (g, table, id) => {
+  const row = g.s.find(table, id),
+    { type, make, extra } = kinds[table],
+    own = row.created_by === g.actor.userId && may(g, make);
+  return {
+    ...shown(row),
+    by: nameOf(g.s, row.created_by),
+    approvedBy: nameOf(g.s, row.approved_by),
+    waitingWith: row.state === "SUBMITTED" ? waitingWith(g, type, id) : [],
+    ...extra(g, row),
+    can: {
+      edit: own && row.state === "DRAFT",
+      decide: row.state === "SUBMITTED" && !own && waitingWith(g, type, id).includes(g.actor.name),
+      revise: table !== jsa && row.state === "APPROVED" && may(g, make),
+    },
+  };
+};
 const sendOf = (table) => (deps, { actor, params, body }, key) => {
-  const { type, make } = kinds[table],
+  const { type, make, complete } = kinds[table],
     { row, ...g } = hseRecord(deps, actor, table, params?.id, make, riskFlag);
   onlineOnly(body);
   check(row.state === "DRAFT", 409, "This paper is on its way already");
+  check(row.created_by === actor.userId, 403, "Only the maker can do this");
+  complete?.(row);
   return atomic(deps.db, () => {
     g.s.save(table, { state: "SUBMITTED", sent_back: null }, row);
     sendForApproval(g, { type, id: row.id, number: row.reference }, key);
@@ -244,16 +283,43 @@ const readOf = (table) => (deps, { actor, params }) => {
   const { row, ...g } = hseRecord(deps, actor, table, params?.id, riskView, riskFlag);
   return page(g, table, row.id);
 };
-const listAll = (table) => (deps, { actor, query }) => {
-  const g = hseScope(deps, actor, query?.projectId, riskView, riskFlag);
+// One project, or every one that the person may see. The paper in force and a newer
+// revision on its way stand together; an older one is read through its number.
+const listAll = (table) => (deps, { actor, query: q = {} }) => {
+  const projects = hseProjects(deps, actor, q.projectId, riskView, riskFlag),
+    { size, skip } = pageOf(q),
+    g = hseScope(deps, actor, projects[0].code, riskView, riskFlag),
+    list = JSON.stringify(projects.map((p) => p.code)),
+    state = q.state || null,
+    search = q.search ? "%" + String(q.search).slice(0, 80).replace(/[\\%_]/g, "\\$&") + "%" : null;
+  check(!state || ["DRAFT", "SUBMITTED", "APPROVED", "REPLACED"].includes(state), 422, "Choose a state");
+  const rows = g.s.all(
+    `SELECT x.*,u.name by_name,count(*) OVER() total FROM ${table} x LEFT JOIN iam_users u ON u.id=x.created_by
+       WHERE x.company_id=? AND x.project_id IN (SELECT value FROM json_each(?)) AND x.deleted_at IS NULL
+       AND CASE WHEN ? IS NULL THEN x.state<>'REPLACED' ELSE x.state=? END
+       AND (? IS NULL OR x.title LIKE ? ESCAPE '\\' OR x.reference LIKE ? ESCAPE '\\')
+     ORDER BY x.reference DESC,x.project_id,x.created_at DESC LIMIT ? OFFSET ?`,
+    g.s.c,
+    list,
+    state,
+    state,
+    search,
+    search,
+    search,
+    size,
+    skip,
+  );
+  // A project has one safety plan; after that come its revisions.
+  const planned = table === plans ? g.s.all("SELECT DISTINCT project_id FROM hse_plans WHERE company_id=? AND state<>'REPLACED' AND deleted_at IS NULL", g.s.c).map((x) => x.project_id) : [];
   return {
-    rows: g.s
-      .all(
-        `SELECT * FROM ${table} WHERE company_id=? AND project_id=? AND state<>'REPLACED' AND deleted_at IS NULL ORDER BY reference,created_at LIMIT 200`,
-        g.s.c,
-        g.projectId,
-      )
-      .map(shown),
+    projects: projects.map((p) => ({ ...p, canMake: !planned.includes(p.code) && may({ actor, projectId: p.code }, kinds[table].make) })),
+    rows: rows.map(({ total, by_name, ...row }) => ({
+      ...shown(row),
+      by: by_name,
+      waitingWith: row.state === "SUBMITTED" ? waitingWith({ ...g, projectId: row.project_id }, kinds[table].type, row.id) : [],
+    })),
+    total: rows[0]?.total ?? 0,
+    size,
   };
 };
 export const sendPlan = sendOf(plans),
@@ -279,7 +345,7 @@ export const riskResolvers = (deps) =>
         context(actor, projectId, id) {
           const row = hseScope(deps, actor, projectId, riskView, riskFlag).s.find(table, id);
           return table === hira
-            ? { extreme: row.residual > 15 }
+            ? { extreme: row.residual > extremeAbove }
             : table === jsa
               ? { highRisk: !!row.high_risk }
               : {};
@@ -304,17 +370,45 @@ export const riskResolvers = (deps) =>
       }),
     ]),
   );
+// ---------- what the forms need ----------
+// The activities and the WBS codes of the project, for the form of a HIRA.
+export function riskForm(deps, { actor, query: q }) {
+  const g = hseScope(deps, actor, q?.projectId, riskCreate, riskFlag),
+    search = "%" + String(q.search ?? "").slice(0, 80).replace(/[\\%_]/g, "\\$&") + "%";
+  return {
+    activities: g.s
+      .all(
+        `SELECT a.id,a.code,a.title,a.wbs_code FROM plan_activities a JOIN plan_documents d ON d.id=a.schedule_id AND d.kind='SCHEDULE' AND d.state='APPROVED' AND d.deleted_at IS NULL
+         WHERE a.company_id=? AND a.project_id=? AND coalesce(a.milestone,'')='' AND a.deleted_at IS NULL AND (a.title LIKE ? ESCAPE '\\' OR a.code LIKE ? ESCAPE '\\') ORDER BY a.code LIMIT 50`,
+        g.s.c,
+        g.projectId,
+        search,
+        search,
+      )
+      .map((a) => ({ id: a.id, code: a.code, title: a.title, wbsCode: a.wbs_code })),
+    wbs: g.s
+      .all("SELECT code,name title FROM proj_wbs WHERE company_id=? AND project_id=? AND deleted_at IS NULL ORDER BY code LIMIT 500", g.s.c, g.projectId)
+      .map((w) => ({ ...w })),
+  };
+}
 export const routes = [
-  [plans, "plans", createPlan],
-  [hira, "hira", createHira],
-  [jsa, "jsa", createJsa],
-].flatMap(([table, name, create]) => {
-  const path = "/hse/" + name;
-  return [
-    ["get", path, riskView, listAll(table)],
-    ["post", path, kinds[table].make, create, 201],
-    ["get", path + "/:id", riskView, readOf(table)],
-    ["post", path + "/:id/send", kinds[table].make, sendOf(table)],
-    ["post", path + "/:id/decide", riskView, decideOf(table)],
-  ];
-});
+  ["get", "/hse/hira-form", riskCreate, riskForm],
+  ...[
+    [plans, "plans", createPlan],
+    [hira, "hira", createHira],
+  ].flatMap(([table, name, save]) => [
+    ["get", "/hse/" + name, riskView, listAll(table)],
+    ["post", "/hse/" + name, kinds[table].make, save, 201],
+    ["put", `/hse/${name}/:id`, kinds[table].make, save],
+  ]),
+  ["get", "/hse/jsa", riskView, listAll(jsa)],
+  ...[
+    [plans, "plans"],
+    [hira, "hira"],
+    [jsa, "jsa"],
+  ].flatMap(([table, name]) => [
+    ["get", `/hse/${name}/:id`, riskView, readOf(table)],
+    ["post", `/hse/${name}/:id/send`, kinds[table].make, sendOf(table)],
+    ["post", `/hse/${name}/:id/decide`, riskView, decideOf(table)],
+  ]),
+];

@@ -20,6 +20,7 @@ import { check } from "../eng/validators.js";
 import { checkDrawingRefs } from "../engg/drawingRefs.js";
 import { instanceOf } from "../engg/papers.js";
 import { dayOf, textOf } from "../engg/service.js";
+import { machinesOf } from "../hse/checks.js";
 import { stopWithoutPermit } from "../hse/permitGate.js";
 import { atomic, instant, store, today } from "../updates/store.js";
 import { sendPaper, sitePaper } from "./papers.js";
@@ -140,7 +141,8 @@ export function createItem(deps, { actor, body: b, source }, key) {
       needed: planned !== null,
       most: 20,
     }),
-    wbs = wbsOf(g, b.wbsCode ?? work?.item.wbs_code ?? activity?.wbs_code);
+    wbs = wbsOf(g, b.wbsCode ?? work?.item.wbs_code ?? activity?.wbs_code),
+    machines = machinesOf(g, b.machineIds);
   return atomic(deps.db, () => {
     const offline = offlineFacts(g, b.offline),
       id = randomUUID(),
@@ -175,6 +177,9 @@ export function createItem(deps, { actor, body: b, source }, key) {
         location: textOf(b.location, "Check the place"),
         work_order_id: work?.order.id ?? null,
         work_order_item_id: work?.item.id ?? null,
+        height_milli: wholeOf(b.heightMilli, "Check the height", { most: 1e6 }),
+        depth_milli: wholeOf(b.depthMilli, "Check the depth", { most: 1e6 }),
+        machine_ids_json: JSON.stringify(machines),
         planned_milli: planned,
         unit,
         crew: wholeOf(b.crew, "Check the crew", { most: 10000 }),

@@ -1,0 +1,253 @@
+/* The safety plan, the HIRA, the JSA and the permits of the next days (ERP-117). Cards,
+   rows and forms come from Site work and Quality; sizes from
+   src/client/platform/layout.css. */
+.riskScore,
+.riskType {
+  font-variant-numeric: tabular-nums;
+}
+.frame .content .deskRow .hseChips {
+  margin-block: 3px 1px;
+}
+.riskList,
+.riskTicks,
+.riskPlaces {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.riskList > li {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 6px;
+}
+.riskList > li + li,
+.riskPlaces > li + li {
+  border-top: 1px solid var(--edge);
+}
+.riskList > li > div {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+}
+.frame .content .riskList :is(p, small),
+dialog .riskList :is(p, small) {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--detail-size);
+}
+.riskSteps {
+  counter-reset: step;
+}
+.riskSteps > li {
+  justify-content: flex-start;
+  counter-increment: step;
+}
+.riskSteps > li::before {
+  flex: none;
+  width: 20px;
+  color: var(--brand-desk-action);
+  font-weight: 700;
+  content: counter(step);
+}
+.riskPair {
+  display: grid;
+  flex: none;
+  justify-items: center;
+  gap: 1px;
+}
+.riskLink {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 2px 8px;
+}
+.riskLink small {
+  font-weight: 400;
+}
+/* ---------- the permits of the next days ---------- */
+.riskEnd {
+  display: grid;
+  flex: none;
+  justify-items: end;
+  gap: 4px;
+  max-width: 46%;
+}
+.riskEnd > .siteState {
+  text-align: end;
+  white-space: normal;
+}
+.frame.frame .riskEnd > button {
+  margin: 0;
+}
+.frame .content .riskNeed > span:first-child {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+.frame .content .riskNeed small {
+  color: var(--muted);
+  font-size: var(--detail-size);
+}
+.frame .content .riskNeedTools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.frame .content .riskNeedTools > p {
+  margin: 0;
+  color: var(--muted);
+}
+.frame.frame .riskNeedTools > select {
+  flex: none;
+  width: auto;
+  margin: 0;
+}
+.frame .content .riskSites > p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 10px;
+  margin: 0;
+  padding: 6px;
+}
+.frame .content .riskSites > p + p {
+  border-top: 1px solid var(--edge);
+}
+.riskSites [data-tone="bad"] {
+  color: var(--error);
+  font-weight: 650;
+}
+.riskSites [data-tone="good"] {
+  color: var(--good);
+  font-weight: 650;
+}
+@media (max-width: 699px) {
+  .frame .content .riskNeed {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+  }
+  .riskNeed > .riskEnd {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    max-width: none;
+  }
+}
+/* The word of a short list stays whole beside the search. */
+.frame.frame .hseRisk .kitToolbar > select {
+  flex: none;
+  width: auto;
+  min-width: 118px;
+}
+/* ---------- assembly points ---------- */
+.riskPlaces > li {
+  display: grid;
+  gap: 4px;
+  padding: 8px 6px;
+}
+.riskPlaces img {
+  display: block;
+  max-width: 100%;
+  max-height: 220px;
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+}
+.riskPlaces small {
+  color: var(--muted);
+}
+.frame .content .hseRow > a[href^="tel:"] {
+  padding-inline: 8px 0;
+  color: var(--brand-desk-action);
+  font-weight: 650;
+  text-decoration: none;
+}
+/* ---------- rows that a person adds ---------- */
+.riskRows {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.riskRows > legend {
+  margin-bottom: 6px;
+  font-weight: 650;
+}
+.riskRowEdit {
+  display: grid;
+  gap: 8px;
+  padding: 8px;
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+}
+.riskRowEdit > button,
+.riskAdd {
+  justify-self: start;
+}
+dialog .riskRowEdit > p {
+  margin: 0;
+}
+.riskWorker > span:first-of-type {
+  flex: 1;
+  min-width: 0;
+}
+/* ---------- the crew is briefed ---------- */
+.riskTicks > li + li {
+  border-top: 1px solid var(--edge);
+}
+.frame.frame .riskTicks button {
+  --target-margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+  width: 100%;
+  height: auto;
+  margin: 0;
+  padding: 8px 6px;
+  color: var(--ink);
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  font-weight: 400;
+  text-align: start;
+  white-space: normal;
+}
+.frame.frame .content .riskTicks .workRow > span:last-child {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+  max-width: none;
+  justify-items: start;
+  text-align: start;
+}
+.riskTicks small {
+  color: var(--muted);
+  font-size: var(--detail-size);
+}
+.riskTick {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 2px solid var(--brand-desk-action);
+  border-radius: 8px;
+}
+.riskTicks button[aria-pressed="true"] > .riskTick {
+  color: var(--surface);
+  background: var(--good);
+  border-color: var(--good);
+}

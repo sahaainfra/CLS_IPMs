@@ -6,6 +6,11 @@ export const hsePages = {
   "/hse/settings": true,
   // ERP-116
   "/hse/home": false,
+  // ERP-117
+  "/hse/plans": true,
+  "/hse/hira": true,
+  "/hse/jsa": true,
+  "/hse/permit-needs": true,
   // ERP-118
   "/hse/permits": false,
   // ERP-119

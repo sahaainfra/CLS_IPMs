@@ -12,7 +12,7 @@ import { isEnabled } from "../core/flags.js";
 import { momentOf, hseScope, placeKey, refuse } from "./service.js";
 import { instant, store, today } from "../updates/store.js";
 import { isHighRisk } from "./permitTypes.js";
-import { permitNeeds } from "./risk.js";
+import { permitNeeds } from "./needs.js";
 // work: { workItemId, activityId, wbsCode, location }. A permit covers the work
 // that it was asked from, or the same kind of work at the same place. at: now, or
 // the time that is asked for.
@@ -43,6 +43,7 @@ export function permitGate(g, work, at = instant(g.deps)) {
   };
 }
 const workOfItem = (item) => ({
+  item,
   workItemId: item.id,
   activityId: item.activity_id,
   wbsCode: item.wbs_code,

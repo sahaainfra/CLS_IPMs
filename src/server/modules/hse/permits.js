@@ -41,7 +41,8 @@ import { machineFaults, machinesOf, scaffoldFaults } from "./checks.js";
 import { tell } from "./events.js";
 import { option } from "./options.js";
 import { isHighRisk, typeOf } from "./permitTypes.js";
-import { hiraOf, jsaFor } from "./risk.js";
+import { jsaFor } from "./jsa.js";
+import { hiraOf, permitNeeds } from "./needs.js";
 import {
   budgetLineOf,
   firmName,
@@ -106,10 +107,11 @@ export function permitFaults(g, p, type, { deciding = false } = {}) {
     at,
   );
   if (late) out.push(`Hand back and close ${late.reference} first`);
+  // Work of the desk needs its approved HIRA for every permit, also for general work.
+  if ((p.high_risk || p.work_item_id) && !hiraOf(g, { activityId: p.activity_id, wbsCode: p.wbs_code }))
+    out.push("Approve the HIRA of this activity first");
   if (p.high_risk) {
     const jsa = p.jsa_id && g.s.find("hse_jsa", p.jsa_id);
-    if (!hiraOf(g, { activityId: p.activity_id, wbsCode: p.wbs_code }))
-      out.push("Approve the HIRA of this activity first");
     if (jsa?.state !== "APPROVED") out.push("Release the JSA of this work first");
   }
   const machines = JSON.parse(p.machine_ids_json);
@@ -289,7 +291,7 @@ export function permitDraft(deps, { actor, query: q }) {
   const g = hseScope(deps, actor, q?.projectId, permitCreate, permitFlag),
     x = workOf(g, q),
     work = { workItemId: x.item?.id, activityId: x.activity?.id, wbsCode: x.wbs },
-    needs = hiraOf(g, work);
+    needs = permitNeeds(g, { ...work, item: x.item });
   return {
     projectId: g.projectId,
     title: x.item?.title ?? null,
@@ -298,8 +300,9 @@ export function permitDraft(deps, { actor, query: q }) {
     activityId: x.activity?.id ?? null,
     workOrder: x.order?.reference ?? null,
     party: firmName(g, x.firm?.id),
-    types: needs ? JSON.parse(needs.permit_types_json) : [],
-    hira: needs?.reference ?? null,
+    types: needs.types,
+    why: needs.why,
+    hira: needs.hira,
     jsa: jsaFor(g, work)?.reference ?? null,
     noticeHours: option(g, "permit_notice_hours"),
   };
@@ -411,11 +414,14 @@ export function issuePermit(deps, r, key) {
   check([g.actor.userId, null].includes(row.issuer_id), 403, "This permit is with another Safety Engineer");
   sameVersion(row, b, () => page(g, row.id));
   const type = g.s.find("hse_permit_types", row.type_id),
+    // A JSA of this very work that was released since the request takes the place of a general one.
+    own = row.work_item_id && jsaFor(g, { workItemId: row.work_item_id }),
     lines = JSON.parse(row.lines_json),
     photos = photosOf(g, b.photoIds),
     { answers, values } = permitAnswers(lines, b.answers, photos.length),
     needed = option(g, "permit_photos").issue,
     next = {
+      ...(own && { jsa_id: own.id }),
       answers_json: JSON.stringify(answers),
       line_values_json: JSON.stringify(values),
       gas_tests_json: b.gasTest

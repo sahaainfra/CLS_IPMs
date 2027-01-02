@@ -66,4 +66,5 @@ export const issuedNumbers = sum([
   [1, "ERP-146: the change of the billing type BTC-0001"],
   [1, "ERP-137: the rate analysis of the extra item EI-04"],
   [1, "ERP-138: the reminder RMD-0001 about SPS-13"],
+  [5, "ERP-117: two JSAs with their work items, and three work items of the next days"],
 ]);

@@ -41,7 +41,9 @@ export function savePermitType(deps, { actor, body: b }) {
     certificates = listOf(b.certificates, "Choose the certificates", 10),
     conflicts = listOf(b.conflicts, "Choose the permit types", 10),
     lines = listOf(b.lines, "Check the lines", 60).map(lineOf),
-    hours = wholeOf(b.maxHours, "Check the hours", { most: 24 });
+    hours = wholeOf(b.maxHours, "Check the hours", { most: 24 }),
+    // From this height or depth a work item needs the permit.
+    fromMilli = wholeOf(b.fromMilli, "Check the height or the depth", { most: 1e6 });
   check(certificates.every((k) => Object.hasOwn(certificateKinds, k)), 422, "Choose the certificates");
   check(
     conflicts.every((k) => Object.hasOwn(permitCodes, k) && k !== code),
@@ -68,6 +70,7 @@ export function savePermitType(deps, { actor, body: b }) {
         gas_test: Number(!!b.gasTest),
         isolation: Number(!!b.isolation),
         max_hours: hours,
+        from_milli: fromMilli,
       },
       old,
     );
@@ -93,6 +96,7 @@ const typeView = (t) => ({
   gasTest: !!t.gas_test,
   isolation: !!t.isolation,
   maxHours: t.max_hours,
+  fromMilli: t.from_milli,
 });
 export const listTypes = (deps, { actor }) => {
   hseProjects(deps, actor, null, permitView, permitFlag);

@@ -38,17 +38,6 @@ import {
 } from "../../src/server/modules/hse/permits.js";
 import { decideRules, requestRules } from "../../src/server/modules/hse/penaltyRules.js";
 import { savePermitType } from "../../src/server/modules/hse/permitTypes.js";
-import {
-  createHira,
-  createJsa,
-  createPlan,
-  decideHira,
-  decideJsa,
-  decidePlan,
-  sendHira,
-  sendJsa,
-  sendPlan,
-} from "../../src/server/modules/hse/risk.js";
 import { inspectScaffold } from "../../src/server/modules/hse/inspections.js";
 import { series } from "../../src/server/modules/hse/service.js";
 import {
@@ -67,6 +56,7 @@ import { withQa } from "../../src/server/modules/qa/index.js";
 import { series as siteSeries } from "../../src/server/modules/site/service.js";
 import { actOnItem, createItem } from "../../src/server/modules/site/workItems.js";
 import { atomic } from "../../src/server/modules/updates/store.js";
+import { seedHira, seedItemJsa, seedNextDays, seedPlans } from "./hseRisk.js";
 import { scaffoldRows, seedCheckLists, seedInspections } from "./hseChecks.js";
 import { siteDesk } from "./site.js";
 const lake = "LVR-A",
@@ -83,7 +73,7 @@ const types = [
     line("EDGE", "Edge protection in place", must),
     line("ACCESS", "Safe way up and down"),
     line("BELOW", "Area below barricaded", { stop: true }),
-  ], { ppe: ["Helmet", "Safety shoes", "Full-body harness"] }],
+  ], { fromMilli: 2000, ppe: ["Helmet", "Safety shoes", "Full-body harness"] }],
   ["HOT", "Hot work", true, ["WELDER"], 12, [
     line("FIRE", "Fire extinguisher within 10 m, not expired", must),
     line("SCREEN", "Welding screen in place", { stop: true }),
@@ -95,7 +85,7 @@ const types = [
     line("LADDER", "Ladder within reach", { stop: true }),
     line("EDGE", "Barricade around the pit"),
     line("WATER", "Water pumped out"),
-  ], { ppe: ["Helmet", "Safety shoes", "Vest"] }],
+  ], { fromMilli: 1500, ppe: ["Helmet", "Safety shoes", "Vest"] }],
   ["CSE", "Confined space", true, ["CONFINED_SPACE"], 8, [
     line("GAS", "Gas test within limits", must),
     line("RESCUE", "Rescue set and a person outside", must),
@@ -162,7 +152,8 @@ export function seedHseRows(db, config) {
         s.one("SELECT id FROM ctr_work_orders WHERE company_id=? AND reference=?", s.c, reference).id,
       bhavani = order("WOP-0001"),
       krishna = order("WOP-0002"),
-      firmOf = (id) => s.find("ctr_work_orders", id).subcontractor_id;
+      firmOf = (id) => s.find("ctr_work_orders", id).subcontractor_id,
+      tools = { call, at, number, d, s };
     // ---------- what the company sets ----------
     at("2026-11-02 10:00");
     for (const [code, title, highRisk, certificates, maxHours, lines, more] of types)
@@ -197,69 +188,8 @@ export function seedHseRows(db, config) {
       reason: "Penalties of the work orders, decided with the Project Directors",
     });
     // ---------- plan, HIRA and JSA ----------
-    const extinguisherAt = { [lake]: "Tower B ground", [bridge]: "Cage yard" };
-    for (const [projectId, manager] of [
-      [lake, "ramesh.p"],
-      [bridge, "venkat.s"],
-    ]) {
-      const login = engineer[projectId];
-      at("2026-11-03 10:00");
-      const { id } = call(createPlan, login, {
-        projectId,
-        title: "Site safety plan",
-        permitTypes: projectId === lake ? ["WAH", "LFT", "GEN"] : ["EXC", "HOT", "WAH", "LFT", "GEN"],
-        emergency: {
-          assembly: projectId === lake ? "Main gate" : "Site office, pier P6",
-          fire: "Extinguishers: " + extinguisherAt[projectId],
-        },
-      }, undefined, "demo-hse-plan-" + projectId);
-      call(sendPlan, login, {}, { id }, "demo-hse-plan-send-" + projectId);
-      at("2026-11-04 11:00");
-      call(decidePlan, "naveen.t", { action: "approve" }, { id }, "demo-hse-plan-hse-" + projectId);
-      at("2026-11-04 16:00");
-      call(decidePlan, manager, { action: "approve" }, { id }, "demo-hse-plan-pm-" + projectId);
-    }
-    const hazard = (what, controls, before, after) => ({
-      hazard: what,
-      controls,
-      likelihood: before[0],
-      severity: before[1],
-      residualLikelihood: after[0],
-      residualSeverity: after[1],
-    });
-    // The JSA comes with the HIRA. The supervisor of the work makes it.
-    const risk = (projectId, title, work, permitTypes, hazards, maker, location) => {
-      const login = engineer[projectId];
-      at("2026-11-05 10:00");
-      const h = call(createHira, login, { projectId, title, ...work, permitTypes, hazards }, undefined, "demo-hira-" + title);
-      call(sendHira, login, {}, { id: h.id }, "demo-hira-send-" + h.id);
-      at("2026-11-06 10:00");
-      call(decideHira, "naveen.t", { action: "approve" }, { id: h.id }, "demo-hira-ok-" + h.id);
-      at("2026-11-09 09:00");
-      const j = call(createJsa, maker, { projectId, title, location, ...work }, undefined, "demo-jsa-" + title);
-      call(sendJsa, maker, {}, { id: j.id }, "demo-jsa-send-" + j.id);
-      at("2026-11-09 15:00");
-      call(decideJsa, login, { action: "approve" }, { id: j.id }, "demo-jsa-hse-" + j.id);
-      at("2026-11-10 10:00");
-      call(decideJsa, "naveen.t", { action: "approve" }, { id: j.id }, "demo-jsa-ok-" + j.id);
-    };
-    risk(lake, "Slab 14: edge shuttering and reinforcement", { activityId: d.activity(lake + ".04.002-TB-S14") }, ["WAH"], [
-      hazard("Fall from the slab edge", "Guard rail, toe board and harness with double lanyard", [4, 5], [1, 5]),
-      hazard("Things falling on people below", "Barricade and catch net", [4, 4], [2, 4]),
-    ], "raju.b", "Tower B, slab 14");
-    risk(lake, "Column shutters lifted by tower crane", { wbsCode: lake + ".03.004" }, ["LFT"], [
-      hazard("Load drops or swings", "Tested slings, barricaded zone, signalman", [3, 5], [1, 5]),
-    ], "kiran.j", "Tower B, columns level 12");
-    risk(bridge, "Pile cap pit P7", { activityId: d.activity(bridge + ".03.002-P7") }, ["EXC"], [
-      hazard("Sides of the pit fall in", "Sides sloped, ladder, barricade", [3, 5], [1, 5]),
-    ], "mahender.g", "Pier P7, pile cap");
-    risk(bridge, "Welding of the pile cages", { activityId: d.activity(bridge + ".03.002-PILE-P8") }, ["HOT"], [
-      hazard("Fire", "Extinguisher within 10 m, fire watch", [3, 4], [1, 4]),
-      hazard("Arc flash in the eyes", "Welding screen and face shield", [4, 3], [1, 3]),
-    ], "gopal.k", "Cage yard");
-    risk(bridge, "Staging of the pier shaft P6", { activityId: d.activity(bridge + ".04.001-P6") }, ["WAH"], [
-      hazard("Fall from the staging", "Platform with rails, harness", [4, 5], [1, 5]),
-    ], "mahender.g", "Pier P6");
+    seedPlans(tools);
+    seedHira(tools);
     // ---------- workers ----------
     const gang = (projectId, prefix, from, count, trade, kind, workOrderId) => {
       const login = engineer[projectId];
@@ -629,6 +559,19 @@ export function seedHseRows(db, config) {
       ...slabDay,
       urgentReason: "Renewed for the second day of the same work",
     });
+    seedItemJsa(tools, {
+      no: 204,
+      login: "anil.r",
+      maker: "raju.b",
+      projectId: lake,
+      title: "Slab 14 Tower B: TMT fixing at the edge, grid A to F",
+      item: item("WI-0101"),
+      workers: s
+        .all("SELECT worker_id FROM hse_permit_workers WHERE permit_id=? AND state='NAMED' ORDER BY worker_id", today)
+        .map((x) => x.worker_id),
+      steps: [{ step: "Bars passed up by the hoist", controls: "Two people take the bundle, nobody stands in the landing" }],
+      times: ["2026-12-18 07:12", "2026-12-18 07:15", "2026-12-18 07:30", "2026-12-18 07:32", "2026-12-18 07:34"],
+    });
     issue(today, "2026-12-18 07:35");
     authorise(today, "ramya.d", "2026-12-18 07:50");
     const talk = (no, projectId, time, topic, workers, wbs, source) => {
@@ -718,8 +661,20 @@ export function seedHseRows(db, config) {
       workerIds: liftGang,
     });
     issue(crane, "2026-12-18 10:05");
+    seedItemJsa(tools, {
+      no: 118,
+      login: "farhan.s",
+      maker: "gopal.k",
+      projectId: bridge,
+      title: "P8-4 cage welding",
+      item: cage,
+      workers: weldGang,
+      steps: [{ step: "Cage turned on its stands", controls: "Chocks on both sides before anybody goes near" }],
+      times: ["2026-12-18 09:40", "2026-12-18 09:45", "2026-12-18 10:10", "2026-12-18 10:12"],
+    });
     ask(210, "gopal.k", ["2026-12-18 10:15", "2026-12-18 11:00", "2026-12-18 18:00"], bridge, welding);
-    for (const [prefix, next] of [["OBS", 454], ["INC", 64], ["PTW", 313], ["CSI", 10], ["TBT", 419], ["WI", 208]])
+    seedNextDays(tools);
+    for (const [prefix, next] of [["HIRA", 34], ["JSA", 205], ["OBS", 454], ["INC", 64], ["PTW", 313], ["CSI", 10], ["TBT", 419], ["WI", 208]])
       number(prefix, next);
     return changes() - before;
   });

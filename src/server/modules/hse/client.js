@@ -21,6 +21,7 @@ import {
   welfareFlag,
 } from "../../../shared/hse.js";
 import { clientPenaltiesPath } from "../../../shared/hsePenalties.js";
+import { methodSafetyRule } from "../../../shared/hseRisk.js";
 import { can } from "../../platform/authz/index.js";
 import { dayOf, listOf, textOf } from "../engg/service.js";
 import { check } from "../eng/validators.js";
@@ -71,6 +72,7 @@ export function saveClause(deps, { actor, body: b }) {
   check(option(g, "nit_clauses"), 409, "Safety clauses are switched off for this project");
   if (old) sameVersion(old, b, () => shown(old));
   check(["KEPT", "DUE", "MISSING"].includes(b.evidence ?? "DUE"), 422, "Choose the state");
+  check([undefined, null, methodSafetyRule].includes(b.rule), 422, "Choose the rule of this clause");
   return atomic(deps.db, () =>
     shown(
       g.s.find(
@@ -88,6 +90,7 @@ export function saveClause(deps, { actor, body: b }) {
             authority: textOf(b.authority, "Check the name"),
             control: textOf(b.control, "The text is too long", { most: 500 }),
             evidence: b.evidence ?? "DUE",
+            rule: b.rule ?? null,
           },
           old,
         ),
