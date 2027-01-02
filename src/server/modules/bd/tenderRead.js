@@ -20,6 +20,7 @@ import { disciplines } from "../mdm/masters.js";
 import { instant, today } from "../updates/store.js";
 import { bdScope, openTender, tenderFilter } from "./access.js";
 import { clientName } from "./fields.js";
+import { maskNumber } from "./papers.js";
 import { adviceOf } from "./decisions.js";
 import { chipCounts, chipSql, readinessOf, registerExtras, sortSql } from "./tenderDesk.js";
 // Everything that is read of the tenders. A list and a record hold only what the
@@ -245,7 +246,7 @@ function waiting(deps, a, type, row) {
     throw e;
   }
 }
-const paper = (deps, a, type, r) => ({
+export const paper = (deps, a, type, r) => ({
   id: r.id,
   type,
   reference: r.reference,
@@ -449,7 +450,7 @@ export function tenderRecord(deps, a, id) {
           payee: d.payee,
           neededOn: d.needed_on,
           bank: d.bank,
-          instrumentNo: d.instrument_no,
+          instrumentNo: maskNumber(a, d.instrument_no),
           issuedOn: d.issued_on,
           validTo: d.valid_to,
           outcome: d.outcome,
@@ -533,7 +534,7 @@ export function tenderRecord(deps, a, id) {
   };
   return { ...record, readiness: readinessOf(record) };
 }
-function resultsOf(s, id) {
+export function resultsOf(s, id) {
   const rows = s.all(
       `SELECT r.*,c.name FROM tdr_bid_results r LEFT JOIN tdr_competitors c ON c.id=r.competitor_id
        WHERE r.company_id=? AND r.tender_id=? AND r.deleted_at IS NULL ORDER BY r.rank IS NULL,r.rank,c.name`,

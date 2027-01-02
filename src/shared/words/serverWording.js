@@ -6,6 +6,7 @@ import purchase from "./text/proc.json" with { type: "json" };
 import orderTerms from "./text/procTerms.json" with { type: "json" };
 import budget from "./text/bud.json" with { type: "json" };
 import ohp from "./text/ohp.json" with { type: "json" };
+import basicRates from "./text/basicRates.json" with { type: "json" };
 import engg from "./text/engg.json" with { type: "json" };
 import enggRegister from "./text/enggRegister.json" with { type: "json" };
 import enggPicker from "./text/enggPicker.json" with { type: "json" };
@@ -35,6 +36,8 @@ import hsePpe from "./text/hsePpe.json" with { type: "json" };
 import hseChecks from "./text/hseChecks.json" with { type: "json" };
 import hsePenalties from "./text/hsePenalties.json" with { type: "json" };
 import hseRisk from "./text/hseRisk.json" with { type: "json" };
+import hsePermits from "./text/hsePermits.json" with { type: "json" };
+import hseIncidents from "./text/hseIncidents.json" with { type: "json" };
 import bill from "./text/bill.json" with { type: "json" };
 import finAccounts from "./text/finAccounts.json" with { type: "json" };
 import finParties from "./text/finParties.json" with { type: "json" };
@@ -42,6 +45,7 @@ import finCentres from "./text/finCentres.json" with { type: "json" };
 import finAssets from "./text/finAssets.json" with { type: "json" };
 import finPayrollPlant from "./text/finPayrollPlant.json" with { type: "json" };
 import finBooks from "./text/finBooks.json" with { type: "json" };
+import finGst from "./text/finGst.json" with { type: "json" };
 import finBudget from "./text/finBudget.json" with { type: "json" };
 import finPostings from "./text/finPostings.json" with { type: "json" };
 import finTrace from "./text/finTrace.json" with { type: "json" };
@@ -59,6 +63,7 @@ const matches = [
     ...Object.keys(orderTerms),
     ...Object.keys(budget),
     ...Object.keys(ohp),
+    ...Object.keys(basicRates),
     ...Object.keys(engg),
     ...Object.keys(enggRegister),
     ...Object.keys(enggMovement),
@@ -88,6 +93,8 @@ const matches = [
     ...Object.keys(hseChecks),
     ...Object.keys(hsePenalties),
     ...Object.keys(hseRisk),
+    ...Object.keys(hsePermits),
+    ...Object.keys(hseIncidents),
     ...Object.keys(bill),
     ...Object.keys(finAccounts),
     ...Object.keys(finParties),
@@ -95,6 +102,7 @@ const matches = [
     ...Object.keys(finPayrollPlant),
     ...Object.keys(finAssets),
     ...Object.keys(finBooks),
+    ...Object.keys(finGst),
     ...Object.keys(finBudget),
     ...Object.keys(finPostings),
     ...Object.keys(finTrace),

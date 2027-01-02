@@ -149,7 +149,7 @@ function projectItems(list) {
 }
 // The facts and items of an edition, checked against the masters. A schedule of
 // the company (`company`) has more of each item than the schedule of a project.
-export function readEdition(s, b, { company = false } = {}) {
+export function readFacts(s, b) {
   const {
     authority_id,
     code,
@@ -175,21 +175,22 @@ export function readEdition(s, b, { company = false } = {}) {
     "Check edition details and dates",
   );
   return {
-    lines: company ? readItems(b.items) : projectItems(b.items),
-    fields: {
-      // The older fixed list of publishers is kept for the older books only.
-      authority: "OTHER",
-      authority_id,
-      code: code.trim().toUpperCase(),
-      year_label: year_label.trim(),
-      book_kind,
-      discipline,
-      region_label: region_label.trim(),
-      state_code: state_code || null,
-      effective_from,
-      effective_to: effective_to || null,
-    },
+    // The older fixed list of publishers is kept for the older books only.
+    authority: "OTHER",
+    authority_id,
+    code: code.trim().toUpperCase(),
+    year_label: year_label.trim(),
+    book_kind,
+    discipline,
+    region_label: region_label.trim(),
+    state_code: state_code || null,
+    effective_from,
+    effective_to: effective_to || null,
   };
+}
+export function readEdition(s, b, { company = false } = {}) {
+  const fields = readFacts(s, b);
+  return { fields, lines: company ? readItems(b.items) : projectItems(b.items) };
 }
 export function saveEdition(g, b, state) {
   const { s } = g,

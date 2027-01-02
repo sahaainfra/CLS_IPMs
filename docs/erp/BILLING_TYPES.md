@@ -76,6 +76,12 @@ The type BOQ item rate reads its master from the BOQ version in force (`types/bo
 
 `types/boq/daily.js` gives the work of each day at the rate of the contract, sent or approved. It is for the value of the day (ERP-150) and never the basis of a bill: `progressOf` and `workDoneValueOf` count what is approved.
 
+## The stages of a tender
+
+The type Stage payment reads its master from the schedule of Step 11 (`proj_payment_stages`). A line also says its level, its number and annexure in the tender, how its % is meant (`weight_mode`), pro rata and its evidence; the terms of the contract carry these, so an amendment keeps them. `OF_PARENT` is a share of the line above, `OF_PART` of the whole part, `OF_ITEM` of the item of the annexure. For the last two the figure of the tender stands in the units and the weight follows from it, so the amounts keep the exact ratio. `src/shared/billStages.js` has the sums of every level.
+
+`types/stage/templates.js` holds the schedules that a contract can copy. `stageMaster.js` changes a schedule by a paper (`BSC-`, chain `BILL_STAGE_CHANGE`) that keeps the schedule before and after it: these are the versions. A line that is switched off is not in Step 11; the last version remembers it. A line that is billed or recorded as done keeps its amount.
+
 ## The type of a part
 
 Step 11 holds it. A change is a paper (`BTC-`, chain `BILL_TYPE_CHANGE`) with the client's agreement attached; the Project Manager and the Project Director approve, and `proj/partBasis.js` writes it into the terms in force (the signed baseline stays as it was signed). A part that has a bill, a draft or a certified line keeps its type: a new part starts from the next period. When a part goes from its stages to its items, the stages stay as the plan of the progress. They are never claimed.

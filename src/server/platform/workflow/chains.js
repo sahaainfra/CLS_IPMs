@@ -195,6 +195,7 @@ export const chains = {
   BILL_VARIATION: [{"code":"BILLMGR","role":"BILLMGR","label":"Billing and Commercial Manager"},{"code":"PM","role":"PM","label":"Project Manager"}],
   BILL_VARIATION_ANSWER: [{"code":"BILLMGR","role":"BILLMGR","label":"Billing and Commercial Manager"},{"code":"PM","role":"PM","label":"Project Manager"},{"code":"PD","role":"PD","label":"Project Director","when":{"field":"scope","equals":true},"reason":"The contract does not change"}],
   BILL_TYPE_CHANGE: [{"code":"PM","role":"PM","label":"Project Manager","when":{"field":"makerRole","except":"PM"},"reason":"The Project Manager made the change"},{"code":"PD","role":"PD","label":"Project Director"}],
+  BILL_STAGE_CHANGE: [{"code":"PM","role":"PM","label":"Project Manager","when":{"field":"makerRole","except":"PM"},"reason":"The Project Manager made the change"},{"code":"PD","role":"PD","label":"Project Director"}],
   CLIENT_BILL: [{"code":"BILLMGR","role":"BILLMGR","label":"Billing and Commercial Manager"},{"code":"PM","role":"PM","label":"Project Manager"},{"code":"PD","role":"PD","label":"Project Director","when":{"any":[{"field":"final","equals":true},{"field":"override","equals":true}]},"reason":"Not a final bill and no gate override"}],
   // Supplier bills. The rows of wf_definitions decide.
   // A manual voucher of Accounts. The limit of the CFO is an option.
@@ -208,6 +209,8 @@ export const chains = {
   // A budget line above its budget, with the reason of the Project Manager.
   FIN_BUDGET_RELEASE: [{"code": "PD", "role": "PD", "label": "Project Director"}],
   FIN_ASSET: [{"code": "ACCMGR", "role": "ACCMGR", "label": "Accounts Manager", "when": {"field": "makerRole", "except": "ACCMGR"}, "reason": "The Accounts Manager made the paper"}, {"code": "CFO", "role": "CFO", "label": "CFO"}],
+  // A GST credit that is claimed before it is in GSTR-2B (ERP-173).
+  FIN_GST_ITC: [{"code": "ACCMGR", "role": "ACCMGR", "label": "Accounts Manager", "when": {"field": "makerRole", "except": "ACCMGR"}, "reason": "The Accounts Manager made the paper"}, {"code": "CFO", "role": "CFO", "label": "CFO"}],
   FIN_CASH_EXCEPTION: [{"code": "CFO", "role": "CFO", "label": "CFO"}],
   // Money papers whose pages come with later prompts of Accounts (ERP-189).
   FIN_IMPREST: [{"code": "PM", "role": "PM", "label": "Project Manager"}, {"code": "ACCMGR", "role": "ACCMGR", "label": "Accounts Manager"}],
@@ -216,6 +219,7 @@ export const chains = {
   FIN_REVENUE: [{"code": "ACCMGR", "role": "ACCMGR", "label": "Accounts Manager"}, {"code": "CFO", "role": "CFO", "label": "CFO"}],
   FIN_PERIOD_CLOSE: [{"code": "CFO", "role": "CFO", "label": "CFO"}],
   FIN_PERIOD_REOPEN: [{"code": "CFO", "role": "CFO", "label": "CFO"}, {"code": "DIR", "role": "DIR", "label": "Director"}],
+  FIN_GUARANTEE_MONEY: [{"code": "ACCMGR", "role": "ACCMGR", "label": "Accounts Manager", "when": {"field": "makerRole", "except": "ACCMGR"}, "reason": "The Accounts Manager made the paper"}, {"code": "CFO", "role": "CFO", "label": "CFO"}],
   FIN_BANK_LETTER: [{"code": "CFO", "role": "CFO", "label": "CFO"}],
   STANDARD_PROJECT_NO_MONEY: [pm, noMoney, pd],
   // Tenders and rate schedules. The rows of wf_definitions decide.

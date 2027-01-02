@@ -93,6 +93,7 @@ export const series = {
   // ERP-138: a dispute about a certificate, a reminder to the client
   BILL_DSP: { prefix: "BDP", createPermission: makes },
   BILL_RMD: { prefix: "RMD", createPermission: makes },
+  BILL_BSC: { prefix: "BSC", createPermission: makes },
 };
 export function nextNumber(g, key, requestKey) {
   ensureSeries(g.deps.db, { companyId: g.s.c, series: key, ...series[key] });
@@ -134,6 +135,7 @@ export const paperTables = {
   bill_type_changes: "file_id",
   // The paper that an index was read from (ERP-136).
   ctr_pv_indices: "name",
+  bill_stage_changes: "file_id",
   bill_extra_items: "approval_file_id",
   bill_deviation_statements: "answer_file_id",
   bill_carried_lines: "cleared_file_id",

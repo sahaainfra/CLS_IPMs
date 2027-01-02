@@ -567,6 +567,8 @@ function approve(g) {
       source: line.source || null,
       atCost: line.atCost ?? null,
       aboveCost: line.aboveCost ?? null,
+      recoveryTaxPaise: line.taxPaise ?? 0,
+      interstate: f.split.igst > 0,
       taxSplit: { ...f.split, tds: base.tds, rcm: f.rcm },
     });
   };
@@ -580,7 +582,7 @@ function approve(g) {
         ...x,
         places,
         atCost,
-        aboveCost: x.amount - atCost,
+        aboveCost: x.amount - atCost - (x.taxPaise ?? 0),
       });
     const table =
       x.code === "MATERIAL"

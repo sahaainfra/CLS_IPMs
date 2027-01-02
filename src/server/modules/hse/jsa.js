@@ -48,7 +48,8 @@ const singular = (trade) => trade.trim().toLowerCase().replace(/s$/, "");
 // The crew of the work: what the last daily labour says, and the workers of that party.
 // Picked are the people of the last permit or JSA of the same work, or else those of the
 // trade that the daily labour names, as many as it counted.
-export function crewOfWork(g, { item, activityId, firm }) {
+// asked: also those whom the last permit refused; the form of a permit says why again.
+export function crewOfWork(g, { item, activityId, firm, asked = false }) {
   const labour = g.s
       .all(
         `SELECT d.day,l.trade,l.headcount,l.foreman_name FROM site_daily_labour_lines l JOIN site_daily_labour d ON d.id=l.labour_id AND d.deleted_at IS NULL
@@ -74,9 +75,10 @@ export function crewOfWork(g, { item, activityId, firm }) {
     before = new Set(
       g.s
         .all(
-          `SELECT worker_id FROM hse_permit_workers WHERE company_id=? AND state='NAMED' AND deleted_at IS NULL AND permit_id=(
+          `SELECT worker_id FROM hse_permit_workers WHERE company_id=? AND (state='NAMED' OR ?) AND deleted_at IS NULL AND permit_id=(
              SELECT id FROM hse_permits WHERE company_id=? AND project_id=? AND deleted_at IS NULL AND (work_item_id=? OR (activity_id IS NOT NULL AND activity_id=?)) ORDER BY valid_from DESC,id LIMIT 1)`,
           g.s.c,
+          Number(asked),
           g.s.c,
           g.projectId,
           item?.id ?? "",

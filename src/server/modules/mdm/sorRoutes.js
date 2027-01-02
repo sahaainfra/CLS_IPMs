@@ -74,12 +74,13 @@ export const libraryRoutes = handlers.map(([method, path, , right]) => [
   root + path,
   right ?? rateView,
 ]);
-export function mountLibrary(api, deps) {
+// Puts a list of handlers under a path. `gate` asks for the right of a write first.
+export function mountList(api, deps, root, handlers, gate) {
   for (const [method, path, run, right] of handlers)
     api[method](root + path, (req, res) => {
       res.set("Cache-Control", "private, no-store");
       if (method === "get") return res.json({ data: run(deps, req) });
-      libraryRight(deps, req.actor, right);
+      gate(deps, req.actor, right);
       check(
         req.is("application/json") &&
           req.body &&
@@ -92,3 +93,5 @@ export function mountLibrary(api, deps) {
       res.status(result.status).json(result.body);
     });
 }
+export const mountLibrary = (api, deps) =>
+  mountList(api, deps, root, handlers, libraryRight);

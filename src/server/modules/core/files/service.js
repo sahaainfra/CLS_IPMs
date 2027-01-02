@@ -16,8 +16,14 @@ import { permissions } from "./access.js";
 import { descriptor, filters, linkInput, facts } from "./validators.js";
 
 const fallbackKey = randomBytes(32);
-// The files that are never held in memory as a whole.
-const largeTypes = ["application/x-step"];
+// The files that a module receives and checks itself, and hands over on the disk.
+const largeTypes = [
+  "application/x-step",
+  // The Excel file of a schedule of rates, read and checked by its module.
+  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  "application/vnd.ms-excel",
+  "text/csv",
+];
 // A record without its amounts, for a person who may not see them.
 const unpriced = (row) =>
   row &&

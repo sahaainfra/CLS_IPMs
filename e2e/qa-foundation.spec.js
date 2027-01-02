@@ -120,6 +120,8 @@ everySize(
       { path: "/qa/test-tracker", name: "Tests and cubes" },
       // ERP-109
       { path: "/qa/external-samples", name: "External lab samples" },
+      // ERP-112
+      { path: "/qa/approvals", name: "Quality approvals" },
       // ERP-110
       { path: "/qa/checklists", name: "Checklists and tests" },
       // ERP-109
@@ -166,6 +168,8 @@ everySize(
     await review(page, w, "samples", { full: false });
     await dialog.getByLabel("Spare cubes").fill("1");
     await save("One spare cube for each set");
+    // The page reads itself again; on a phone its sheet comes back with the saved value.
+    await expect(level("LVR-A")).toContainText("One spare cube for each set");
     await leave();
     await tab("Where it counts").click();
     await expect(

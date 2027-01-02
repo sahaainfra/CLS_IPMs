@@ -5,6 +5,26 @@ export const bases = {
   MILESTONE: "Milestone payment",
   AREA: "Area rate",
 };
+// What a line of a tender's stage schedule has beyond the schedule of Step 11 (ERP-148): its
+// own number, the level, the annexure, how its % is meant, pro rata, and what proves it. The
+// terms of the contract carry them, so an amendment keeps them.
+const tenderText = { level: "Level", annexure: "Annexure", sno: "S No", mode: "Mode", note: "Note", proRataUnit: "Pro rata unit" };
+function tenderFields(x) {
+  const out = {};
+  for (const [k, title] of Object.entries(tenderText)) if (x[title]) out[k] = x[title];
+  if (x["Pro rata"]) out.proRata = x["Pro rata"] === "Yes";
+  if (x.Evidence) out.evidence = x.Evidence.split(",");
+  if (x.Own) out.own = true;
+  return out;
+}
+function tenderTerms(r) {
+  const out = {};
+  for (const [k, title] of Object.entries(tenderText)) if (r[k]) out[title] = r[k];
+  if (typeof r.proRata === "boolean") out["Pro rata"] = r.proRata ? "Yes" : "No";
+  if (r.evidence?.length) out.Evidence = r.evidence.join(",");
+  if (r.own) out.Own = "Yes";
+  return out;
+}
 export function stageTree(clauses) {
   const t = Array.isArray(clauses) ? fromClauses(clauses) : clauses;
   const rows = t["Payment stages"];
@@ -27,6 +47,7 @@ export function stageTree(clauses) {
           proof: x.Proof || "Photo",
           target: x.Target || "",
           units: +(x.Units || 0),
+          ...tenderFields(x),
         })),
     }),
   );
@@ -53,6 +74,7 @@ export function scheduleTerms(parts) {
         ...(r.wbs?.length ? { WBS: r.wbs.join(",") } : {}),
         Proof: r.proof || "Photo",
         ...(r.target ? { Target: r.target } : {}),
+        ...tenderTerms(r),
       })),
     ),
   };
@@ -93,6 +115,24 @@ export function repeatStages(row, labels) {
     children.map(() => 1),
   );
 }
+// The % of a line as the tender prints it, in hundredths of a percent: of the line above
+// (the weight), or of the part or the item of the annexure (the units).
+export const givenOf = (x) => (x.mode && x.mode !== "OF_PARENT" ? x.units : bp(x.weight));
+export const withGiven = (x, given) =>
+  x.mode && x.mode !== "OF_PARENT" ? { ...x, units: given } : { ...x, weight: given / 100, units: 0 };
+// The weight of the lines whose % is printed of the part or of the item: their share of the
+// line above. Their units keep the exact ratio. A line that is off has none.
+export function balance(lines) {
+  const weights = new Map(),
+    groups = new Map();
+  for (const x of lines)
+    if (!x.off && x.mode && x.mode !== "OF_PARENT") groups.set(x.parent, [...(groups.get(x.parent) ?? []), x]);
+  for (const group of groups.values())
+    for (const r of allocate(group, group.map((x) => x.units))) weights.set(r.code, r.weight);
+  return lines.map((x) => (weights.has(x.code) ? { ...x, weight: weights.get(x.code) } : x));
+}
+export const retell = (lines) =>
+  balance(lines.map(({ given, ...x }) => withGiven({ weight: 0, units: 0, wbs: [], proof: "Photo", target: "", ...x }, given)));
 // Use exact ratios for repeated floors. The final child absorbs the paise remainder.
 export function pricedStages(part) {
   const result = [],

@@ -25,6 +25,9 @@ const types = [
   "FIN_CASH_EXCEPTION",
   "FIN_BUDGET_RELEASE",
   "FIN_ASSET",
+  "FIN_GUARANTEE_MONEY",
+  "FIN_BANK_LETTER",
+  "FIN_GST_ITC",
 ];
 /** @param {string} type */
 export const ownPaper = (type) => prefixes.includes(type.split("_")[0]);

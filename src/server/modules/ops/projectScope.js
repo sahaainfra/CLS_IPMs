@@ -125,6 +125,7 @@ export const scope = {
   hse_permits: project(),
   hse_permit_workers: project(),
   hse_permit_extensions: project(),
+  hse_man_hours: project(),
   hse_gate_log: project(),
   hse_scaffolds: project(),
   hse_equipment: project(),
@@ -210,6 +211,7 @@ export const scope = {
   // `key` is a second column that project rows may hold in place of the id.
   bud_reason_codes: shared({ key: "code" }),
   ra_sor_authorities: shared(),
+  ra_sor_import_maps: shared(),
   ra_disciplines: shared({ key: "code" }),
   core_companies: shared({ all: true }),
   core_migrations: shared({ all: true }),
@@ -238,6 +240,7 @@ export const scope = {
     "company",
     `ra_cost_indexes ra_own_rates ra_ohp_profiles ra_ohp_lines bd_options bd_changes
      ra_ohp_options bd_ohp_norms bd_ohp_book_years
+     ra_rate_sheets ra_resource_rates ra_lead_lift
      bd_leads bd_opportunities bd_contacts bd_interactions bd_stage_log bd_amendments
      tdr_tenders tdr_team tdr_team_tasks tdr_eligibility tdr_bid_decisions tdr_addenda tdr_queries tdr_date_log tdr_amendments
      tdr_emd tdr_submissions tdr_bid_results tdr_competitors tdr_negotiations tdr_awards tdr_credentials tdr_tender_credentials
@@ -254,6 +257,8 @@ export const scope = {
      fin_replays fin_pay_limits fin_cash_cases fin_cheque_books
      fin_protocol_limits fin_sod_acceptances
      bill_invoice_counters
+     fin_guarantee_limits
+     fin_gst_rules
      mdm_banks mdm_currencies mdm_exchange_rates mdm_payment_terms mdm_tds_forms mdm_tds_sections
      mdm_partner_ids mdm_partner_banks mdm_partner_changes mdm_partner_groups
      inv_ageing_settings mdm_label_settings mis_defaults mis_periods

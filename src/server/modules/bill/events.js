@@ -14,6 +14,7 @@ const events = {
   "part_type.changed": ["projectId", "docId", "docNo", "parts"],
   // The use of a material is above the limit of the contract (ERP-136).
   "consumption.above": ["projectId", "docId", "docNo", "material", "beyondMilli", "amountPaise"],
+  "stages.changed": ["projectId", "docId", "docNo", "partId"],
   // An item came to 80 % or to 100 % of its deviation limit.
   "deviation.alert": ["projectId", "docId", "docNo", "levelBp", "usedBp"],
   "deviation.answered": ["projectId", "docId", "docNo", "answer"],

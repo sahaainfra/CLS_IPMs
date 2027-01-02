@@ -423,7 +423,12 @@ function Entry({ actor, lang, t, close, places, project, at, bill }) {
                     {t("Expense head")}
                     <select
                       value={f.expenseHead}
-                      onChange={(e) => set({ expenseHead: e.target.value })}
+                      onChange={(e) =>
+                        set({
+                          expenseHead: e.target.value,
+                          reverseCharge: !!c.heads.find((h) => h.key === e.target.value)?.reverse,
+                        })
+                      }
                     >
                       {Object.entries(expenseHeads).map(([k, h]) => (
                         <option key={k} value={k}>

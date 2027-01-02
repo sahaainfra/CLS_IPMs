@@ -9,7 +9,9 @@ import subcontracts from "./text/subcontracts.json" with { type: "json" };
 import bd from "./text/bd.json" with { type: "json" };
 import tenders from "./text/tenders.json" with { type: "json" };
 import sor from "./text/sor.json" with { type: "json" };
+import sorImport from "./text/sorImport.json" with { type: "json" };
 import ohp from "./text/ohp.json" with { type: "json" };
+import basicRates from "./text/basicRates.json" with { type: "json" };
 import shut from "./text/shut.json" with { type: "json" };
 import proc from "./text/proc.json" with { type: "json" };
 import procTerms from "./text/procTerms.json" with { type: "json" };
@@ -58,11 +60,14 @@ import hsePpe from "./text/hsePpe.json" with { type: "json" };
 import hseChecks from "./text/hseChecks.json" with { type: "json" };
 import hsePenalties from "./text/hsePenalties.json" with { type: "json" };
 import hseRisk from "./text/hseRisk.json" with { type: "json" };
+import hsePermits from "./text/hsePermits.json" with { type: "json" };
+import hseIncidents from "./text/hseIncidents.json" with { type: "json" };
 import finAccounts from "./text/finAccounts.json" with { type: "json" };
 import finCentres from "./text/finCentres.json" with { type: "json" };
 import finAssets from "./text/finAssets.json" with { type: "json" };
 import finPayrollPlant from "./text/finPayrollPlant.json" with { type: "json" };
 import finBooks from "./text/finBooks.json" with { type: "json" };
+import finGst from "./text/finGst.json" with { type: "json" };
 import finBudget from "./text/finBudget.json" with { type: "json" };
 import finPostings from "./text/finPostings.json" with { type: "json" };
 import finTrace from "./text/finTrace.json" with { type: "json" };
@@ -98,7 +103,9 @@ export const texts = new Map(
     ...bd,
     ...tenders,
     ...sor,
+    ...sorImport,
     ...ohp,
+    ...basicRates,
     ...shut,
     ...proc,
     ...procTerms,
@@ -141,6 +148,7 @@ export const texts = new Map(
     ...finPayrollPlant,
     ...finAssets,
     ...finBooks,
+    ...finGst,
     ...finBudget,
     ...finPostings,
     ...finTrace,
@@ -167,6 +175,8 @@ export const texts = new Map(
     ...hseChecks,
     ...hsePenalties,
     ...hseRisk,
+    ...hsePermits,
+    ...hseIncidents,
   })),
 );
 const glossary = new Map(terms.map((term) => [term.id, term]));

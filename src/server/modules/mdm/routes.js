@@ -2,6 +2,9 @@ import { rateAnalyses, impact } from "./rates.js";
 import { editionScope, schedules, submitEdition } from "./schedules.js";
 import { anyBookItems } from "./sorLibrary.js";
 import { mountLibrary } from "./sorRoutes.js";
+import { mountImports } from "./sorImportRoutes.js";
+import { basicRates } from "./basicRates.js";
+import { mountBasic } from "./basicRoutes.js";
 import { categoryList, history, label, labelSize } from "./categories.js";
 import { gstLookup, taxOverview, itemGst } from "./tax.js";
 import { summary, registerReport } from "./reports.js";
@@ -32,6 +35,12 @@ const reads = {
   "items/:id/gst": (d, a, q, id) => itemGst(d, a, id, q),
   reports: summary,
   "reports/:key": (d, a, q, key) => registerReport(d, a, key, q),
+  // With a place the basic rates of that place, without one the register of the rates
+  // of the projects.
+  "resource-rates": (d, a, q) =>
+    ["level", "state", "city"].some((k) => q[k])
+      ? basicRates(d, a, q)
+      : registerReport(d, a, "item-rates", q),
   items: (d, a, q) => {
     const key =
       q.report ||
@@ -55,7 +64,6 @@ const reads = {
       "items/register": "item-register",
       duplicates: "item-duplicates",
       "change-requests": "item-changes",
-      "resource-rates": "item-rates",
       "partners/register": "item-suppliers",
       "tax/register": "item-tax-list",
     }).map(([path, key]) => [path, (d, a, q) => registerReport(d, a, key, q)]),
@@ -159,7 +167,9 @@ function mountPages(api, deps) {
 }
 
 export function mount(api, deps) {
+  mountImports(api, deps);
   mountLibrary(api, deps);
+  mountBasic(api, deps);
   mountPages(api, deps);
   mountPartners(api, deps);
   api.get("/mdm/register", (req, res) =>

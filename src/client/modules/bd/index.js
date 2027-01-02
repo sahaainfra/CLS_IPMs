@@ -3,9 +3,25 @@ import {
   setupFlag,
   setupPath,
   setupRight,
+  submissionFlag,
   tenderFlag,
   tenderView,
 } from "../../../shared/bd.js";
+import {
+  awardPath,
+  awardsPath,
+  awardView,
+  competitorsPath,
+  competitorView,
+  credentialsPath,
+  credentialView,
+  depositPath,
+  depositsPath,
+  depositView,
+  resultsPath,
+  submissionPath,
+  submissionView,
+} from "../../../shared/tenderMoney.js";
 import {
   decisionPath,
   decisionsPath,
@@ -64,6 +80,19 @@ const tenders = [
     Page: lazy(() => import("./TenderData")),
   },
 ];
+// The pages of ERP-360: what we can show, the money, the bid, its opening and the award.
+const results = (name) => () => import("./tenders/Results").then((m) => ({ default: m[name] }));
+const late = (path, label, icon, permission, load, more = {}) => page(path, label, icon, load, { permission, flag: submissionFlag, ...more });
+const records = [
+  late(credentialsPath, "Credentials", "folder", credentialView, () => import("./tenders/Credentials")),
+  late(depositsPath, "EMD and tender fees", "folder", depositView, () => import("./tenders/Deposits")),
+  late(depositPath, "EMD or tender fee", "folder", depositView, () => import("./tenders/Deposits"), aside),
+  late(submissionPath, "Bid submission", "folder", submissionView, results("Submissions")),
+  late(resultsPath, "Bid opening results", "chart", awardView, results("BidResults")),
+  late(competitorsPath, "Competitors", "chart", competitorView, results("Competitors")),
+  late(awardPath, "Award or loss", "check", awardView, results("Award"), aside),
+  late(awardsPath, "Awards and losses", "check", awardView, results("Awards")),
+];
 const overheads = [
   {
     path: ohpPath,
@@ -83,4 +112,4 @@ const overheads = [
     Page: lazy(() => import("./OhpProfile")),
   },
 ];
-export const bdPages = [...setup, ...tenders, ...overheads];
+export const bdPages = [...setup, ...tenders, ...records, ...overheads];

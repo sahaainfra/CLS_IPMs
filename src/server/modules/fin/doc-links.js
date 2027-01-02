@@ -22,6 +22,7 @@ import {
   assetsPath,
   assetsView,
 } from "../../../shared/finAssets.js";
+import { guaranteesPath, guaranteesView, moneyType } from "../../../shared/finGuarantees.js";
 export const journalType = "FIN_JOURNAL";
 defineDocument(journalType, {
   module: "fin",
@@ -65,6 +66,17 @@ defineDocument(voucherType, {
   no: (r) => r.number,
   day: (r) => r.voucher_on,
   amount: (r) => r.total_paise,
+});
+// The money beside a guarantee (ERP-171): margin money, commission, earnest money.
+defineDocument(moneyType, {
+  module: "fin",
+  label: "Guarantee money",
+  table: "fin_guarantee_money",
+  right: guaranteesView,
+  page: guaranteesPath,
+  no: (r) => r.reference,
+  day: (r) => r.on_day,
+  amount: (r) => r.amount_paise,
 });
 // The posting engine writes the journal; its paper is on it.
 defineLinks(

@@ -183,6 +183,8 @@ export const incidentKinds = {
   FIRST_AID: "First aid",
   DANGEROUS: "Dangerous occurrence",
   NEAR_MISS: "Near miss",
+  DAMAGE: "Damage to property",
+  ENVIRONMENT: "Harm to the environment",
 };
 // These stop every permit at the place at once.
 export const stopKinds = ["FATALITY", "LTI"];

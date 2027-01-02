@@ -81,7 +81,11 @@ export const typeOf = (g, code) =>
   valid(code)
     ? g.s.one("SELECT * FROM hse_permit_types WHERE company_id=? AND code=? AND deleted_at IS NULL", g.s.c, code)
     : null;
-// High risk: the option of the project names the type.
+// The work that the gates hold: every permit type but the general one. No option names
+// these, so none can take a type away from the gates.
+export const isGated = (code) => code !== "GEN" && Object.hasOwn(permitCodes, code);
+// High risk: the option of the project names the type. It asks for the JSA and for the
+// Construction Manager, and has no say in the gates.
 export const isHighRisk = (g, code) => option(g, "high_risk_types").includes(code);
 const typeView = (t) => ({
   id: t.id,

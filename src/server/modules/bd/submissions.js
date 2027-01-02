@@ -6,6 +6,7 @@ import { resultAlert } from "../../../../seeds/base/approval-alert-catalogue-10.
 import { check } from "../eng/validators.js";
 import { atomic, instant, today } from "../updates/store.js";
 import { bdPaper, numbered, openTender } from "./access.js";
+import { refundsDue } from "./deposits.js";
 import {
   amount,
   choice,
@@ -449,6 +450,7 @@ export function closeLost(deps, a, id, b) {
   check(!openPaper(s, "tdr_awards", t.id), 409, "The award is made already");
   return atomic(deps.db, () => {
     moveTender(s, t.id, "LOST", { reason, lost_reason: reason });
+    refundsDue(s, t.id);
     return { id: t.id, stage: "LOST" };
   });
 }

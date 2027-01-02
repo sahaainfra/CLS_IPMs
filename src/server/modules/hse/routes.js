@@ -5,11 +5,14 @@ import { routes as checks } from "./checks.js";
 import { routes as client } from "./client.js";
 import { routes as gateScans } from "./gate.js";
 import { routes as incidents } from "./incidents.js";
+import { routes as incidentRules } from "./incidentRules.js";
 import { routes as induction } from "./induction.js";
 import { routes as inspections } from "./inspections.js";
 import { routes as labour } from "./labourDocuments.js";
 import { routes as settings } from "./options.js";
 import { routes as gate } from "./permitGate.js";
+import { routes as permitBoard } from "./permitBoard.js";
+import { routes as permitWork } from "./permitWork.js";
 import { routes as permits } from "./permits.js";
 import { routes as types } from "./permitTypes.js";
 import { routes as arrangements } from "./arrangements.js";
@@ -37,6 +40,8 @@ export const hseRoutes = [
   ...induction,
   ...talks,
   ...labour,
+  ...permitBoard,
+  ...permitWork,
   ...permits,
   ...gate,
   ...checks,
@@ -48,6 +53,7 @@ export const hseRoutes = [
   ...warnings,
   ...arrangements,
   ...incidents,
+  ...incidentRules,
   ...client,
   ...kits,
   ...ppe,

@@ -39,8 +39,10 @@ const moneyRights = {
   FIN_PAYMENT_LINE: "fin.payrun.view",
   FIN_CASH_EXCEPTION: "fin.cashpay.view",
   FIN_VOUCHER: "fin.journal.view",
+  FIN_GST_ITC: "fin.gst.view",
   FIN_JOURNAL: "fin.posting.view",
   FIN_CENTRE_TRANSFER: "fin.posting.view",
+  FIN_GUARANTEE_MONEY: "fin.guarantee.view",
   RECEIPT: "fin.receipt.view",
   PAYMENT: "fin.payment.view",
 };

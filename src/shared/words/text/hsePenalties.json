@@ -17,7 +17,6 @@
   "By party": {"en": "By party", "te": "పార్టీ వారీగా", "hi": "पार्टी के हिसाब से", "state": "new"},
   "By the schedule": {"en": "By the schedule", "te": "లిస్ట్ ప్రకారం", "hi": "लिस्ट के हिसाब से", "state": "new"},
   "Change the rule": {"en": "Change the rule", "te": "రూల్ మార్చండి", "hi": "नियम बदलें", "state": "new"},
-  "Change the schedule": {"en": "Change the schedule", "te": "లిస్ట్ మార్చండి", "hi": "लिस्ट बदलें", "state": "new"},
   "Choose a finding of this project": {"en": "Choose a finding of this project", "te": "ఈ ప్రాజెక్ట్‌లో చూసిన లోపం ఎంచుకోండి", "hi": "इस प्रोजेक्ट की बताई कमी चुनें", "state": "new"},
   "Choose a labour record of this project": {"en": "Choose a labour record of this project", "te": "ఈ ప్రాజెక్ట్ లేబర్ రికార్డ్ ఎంచుకోండి", "hi": "इस प्रोजेक्ट का लेबर रिकॉर्ड चुनें", "state": "new"},
   "Choose an issue of the store": {"en": "Choose an issue of the store", "te": "స్టోర్ ఇష్యూ ఎంచుకోండి", "hi": "स्टोर का इश्यू चुनें", "state": "new"},

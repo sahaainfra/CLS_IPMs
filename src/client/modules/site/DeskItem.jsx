@@ -12,6 +12,8 @@ import {
   Ruler,
   TriangleAlert,
 } from "lucide-react";
+import { permitCodes } from "../../../shared/hse";
+import { permitsPath, requestOf, requestPath } from "../../../shared/hsePermits";
 import { evidenceKinds, itemPriorities, itemType } from "../../../shared/site";
 import {
   actionWords,
@@ -226,6 +228,24 @@ export function DeskItem({ actor, d, phone, go, refresh, t }) {
                 >
                   {t("Open")}
                 </button>
+              </p>
+            )}
+            {d.permit && !d.permit.pass && (
+              <p className="siteWarn permitHold" role="note" data-hold={d.permit.missing.join(" ")}>
+                <b>{t("Held: no active permit")}</b> ·{" "}
+                {d.permit.missing.map((code) => t(permitCodes[code])).join(", ")}
+                {d.permit.onWay && " · " + d.permit.onWay.reference + " · " + t(d.permit.onWay.word)}
+                {d.permit.onWay
+                  ? d.permit.canSee && (
+                      <button type="button" onClick={() => go(permitsPath, "All", d.permit.onWay.id, d.projectId)}>
+                        {t("Open permit")}
+                      </button>
+                    )
+                  : d.permit.canAsk && (
+                      <button type="button" onClick={() => go(requestPath, "All", "", d.projectId, { q: requestOf("w", d.id, d.permit.missing[0]) })}>
+                        {t("Request permit")}
+                      </button>
+                    )}
               </p>
             )}
             {d.drawingRefs.length > 0 && (

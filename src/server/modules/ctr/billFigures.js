@@ -328,6 +328,8 @@ function adjustments(g, b, gross, day, historical) {
       {
         sourceId: x.id,
         note: x.words,
+        // The output GST of the note, where Finance has switched it on.
+        ...(x.tax_paise > 0 && { taxPaise: x.tax_paise }),
         costCode: x.cost_code,
         budgetLine: x.budget_line_id,
         // The tax on a recovery is not a credit to the cost code.

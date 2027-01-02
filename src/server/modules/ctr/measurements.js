@@ -1,5 +1,5 @@
 import { check, valid } from "../eng/validators.js";
-import { store, instant } from "../updates/store.js";
+import { store, instant, today } from "../updates/store.js";
 import { can } from "../../platform/authz/index.js";
 import { ctrScope, chooseProject, nextNumber } from "./service.js";
 import { settingOf } from "./values.js";
@@ -8,6 +8,7 @@ import { method, measure, price } from "./quantity.js";
 import { files } from "../core/files/service.js";
 import { measurementTotal } from "./changeLines.js";
 import { checkFinal } from "./closureFacts.js";
+import { stopMeasure } from "../hse/permitDays.js";
 import {
   attachToLine,
   drawingWords,
@@ -184,7 +185,7 @@ export const linesOf = (g) =>
 export function daily(g, l) {
   const rows = read(
     g,
-    `SELECT id,day,quantity_milli,proof_files,proof_note FROM site_daily_measures WHERE company_id=? AND project_id=? AND work_order_item_id=? AND subcontractor_id=? AND activity_id=? AND location=? AND boq_line_id=? AND wbs_code=? AND unit=? AND day BETWEEN ? AND ? AND done_by='SUBCONTRACTOR' AND state IN ('SUBMITTED','APPROVED','CHECKED') AND deleted_at IS NULL ORDER BY day`,
+    `SELECT id,day,quantity_milli,proof_files,proof_note,work_item_id FROM site_daily_measures WHERE company_id=? AND project_id=? AND work_order_item_id=? AND subcontractor_id=? AND activity_id=? AND location=? AND boq_line_id=? AND wbs_code=? AND unit=? AND day BETWEEN ? AND ? AND done_by='SUBCONTRACTOR' AND state IN ('SUBMITTED','APPROVED','CHECKED') AND deleted_at IS NULL ORDER BY day`,
     l.work_order_item_id,
     g.o.subcontractor_id,
     l.activity_id,
@@ -428,6 +429,7 @@ export function saveMeasurement(d, a, b, key, id = null, fill = false) {
     }
   const ctx = { ...g, o, m: s.find("ctr_measurements", mid) },
     list = items(g, o),
+    gated = { ...g, deps: d, actor: a, day: today(d) },
     named = [],
     used = new Set();
   let total = 0,
@@ -502,6 +504,8 @@ export function saveMeasurement(d, a, b, key, id = null, fill = false) {
         409,
         "Daily row already measured",
       );
+      // High-risk work of a day without an active permit is not measured (ERP-118).
+      stopMeasure(gated, { ...line, work_item_id: day.work_item_id, quantity_milli: day.quantity_milli }, day.day);
     }
     let qty = days.length ? days.reduce((n, r) => n + r.quantity_milli, 0) : 0,
       amount;
@@ -566,8 +570,10 @@ export function saveMeasurement(d, a, b, key, id = null, fill = false) {
         price(first, first.quantity_milli, 0, 10000, 10000, 0).amount -
         first.amount_paise;
     } else {
-      if (!days.length)
+      if (!days.length) {
         qty = measure(i, input.rows, setting(g, "ctr.jms.bar_weights"));
+        stopMeasure(gated, { ...line, quantity_milli: qty }, b.from, b.to);
+      }
       const result = price(
         i,
         qty,

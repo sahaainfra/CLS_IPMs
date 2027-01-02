@@ -1,6 +1,7 @@
 import { fullDate } from "../../../shared/longDate.js";
 import { vouchersCreate, vouchersView } from "../../../shared/finBooks.js";
 import { centresView } from "../../../shared/finCentres.js";
+import { guaranteesCreate, guaranteesView } from "../../../shared/finGuarantees.js";
 import { settingsRight } from "../../../shared/finOptions.js";
 import {
   protocolFlag as flag,
@@ -9,6 +10,7 @@ import {
 } from "../../../shared/finProtocol.js";
 import { bankEdit } from "../../../shared/partners.js";
 import { apCreate, apView } from "../../../shared/payables.js";
+import { gstView } from "../../../shared/gstLedgers.js";
 import { cashView, limitKind, payCreate, payRelease, payView } from "../../../shared/payments.js";
 import baseline from "../../../../docs/erp/PERMISSION_BASELINE.json" with { type: "json" };
 import { can } from "../../platform/authz/index.js";
@@ -48,7 +50,8 @@ export const documents = [
   { chain: "FIN_PERIOD_CLOSE", label: "Closing of a period", makers: ["ACCMGR"], checks: [] },
   { chain: "FIN_PERIOD_REOPEN", label: "Opening a closed period again", makers: ["ACCMGR"], checks: ["CFO"] },
   { chain: "MDM_PARTNER_CHANGE", label: "Change of a bank account", make: bankEdit, checks: ["FIN"], cooling: true },
-  { chain: "FIN_BANK_LETTER", label: "Drawing power statement and bank letters", makers: ["ACCMGR"], checks: [] },
+  { chain: "FIN_BANK_LETTER", label: "Drawing power statement and bank letters", make: guaranteesCreate, checks: [] },
+  { chain: "FIN_GUARANTEE_MONEY", label: "Margin money, commission and EMD", make: guaranteesCreate, checks: ["ACCMGR"] },
 ];
 /** Every kind of paper of Accounts that a stand-in may take, with the right that
  * opens it. */
@@ -59,6 +62,9 @@ const papers = {
   FIN_PAYMENT: payView,
   FIN_CASH_EXCEPTION: cashView,
   FIN_CENTRE_TRANSFER: centresView,
+  FIN_GUARANTEE_MONEY: guaranteesView,
+  FIN_BANK_LETTER: guaranteesView,
+  FIN_GST_ITC: gstView,
 };
 // The report families of Accounts with their own sign-off block.
 const reportFamilies = {

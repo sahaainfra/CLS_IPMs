@@ -1,4 +1,4 @@
-import { BookOpenText, FolderOpen, Plus, TrendingUp } from "lucide-react";
+import { BookOpenText, FileUp, FolderOpen, Plus, TrendingUp } from "lucide-react";
 import { useState } from "react";
 import {
   bookPath,
@@ -6,6 +6,7 @@ import {
   indexText,
   libraryPath as path,
 } from "../../../shared/rateSchedules";
+import { importPath } from "../../../shared/sorImport";
 import { useServerData } from "../../platform/shell/useNavigation";
 import {
   DeskSection,
@@ -79,6 +80,17 @@ export default function SorLibrary({
             label={t("Cost index")}
             onClick={() => go(indexPath, "All", "", scope)}
           />
+        }
+        secondary={
+          hasPath(importPath) && (
+            <button
+              type="button"
+              onClick={() => go(importPath, "All", "", scope)}
+            >
+              <FileUp size={16} aria-hidden="true" />
+              {t("Import from Excel")}
+            </button>
+          )
         }
         more={rateTools}
       />

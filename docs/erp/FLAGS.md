@@ -165,6 +165,8 @@ The API checks the IAM flag on sign-in and on authenticated IAM requests. Root a
 | ff.bd.p0803 | Tenders: earnest money, submission, results and awards | OFF | ON | ON | ON | OFF | OFF |
 | ff.bd.p0850 | Rate setup: authorities, disciplines, options and approvals of tenders and rate schedules | OFF | ON | ON | ON | OFF | OFF |
 | ff.mdm.p0650 | Library of the schedules of rates: books by year, correction slips, cost index and the rate as on a date | OFF | ON | ON | ON | OFF | OFF |
+| ff.mdm.p0651 | Import of a schedule of rates from Excel: columns, preview, comparison with the last edition and the draft | OFF | ON | ON | ON | OFF | OFF |
+| ff.mdm.p0652 | Basic rates by place, lead and lift | OFF | ON | ON | ON | OFF | OFF |
 | ff.bd.p0852 | Overheads and contractor's profit: profiles, versions and release | OFF | ON | ON | ON | OFF | OFF |
 | ff.bim.p3101 | BIM models: list, record, versions, model requirements, BIM settings | OFF | ON | ON | ON | OFF | OFF |
 | ff.fin.p2302 | Posting rules | OFF | ON | ON | ON | OFF | OFF |
@@ -183,10 +185,12 @@ The API checks the IAM flag on sign-in and on authenticated IAM requests. Root a
 | ff.fin.p2326 | MSME payment tracking | OFF | ON | ON | ON | OFF | OFF |
 | ff.fin.p2327 | Accounts, the step of ERP-168 | OFF | ON | ON | ON | OFF | OFF |
 | ff.fin.p2328 | Retention, security deposit and withheld money on both sides (ERP-169) | OFF | ON | ON | ON | OFF | OFF |
+| ff.fin.p2327 | Receivables from client billing: pipeline, ageing, receipts and short payments (ERP-168) | OFF | ON | ON | ON | OFF | OFF |
+| ff.fin.p2328 | Retention and security deposits | OFF | ON | ON | ON | OFF | OFF |
 | ff.fin.p2329 | Advances and their recovery | OFF | ON | ON | ON | OFF | OFF |
-| ff.fin.p2330 | Guarantees and earnest money | OFF | ON | ON | ON | OFF | OFF |
+| ff.fin.p2330 | Guarantees and EMD: the register of both sides, limits of the banks, margin money, commission, letters (ERP-171) | OFF | ON | ON | ON | OFF | OFF |
 | ff.fin.p2331 | Bank reconciliation and imprest | OFF | ON | ON | ON | OFF | OFF |
-| ff.fin.p2332 | GST of the month | OFF | ON | ON | ON | OFF | OFF |
+| ff.fin.p2332 | GST by registration: credit rules, reverse charge, the working of the month with its challans, the credit and the cash ledger (ERP-173) | OFF | ON | ON | ON | OFF | OFF |
 | ff.fin.p2333 | GST credit and the e-way bill check | OFF | ON | ON | ON | OFF | OFF |
 | ff.fin.p2334 | TDS and Form 26AS | OFF | ON | ON | ON | OFF | OFF |
 | ff.fin.p2335 | Statutory dues and labour cess | OFF | ON | ON | ON | OFF | OFF |

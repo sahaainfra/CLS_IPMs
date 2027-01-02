@@ -9,7 +9,7 @@ import { carriedLines, carriedPick, chosenCarried, collectCarried } from "./carr
 import { partsOf, partWays, twice } from "./planning.js";
 import { dayOf, listOf } from "./service.js";
 import { billable, billingTypes, commonLine, typeOf, typeOfKind } from "./types/index.js";
-export { claimedOf } from "./types/stage/index.js";
+export { claimedOf, claimedStages } from "./types/stage/index.js";
 export { entriesOf, freeEntries, gatesOfItem, heldBy, partHasBills, partsOf, partWays, readHold, takeEntry } from "./planning.js";
 export function periodOf(g, b) {
   const from = dayOf(b.periodFrom, "Check the period", { needed: true }),

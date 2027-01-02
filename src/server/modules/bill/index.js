@@ -26,6 +26,9 @@ import "../../../shared/words/billDeviation.js";
 import { requestResolver } from "./securityRequests.js";
 import { requestType } from "../../../shared/billGuarantees.js";
 import "../../../shared/words/billBoq.js";
+import { stageChangeResolver } from "./stageMaster.js";
+import { stageChangeType } from "../../../shared/billStages.js";
+import "../../../shared/words/billStages.js";
 import { termsResolver } from "./contractTerms.js";
 import { termsType } from "../../../shared/billTerms.js";
 import "../../../shared/words/billTerms.js";
@@ -62,6 +65,7 @@ const resolvers = {
   [deviationAnswerType]: deviationAnswerResolver,
   [requestType]: requestResolver,
   [invoiceType]: invoiceResolver,
+  [stageChangeType]: stageChangeResolver,
 };
 // The papers of Client billing in the approval engine, and the client's papers.
 // A decision that a phone kept while it was offline is refused here for all.
@@ -128,6 +132,7 @@ export const bill = {
     "guarantee_charges",
     "tax_invoices",
     "invoice_counters",
+    "stage_changes",
   ].map((t) => "bill_" + t),
   mount(api, deps) {
     for (const [method, path, , answer, created = 200] of billRoutes)

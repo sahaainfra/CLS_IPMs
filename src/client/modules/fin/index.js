@@ -66,6 +66,9 @@ import {
 } from "../../../shared/finProtocol.js";
 import { bcaFlag, bcaPath, bcaView } from "../../../shared/budgetActual.js";
 import { retentionFlag, retentionPath, retentionView } from "../../../shared/finRetention.js";
+import { arFlag, arPath, arView } from "../../../shared/receivables.js";
+import { guaranteesFlag, guaranteesPath, guaranteesView } from "../../../shared/finGuarantees.js";
+import { gstFlag, gstPath, gstView } from "../../../shared/gstLedgers.js";
 const Master = lazy(() => import("./MasterPage"));
 const WbsMapping = lazy(() => import("./WbsMapping"));
 const [accounts] = financePages;
@@ -175,12 +178,36 @@ export const finPages = [
     Page: lazy(() => import("./Payments")),
   },
   {
+    path: guaranteesPath,
+    label: "Guarantees and EMD",
+    permission: guaranteesView,
+    flag: guaranteesFlag,
+    icon: "folder",
+    Page: lazy(() => import("./guarantees/Guarantees")),
+  },
+  {
     path: bcaPath,
     label: "Budget and actual",
     permission: bcaView,
     flag: bcaFlag,
     icon: "folder",
     Page: lazy(() => import("./budget/BudgetActual")),
+  },
+  {
+    path: arPath,
+    label: "Receivables",
+    permission: arView,
+    flag: arFlag,
+    icon: "folder",
+    Page: lazy(() => import("./receivables/Receivables")),
+  },
+  {
+    path: gstPath,
+    label: "GST ledgers",
+    permission: gstView,
+    flag: gstFlag,
+    icon: "folder",
+    Page: lazy(() => import("./gst/Gst")),
   },
   {
     path: postingsPath,

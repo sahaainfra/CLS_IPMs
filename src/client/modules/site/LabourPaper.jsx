@@ -371,6 +371,11 @@ export function Works({ rows, t, total = null }) {
                   .join(" · ")}
               </small>
               <ShortWord row={w} t={t} />
+              {w.heldMilli > 0 && (
+                <small className="siteGap" data-held={w.heldMilli}>
+                  {t("Held for a permit")}: {amount(w.heldMilli)} {t("man-days")}
+                </small>
+              )}
             </span>
             <b>{amount(w.manDaysMilli)}</b>
           </li>

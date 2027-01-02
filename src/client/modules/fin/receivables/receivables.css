@@ -1,0 +1,24 @@
+/* Receivables (ERP-168): the advice beside the certificate. Cards, tables and rows come from Client billing; sizes from layout.css. */
+.arAdvice {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.arAdvice > label {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 150px;
+  gap: 8px;
+  align-items: center;
+}
+.arAdvice small {
+  display: block;
+  color: var(--muted);
+  font-size: var(--detail-size);
+  font-weight: 400;
+}
+.arNumber {
+  white-space: nowrap;
+}

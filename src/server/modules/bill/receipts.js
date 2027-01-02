@@ -89,7 +89,9 @@ function allocate(g, b, amount, advicePaise) {
   check(!left, 422, "This is more than the open bills");
   return rows;
 }
-export function recordReceipt(deps, r, key) {
+// `kept` is what the entry of Accounts adds (ERP-168): the bank account and the advice
+// beside the certificate, head by head.
+export function recordReceipt(deps, r, key, kept = {}) {
   online(r.body);
   const { actor, body: b = {} } = r,
     g = billScope(deps, actor, b.projectId, receiptRecord, flag),
@@ -142,6 +144,7 @@ export function recordReceipt(deps, r, key) {
         advice_deductions_json: JSON.stringify(advice),
         state: "SUBMITTED",
         note: textOf(b.note, "The note is too long", { most: 500 }),
+        ...kept,
       });
     if (file) linkPaper(g, table, id, file, reference, key);
     for (const row of rows) {

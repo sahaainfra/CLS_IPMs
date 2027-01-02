@@ -212,6 +212,36 @@ function scaled(numerator, denominator) {
 }
 const withPercent = (base, milli) =>
   scaled(BigInt(money(base)) * BigInt(100000 + milli), 100000n);
+// What an analysis comes to when some of its lines have another rate: its unit rate, and
+// the direct cost of a unit before and after. `settings` are those of the analysis.
+export function repriced(doc, lines, rateOf) {
+  let direct = doc.direct_paise;
+  for (const l of lines)
+    direct +=
+      scaled(
+        BigInt(l.quantity_milli) *
+          BigInt(rateOf(l)) *
+          BigInt(100000 + l.waste_pct_milli),
+        100000000n,
+      ) - l.amount_paise;
+  const calculate = (amount) => breakdown([{ amount }], doc.settings),
+    after = calculate(direct);
+  return {
+    unit: after.unit,
+    before: calculate(doc.direct_paise).cost,
+    after: after.cost,
+  };
+}
+// What an item of an estimate moves by, with its own markup on the direct cost.
+export const extendedChange = (line, { before, after }) => {
+  const extended = (unit) =>
+    scaled(
+      BigInt(line.quantity_milli) *
+        BigInt(withPercent(unit, line.markup_milli || 0)),
+      1000n,
+    );
+  return extended(after) - extended(before);
+};
 export function impact(deps, a, b) {
   const g = rateScope(deps, a, b, true);
   const p = g.projects[0].code;
@@ -252,25 +282,12 @@ export function impact(deps, a, b) {
       (l) => byId.get(l.rate_id)?.code === code,
     );
     if (!matches.length) continue;
-    let direct = doc.direct_paise;
-    for (const l of matches)
-      direct +=
-        scaled(
-          BigInt(l.quantity_milli) *
-            BigInt(next) *
-            BigInt(100000 + l.waste_pct_milli),
-          100000000n,
-        ) - l.amount_paise;
-    const calculate = (amount) => breakdown([{ amount }], doc.settings);
-    const nextPrice = calculate(direct);
-    const newUnitPaise = nextPrice.unit,
+    const moved = repriced(doc, matches, () => next),
+      newUnitPaise = moved.unit,
       oldUnitPaise = doc.unit_paise,
       differencePaise = newUnitPaise - oldUnitPaise;
     // A BOQ applies its own markup to direct cost per unit.
-    changes.set(doc.id, {
-      before: calculate(doc.direct_paise).cost,
-      after: nextPrice.cost,
-    });
+    changes.set(doc.id, moved);
     rows.push({
       id: doc.id,
       code: doc.source_code,
@@ -297,13 +314,7 @@ export function impact(deps, a, b) {
       if (!change) continue;
       count++;
       // Only the selected input changes. Keep any pre-existing revision gap separate.
-      const extended = (unit) =>
-        scaled(
-          BigInt(line.quantity_milli) *
-            BigInt(withPercent(unit, line.markup_milli || 0)),
-          1000n,
-        );
-      delta += extended(change.after) - extended(change.before);
+      delta += extendedChange(line, change);
     }
     if (count)
       affected.push({

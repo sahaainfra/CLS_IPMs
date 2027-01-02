@@ -128,6 +128,7 @@ export const spreadNatures = {
 export const accrualAccounts = {
   due: "240013",
   prepaid: "160004",
+  commission: "540002",
   service: "560002",
   test: "560014",
   expense: "560004",

@@ -1,0 +1,196 @@
+/* Guarantees and EMD (ERP-171). Cards, rows and tables come from accountSettings.css, the
+   figures from postings.css, the facts from centres.css; sizes from layout.css. */
+.guaCount {
+  margin-inline-start: 5px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+button[aria-pressed="true"] > .guaCount {
+  color: inherit;
+}
+.guaBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 10px;
+}
+.frame.frame .content .guaBar > input {
+  flex: 1 1 200px;
+  width: auto;
+  max-width: 320px;
+  margin: 0;
+}
+.guaTotal {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.guaTotal small {
+  color: var(--muted);
+}
+.frame .content .guaEmpty {
+  margin: 0;
+  padding: 14px 12px;
+}
+.frame .content .guaNote {
+  margin: 0;
+  padding: 6px 12px;
+}
+/* ---------- the limits ---------- */
+.guaPage .guaLimit {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.guaPage .guaLimit > div {
+  justify-content: flex-start;
+}
+.guaPage .guaLimit dd {
+  white-space: nowrap;
+}
+.guaPage .guaLimit dd[data-tone="warn"] {
+  color: var(--desk-warning);
+}
+.guaPage .guaLimit dd[data-tone="bad"] {
+  color: var(--error);
+}
+.guaPage .guaLimit small {
+  display: block;
+  color: var(--muted);
+}
+@media (max-width: 699px) {
+  .guaPage .guaLimit,
+  .comfortable .guaPage .guaLimit {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .guaPage .guaLimit > div + div {
+    border-inline-start: 0;
+    border-top: 1px solid var(--edge);
+  }
+}
+.guaFacts {
+  padding-inline: 12px;
+}
+.guaFacts dd {
+  max-width: 100%;
+  text-align: end;
+}
+/* ---------- the list ---------- */
+.guaTable :is(th, td) small {
+  display: block;
+  color: var(--muted);
+  font-weight: 400;
+}
+.guaTable .num {
+  text-align: end;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.guaWord {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.guaPage .accState {
+  max-width: none;
+  overflow-wrap: normal;
+}
+@media (max-width: 899px) {
+  .guaTable td > span:not(.guaWord) {
+    text-align: end;
+  }
+  .guaWord {
+    justify-content: flex-end;
+  }
+}
+/* ---------- the record ---------- */
+.guaSplit,
+.guaCol {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 10px;
+}
+@media (min-width: 1024px) {
+  .guaSplit {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.guaHead,
+.guaCharge,
+.guaPast > li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+  padding: 8px 12px;
+}
+:is(.guaHead, .guaCharge, .guaPast) small {
+  display: block;
+  color: var(--muted);
+}
+.guaSum {
+  display: grid;
+  justify-items: end;
+  gap: 3px;
+}
+.guaEntry,
+.guaCharge,
+.guaPast > li + li {
+  border-top: 1px solid var(--edge);
+}
+.guaEntry {
+  padding-bottom: 8px;
+}
+.guaSub {
+  margin: 0;
+  padding: 8px 12px 0;
+  font-size: var(--body-size);
+}
+.guaText {
+  display: grid;
+  gap: 6px;
+  margin: 4px 12px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--bg-hover);
+}
+.frame .content .guaText p {
+  margin: 0;
+}
+.guaActs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px 12px;
+}
+.frame.frame .content :is(.guaActs, .guaCharge, .guaWord) > button {
+  --target-margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+}
+.guaPast {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.guaFile {
+  display: inline-flex;
+  align-items: center;
+  color: var(--brand-desk-action);
+}
+.siteForm .guaTick {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.siteForm .guaTick input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+}

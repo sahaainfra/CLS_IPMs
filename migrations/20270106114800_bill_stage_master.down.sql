@@ -1,0 +1,13 @@
+DELETE FROM ui_navigation_entries WHERE id='/bill/stages/master';
+UPDATE wf_definitions SET active=0 WHERE id='BILL_STAGE_CHANGE:1';
+DELETE FROM wf_definitions WHERE id='BILL_STAGE_CHANGE:1' AND NOT EXISTS(SELECT 1 FROM wf_instances WHERE definition_id='BILL_STAGE_CHANGE:1');
+DROP TABLE IF EXISTS bill_stage_changes;
+ALTER TABLE proj_payment_stages DROP COLUMN own_line;
+ALTER TABLE proj_payment_stages DROP COLUMN evidence_json;
+ALTER TABLE proj_payment_stages DROP COLUMN pro_rata_unit;
+ALTER TABLE proj_payment_stages DROP COLUMN pro_rata_allowed;
+ALTER TABLE proj_payment_stages DROP COLUMN basis_note;
+ALTER TABLE proj_payment_stages DROP COLUMN weight_mode;
+ALTER TABLE proj_payment_stages DROP COLUMN sno;
+ALTER TABLE proj_payment_stages DROP COLUMN annexure_ref;
+ALTER TABLE proj_payment_stages DROP COLUMN level;

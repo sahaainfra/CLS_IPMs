@@ -1,4 +1,5 @@
 import { seedMaterial } from "../seeds/demo/subMaterial.js";
+import { seedPtcSandbox } from "../seeds/demo/ptc-sandbox.js";
 import { loadConfig } from "../src/server/platform/config/index.js";
 import { openDatabase } from "../src/server/platform/db/index.js";
 import { seedDemo } from "../seeds/demo/index.js";
@@ -17,7 +18,9 @@ import { seedPayrollPlant } from "../seeds/demo/payrollPlant.js";
 import { seedApprovalAlerts } from "../seeds/demo/approvalAlerts.js";
 import { seedAccruals } from "../seeds/demo/accruals.js";
 import { seedFinStock } from "../seeds/demo/finStock.js";
+import { seedGst } from "../seeds/demo/gst.js";
 import { seedPayments } from "../seeds/demo/payments.js";
+import { seedGuarantees } from "../seeds/demo/guarantees.js";
 import { seedProtocol } from "../seeds/demo/protocol.js";
 const config = loadConfig();
 if (!config.demo)
@@ -49,13 +52,20 @@ try {
       // The limits of the approval protocol, after the papers of every step.
       seedProtocol(db, config) +
       // The accruals read the bills and the books.
-      seedAccruals(db, config),
+      seedAccruals(db, config) +
+      // The limit of the bank, and the earnest money of an earlier bid.
+      seedGuarantees(db, config),
+      // GST of November: its rules, five bills and what stands in GSTR-2B.
+      seedGst(db, config),
   );
   if (process.argv.includes("--subcontractor-dashboard"))
     console.log(
       "Dashboard scenario rows including audit:",
       seedMaterial({ db, config }),
     );
+  // The contract of a tender that is no live project: only when it is asked for.
+  if (process.argv.includes("--tender-sandbox"))
+    console.log("Tender sandbox rows including audit:", seedPtcSandbox({ db, config }));
   // The labour of December with its cost. It brings the labour that the
   // subcontractors promised, so it comes after the scenario above.
   console.log(

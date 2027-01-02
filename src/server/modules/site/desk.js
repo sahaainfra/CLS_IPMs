@@ -27,6 +27,7 @@ import { pageBuilt } from "../../../shared/enggPages.js";
 import { can } from "../../platform/authz/index.js";
 import { isEnabled } from "../core/flags.js";
 import { liftingMachines } from "../hse/checks.js";
+import { permitHold } from "../hse/permitGate.js";
 import { workHolds } from "../core/workHolds.js";
 import { optionOf as qaOption } from "../qa/options.js";
 import { current } from "../bud/service.js";
@@ -477,6 +478,8 @@ function detail(g, item) {
       .filter((m) => JSON.parse(item.machine_ids_json).includes(m.id))
       .map((m) => m.tag + " · " + m.name),
     canCreate: may(g, deskCreate),
+    // High-risk work without an active permit stands still (ERP-118).
+    permit: doneStates.includes(item.state) ? null : permitHold(g, item),
     ...requestFacts(g, item),
     // The pages of the day's work that are there to open.
     pages: {

@@ -125,6 +125,8 @@ test("all implemented gates match environment policy and pilots stay off", (t) =
       ...Array.from({ length: 44 }, (_, i) => ({ flag: "ff.fin.p" + (2316 + i) })),
       {flag:"ff.bd.p0801"},{flag:"ff.bd.p0802"},{flag:"ff.bd.p0803"},{flag:"ff.bd.p0850"},
       {flag:"ff.mdm.p0650"},
+      {flag:"ff.mdm.p0651"},
+      {flag:"ff.mdm.p0652"},
       {flag:"ff.bd.p0852"},
       {flag:"ff.bd.p0801"},{flag:"ff.bd.p0802"},{flag:"ff.bd.p0803"},{flag:"ff.bd.p0850"},{flag:"ff.shut.p0519"},
       {flag:"ff.bim.p3101"},
@@ -200,6 +202,7 @@ test("seed refusal, audit and repeatability", (t) => {
   }
   assert.equal(
     db.prepare("SELECT count(*) n FROM core_audit").get().n,
+    115 + // The book of basic rates, the basic rates of three cities and a state, lead and lift, with their approvals and alerts (ERP-363)
     78 + // Four daily measurement sheets with their rows, photos, numbers and seven decisions, and four rows that wait for their inspection (ERP-095, ERP-103)
     59 + // The chapters and headings of the schedules, correction slip 3 with its approvals and alert, and the cost index of the older year
     19 + // WOP-0002 amendment, revision snapshots, budget checks and workflow decisions
@@ -256,10 +259,12 @@ test("seed refusal, audit and repeatability", (t) => {
     23 + // ERP-104: the sixteen decisions of the inspection requests, one of them signed by the client, and two more photos of lines that were not OK
     19 + // ERP-105: eighteen loads of pile cap P7, and the slump that was asked for
     21 + // ERP-107: the cost of NCR-0019 in three lines with its draft debit note, and the photos of two repairs
+    2 + // ERP-148: the schedule of NH-44 with the numbers and evidence of its template takes two clauses more
     14 + // ERP-147: nine more items of the paper BOQ of Lakeview, the part of two items, and three forecasts that are typed after them
     21 + // ERP-137: the analysis of EI-04 with its lines and approvals, its work order, three forecasts and three alerts
     16 + // ERP-146: BTC-0001 with its number, its letter, its approvals and the terms of Lakeview that it changed
     51 + // ERP-110: two locks, two added lines with their approvals and versions, two changes that wait, and their numbers
+    22 + // ERP-171: six guarantees and deposits of the demo with the numbers of their register
     234 + // ERP-111: the labels of eleven cube sets, the curing days of slab 13, the weather of two pours, and the audits of November with their photos
     72 + // ERP-133: five checks of the client with their sheets, seven entries of the measurement book, and the approvals of two stage records
     53 + // ERP-122: the penalty schedule in two papers, a warning letter, two penalties with their steps and debit notes, and the answer of Krishna Piling
@@ -269,6 +274,8 @@ test("seed refusal, audit and repeatability", (t) => {
     43 + // ERP-121: six inspection types, three own lines with their approval and one that waits, and eleven inspections with two photos
     650 + // ERP-119: 141 more workers with their induction and medical check, 189 cards at the gate, two refused with their booking, the induction of two sites, a time, a topic, two refreshers and twelve labour papers with their steps
     108 + // ERP-117: two JSAs of their work items with their crews and release, and three work items of 19 and 21 Dec
+    1 + // ERP-118: a permit names the drawing of its work item too
+    30 + // ERP-123: who was told of four incidents, their words for it, the muster of two sites and one more action
     771 + // ERP-115: people of Safety, permits with their steps, observations, incidents, findings, HIRA, JSA, talks and inspections, their approvals, news and numbers
     888 + // ERP-101: six people of Quality, a laboratory, three ITPs with 23 points, seventeen inspection requests with their photos and answers, four pour cards, eleven cube sets, three NCRs, their approvals, news and numbers
     1141 + // ERP-356: nine tenders with their leads, parts, papers and approvals, 184 BOQ items, eight files, two credentials and one client
@@ -361,6 +368,7 @@ test("seed refusal, audit and repeatability", (t) => {
       28 + // ERP-136: ten indices entered and checked, two price variation statements, and the two bills with their lines that they fill again
       65 + // ERP-463: the four sample models are read: their jobs, reports, states and the lines of the requirements sheet
       66 + // ERP-159: every posted issue slip waits in the posting queue
+      31 + // ERP-362: the two files of the roads schedule, their imports, the kept columns, and the headings and new items they bring
       numberSeries.length +
       flags.length + 1 + 2 + // IT and Super Admin users
       db.prepare("select count(*) n from iam_assignments").get().n,

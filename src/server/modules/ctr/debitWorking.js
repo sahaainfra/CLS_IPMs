@@ -382,8 +382,20 @@ const work = {
   OTHER(g, b) {
     check(valid(b.reason), 422, "Give a reason");
     check(whole(b.amountPaise), 422, "Enter the amount");
+    // The cost of an incident that the Project Manager agreed to charge back.
+    const i = b.incidentId ? g.s.find("hse_incidents", String(b.incidentId)) : null;
+    check(
+      !b.incidentId ||
+        (i?.project_id === g.projectId &&
+          i.backcharge_state === "APPROVED" &&
+          i.backcharge_paise === b.amountPaise &&
+          i.subcontractor_id === g.o.subcontractor_id),
+      422,
+      "Choose a safety record of this subcontractor",
+    );
     return {
-      detail: { reason: b.reason.trim(), amountPaise: b.amountPaise },
+      detail: { reason: b.reason.trim(), amountPaise: b.amountPaise, ...(i && { incidentId: i.id }) },
+      ...(i && { source: ["INCIDENT", i.id] }),
       lines: [
         line(b.reason.trim(), 1000, "lump sum", b.amountPaise),
       ],

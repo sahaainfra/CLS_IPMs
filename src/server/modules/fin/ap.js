@@ -37,6 +37,7 @@ import {
 } from "./apTax.js";
 import { readDirect } from "./directBills.js";
 import { optionValue } from "./options.js";
+import { ruleOn } from "./gst/rules.js";
 // Supplier bills: entered on the day they come, matched with the order and the
 // receipt, held in words when something differs, approved by Accounts and
 // posted once. A person sees the bills of the own projects only.
@@ -501,7 +502,10 @@ function readBill(g, b, old) {
       },
     ),
     taxes = lines.some((l) => l.tax.total > l.taxable_paise),
-    reverse = taxes && (b.reverseCharge === true || !gstin);
+    // A head under reverse charge starts with it. A supplier that charges the GST on
+    // the invoice, as a transporter may, is entered so by the person.
+    advised = !!direct && (ruleOn(s, "RCM_HEADS", invoice_date) ?? []).includes(direct.head),
+    reverse = taxes && ((b.reverseCharge ?? advised) === true || !gstin);
   const rows = lines.map(({ tax, ...l }) => ({
       ...l,
       cgst_paise: reverse ? 0 : tax.cgst,

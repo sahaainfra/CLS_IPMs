@@ -6,6 +6,7 @@ import { check, valid } from "../eng/validators.js";
 import { today } from "../updates/store.js";
 import { estScope } from "./library.js";
 import { builder, chain } from "./analysis.js";
+import { placeRates } from "../mdm/basicRates.js";
 import { catalogue, sources, syncRate, lookup } from "./sources.js";
 import { target, revise } from "./documents.js";
 import { linesOf } from "./provision.js";
@@ -85,7 +86,13 @@ export function mountPricing(api, deps, collect) {
     (g, b) => {
       const date = b.date || today(deps);
       check(valid(b.itemId));
-      return lookup(catalogue(g, b.projectId, date), { ...b, date }) || null;
+      // The project's own rate first, then the basic rates of the place.
+      return (
+        lookup(
+          [...catalogue(g, b.projectId, date), ...placeRates(g.s, date)],
+          { ...b, date },
+        ) || null
+      );
     },
     { single: true, require: [cost] },
   );

@@ -20,6 +20,7 @@ import { elementList } from "../../../shared/siteKeys.js";
 import { files } from "../core/files/service.js";
 import { measure } from "../ctr/quantity.js";
 import { settingOf } from "../ctr/values.js";
+import { stopMeasure } from "../hse/permitDays.js";
 import { checkedRows, reasonsGiven } from "./measureChecks.js";
 import { elementsOf } from "./needs.js";
 import { getSelection } from "./selections.js";
@@ -142,7 +143,7 @@ export function rowOf(g, b, day, source, { old = null, id = old?.id } = {}) {
     location = textOf(b.location ?? item?.location ?? undefined, "Write the place", {
       needed: true,
     });
-  return {
+  const row = {
     day,
     activity_id: activity.id,
     location,
@@ -186,6 +187,9 @@ export function rowOf(g, b, day, source, { old = null, id = old?.id } = {}) {
     ),
     state: "DRAFT",
   };
+  // No quantity for a day on which no permit let the work go on (ERP-118).
+  stopMeasure(g, row, day);
+  return row;
 }
 // Two rows for the same work, place and gang would count it twice.
 export const sameWork = (r) =>

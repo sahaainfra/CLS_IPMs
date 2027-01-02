@@ -12,7 +12,10 @@ export const hsePages = {
   "/hse/jsa": true,
   "/hse/permit-needs": true,
   // ERP-118
-  "/hse/permits": false,
+  "/hse/permits": true,
+  "/hse/permit-request": true,
+  "/hse/permit-board": true,
+  "/hse/permit-approvals": true,
   // ERP-119
   "/hse/workers": true,
   "/hse/gate": true,
@@ -33,7 +36,8 @@ export const hsePages = {
   "/hse/penalty-schedule": true,
   "/hse/client-penalties": true,
   // ERP-123
-  "/hse/incidents": false,
+  "/hse/incident-report": true,
+  "/hse/incidents": true,
   // ERP-124
   "/hse/portal": false,
   "/hse/client-inspections": false,

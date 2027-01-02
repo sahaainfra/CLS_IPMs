@@ -1,4 +1,5 @@
 import {
+  blockedFirst,
   costPlaces,
   expenseHeads,
   headOptionKey,
@@ -18,7 +19,9 @@ export const costCodes = (s) =>
 export const placeOfCode = (c) => (c.class === headOffice ? "HO" : "PROJECT");
 /** Whether the credit of a head is blocked, by the option of Accounts. */
 export const blockedHead = (s, head) =>
-  optionValue(s, headOptionKey)["itc" + head] === "BLOCKED";
+  // A value that was saved before a head was there does not name it.
+  (optionValue(s, headOptionKey)["itc" + head] ??
+    (blockedFirst.includes(head) ? "BLOCKED" : "ELIGIBLE")) === "BLOCKED";
 export function readDirect(g, b) {
   const { s } = g,
     { place = "PROJECT", expenseHead: head } = b;

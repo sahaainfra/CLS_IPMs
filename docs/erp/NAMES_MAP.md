@@ -553,6 +553,7 @@ Add each dashboard at `/<module>/home`. Migrate its existing row in `ui_navigati
 | /bill/receipts (`id` marks a bill or a receipt) | bill | ERP-138 | bill.home.view; to enter a receipt or the reason of a short payment bill.receipt.record | ff.bill.p2218 |
 | /bill/guarantees (`q=requests` with `id` names a letter) | bill | ERP-140 | bill.home.view; to enter a guarantee, draft a letter and record an answer bill.guarantee.manage, to record that a letter was sent bill.client_bill.submit, to record released money bill.receipt.record |
 | /bill/tax-invoices (the list; one invoice or note with `id`) | bill | ERP-139 | bill.invoice.view; to draft and send bill.invoice.create, to approve bill.invoice.approve | ff.bill.p2219 |
+| /bill/guarantees (`q=requests` with `id` names a letter) | bill | ERP-140 | bill.home.view; to enter a guarantee, draft a letter and record an answer bill.guarantee.manage, to record that a letter was sent bill.client_bill.submit, to record released money bill.receipt.record |
 | /bill/home | bill | ERP-131 | bill.home.view | ff.bill.p2211 |
 | /bill/qs (the prompt: the older /bill/qs-dashboard) | bill | ERP-131 | bill.qs.view | ff.bill.p2236 |
 | /site | site | 223 | site.dpr.create | ff.ui.p0307 |
@@ -864,6 +865,15 @@ Shuttering: use `src/server/modules/shut/`. `take` and `put` in `stock.js` are t
 
 Schedules of rates stay in Item Master: `ra_sor_books` (one row is one edition) and `ra_sor_items`. A schedule of the whole company has `company_wide=1` and is made by `src/server/modules/mdm/books.js`; the books of one project keep `schedules.js` and the type `MDM_SOR`. `authority_id` holds the `id` of `ra_sor_authorities`, `discipline` a code of `ra_disciplines`, `book_kind` a code of `bookKinds` in `src/shared/rateSchedules.js`. Read both masters through `mdm/masters.js`. A row without a company is the start list. `releasedProfile(s, code)` in `mdm/ohpProfiles.js` gives the percentages of a costing. No percentage is written in the program.
 
+### Basic rates by place, lead and lift (ERP-363)
+
+| Path | Flag | Right |
+| --- | --- | --- |
+| /admin/rate-library (with a place) | ff.mdm.p0652 | mdm.analyse.view |
+| /admin/rate-library/lead-lift | ff.mdm.p0652 | mdm.analyse.view |
+
+`mdm/basicRates.js`: `ratesAt(s, place, day)` and `rateAt(s, place, code, day)` give the rates in force at a city, a state or everywhere, the nearest level first; `placeRates(s, day)` gives them as the rate library does, so that `lookup` of `est/sources.js` reads project, city, state, central in one go. `mdm/basicSheets.js` writes and releases a sheet, `mdm/leadLift.js` works out lead and lift, `mdm/basicImpact.js` tells what new rates move. Papers: `OWN_RATE` for an own rate, a sheet and a lead or lift (`mdm/releases.js`).
+
 ### Library of the schedules of rates (ERP-361)
 
 | Page | Gate | Permission |
@@ -871,8 +881,11 @@ Schedules of rates stay in Item Master: `ra_sor_books` (one row is one edition) 
 | /admin/schedule-of-rates | ff.mdm.p0606 | mdm.analyse.view |
 | /admin/schedule-of-rates/book | ff.mdm.p0650 | mdm.analyse.view |
 | /admin/schedule-of-rates/cost-index | ff.mdm.p0650 | mdm.analyse.view |
+| /admin/schedule-of-rates/import | ff.mdm.p0651 | mdm.sor.import |
 
 `mdm/sorLibrary.js` reads: `library`, `pick` (the edition in force on a date), `search`, `bookRecord`, `bookItems`, `itemOn` (an item as it stands on a day). `mdm/sorRate.js` has `rateOf(s, itemId, {place, day, region, escalateTo})`, the only place that works out the rate of a schedule on a date; every caller shows its steps. `mdm/corrections.js` makes slips, `mdm/costIndexes.js` makes cost indexes, `mdm/sorItems.js` checks items and joins the words of a heading with those of its items. An edition, a slip and a cost index are released by one type of paper, `SOR_EDITION` (`mdm/releases.js`). `chapter_id` of an item holds the code of its chapter in `ra_sor_chapters`, not an id. Drafts of slips and indexes need `mdm.rate.edit`; a draft edition keeps `mdm.analyse.edit`.
+
+Import of a schedule (ERP-362): `platform/files/workbook.js` reads every sheet of an .xlsx, .xls or .csv file on the server (`readWorkbook(bytes)`), `mdm/sorReader.js` finds the heading, the columns and the rows of a schedule without the database, `mdm/sorImports.js` keeps the file, its map and its log (`ra_sor_imports`, `ra_sor_import_maps`) and makes one draft edition through `saveBook` or `replaceBook` of `mdm/books.js`. An item of an imported edition names its sheet and row (`source_sheet`, `source_row`), an item of a data book keeps its inputs (`inputs_json`).
 
 Overheads and profit (ERP-365): `mdm/ohpProfiles.js` keeps the versions (`saveProfile`, `submitProfile`, `inForce(s, day)`, `pickProfile(s, tender, day)`, `projectProfile`), `mdm/ohpMath.js` the arithmetic (`waterfall`, `financePercent`, `withChanges`), `bd/ohp.js` the routes `/bd/ohp/*`, the figures of the books and `costingLines` for the costing of a tender. A paper that uses a profile keeps `keptOf(profile)` in its own row; analyses and estimates have it in `settings.ohp`.
 
@@ -1077,6 +1090,14 @@ Server: `src/server/platform/notify/approval-alerts/` and `src/server/modules/ms
 
 `costFacts(g, day)` in `fin/budgetActual.js` gives every budget line, commitment and cost of a project once, each from one source: the cost ledger of the budget (`entries(g, until)` in `bud/ledger.js`), the measured work without a bill (`unbilledWork` in `site/measures.js`), and from the books only what `bookedSources` in `src/shared/budgetActual.js` names. A new event whose cost is in the books and not in the cost ledger gets its line there. `collect` in `fin/accrualSources.js` reads what a month has used without a bill. The gate of the budget asks `registerRelease`, and `onCost` tells of each cost the moment it stands in the ledger.
 
+## Guarantees, EMD and margin money (ERP-171)
+
+| Page | Gate | Permission |
+| --- | --- | --- |
+| /finance/guarantees (`q` the view, `id` one guarantee) | ff.fin.p2330 | fin.guarantee.view; to enter guarantees, money and letters fin.guarantee.create; the limit of a bank fin.guarantee.limit |
+
+Server: `src/server/modules/fin/guarantees/`. `registerRows(g)` in `register.js` gives every guarantee and deposit of both sides with its word, read from its home: `ctr_bank_guarantees` of the prompts is `proj_guarantees` (client contracts, ERP-140) and `ctr_sub_guarantees` (subcontractors), the earnest money of a tender is `tdr_emd`. A saved row of these tables takes its number by itself (`onSaved`). `limitsOn(g, rows, day)` and `contingentOn(deps, companyId, day)` are for the treasury (ERP-184) and the note on contingent liabilities (ERP-187). The commission reaches the cost by the accruals of a month: `commissionDue` in `money.js`, read by `fin/accrualSources.js`. Events: `fin.guarantee.margin_blocked`, `margin_released`, `commission_paid`, `emd_paid`, `emd_refunded`, `emd_forfeited`, `emd_to_security`; the money of a tender goes by `bd.post.emd_*`. ERP-370 gives the figure of these as `amount`. Letters to a bank have the chain `FIN_BANK_LETTER`, money `FIN_GUARANTEE_MONEY`.
+
 ## Violations and penalties (ERP-122)
 
 | Page | Flag | Right to read; to act |
@@ -1110,3 +1131,34 @@ Pages of the tenders (ERP-359), flag `ff.bd.p0802`:
 | /finance/assets | ff.fin.p2338 | fin.asset.view by project; the tax blocks and the check against the books only for a person who sees every project |
 
 The code is in `fin/assets/`: `masters.js` (the dated lives and rates, changed by `/fin/changes` with the kinds `ASSET_CLASS`, `TAX_BLOCK`, `TAX_OPENING`), `book.js` (`wearDue`, the wear by day and place), `tax.js` (`blockYear`, `taxYear`, for the computation and the deferred tax), `papers.js` (the papers and what their approval does), `months.js` (`confirmMonth`; `monthOpen` for the month close, ERP-185), `pages.js`. The prompt calls the older file `assets.js`.
+
+Pages of ERP-360, flag `ff.bd.p0803`:
+
+| Path | Right |
+| --- | --- |
+| /bd/credentials | bd.credential.view |
+| /bd/emd, /bd/emd/record | bd.emd.view |
+| /bd/submission | bd.submission.view |
+| /bd/bid-results, /bd/award, /bd/awards | bd.award.view |
+| /bd/competitors | bd.competitor.view |
+
+`src/server/modules/bd/deposits.js` has the register of the EMD and the fees, the ageing of the refunds and `settleDeposit`; `maskNumber` and `heldSql` stand in `papers.js`. `credentials.js` has the library and `endingCredentials`, the one list of credentials that end (My day, later ERP-366). `results.js` reads the bids, the openings, the competitors and the awards. The words and paths are in `src/shared/tenderMoney.js`. Reads of a deposit are under `/bd/emd`, its writes under `/bd/deposits` as since ERP-356.
+
+The permit to work (ERP-118): `hse/permitGate.js` answers for this moment (`permitGate`, `stopWithoutPermit` of the work desk, `stopPour` of the pour card, `heldWork`, `permitHold`, the log), `hse/permitDays.js` for the hours of a day (`dayCover`, `holdLabour`, `stopMeasure`, `stopLift`). No flag and no option is read there. `waCheck` of the prompts is `permitGate`, `activate` is not a step: an approved permit is active between its times (`permitNow`). `hse/permits.js` keeps the steps, `permitPage.js` one permit, `permitWork.js` the filled form, `permitBoard.js` the board, the list of who decides and the warning before the end. `PACK-32 stop-work warning` is `scheduledPermits`, each minute, into My work.
+
+| Page | Flag | Right |
+| --- | --- | --- |
+| /hse/permits, /hse/permit-board, /hse/permit-approvals | ff.hse.p2104 | hse.permit.view |
+| /hse/permit-request | ff.hse.p2104 | hse.permit.create |
+
+Incidents and near misses (ERP-123): `incidents.js` writes (the report, who is told, the stop, the investigation, the cost, the back-charge, the closure), `incidentPage.js` reads (one incident, the list, the figures, the form of the phone), `incidentStops.js` says whether a place stands still after a lost-time injury (`stopAt`, asked by every permit and by the gate), `incidentRules.js` keeps the forms of the states and the man-hours before the ERP, and `kpi.js` is the only place that works out man-hours, LTIFR, TRIR, severity, near misses and safe man-hours (`manHours`, `safeHours`, `siteKpi`, `ratesOf`). Kinds, lists, roles that are told and paths: `src/shared/hseIncidents.js`. The name `kpi.js` of the prompts is this file.
+
+Receivables (ERP-168): the prompt says `ar.js`, `/finance/receivables` and `fin.ar.*`. Here the page is `/finance/client-receivables` (`q`: `ageing`, `short`, `taxes`; flag `ff.fin.p2327`, right fin.ar.view, to enter a receipt fin.ar.create with bill.receipt.record), because `/finance/receivables` is the receipts of the project ledger with a right of its own. `fin/receivables.js` reads: `pipeline`, `ageing`, `shortList`, `clientTaxes`, `interestClaims(scopes)`; `fin/arReceipts.js` enters: `headsOf(g, billId)` is the certificate head by head to its net, `enterReceipt` saves one `bill_receipts` row through `recordReceipt` of Client billing. The voucher of a receipt is the event `bill.post.receipt_memo` (figures banked, tds, gst_tds, cess, kept_back, client).
+
+## GST by registration (ERP-173)
+
+| Page | Gate | Permission |
+| --- | --- | --- |
+| /finance/gst (tabs itc, rcm, ledgers and rules) | ff.fin.p2332 | fin.gst.view; to run reversals, prepare a challan and ask for a credit fin.gst.create; to confirm a month and record a challan as paid fin.gst.confirm |
+
+`position(s, r, month)` in `fin/gst/working.js` gives the figures of a registration in a month, and `roll(s, r, month)` every month up to it. A confirmed month stands in `fin_gst_months` with its figures. `markInStatement(deps, actor, r, month, papers)` in `fin/gst/moves.js` says that papers are in a GSTR-2B (ERP-174). `registerOutputRates(type, read)` takes the output of a paper by rate (ERP-139, 175). Events for later steps: `fin.gst.in_statement`, `fin.gst.credit_claimed`, `fin.gst.month_confirmed`, `fin.gst.challan_paid`. `ruleOn(s, code, day)` in `fin/gst/rules.js` reads a dated rule.

@@ -338,7 +338,7 @@ const mpBuildings = [
 ].flat();
 // The 52 items of the roads book. The last figure marks the six items whose rate
 // moves by more than a tenth in the edition that waits.
-const apRoads = [
+export const apRoads = [
   chapter(2, "Site clearance", "each", "Clearing, {}", [
     ["trees 300 mm to 600 mm girth", 386.4],
     ["trees 600 mm to 900 mm girth", 742.15],
@@ -502,28 +502,14 @@ const dsr2023 = [
       rate_paise: 8465,
     },
   ];
-// A state book prints one rate for each of its regions. The two are invented.
-const apRegions = apRoads.map((i) =>
-  i.chapter_id === "3"
-    ? {
-        ...i,
-        regionRates: {
-          "Region 1": i.rate_paise,
-          "Region 2": Math.round(i.rate_paise * 1.06),
-        },
-      }
-    : i,
-);
-// The new roads edition: a small move everywhere, a large one on six items.
-const large = new Set(["4.04", "5.02", "5.04", "5.05", "12.02", "12.07"]);
-const apNext = apRoads.map((i) => ({
-  ...i,
-  rate_paise: Math.round(i.rate_paise * (large.has(i.code) ? 1.142 : 1.036)),
-}));
+// The roads schedule comes from Excel files (roadsFile.js). In the new edition six items
+// move by more than ten percent.
+export const apLarge = new Set(["4.04", "5.02", "5.04", "5.05", "12.02", "12.07"]);
 const titles = {
   "CPWD-DSR-CIV": "Delhi Schedule of Rates (Civil)",
   "CPWD-DSR-EM": "Schedule of Rates (Electrical)",
   "CPWD-HORT": "Schedule of Rates (Horticulture)",
+  "CPWD-BASIC": "Basic rates and carriage",
   "MPPWD-SOR-BLD": "SOR Building works",
   "MES-SSR": "Standard Schedule of Rates",
   "MORTH-SDB": "Standard Data Book",
@@ -560,13 +546,40 @@ const book = (
       base_place,
       year_label,
       effective_from,
-      items,
-      chapters: chaptersOf(items),
+      // A book with a file is imported, as the office does it.
+      ...(items === "file" ? { file: true } : { items, chapters: chaptersOf(items) }),
       title: titles[code],
       release,
       source_note,
     }),
   );
+// What the schedule itself counts for materials, labour and carriage. Ours stand beside
+// them and never in them.
+const basics = [
+  ...[
+    ["1.01", "Portland cement OPC 43 grade", "bag", 372],
+    ["1.02", "Thermo-mechanically treated bars Fe 500D", "MT", 61200],
+    ["1.03", "Coarse sand, at the source", "cum", 1380],
+    ["1.04", "Stone aggregate 20 mm, at the source", "cum", 1240],
+    ["1.05", "Common burnt clay bricks", "each", 7.9],
+  ].map((x) => ["1", "Basic rates of materials", ...x]),
+  ...[
+    ["2.01", "Mason, skilled", "day", 910],
+    ["2.02", "Beldar, unskilled", "day", 598],
+  ].map((x) => ["2", "Basic rates of labour", ...x]),
+  ...[
+    ["3.01", "Sand and aggregate by truck, each kilometre up to 20 km", "cum", 4.6],
+    ["3.02", "Sand and aggregate by truck, each kilometre beyond 20 km", "cum", 3.9],
+  ].map((x) => ["3", "Carriage of materials", ...x]),
+].map(([chapter_id, chapterTitle, code, full_description, unit, rupees]) => ({
+  chapter_id,
+  chapterTitle,
+  code,
+  level: 1,
+  full_description,
+  unit,
+  rate_paise: Math.round(rupees * 100),
+}));
 // In the order they came. `release` is the day the edition was sent for release;
 // without it the edition is a draft.
 export const books = [
@@ -579,6 +592,9 @@ export const books = [
   ]),
   book("CPWD-HORT", "CPWD", "HORTICULTURE", "SOR", "Delhi", null, "Delhi", [
     ["2023", "2023-10-01", horticulture, "2026-04-08"],
+  ]),
+  book("CPWD-BASIC", "CPWD", "CIVIL", "BASIC_RATES", "Delhi", null, "Delhi", [
+    ["2023", "2023-10-01", basics, "2026-04-08"],
   ]),
   book(
     "MPPWD-SOR-BLD",
@@ -617,11 +633,11 @@ export const books = [
     "AP",
     null,
     [
-      ["2024-25", "2024-06-01", apRegions, "2026-04-15"],
+      ["2024-25", "2024-06-01", "file", "2026-04-15"],
       [
         "2025-26",
         "2025-06-01",
-        apNext,
+        "file",
         null,
         "Demo extract, invented figures. Imported from Excel on 19 Dec 2026",
       ],

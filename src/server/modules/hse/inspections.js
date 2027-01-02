@@ -125,7 +125,7 @@ function factsOf(g, shows) {
 // rules of the penalty schedule, and how often each party broke each rule within the
 // days of the option. A phone keeps it for an entry without signal.
 const ruleWords = (r) => ({ code: r.code, words: r.words, te: r.words_te, unit: r.unit });
-function partiesOf(g) {
+export function partiesOf(g) {
   const orders = g.s.all(
       `SELECT o.id,o.reference,o.subcontractor_id,f.partner_id,c.name,
          (SELECT group_concat(DISTINCT i.wbs_code) FROM ctr_work_order_items i WHERE i.work_order_id=o.id AND i.deleted_at IS NULL) wbs

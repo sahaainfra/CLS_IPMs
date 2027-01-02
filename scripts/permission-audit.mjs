@@ -2,6 +2,7 @@ import { assetRoutes } from "../src/server/modules/fin/assets/routes.js";
 import { payrollPlantRoutes } from "../src/server/modules/fin/payrollPlant.js";
 import { stockRoutes } from "../src/server/modules/fin/stock/routes.js";
 import { centreRoutes } from "../src/server/modules/fin/centres/routes.js";
+import { receivableRoutes } from "../src/server/modules/fin/arRoutes.js";
 import {planRoutes} from "../src/server/modules/plan/index.js";
 import {budgetRoutes} from "../src/server/modules/bud/index.js";
 import {projectRoutes} from "../src/server/modules/proj/routes.js";
@@ -128,6 +129,8 @@ import { bookRoutes } from "../src/server/modules/fin/books/routes.js";
 import { protocolRoutes } from "../src/server/modules/fin/protocolRoutes.js";
 import { alertFiles, alertRoutes } from "../src/server/platform/notify/approval-alerts/routes.js";
 import { budgetActualRoutes } from "../src/server/modules/fin/budgetRoutes.js";
+import { guaranteeRoutes } from "../src/server/modules/fin/guarantees/routes.js";
+import { gstRoutes } from "../src/server/modules/fin/gst/routes.js";
 import { paymentFiles, paymentRoutes } from "../src/server/modules/fin/paymentRoutes.js";
 import {procRoutes} from "../src/server/modules/proc/routes.js";
 import {vendorRoutes} from "../src/server/modules/proc/index.js";
@@ -158,7 +161,10 @@ const moduleRoutes=[
   assetRoutes,
   bookRoutes,
   budgetActualRoutes,
+  guaranteeRoutes,
+  gstRoutes,
   paymentRoutes,
+  receivableRoutes,
   paymentFiles,
   protocolRoutes,
   alertRoutes,
@@ -186,7 +192,11 @@ expected.add("get /mdm/register");
 import { mdmRoutes } from "../src/server/modules/mdm/routes.js";
 import { partnerRoutes } from "../src/server/modules/mdm/partnerRoutes.js";
 import { libraryRoutes } from "../src/server/modules/mdm/sorRoutes.js";
+import { importRoutes } from "../src/server/modules/mdm/sorImportRoutes.js";
+for(const [method,path,right] of importRoutes){assert.ok(Object.hasOwn(baseline,right));expected.add(method+" "+path);}
 for(const [method,path,right] of libraryRoutes){assert.ok(Object.hasOwn(baseline,right));expected.add(method+" "+path);}
+import { basicRoutes } from "../src/server/modules/mdm/basicRoutes.js";
+for(const [method,path,right] of [...libraryRoutes,...basicRoutes]){assert.ok(Object.hasOwn(baseline,right));expected.add(method+" "+path);}
 for(const [method,path,right] of partnerRoutes){assert.ok(Object.hasOwn(baseline,right));expected.add(method+" "+path);}
 for(const [method,path] of mdmRoutes)expected.add(method+" "+path);
 expected.add("get " + payPath);

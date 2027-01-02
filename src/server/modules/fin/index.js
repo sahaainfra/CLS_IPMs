@@ -1,5 +1,6 @@
 import "./documents.js";
 import "./close.js";
+import "../../../shared/words/receivables.js";
 import { withFinance as withMasters } from "./changes.js";
 import { mount } from "./routes.js";
 import { payableFiles, payableResolvers } from "./apFlow.js";
@@ -10,6 +11,7 @@ import "../../../shared/words/finRetention.js";
 import { mountRetention } from "./retention/routes.js";
 import { mountBooks } from "./books/routes.js";
 import { mountBudgetActual } from "./budgetRoutes.js";
+import { guaranteeFiles, guaranteeResolvers, mountGuarantees } from "./guarantees/routes.js";
 import { releaseResolvers } from "./budgetAlerts.js";
 import { voucherFiles, voucherResolvers } from "./books/vouchers.js";
 import { exceptionResolver } from "./cashLimit.js";
@@ -18,22 +20,27 @@ import { mountPayrollPlant } from "./payrollPlant.js";
 import { mountAssets } from "./assets/routes.js";
 import { assetResolvers } from "./assets/papers.js";
 import { mountPayments } from "./paymentRoutes.js";
+import { creditResolvers } from "./gst/moves.js";
+import { mountGst } from "./gst/routes.js";
 import { withStandIns } from "./protocol.js";
 import { mountProtocol } from "./protocolRoutes.js";
 import { mountStock } from "./stock/routes.js";
+import { mountReceivables } from "./arRoutes.js";
 import { exceptionType, runType } from "../../../shared/payments.js";
 // The papers of Accounts beside the change request of its masters.
 export const withFinance = (input) => {
   const deps = withMasters(input);
   return {
     ...deps,
-    fileResolvers: { ...deps.fileResolvers, ...payableFiles(deps), ...voucherFiles(deps) },
+    fileResolvers: { ...deps.fileResolvers, ...payableFiles(deps), ...voucherFiles(deps), ...guaranteeFiles(deps) },
     workflowResolvers: withStandIns(deps, {
       ...deps.workflowResolvers,
       ...payableResolvers(deps),
       ...centreResolvers(deps),
       ...voucherResolvers(deps),
       ...releaseResolvers(deps),
+      ...guaranteeResolvers(deps),
+      ...creditResolvers(deps),
       [runType]: paymentResolver(deps),
       [exceptionType]: exceptionResolver(deps),
       ...assetResolvers(deps),
@@ -97,6 +104,15 @@ export const fin = {
     "fin_asset_months",
     "fin_asset_wear",
     "fin_asset_checks",
+    "fin_guarantees",
+    "fin_guarantee_money",
+    "fin_guarantee_letters",
+    "fin_guarantee_limits",
+    "fin_gst_rules",
+    "fin_gst_moves",
+    "fin_gst_months",
+    "fin_gst_challans",
+    "fin_gst_self_invoices",
   ],
   mount(api, deps) {
     mount(api, deps);
@@ -110,5 +126,8 @@ export const fin = {
     mountBudgetActual(api, deps);
     mountStock(api, deps);
     mountAssets(api, deps);
+    mountReceivables(api, deps);
+    mountGuarantees(api, deps);
+    mountGst(api, deps);
   },
 };

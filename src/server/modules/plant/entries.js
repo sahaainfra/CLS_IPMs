@@ -19,6 +19,7 @@ import { ensureSeries, issueNumber } from "../core/numbering/service.js";
 import { check, valid } from "../eng/validators.js";
 import { date } from "../hr/validators.js";
 import { store } from "../updates/store.js";
+import { stopLift } from "../hse/permitDays.js";
 import { plantScope } from "./service.js";
 
 const series = {
@@ -302,6 +303,15 @@ function validate(s, r) {
     ]);
   }
 }
+// A crane that worked in this shift lifted under an active permit (ERP-118).
+const craneGate = (deps, a, r, detail) =>
+  stopLift(deps, a, {
+    projectId: r.project_id,
+    machineId: r.machine_id,
+    day: r.day,
+    shift: r.shift,
+    workingMilli: detail?.working_milli ?? r.closing_milli - r.opening_milli,
+  });
 export function writeEntry(deps, a, kind, b, action, key) {
   const s = writeScope(deps, a, kind, b),
     p = b.projectId;
@@ -329,6 +339,8 @@ export function writeEntry(deps, a, kind, b, action, key) {
         "Attach the opening meter photo",
       );
     validate(s, old);
+    if (kind === "logs")
+      craneGate(deps, a, old, s.find("plant_shift_details", old.id));
     const flow = workflow(deps);
     if (old.instance) flow.transition(a, old.instance, "resubmit", {}, key);
     else
@@ -349,6 +361,7 @@ export function writeEntry(deps, a, kind, b, action, key) {
     id = old?.id ?? randomUUID();
   const detail = kind === "logs" ? shiftFields(s, r, b) : null;
   validate(s, { ...r, id });
+  if (detail) craneGate(deps, a, r, detail);
   if (!old) {
     const code =
       kind === "equipment" && b.classId
