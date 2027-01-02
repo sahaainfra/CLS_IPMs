@@ -205,7 +205,11 @@ everySize(
       "LVR-A.04.002: committed and actual " + steel + " of the Rev 0 budget " + steel,
     );
     await expect(root).toContainText("waiting with");
-    if (alert.can.ask) {
+    // The next size of the same run finds the approval of the one before.
+    const given = alert.releases.some((r) => r.state === "APPROVED");
+    if (given)
+      await expect(root.locator("[data-next]")).toContainText("The line is open for " + cash(20085000) + " more");
+    if (alert.can.ask && !given) {
       await expect(root.locator("[data-next]")).toContainText(
         "needs the reason of Ramesh P and the approval of Mahesh R",
       );
