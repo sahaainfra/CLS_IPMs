@@ -149,7 +149,7 @@ function Working({ tools, frame }) {
           [
             "Cash to pay",
             money(d.confirmed ? d.payment.leftPaise : x.cashPaise),
-            d.due.lateDays && x.cashPaise ? "bad" : "wait",
+            !d.payment.leftPaise ? "good" : d.due.lateDays ? "bad" : "wait",
             d.confirmed && d.payment.leftPaise === 0
               ? t("Paid")
               : d.due.on && fullDate(d.due.on) + " · " + due,
@@ -187,11 +187,7 @@ function Working({ tools, frame }) {
               />
               {d.payment.interestPaise > 0 && (
                 <p className="accNote">
-                  {say(lang, "Interest for {n} days: {amount}", {
-                    n: d.due.lateDays,
-                    count: d.due.lateDays,
-                    amount: money(d.payment.interestPaise),
-                  })}
+                  {t("Interest on late payment") + ": " + money(d.payment.interestPaise)}
                 </p>
               )}
               <p className="accNote">
