@@ -1,7 +1,6 @@
 {
   "Held by clients": {"en": "Held by clients", "te": "క్లయింట్ల దగ్గర ఉన్నది", "hi": "क्लाइंट के पास रुका पैसा", "state": "new"},
   "Against guarantee": {"en": "Against guarantee", "te": "గ్యారంటీ ఇచ్చి", "hi": "गारंटी देकर", "state": "new"},
-  "Due in {n} days": {"en": "Due in {n} days", "te": "ఇంకా {n} రోజుల్లో", "hi": "{n} दिन में", "state": "new"},
   "Refundable": {"en": "Refundable", "te": "తిరిగి వస్తుంది", "hi": "वापस मिलेगा", "state": "new"},
   "Not due": {"en": "Not due", "te": "ఇంకా టైమ్ రాలేదు", "hi": "अभी समय नहीं", "state": "new"},
   "No rule in the contract": {"en": "No rule in the contract", "te": "కాంట్రాక్ట్‌లో రూల్ లేదు", "hi": "कॉन्ट्रैक्ट में नियम नहीं", "state": "new"},

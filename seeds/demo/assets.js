@@ -1,6 +1,5 @@
 import { readFileSync } from "node:fs";
 import { loadConfig } from "../../src/server/platform/config/index.js";
-import { workflow } from "../../src/server/platform/workflow/service.js";
 import { files } from "../../src/server/modules/core/files/service.js";
 import {
   createAsset,
@@ -19,6 +18,7 @@ import {
   withFinance as withChanges,
 } from "../../src/server/modules/fin/changes.js";
 import { withFinance } from "../../src/server/modules/fin/index.js";
+import { approveInDemo } from "./approve.js";
 import { atomic, store } from "../../src/server/modules/updates/store.js";
 import { assetPaper, blockKind, classKind, openingKind } from "../../src/shared/finAssets.js";
 import { voucherEntity, voucherType } from "../../src/shared/finBooks.js";
@@ -82,15 +82,7 @@ export function seedAssets(db, config = loadConfig(process.env)) {
     if (s.one("SELECT 1 FROM fin_assets WHERE company_id=? LIMIT 1", s.c)) return 0;
     const approve = (docType, docId, name, comment) => {
       for (const who of ["lakshmi.v", "suresh.b"]) {
-        const f = workflow(deps),
-          { taskId } = f.protocol(person(who), { docType, docId });
-        f.transition(
-          person(who),
-          taskId,
-          "act",
-          { action: "approve", comment },
-          "demo-" + name + "-" + who,
-        );
+        approveInDemo(deps, person(who), { docType, docId }, comment, "demo-" + name + "-" + who);
       }
     };
     const change = createChange(
