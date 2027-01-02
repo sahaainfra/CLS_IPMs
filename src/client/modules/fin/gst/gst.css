@@ -183,6 +183,9 @@
   .frame.frame .content .gstBar > select:first-child {
     flex-basis: 100%;
   }
+  .frame.frame .content .gstBar > select + select {
+    flex: 1 0 168px;
+  }
   .gstSearch {
     flex: 2 1 150px;
   }
