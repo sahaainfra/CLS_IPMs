@@ -730,14 +730,21 @@ export function saveSetup(
     })),
     ["part", "code"],
   );
-  const guarantee = terms["Performance guarantee"];
+  // Client billing keeps the other guarantees, and this one too once the bank changed it
+  // (ERP-140). The terms of the contract never undo that.
+  const guarantee = terms["Performance guarantee"],
+    kept = s.all(
+      "SELECT number,bank,source FROM proj_guarantees WHERE company_id=? AND project_id=? AND kind='PERFORMANCE' AND (deleted_at IS NULL OR returned_on IS NOT NULL)",
+      s.c,
+      id,
+    );
   sync(
     "guarantees",
-    c.guaranteePct
+    c.guaranteePct && !kept.some((x) => x.source === "REGISTER")
       ? [
           {
             number: guarantee?.Number || "Performance guarantee",
-            bank: guarantee?.Bank || null,
+            bank: guarantee?.Bank || kept[0]?.bank || null,
             amount_paise: share(c.valuePaise, c.guaranteePct),
             valid_to: c.guaranteeValidTo || null,
           },
@@ -928,6 +935,7 @@ function synchronizer(s, id) {
           table === "milestones" &&
           s.find("proj_records", x.record_id)?.kind === "PAYMENT_STAGE"
         ) &&
+        !(table === "guarantees" && x.source === "REGISTER") &&
         !values.some((v) => keys.every((k) => v[k] === x[k]))
       )
         s.save("proj_" + table, { deleted_at: new Date().toISOString() }, x);

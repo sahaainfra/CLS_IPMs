@@ -17,6 +17,7 @@ import { advanceRecovery, shareOf, sum } from "./calc.js";
 import { receivedAdvances, takenSoFar } from "./deductions.js";
 import { postMoney } from "./events.js";
 import { planMonths } from "./figures.js";
+import { releasedPaise } from "./guaranteeWords.js";
 import { contractRules } from "./options.js";
 import {
   billProjects,
@@ -208,6 +209,8 @@ export function recoverySchedule(g, terms, lastMonth) {
     leftPaise: outstandingPaise,
   };
 }
+// The month in which the billing plan clears the advance, or null.
+export const clearedIn = (g, terms) => recoverySchedule(g, terms, billsWith(g).at(-1)?.periodTo.slice(0, 7)).clearedIn;
 const shownBills = (g) =>
   g.s
     .all(
@@ -222,10 +225,13 @@ export function projectSummary(g) {
     bills = billsWith(g),
     received = receivedAdvances(g).toSorted((a, b) => a.received_on.localeCompare(b.received_on)),
     takenPaise = before.advancePaise - before.advanceOutstandingPaise,
-    held = (key, totalPaise, bp, limitPaise) => ({
+    // The limit counts what was deducted, also after a part of it came back (ERP-140).
+    held = (key, totalPaise, bp, limitPaise, released) => ({
       bp,
       limitPaise,
-      heldPaise: totalPaise,
+      deductedPaise: totalPaise,
+      releasedPaise: released,
+      heldPaise: totalPaise - released,
       leftPaise: limitPaise == null ? null : Math.max(0, limitPaise - totalPaise),
       rows: withBefore(bills, key, totalPaise),
     });
@@ -260,8 +266,8 @@ export function projectSummary(g) {
       roomPaise: roomLeft(g, contract, terms).leftPaise,
     },
     secured: { on: opt("secured_advance") === true, bp: terms.securedBp, outstandingPaise: before.securedOutstandingPaise },
-    retention: held("retentionPaise", before.retentionPaise, terms.retentionBp || null, terms.retentionLimitPaise),
-    security: held("securityPaise", before.securityPaise, terms.securityBp || null, terms.securityLimitPaise),
+    retention: held("retentionPaise", before.retentionPaise, terms.retentionBp || null, terms.retentionLimitPaise, releasedPaise(g, "RETENTION")),
+    security: held("securityPaise", before.securityPaise, terms.securityBp || null, terms.securityLimitPaise, releasedPaise(g, "SECURITY")),
     can: { advance: may(g, receiptRecord) },
   };
 }

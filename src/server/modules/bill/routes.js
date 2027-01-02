@@ -10,6 +10,9 @@ import { routes as certifications } from "./certifications.js";
 import { routes as clientDeductions } from "./clientDeductions.js";
 import { routes as dashboard } from "./dashboard.js";
 import { routes as deductions } from "./deductionPages.js";
+import { routes as guarantees } from "./guarantees.js";
+import { routes as moneyWithClient } from "./moneyWithClient.js";
+import { routes as securityRequests } from "./securityRequests.js";
 import { routes as measurements } from "./measurements.js";
 import { routes as siteBook } from "./siteBook.js";
 import { routes as clientChecks } from "./clientChecks.js";
@@ -37,6 +40,9 @@ export const billRoutes = [
   ...withheld,
   ...clientDeductions,
   ...receipts,
+  ...guarantees,
+  ...securityRequests,
+  ...moneyWithClient,
   ...comparison,
   ...dashboard,
   ...qs,
