@@ -2,9 +2,14 @@
 // and the pages share. In this ERP the three letters of the model file format
 // mean Issued For Construction, so the words are always "BIM model" or "model
 // file (.ifc)".
+import { modelView } from "./bimPaths.js";
 export * from "./bimPaths.js";
 export const modelManage = "bim.model.manage",
   modelRelease = "bim.model.release";
+// The lists of BIM that are printed and who may print them.
+export const bimReportKeys = Object.fromEntries(
+  ["bim-models", "bim-requirements", "bim-parts", "bim-elements"].map((key) => [key, modelView]),
+);
 // The type of the release paper in the approval engine.
 export const releaseType = "BIM_MODEL_RELEASE";
 export const disciplines = {
@@ -49,7 +54,11 @@ export const modelMime = "application/x-step",
     "Ask the designer for the .ifc file. A Revit or ArchiCAD file cannot be opened here";
 export const projectsKey = "bim.enabled_projects",
   sizeKey = "bim.max_file_mb",
-  sheetKey = "bim.opt.requirements_sheet";
+  sheetKey = "bim.opt.requirements_sheet",
+  memoryKey = "bim.convert.memory_mb",
+  timeKey = "bim.convert.timeout_minutes",
+  shapeKey = "bim.opt.shape_volume",
+  setsKey = "bim.keep_property_sets";
 // The options of the settings page. `standard` holds until somebody changes it.
 export const bimOptions = [
   {
@@ -72,6 +81,34 @@ export const bimOptions = [
     help: "The list that tells the designer how to export the model file (.ifc).",
     unit: "SWITCH",
     standard: true,
+  },
+  {
+    key: shapeKey,
+    label: "Volume from the shape",
+    help: "Where the file states no quantity, the volume is worked out from the shape and marked so.",
+    unit: "SWITCH",
+    standard: true,
+  },
+  {
+    key: setsKey,
+    label: "Property sets to keep",
+    help: "The common sets are always kept. Write the names of the designer's own sets here, one in a line.",
+    unit: "NAMES",
+    standard: [],
+  },
+  {
+    key: memoryKey,
+    label: "Memory for reading a file",
+    help: "One file is read at a time, beside the ERP. A very large model needs more.",
+    unit: "MEMORY",
+    standard: 2048,
+  },
+  {
+    key: timeKey,
+    label: "Longest time for reading a file",
+    help: "A reading that takes longer is stopped, so that the next file can go on.",
+    unit: "MINUTES",
+    standard: 20,
   },
 ];
 export const requirementStates = {

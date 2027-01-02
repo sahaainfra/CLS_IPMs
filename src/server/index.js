@@ -16,6 +16,7 @@ import {scheduledInv} from "./modules/inv/reminders.js";
 import {scheduledTests} from "./modules/qa/lots.js";
 import { scheduledNotices } from "./modules/qa/witness.js";
 import {scheduledSafety} from "./modules/hse/inspections.js";
+import {modelReading} from "./modules/bim/reading.js";
 import { escalate } from "./modules/qa/inspect.js";
 import {scheduledCalendar} from "./modules/core/holidaySources.js";
 import {scheduledTakeBack} from "./modules/fin/books/vouchers.js";
@@ -102,7 +103,10 @@ try {
     tick();
     setInterval(tick, 60000).unref();
   }
-  const server = createApp({ db, config }).listen(
+  // Model files are read one by one, each in a process of its own.
+  const bimReading = modelReading({ db, config });
+  bimReading.wake();
+  const server = createApp({ db, config, bimReading }).listen(
     config.port,
     config.host,
   );
@@ -111,6 +115,7 @@ try {
   let vite;
   const close = async () => {
     await vite?.close();
+    bimReading.stop();
     server.close(() => db.close());
   };
   process.once("SIGTERM", close);

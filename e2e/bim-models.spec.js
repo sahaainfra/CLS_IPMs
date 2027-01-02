@@ -105,7 +105,8 @@ everySize("BIM models list, record and settings", async (page, w) => {
   await expect(page.locator("[data-line]")).toHaveCount(11);
   await review("requirements");
   if (!phone) {
-    const line = page.locator('[data-line="QUANTITIES"]');
+    // A line that the file cannot answer: a person looks and says so.
+    const line = page.locator('[data-line="LEVELS"]');
     await line.getByRole("button").click();
     await dialog.getByLabel("Clause of the contract").fill("6.14");
     await dialog.getByLabel("Page", { exact: true }).fill("88");
@@ -156,7 +157,8 @@ everySize("BIM models list, record and settings", async (page, w) => {
   // The IT Administrator chooses the projects that use BIM.
   await projectSession(page, "admin.cls", () => code);
   await page.goto("/#/bim/settings");
-  await expect(page.locator("[data-option]")).toHaveCount(3);
+  // Three of the register and four of the reading of the files (ERP-463).
+  await expect(page.locator("[data-option]")).toHaveCount(7);
   await expect(
     page.locator('[data-option="bim.enabled_projects"]'),
   ).toContainText("Lakeview Residency");

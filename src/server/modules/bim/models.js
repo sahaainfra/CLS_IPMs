@@ -28,10 +28,12 @@ import {
   maySee,
   models,
   modelScope,
+  openJob,
   partnerName,
   partnerOf,
   personName,
   releasedOf,
+  reportRow,
   seesUnreleased,
   textOf,
   uploads,
@@ -404,6 +406,14 @@ export function record(deps, actor, id) {
         ...d,
         superseded: !!superseded,
       })),
+      // read: its elements are in the ERP. job: its file waits or is being read.
+      read: !!reportRow(s, v.id),
+      job: openJob(s, v.id)?.state ?? null,
+      canRead:
+        manage &&
+        !v.sent &&
+        !openJob(s, v.id) &&
+        (["RELEASED", "SUPERSEDED"].includes(v.state) ? !reportRow(s, v.id) : true),
       canSend:
         manage &&
         !v.sent &&

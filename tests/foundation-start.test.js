@@ -355,6 +355,7 @@ test("seed refusal, audit and repeatability", (t) => {
       1 + // ERP-163: the CFO approves how the head office cost is shared
       8 + // ERP-182: three alerts of budget lines, and who is told of them
       28 + // ERP-136: ten indices entered and checked, two price variation statements, and the two bills with their lines that they fill again
+      65 + // ERP-463: the four sample models are read: their jobs, reports, states and the lines of the requirements sheet
       66 + // ERP-159: every posted issue slip waits in the posting queue
       numberSeries.length +
       flags.length + 1 + 2 + // IT and Super Admin users

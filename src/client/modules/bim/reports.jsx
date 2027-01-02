@@ -1,5 +1,6 @@
 // The two lists of BIM on paper, with the sign-off of the projects.
 import { disciplines, reportColumns, requirementStates, versionStates } from "../../../shared/bim.js";
+import { elementColumns, partColumns, partWord, sourceWords } from "../../../shared/bimParts.js";
 import { todayIST } from "../../../shared/today";
 import { api } from "../../platform/api/client";
 import { DownloadButtons } from "../../platform/print/DownloadButtons";
@@ -74,3 +75,59 @@ export const SheetDownloads = ({ actor, sheet, t }) => (
     }
   />
 );
+const whole = (thousandths) => (thousandths === null ? null : thousandths / 1000),
+  quantities = (x) => ({
+    volume: whole(x.volume),
+    area: whole(x.area),
+    length: whole(x.length),
+    weight: whole(x.weight),
+    source: sourceWords[x.source],
+  });
+const filtersOf = (d, more = []) => [d.model, "Version " + d.versionNo, ...more].filter(Boolean).join(" · ");
+/** The parts of a version by storey. */
+export const PartDownloads = ({ actor, d, t }) => (
+  <DownloadButtons
+    t={t}
+    report={() =>
+      paper(
+        "bim-parts",
+        "Parts and quantities of a model",
+        d.projectId,
+        actor,
+        partColumns,
+        d.groups.map((x) => ({ storey: x.storey ?? "", part: partWord(x.category), count: x.count, ...quantities(x) })),
+        filtersOf(d),
+      )
+    }
+  />
+);
+// More lines than this nobody reads on paper: first choose a storey or a part.
+const most = 5000;
+export function ElementDownloads({ actor, v, d, query, total, t }) {
+  if (total > most) return <p className="enggWords bimSoft">{t("Choose a storey or a part to print this list")}</p>;
+  async function load() {
+    const rows = [];
+    let x;
+    do {
+      x = await api(`bim/versions/${v.id}/elements`, { query: { ...query, page: String(rows.length / 500 + 1), size: "500" } });
+      rows.push(...x.rows);
+    } while (x.rows.length && rows.length < x.total);
+    return paper(
+      "bim-elements",
+      "Elements of a model",
+      d.projectId,
+      actor,
+      elementColumns,
+      rows.map((e) => ({
+        tag: e.tag ?? "",
+        name: e.name ?? "",
+        storey: e.storey ?? "",
+        part: partWord(e.category),
+        size: [e.size, e.thicknessMm && e.thicknessMm + " mm"].filter(Boolean).join(" · "),
+        ...quantities(e),
+      })),
+      filtersOf(d, [query.storey, query.category && partWord(query.category), query.q]),
+    );
+  }
+  return <DownloadButtons report={load} t={t} />;
+}

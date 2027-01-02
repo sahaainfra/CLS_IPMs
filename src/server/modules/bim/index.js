@@ -6,7 +6,10 @@ import { versionFiles } from "./models.js";
 import { releaseResolver } from "./release.js";
 import { bimRoutes } from "./routes.js";
 import { finish, putPart } from "./uploads.js";
-// The release paper in the approval engine and the files of a version.
+import { elementOf } from "./report.js";
+import { askForReading } from "./reading.js";
+// The release paper in the approval engine, the files of a version and its elements. The
+// server gives bimReading, the worker that reads a new file (modelReading in reading.js).
 export function withBim(deps) {
   const out = {
     ...deps,
@@ -15,6 +18,12 @@ export function withBim(deps) {
       bim_model_versions: versionFiles(deps),
     },
   };
+  out.bimElements = deps.bimElements ?? elementOf;
+  if (deps.bimReading)
+    out.bimReader = (g, version) => {
+      askForReading({ ...g, deps: out }, version);
+      deps.bimReading.wake();
+    };
   out.workflowResolvers = {
     ...deps.workflowResolvers,
     [releaseType]: releaseResolver(out),
@@ -34,6 +43,9 @@ export const bim = {
     "uploads",
     "requirements",
     "options",
+    "jobs",
+    "elements",
+    "version_reports",
   ].map((t) => "bim_" + t),
   mount(api, deps) {
     for (const [method, path, , answer, created = 200] of bimRoutes)

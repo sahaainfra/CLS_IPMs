@@ -967,6 +967,8 @@ export function files(deps) {
     list,
     history,
     resolve,
+    // For the server itself: where the bytes of a large file stand.
+    diskPath: (id) => disk.where(id, "original"),
     purposes: (actor) => {
       authorize(actor);
       return purposes();

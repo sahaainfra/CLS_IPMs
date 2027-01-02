@@ -462,7 +462,7 @@ import {seedBillPrice} from "./billPrice.js";
 import {seedBillCertification} from "./billCert.js";
 import {seedBillGuarantees} from "./billGuarantees.js";
 import {seedShutRows} from "./shut.js";
-import {seedBimRows} from "./bim.js";
+import {seedBimRows,seedBimReading} from "./bim.js";
 import {seedQaRows} from "./qa.js";
 import { seedQaTestRows } from "./qaTests.js";
 import { seedQaAdditionRows } from "./qaAdditions.js";
@@ -514,6 +514,7 @@ export const moduleRows = [
   seedTypeRows,
   seedShutRows,
   seedBimRows,
+  seedBimReading,
   seedQaRows,
   // After Quality: a row waits for the hold points of its place.
   seedSiteMeasureRows,

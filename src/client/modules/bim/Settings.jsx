@@ -9,7 +9,9 @@ import { PageHeader } from "../../platform/workdesk/PageHeader";
 import { Failed, indianDay, useSend, useWords, Waiting } from "./parts";
 function shown(o, projects, t) {
   if (o.unit === "SWITCH") return t(o.value ? "On" : "Off");
-  if (o.unit === "MB") return o.value + " MB";
+  if (o.unit === "MB" || o.unit === "MEMORY") return o.value + " MB";
+  if (o.unit === "MINUTES") return t("{n} minutes", { n: o.value });
+  if (o.unit === "NAMES") return o.value.join(", ") || t("The common sets only");
   return (
     projects
       .filter((p) => o.value.includes(p.code))
@@ -17,6 +19,12 @@ function shown(o, projects, t) {
       .join(", ") || t("No project")
   );
 }
+// Whole numbers: what stands before the field, and its limits. The server checks them.
+const wholes = {
+  MB: ["Size in MB", 1, 2000],
+  MEMORY: ["Memory in MB", 512, 16384],
+  MINUTES: ["Minutes", 1, 240],
+};
 function Change({ option: o, projects, close, done, t }) {
   const { busy, error, send } = useSend();
   return (
@@ -29,9 +37,11 @@ function Change({ option: o, projects, close, done, t }) {
             value =
               o.unit === "SWITCH"
                 ? f.get("value") === "on"
-                : o.unit === "MB"
+                : wholes[o.unit]
                   ? Number(f.get("value"))
-                  : f.getAll("project");
+                  : o.unit === "NAMES"
+                    ? [...new Set(String(f.get("value")).split("\n").map((x) => x.trim()).filter(Boolean))]
+                    : f.getAll("project");
           send(
             (key) =>
               api("bim/settings", {
@@ -65,15 +75,21 @@ function Change({ option: o, projects, close, done, t }) {
             </select>
           </label>
         )}
-        {o.unit === "MB" && (
+        {o.unit === "NAMES" && (
           <label>
-            {t("Size in MB")}
+            {t("Names of the sets")}
+            <textarea name="value" rows={4} defaultValue={o.value.join("\n")} />
+          </label>
+        )}
+        {wholes[o.unit] && (
+          <label>
+            {t(wholes[o.unit][0])}
             <input
               name="value"
               type="number"
               inputMode="numeric"
-              min="1"
-              max="2000"
+              min={wholes[o.unit][1]}
+              max={wholes[o.unit][2]}
               step="1"
               required
               defaultValue={o.value}
