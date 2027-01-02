@@ -48,6 +48,7 @@ everySize(
       row = (no) => root.locator('[data-guarantee="' + no + '"]'),
       chip = (view) => root.locator('[data-view="' + view + '"]');
     again();
+    page.setDefaultTimeout(20000);
     await page.clock.setFixedTime(clock.now());
 
     // ---------- the list says what the server says ----------
@@ -110,8 +111,8 @@ everySize(
     await open("id=" + emd.id);
     const code = await who.code(page, "suresh.b", clock);
     await page.clock.setFixedTime(clock.now());
-    await button(page, "Approve with code").click();
-    await dialog.getByLabel("One-time code").fill(code);
+    await button(letter, "Approve").first().click();
+    await dialog.getByLabel("Authenticator code").fill(code);
     await button(dialog, "Approve").click();
     await expect(letter).toHaveAttribute("data-state", "APPROVED");
     await who.as(page, "naveen.k");

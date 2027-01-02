@@ -179,7 +179,7 @@ function Table({ d, lang, open, ask, t }) {
           {d.rows.map((x) => (
             <tr key={x.id} data-guarantee={x.number} data-word={x.word}>
               <th scope="row">
-                <button type="button" className="guaOpen" onClick={() => open(x.id)}>
+                <button type="button" className="accLink" onClick={() => open(x.id)}>
                   {x.number}
                 </button>
                 <small>{t(kinds[x.kind])}</small>

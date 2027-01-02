@@ -42,6 +42,9 @@ button[aria-pressed="true"] > .guaCount {
 .guaPage .guaLimit {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
+.guaPage .guaLimit > div {
+  justify-content: flex-start;
+}
 .guaPage .guaLimit dd {
   white-space: nowrap;
 }
@@ -82,16 +85,6 @@ button[aria-pressed="true"] > .guaCount {
   text-align: end;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
-}
-.frame.frame .content .guaOpen {
-  --target-margin: 0;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--brand-desk-action);
-  font-weight: 650;
-  white-space: nowrap;
 }
 .guaWord {
   display: inline-flex;
@@ -188,7 +181,7 @@ button[aria-pressed="true"] > .guaCount {
 .guaFile {
   display: inline-flex;
   align-items: center;
-  min-height: var(--target-size, 32px);
+  color: var(--brand-desk-action);
 }
 .siteForm .guaTick {
   display: flex;

@@ -100,7 +100,7 @@ function About({ x, lang, phone, show, t }) {
             ["Missing", x.word === "SHORT" && money(x.coverPaise - x.amountPaise)],
             ["May be reduced to", x.reduceToPaise && x.word === "REDUCE" && money(x.reduceToPaise)],
             ["Purpose over", x.overReason],
-            ["Scanned copy", x.file ? <Paper file={x.file} t={t} /> : !isDeposit(x.form) && <State tone="warn">{t("Copy is missing")}</State>],
+            ["Scanned copy", x.file ? <Paper file={x.file} t={t} /> : !isDeposit(x.form) && <State tone="wait">{t("Copy is missing")}</State>],
           ]}
         />
         {x.claim && (
@@ -141,7 +141,7 @@ function About({ x, lang, phone, show, t }) {
     </section>
   );
 }
-const stateTones = { APPROVED: "good", CLOSED: "good", DRAFT: "warn" };
+const stateTones = { APPROVED: "good", CLOSED: "good", DRAFT: "wait" };
 const labels = { MARGIN: "Enter margin money", MARGIN_BACK: "Enter margin money back", COMMISSION: "Enter a commission", EMD_BACK: "Enter the refund", EMD_FORFEITED: "Record it as forfeited", EMD_TO_SECURITY: "Kept as security deposit" };
 function Money({ x, actor, lang, phone, show, reload, t }) {
   if (x.direction !== "GIVEN") return null;
