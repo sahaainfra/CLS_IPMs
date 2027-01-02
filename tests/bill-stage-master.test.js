@@ -7,6 +7,7 @@ import { advance, clock } from "./helpers/auth.js";
 import { sandboxProject, seedPtcSandbox } from "../seeds/demo/ptc-sandbox.js";
 import { bridge as bridgeStages, pricedStages } from "../src/client/modules/proj/billingBasis.js";
 import { withBill } from "../src/server/modules/bill/index.js";
+import { previewBill } from "../src/server/modules/bill/billPreview.js";
 import { getMaster, getTemplates, loadStageTemplate, postChange } from "../src/server/modules/bill/stageMaster.js";
 import { stageTemplates } from "../src/server/modules/bill/types/stage/templates.js";
 import { files } from "../src/server/modules/core/files/service.js";
@@ -198,6 +199,25 @@ test("what a bill has stays: its version, its lines and its money", () => {
     422,
     "Work or bills exist on this part. Change its lines instead",
   );
+});
+test("a stage that is done in part is billed pro rata, unless its line says no", () => {
+  s.save("iam_assignments", { project_id: sandboxProject, user_id: "CLS:pavan.r", role_code: "QS" });
+  const code = "BB-a-2-a",
+    row = () => one("SELECT * FROM proj_payment_stages WHERE project_id=? AND code=?", sandboxProject, code),
+    preview = () => previewBill(deps, { actor: actor("pavan.r"), params: {}, query: {}, body: { projectId: sandboxProject, periodFrom: "2026-12-01", periodTo: "2026-12-31" } });
+  s.save("proj_payment_stages", { achieved_bp: 6000, achieved_on: "2026-12-17" }, row());
+  let p = preview();
+  const line = [...p.lines, ...p.held].find((l) => l.code === code);
+  // 60 % of 3.00 % of the 23.00 % of the block, to the paisa.
+  assert.deepEqual([line.claimedBp, line.amountPaise], [6000, Math.round(row().amount_paise * 0.6)]);
+  assert.equal(row().amount_paise, Math.round(civil * 0.23 * 0.03));
+  s.save("proj_payment_stages", { pro_rata_allowed: 0 }, row());
+  p = preview();
+  assert.ok(p.left.some((l) => l.code === code && l.reason === "The contract pays a stage only when it is complete"));
+  // Work that is recorded keeps its line, and the part takes no other schedule as a whole.
+  const v = master(sandboxProject, { part: "Civil works" });
+  assert.equal(v.can.load, false);
+  s.save("proj_payment_stages", { pro_rata_allowed: 1, achieved_bp: 0, achieved_on: null }, row());
 });
 test("over HTTP: who reads, who asks, a replay, a wrong project and a part without stages", async () => {
   const harish = await login("harish.n"),

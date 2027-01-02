@@ -27,7 +27,7 @@ import { setPartStages } from "../proj/partBasis.js";
 import { projectData } from "../proj/setup.js";
 import { photosShown } from "../qa/testFiles.js";
 import { atomic, instant, store } from "../updates/store.js";
-import { claimedOf, partHasBills, partsOf } from "./billLines.js";
+import { claimedStages, partHasBills, partsOf } from "./billLines.js";
 import { contractRules } from "./options.js";
 import { tell } from "./events.js";
 import { billProjects, billScope, clientPaper, contractOf, linkPaper, listOf, may, nextNumber, online, recordScope, textOf, whole } from "./service.js";
@@ -131,6 +131,7 @@ function masterView(g, part, { version = null, compare = null } = {}) {
     other = compare ? versions.find((v) => v.no === compare) : null;
   check(shown && (!compare || other), 404, "This version is not there");
   const rows = new Map(stagesIn(g, part).map((r) => [r.code, r])),
+    claimed = claimedStages(g),
     changes = changesOf(g, part.id),
     points = projectData(g).terms["Points to raise"],
     money = may(g, termsEdit) || may(g, "bill.control_tower.view"),
@@ -152,9 +153,9 @@ function masterView(g, part, { version = null, compare = null } = {}) {
       return {
         ...x,
         achievedBp: row?.achieved_bp ?? null,
-        claimedBp: row && money ? claimedOf(g, row.id) : null,
+        claimedBp: row && money ? (claimed.get(row.id) ?? 0) : null,
         // A line that a bill has, or whose work is recorded, stays as it is.
-        kept: !!row && (row.achieved_bp > 0 || claimedOf(g, row.id) > 0),
+        kept: !!row && (row.achieved_bp > 0 || claimed.has(row.id)),
       };
     }),
     partSum: levelSums(shown.lines).get("") ?? null,
@@ -327,9 +328,11 @@ function changed(lines, asked, used) {
 // What a bill has, or what is recorded as done, keeps its line and its amount.
 function guard(g, part, lines) {
   const next = new Map(pricedLines(lines, { name: part.name, valuePaise: part.amount_paise }).map((x) => [x.code, x])),
-    below = childrenOf(stagesIn(g, part).map((r) => ({ ...r, parent: r.parent_code })));
-  for (const r of stagesIn(g, part)) {
-    if (below.has(r.code) || (!r.achieved_bp && !claimedOf(g, r.id))) continue;
+    rows = stagesIn(g, part),
+    claimed = claimedStages(g),
+    below = childrenOf(rows.map((r) => ({ ...r, parent: r.parent_code })));
+  for (const r of rows) {
+    if (below.has(r.code) || (!r.achieved_bp && !claimed.has(r.id))) continue;
     const x = next.get(r.code);
     check(x && !x.off && x.leaf && x.amountPaise === r.amount_paise, 409, `${placeOf({ ...r, annexure: r.annexure_ref }, part.name)}: ${kept}`);
   }

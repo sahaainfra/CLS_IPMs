@@ -26,6 +26,23 @@ export function claimedOf(g, stageId, exceptId) {
     ).n
   );
 }
+// The same for every stage of the project at once, for a page that shows them all.
+export const claimedStages = (g) =>
+  new Map(
+    g.s
+      .all(
+        `SELECT stage_id,sum(bp) bp FROM (
+          SELECT stage_id,claimed_bp bp FROM bill_client_lines WHERE company_id=? AND project_id=? AND stage_id IS NOT NULL AND deleted_at IS NULL
+          UNION ALL SELECT i.stage_id,i.stage_pct_claimed_bp FROM bill_client_bill_items i JOIN bill_bills b ON b.id=i.bill_id
+           WHERE i.company_id=? AND i.project_id=? AND i.stage_id IS NOT NULL AND i.held=0 AND i.deleted_at IS NULL AND b.deleted_at IS NULL
+            AND b.state IN ('DRAFT','IN_APPROVAL','APPROVED','SUBMITTED')) GROUP BY stage_id`,
+        g.s.c,
+        g.projectId,
+        g.s.c,
+        g.projectId,
+      )
+      .map((r) => [r.stage_id, r.bp]),
+  );
 // A line of a bill that is with the client and that the client recommended at less: it
 // is named in the next bill, held, until the certification says what is left of it.
 function deferredStages(g) {
