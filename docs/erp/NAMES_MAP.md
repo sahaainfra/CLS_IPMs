@@ -1086,3 +1086,13 @@ Safety before the work (ERP-117): `needs.js` says which permits a work needs (`p
 ### Productivity against the norms (ERP-394)
 
 The figures are not stored. `dailyRows(g, from, to)` in `src/server/modules/site/productivity.js` counts them from the approved measurement, the approved labour, the approved machine logs and the norm; `grouped(rows, by)` and `summed(rows)` add them up, `lowWorks(g)` names the works below the limit for three days. A later module (ERP-258, ERP-311) reads these and keeps no copy. `site_productivity` of the prompt is this read. The norm of a work is in `src/server/modules/est/norms.js` (`normBook(s, projectId).norm({ wbsCode, unit, day, chosen })`): the rate analysis that the estimate names for the WBS code and the unit, or the one that a person chose (`site_productivity_norms`). The hours of a machine log by work are in `site_productivity_machines`, written only by `putMachine`. Concrete by place is `concreteSupply` in `src/server/modules/rmc/siteSupply.js`.
+
+Pages of the tenders (ERP-359), flag `ff.bd.p0802`:
+
+| Path | Right |
+| --- | --- |
+| /bd/tender-dashboard, /bd/tenders, /bd/tender, /bd/tender-calendar | bd.tender.view |
+| /bd/tender/new | bd.tender.create |
+| /bd/bid-decisions, /bd/bid-decision | bd.bid_decision.view |
+
+`src/server/modules/bd/tenderDesk.js` counts for them: `tenderDashboard`, `chipSql` and `registerExtras` of the register, `readinessOf` (what is missing before the bid), `tenderCalendar`, `decisionList`, `tenderOptions`. The cards of a tender stand once, in `src/client/modules/bd/TenderRecord.jsx`, and both record pages use them.

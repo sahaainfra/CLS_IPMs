@@ -18,7 +18,8 @@ import {
   whole,
 } from "./fields.js";
 import { decisionPaper, decisionRoutes } from "./decisions.js";
-import { fileRule, partRoutes } from "./tenderParts.js";
+import { deskRoutes } from "./tenderDesk.js";
+import { fileRule, partRoutes, saveSchedules } from "./tenderParts.js";
 import { send } from "./papers.js";
 import { logStage } from "./stages.js";
 import { readRoutes } from "./tenderRead.js";
@@ -69,6 +70,7 @@ function readTender(s, a, b) {
     ...clientOf(s, b),
     location: note(b.location),
     region: note(b.region),
+    place_code: note(b.placeCode, "Check the city", 80),
     state_code: state,
     bid_type: choice(bidTypes, b.bidType, "Choose the bid type"),
     disciplines: JSON.stringify(works),
@@ -113,6 +115,8 @@ export function createTender(deps, a, b, key) {
         requirement: "As the NIT says",
       }),
     );
+    // The schedules that the NIT names, by the same checks as on the record.
+    if (b.schedules?.length) saveSchedules(deps, a, id, b, "bd.tender.create");
     return { id, reference: file.reference, state: "DRAFT" };
   });
 }
@@ -126,6 +130,7 @@ export function submitTender(deps, a, id, key) {
   );
 }
 export const routes = [
+  ...deskRoutes,
   ...readRoutes,
   [
     "post",

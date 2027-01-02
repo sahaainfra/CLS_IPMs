@@ -1,5 +1,14 @@
 // Tenders, as the server and the pages speak of them.
 export const tenderDataPath = "/bd/tender-data";
+export const tenderDashPath = "/bd/tender-dashboard",
+  tendersPath = "/bd/tenders",
+  tenderPath = "/bd/tender",
+  newTenderPath = "/bd/tender/new",
+  decisionsPath = "/bd/bid-decisions",
+  decisionPath = "/bd/bid-decision",
+  tenderCalendarPath = "/bd/tender-calendar",
+  decisionView = "bd.bid_decision.view",
+  tenderCreate = "bd.tender.create";
 // Where a tender can go from each stage. Only the services move it.
 export const stageMoves = {
   OPEN: ["GO_NO_GO", "CANCELLED"],
@@ -128,4 +137,36 @@ export const leadSources = {
   REFERRAL: "Referral",
   EXISTING_CLIENT: "Existing client",
   OTHER: "Other",
+};
+// The chips of the register. The server counts and filters by the same words.
+export const tenderChips = {
+  live: "Live|tender",
+  due: "Due this week",
+  submitted: "Bid submitted",
+  won: "Awarded",
+  lost: "Lost",
+  nobid: "No bid",
+  all: "All",
+};
+export const tenderSorts = { closes: "Bids close", cost: "Estimated cost", number: "Number" };
+// Where the costing of a tender stands. ERP-368 enters the approved one.
+export const costingWords = { NONE: "No costing yet", APPROVED: "Costing approved" };
+// What is asked before a bid is ready, in the order of the work.
+export const readyWords = {
+  TENDER: "The tender is approved",
+  GO: "The go is approved",
+  ELIGIBILITY: "Every eligibility row is checked",
+  SCHEDULES: "The schedules of rates are chosen",
+  CORRIGENDA: "Every corrigendum is read",
+  TASKS: "Every task is done",
+  DEPOSITS: "EMD and tender fee are paid",
+  CHECKS: "The documents of the bid are ready",
+  BID: "The bid is approved",
+};
+export const eventWords = {
+  PREBID: "Pre-bid meeting",
+  SUBMISSION: "Bids close",
+  OPENING: "Bids open",
+  TASK: "Task due",
+  GUARANTEE: "Guarantee ends",
 };

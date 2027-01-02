@@ -185,26 +185,29 @@ function Details(props) {
       <div className="rateSide">
         <FollowUp {...props} />
         <Tasks {...props} />
-        <Card name="team" title={t("Team")} icon={Users} count={d.team.length}>
-          {!d.team.length && <None>{t("Nobody is on the team yet")}</None>}
-          <ul className="rateRows">
-            {d.team.map((m) => (
-              <Line key={m.name} title={m.name} small={[m.duty && t(m.duty)]} />
-            ))}
-          </ul>
-        </Card>
+        <Team {...props} />
       </div>
     </div>
   );
 }
-const ownRates = (x, t) => t("Own rates") + " · " + x.ownPlace;
-const waits = (p, t) =>
+export const Team = ({ d, t }) => (
+  <Card name="team" title={t("Team")} icon={Users} count={d.team.length}>
+    {!d.team.length && <None>{t("Nobody is on the team yet")}</None>}
+    <ul className="rateRows">
+      {d.team.map((m) => (
+        <Line key={m.name} title={m.name} small={[m.duty && t(m.duty)]} />
+      ))}
+    </ul>
+  </Card>
+);
+export const ownRates = (x, t) => t("Own rates") + " · " + x.ownPlace;
+export const waits = (p, t) =>
   p.waiting &&
   t("Waiting with {name}", {
     name: p.waiting.names.join(", ") || p.waiting.step,
   });
 // What has to happen next, each line with the way to its paper.
-function FollowUp({ d, t, date, money, paper, show }) {
+export function FollowUp({ d, t, date, money, paper, show }) {
   const lines = [
     d.paper.state !== "APPROVED" && (
       <Line
@@ -317,7 +320,7 @@ function FollowUp({ d, t, date, money, paper, show }) {
     </Card>
   );
 }
-function Tasks({ d, t, date, refresh }) {
+export function Tasks({ d, t, date, refresh }) {
   const [busy, lock] = useState(""),
     [error, fail] = useState(""),
     request = useRef(crypto.randomUUID());
@@ -403,7 +406,7 @@ function Related(props) {
     </div>
   );
 }
-function Schedules({ d, t, edition }) {
+export function Schedules({ d, t, edition }) {
   return (
     <Card
       name="schedules"
@@ -440,7 +443,7 @@ function Schedules({ d, t, edition }) {
     </Card>
   );
 }
-function Quantities({ d, t, money, open }) {
+export function Quantities({ d, t, money, open }) {
   const { boq } = d;
   return (
     <Card
@@ -496,7 +499,7 @@ function Quantities({ d, t, money, open }) {
     </Card>
   );
 }
-function Documents({ d, t, date, open }) {
+export function Documents({ d, t, date, open }) {
   return (
     <Card
       name="documents"
@@ -532,7 +535,7 @@ function Documents({ d, t, date, open }) {
     </Card>
   );
 }
-function Credentials({ d, t, date, money, open }) {
+export function Credentials({ d, t, date, money, open }) {
   return (
     <Card
       name="credentials"
@@ -562,7 +565,7 @@ function Credentials({ d, t, date, money, open }) {
     </Card>
   );
 }
-function Origin({ d, t, money, paper, open }) {
+export function Origin({ d, t, money, paper, open }) {
   const { opportunity: o, lead } = d;
   return (
     <Card
@@ -606,7 +609,7 @@ function Origin({ d, t, money, paper, open }) {
     </Card>
   );
 }
-function Eligibility({ d, t, money }) {
+export function Eligibility({ d, t, money }) {
   return (
     <Card
       name="eligibility"
@@ -652,7 +655,7 @@ function Eligibility({ d, t, money }) {
     </Card>
   );
 }
-function Decision({ d, t, paper, open }) {
+export function Decision({ d, t, paper, open }) {
   const x = d.decision;
   return (
     <Card name="decision" title={t("Go or no-go")} icon={Gavel} initial={open}>
@@ -687,7 +690,7 @@ function Decision({ d, t, paper, open }) {
     </Card>
   );
 }
-function Deposits({ d, t, date, money, paper, open }) {
+export function Deposits({ d, t, date, money, paper, open }) {
   return (
     <Card
       name="deposits"
@@ -727,7 +730,7 @@ function Deposits({ d, t, date, money, paper, open }) {
     </Card>
   );
 }
-function Bid({ d, t, moment, money, paper, estimate, open }) {
+export function Bid({ d, t, moment, money, paper, estimate, open }) {
   const b = d.bid;
   return (
     <Card name="bid" title={t("Our bid")} icon={Send} initial={open}>
@@ -779,7 +782,7 @@ function Bid({ d, t, moment, money, paper, estimate, open }) {
     </Card>
   );
 }
-function Opening({ d, t, date, money, open }) {
+export function Opening({ d, t, date, money, open }) {
   return (
     <Card
       name="results"
@@ -824,7 +827,7 @@ function Opening({ d, t, date, money, open }) {
     </Card>
   );
 }
-function Award({ d, t, date, money, paper, open }) {
+export function Award({ d, t, date, money, paper, open }) {
   const a = d.award;
   return (
     <Card name="award" title={t("Award")} icon={Trophy} initial={open}>
@@ -844,112 +847,132 @@ function Award({ d, t, date, money, paper, open }) {
     </Card>
   );
 }
-function Past({ d, t, date, moment }) {
+function Past(props) {
   return (
     <div className="rateGrid">
       <div className="rateSide">
-        <Card
-          name="stages"
-          title={t("Stages")}
-          icon={History}
-          count={d.stages.length}
-        >
-          <ul className="rateRows">
-            {d.stages.map((x) => (
-              <Line
-                key={x.id}
-                title={
-                  (x.from ? t(stageWords[x.from]) + " → " : "") +
-                  t(stageWords[x.to])
-                }
-                small={[x.by + " · " + moment(x.at), x.reason]}
-              />
-            ))}
-          </ul>
-        </Card>
-        <Card
-          name="dates"
-          title={t("Dates that moved")}
-          icon={CalendarClock}
-          count={d.dates.length}
-        >
-          {!d.dates.length && <None>{t("No date has moved")}</None>}
-          <ul className="rateRows">
-            {d.dates.map((x) => (
-              <Line
-                key={x.id}
-                title={t(dateFields[x.field])}
-                small={[moment(x.old) + " → " + moment(x.new), x.reason]}
-              />
-            ))}
-          </ul>
-        </Card>
+        <Stages {...props} />
+        <MovedDates {...props} />
       </div>
       <div className="rateSide">
-        <Card
-          name="addenda"
-          title={t("Corrigenda")}
-          icon={FileText}
-          count={d.addenda.length}
-        >
-          {!d.addenda.length && <None>{t("No corrigendum yet")}</None>}
-          <ul className="rateRows">
-            {d.addenda.map((x) => (
-              <Line
-                key={x.id}
-                title={x.number + " · " + date(x.issuedOn)}
-                small={[
-                  x.title,
-                  x.affects
-                    .map((k) => t(k === "DATES" ? "Dates" : "Documents"))
-                    .join(" · "),
-                  x.acknowledgedBy &&
-                    x.acknowledgedBy + " · " + date(x.acknowledgedAt),
-                ]}
-              >
-                <Word tone={x.acknowledgedAt ? "good" : ""}>
-                  {t(x.acknowledgedAt ? "Seen by the team" : "To read")}
-                </Word>
-              </Line>
-            ))}
-          </ul>
-        </Card>
-        <Card
-          name="queries"
-          title={t("Pre-bid queries")}
-          icon={MessageCircleQuestion}
-          count={d.queries.length}
-        >
-          {!d.queries.length && <None>{t("No queries yet")}</None>}
-          <ul className="rateRows">
-            {d.queries.map((q) => (
-              <Line
-                key={q.id}
-                title={"Q-" + q.number + (q.clause ? " · " + q.clause : "")}
-                small={[
-                  q.question,
-                  q.answer && t("Answer") + ": " + q.answer,
-                  q.person +
-                    (q.askedOn ? " · " + date(q.askedOn) : "") +
-                    (q.answeredOn ? " → " + date(q.answeredOn) : ""),
-                ]}
-              >
-                <Word
-                  tone={["ANSWERED", "CLOSED"].includes(q.state) ? "good" : ""}
-                >
-                  {t(
-                    q.state === "DRAFT"
-                      ? "Draft"
-                      : q.state === "SENT"
-                        ? "No reply yet"
-                        : "Answered",
-                  )}
-                </Word>
-              </Line>
-            ))}
-          </ul>
-        </Card>
+        <Corrigenda {...props} />
+        <Queries {...props} />
       </div>
     </div>
+  );
+}
+export function Stages({ d, t, date, moment }) {
+  return (
+    <Card
+      name="stages"
+      title={t("Stages")}
+      icon={History}
+      count={d.stages.length}
+    >
+      <ul className="rateRows">
+        {d.stages.map((x) => (
+          <Line
+            key={x.id}
+            title={
+              (x.from ? t(stageWords[x.from]) + " → " : "") +
+              t(stageWords[x.to])
+            }
+            small={[x.by + " · " + moment(x.at), x.reason]}
+          />
+        ))}
+      </ul>
+    </Card>
+  );
+}
+export function MovedDates({ d, t, date, moment }) {
+  return (
+    <Card
+      name="dates"
+      title={t("Dates that moved")}
+      icon={CalendarClock}
+      count={d.dates.length}
+    >
+      {!d.dates.length && <None>{t("No date has moved")}</None>}
+      <ul className="rateRows">
+        {d.dates.map((x) => (
+          <Line
+            key={x.id}
+            title={t(dateFields[x.field])}
+            small={[moment(x.old) + " → " + moment(x.new), x.reason]}
+          />
+        ))}
+      </ul>
+    </Card>
+  );
+}
+export function Corrigenda({ d, t, date, moment }) {
+  return (
+    <Card
+      name="addenda"
+      title={t("Corrigenda")}
+      icon={FileText}
+      count={d.addenda.length}
+    >
+      {!d.addenda.length && <None>{t("No corrigendum yet")}</None>}
+      <ul className="rateRows">
+        {d.addenda.map((x) => (
+          <Line
+            key={x.id}
+            title={x.number + " · " + date(x.issuedOn)}
+            small={[
+              x.title,
+              x.affects
+                .map((k) => t(k === "DATES" ? "Dates" : "Documents"))
+                .join(" · "),
+              x.acknowledgedBy &&
+                x.acknowledgedBy + " · " + date(x.acknowledgedAt),
+            ]}
+          >
+            <Word tone={x.acknowledgedAt ? "good" : ""}>
+              {t(x.acknowledgedAt ? "Seen by the team" : "To read")}
+            </Word>
+          </Line>
+        ))}
+      </ul>
+    </Card>
+  );
+}
+export function Queries({ d, t, date, moment }) {
+  return (
+    <Card
+      name="queries"
+      title={t("Pre-bid queries")}
+      icon={MessageCircleQuestion}
+      count={d.queries.length}
+    >
+      {!d.queries.length && <None>{t("No queries yet")}</None>}
+      <ul className="rateRows">
+        {d.queries.map((q) => (
+          <Line
+            key={q.id}
+            title={"Q-" + q.number + (q.clause ? " · " + q.clause : "")}
+            small={[
+              q.question,
+              q.answer && t("Answer") + ": " + q.answer,
+              q.person +
+                (q.askedOn ? " · " + date(q.askedOn) : "") +
+                (q.answeredOn ? " → " + date(q.answeredOn) : ""),
+            ]}
+          >
+            <Word
+              tone={["ANSWERED", "CLOSED"].includes(q.state) ? "good" : ""}
+            >
+              {t(
+                q.state === "DRAFT"
+                  ? "Draft"
+                  : q.state === "SENT"
+                    ? "No reply yet"
+                    : "Answered",
+              )}
+            </Word>
+          </Line>
+        ))}
+      </ul>
+    </Card>
   );
 }
