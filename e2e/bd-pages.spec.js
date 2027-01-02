@@ -135,7 +135,7 @@ everySize(
     await expect(root.locator('[data-day="2027-01-06"]')).toContainText("TDR-0027");
     // A new tender from its NIT.
     await open("/bd/tender/new", "New tender");
-    await root.getByLabel("Client", { exact: true }).selectOption("OTHER");
+    await root.getByLabel(/^Client/).selectOption("OTHER");
     await root.getByLabel("Name of the client").fill("Town council " + w);
     await root.getByLabel("NIT number").fill("NIT/TANK/" + w);
     await root.getByLabel("Tender portal").selectOption({ label: "CPPP" });
