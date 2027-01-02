@@ -120,6 +120,8 @@ everySize(
       { path: "/qa/test-tracker", name: "Tests and cubes" },
       // ERP-109
       { path: "/qa/external-samples", name: "External lab samples" },
+      // ERP-112
+      { path: "/qa/approvals", name: "Quality approvals" },
       // ERP-110
       { path: "/qa/checklists", name: "Checklists and tests" },
       // ERP-109

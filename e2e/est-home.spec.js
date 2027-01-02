@@ -63,7 +63,8 @@ everySize("Estimates dashboard", async (page, w) => {
     detail = h.locator(".detail:visible"),
     records = page.locator(".estRecords");
   await expect(tiles).toHaveText(["4", "29", "9", "3"]);
-  await expect(rows).toHaveCount(6);
+  // With the analysis of extra item EI-04 (ERP-137).
+  await expect(rows).toHaveCount(7);
   await expect(h.locator(".estRates button")).toHaveCount(4);
   await expect(h.locator(".mixBar")).toHaveCount(2);
   await expect(h.getByText("Dashboard snapshot")).toBeVisible();
@@ -95,8 +96,8 @@ everySize("Estimates dashboard", async (page, w) => {
   for (const [key, count] of [
     [3, 1],
     [2, 1],
-    [1, 4],
-    [0, 6],
+    [1, 5],
+    [0, 7],
   ]) {
     await chips.nth(key).click();
     await expect(rows).toHaveCount(count);
