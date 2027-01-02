@@ -99,7 +99,7 @@ function Change({ r, d, t, close, done }) {
     share = type === "SHARE";
   return (
     <FormSheet
-      heading={t("Propose a change")}
+      heading="Propose a change"
       help="The earlier value stays for the days before. The Accounts Manager checks the change and the CFO approves it."
       label="Send for approval"
       {...{ close, t, busy, error }}

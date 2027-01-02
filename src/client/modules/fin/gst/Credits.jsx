@@ -1,4 +1,4 @@
-import { Search } from "lucide-react";
+import { ListChecks, ReceiptText, Search } from "lucide-react";
 import { useDeferredValue, useState } from "react";
 import { creditType, heads, itcTone, itcWordsOf, taxHeads } from "../../../../shared/gstLedgers";
 import { say } from "../../../../shared/words/say";
@@ -116,7 +116,7 @@ export function Credits({ tools, frame }) {
         )}
       </div>
       <section className="accCard">
-        <DeskSection title={t("ITC by word")} count={d.count}>
+        <DeskSection title={t("ITC by word")} icon={ListChecks} count={d.count}>
           {!d.rows.length ? (
             <p className="accNote">{t("No credit in this month")}</p>
           ) : wide ? (
@@ -193,7 +193,7 @@ export function Credits({ tools, frame }) {
       </section>
       {d.asked.length > 0 && (
         <section className="accCard">
-          <DeskSection title={t("Exceptions that wait for approval")} count={d.asked.length}>
+          <DeskSection title={t("Exceptions that wait for approval")} icon={ReceiptText} count={d.asked.length}>
             <ul className="accLevels gstCredits">
               {d.asked.map((m) => (
                 <li key={m.id} data-asked={m.number}>
@@ -278,7 +278,7 @@ function Sheet({ sheet: { kind, r, m }, d, lang, t, close, done }) {
     return (
       <FormSheet
         {...form}
-        heading={t("Common credit")}
+        heading="Common credit"
         help="Credit that serves taxable and exempt supplies goes back by the share of the exempt ones in the turnover of the month."
         label="Save"
         run={(f) =>
@@ -295,14 +295,18 @@ function Sheet({ sheet: { kind, r, m }, d, lang, t, close, done }) {
           )
         }
       >
-        {[
-          ["exempt", "Exempt supplies of the month (₹)", true],
-          ["turnover", "Turnover of the month (₹)", true],
-          ...heads.map((h) => [h, null, false]),
-        ].map(([name, label, must]) => (
-          <label key={name}>
-            {label ? t(label) : say(lang, "Common credit, {head} (₹)", { head: taxHeads[name] })}
-            <input type="number" name={name} inputMode="decimal" min="0" step="0.01" required={must} />
+        <label>
+          {t("Exempt supplies of the month (₹)")}
+          <input type="number" name="exempt" inputMode="decimal" min="0" step="0.01" required />
+        </label>
+        <label>
+          {t("Turnover of the month (₹)")}
+          <input type="number" name="turnover" inputMode="decimal" min="0" step="0.01" required />
+        </label>
+        {heads.map((h) => (
+          <label key={h}>
+            {say(lang, "Common credit, {head} (₹)", { head: taxHeads[h] })}
+            <input type="number" name={h} inputMode="decimal" min="0" step="0.01" />
           </label>
         ))}
       </FormSheet>
@@ -310,7 +314,7 @@ function Sheet({ sheet: { kind, r, m }, d, lang, t, close, done }) {
   return (
     <FormSheet
       {...form}
-      heading={t("Credit by the payment of the supplier")}
+      heading="Credit by the payment of the supplier"
       help="The credit of an invoice goes back by the part that is unpaid, and is claimed again with its payment."
       label="Enter them"
       run={() => send("itc/unpaid", "POST", at, done)}

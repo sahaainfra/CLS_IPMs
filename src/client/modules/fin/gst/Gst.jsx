@@ -346,7 +346,7 @@ function Confirm({ d, lang, t, close, done }) {
   const { busy, send, error } = useSend("fin/gst/", t);
   return (
     <FormSheet
-      heading={t("Confirm the month")}
+      heading="Confirm the month"
       help="The figures stay as they are now and the credit pays the output in the books. Nothing is sent to the GST portal."
       label="Confirm"
       {...{ close, t, busy, error }}
@@ -378,7 +378,7 @@ function Prepare({ d, lang, t, close, done }) {
   const { busy, send, error } = useSend("fin/gst/", t);
   return (
     <FormSheet
-      heading={t("Challan")}
+      heading="Challan"
       help="Make the challan PMT-06 on the GST portal and keep its number here. This page sends nothing and pays nothing."
       label="Save the challan"
       {...{ close, t, busy, error }}
