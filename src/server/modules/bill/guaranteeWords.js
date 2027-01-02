@@ -147,3 +147,12 @@ export function releasePlan(text, dates, deductedPaise, released) {
     duePart: met.at(-1)?.part ?? null,
   };
 }
+// Released money that did not come yet: a receivable from the day of the client's letter.
+// What Accounts entered and nobody approved yet counts as come, as for a bill.
+export const openReleases = (g) =>
+  g.s.all(
+    `SELECT r.id,r.reference,r.kind,r.answered_on AS on_day,r.released_paise AS amountPaise,r.released_paise-coalesce((SELECT sum(x.amount_paise) FROM bill_receipts x WHERE x.release_id=r.id AND x.state IN ('SUBMITTED','APPROVED') AND x.deleted_at IS NULL),0) AS openPaise
+     FROM bill_security_requests r WHERE r.company_id=? AND r.project_id=? AND r.state='RELEASED' AND r.deleted_at IS NULL ORDER BY r.answered_on,r.reference`,
+    g.s.c,
+    g.projectId,
+  );

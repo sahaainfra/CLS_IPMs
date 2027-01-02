@@ -11,7 +11,7 @@ import { billingFigures } from "../src/server/modules/bill/figures.js";
 import { ask as askGate } from "../src/server/modules/bill/gates.js";
 import { guaranteeNeeds } from "../src/server/modules/bill/guaranteeNeeds.js";
 import { completeGuarantee, listGuarantees, recordCharge, recordGuarantee, requestGuarantee } from "../src/server/modules/bill/guarantees.js";
-import { guaranteeFacts, releasePlan } from "../src/server/modules/bill/guaranteeWords.js";
+import { openReleases, releasePlan } from "../src/server/modules/bill/guaranteeWords.js";
 import { getMoneyWithClient, listReleases, requestRelease, reviewProject } from "../src/server/modules/bill/moneyWithClient.js";
 import { contractRules, putSettings } from "../src/server/modules/bill/options.js";
 import { editRequest, recordAnswer, recordReleaseReceipt, recordSent, submitRequest, withdrawRequest } from "../src/server/modules/bill/securityRequests.js";
@@ -294,6 +294,13 @@ test("how much of our money is with the client, and when it comes back", () => {
   ]);
 });
 
+test("a project whose contract is not approved yet is left out, and the others stay", () =>
+  inside(() => {
+    db.prepare("UPDATE proj_contracts SET approval='SUBMITTED' WHERE project_id=?").run(bridge);
+    assert.deepEqual(listGuarantees(deps, ask("harish.n", {})).projects.map((p) => p.projectId), [lake]);
+    assert.equal(getMoneyWithClient(deps, ask("harish.n", {})).totalPaise, rupees(42920000));
+  }));
+
 test("the sentence of the contract is read only where it is certain, and an odd paisa is never lost", () => {
   for (const [text, parts, inExchange] of [
     ["Half on completion, half after the DLP", ["COMPLETION", "DEFECTS"], false],
@@ -342,6 +349,7 @@ test("a release is asked only after its condition, and its receipt closes it", (
     // Released money is due from the client, and the limit of the contract does not open again.
     assert.equal(projectMoney(scope(lake, "ramesh.p")).duePaise, before.due + rupees(20000000));
     assert.equal(takenSoFar(scope(lake)).retentionPaise, before.room);
+    assert.deepEqual(openReleases(scope(lake)).map((x) => [x.reference, x.openPaise]), [[draft.reference, rupees(20000000)]]);
     const receipt = (amountPaise, bankRef, who = "naveen.k") => recordReleaseReceipt(deps, ask(who, { amountPaise, bankRef, receivedOn: "2026-12-18" }, draft.id), key());
     fails(() => receipt(1, "UTR-A", "harish.n"), 403);
     fails(() => receipt(rupees(20000001), "UTR-A"), 422);
@@ -350,6 +358,7 @@ test("a release is asked only after its condition, and its receipt closes it", (
     const last = receipt(rupees(5000000), "UTR-B");
     assert.deepEqual([last.state, last.openPaise, last.receipts.map((x) => x.state)], ["RELEASED", 0, ["SUBMITTED", "SUBMITTED"]]);
     fails(() => receipt(1, "UTR-C"), 422);
+    assert.equal(openReleases(scope(lake))[0].openPaise, 0);
     const [first, second] = last.receipts;
     act("lakshmi.v", "BILL_RECEIPT", first.id);
     assert.equal(listReleases(deps, ask("harish.n", { projectId: lake })).projects[0].rows[0].state, "RELEASED");
@@ -377,6 +386,10 @@ test("a release against a guarantee needs one that is in force and large enough"
     const edit = (guaranteeId) => editRequest(deps, ask("harish.n", { version: one("SELECT version v FROM bill_security_requests WHERE id=?", draft.id).v, guaranteeId }, draft.id), key());
     fails(() => edit(small.id), 422, "The bank guarantee is smaller than the money to release");
     fails(() => edit(row(bridge, pg).id), 422, "Choose a guarantee that was given for this release");
+    // A guarantee that covers another release already has nothing left for this one.
+    db.prepare("INSERT INTO bill_security_requests(id,company_id,project_id,created_at,created_by,updated_at,updated_by,contract_id,reference,kind,guarantee_id,amount_paise,letter_json,state,released_paise,answered_on) SELECT 'other',company_id,project_id,created_at,created_by,updated_at,updated_by,contract_id,'GRQ-9999','SECURITY',?,1,'{}','RELEASED',1,'2026-12-18' FROM bill_security_requests WHERE id=?").run(enough.id, draft.id);
+    fails(() => edit(enough.id), 422, "The bank guarantee is smaller than the money to release");
+    db.prepare("DELETE FROM bill_security_requests WHERE id='other'").run();
     assert.match(edit(enough.id).letter.paras.join(" "), /In exchange we give you the bank guarantee SBI\/BG\/9 of SBI/);
     assert.equal(submitRequest(deps, ask("harish.n", {}, draft.id), key()).state, "IN_APPROVAL");
   }));

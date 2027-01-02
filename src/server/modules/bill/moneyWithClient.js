@@ -8,10 +8,15 @@ import { isEnabled } from "../core/flags.js";
 import { atomic, store, today } from "../updates/store.js";
 import { sum } from "./calc.js";
 import { completion, refundInTime } from "./deductions.js";
-import { guaranteeFacts, contractDates, releasedPaise } from "./guaranteeWords.js";
+import { contractDates, contractRow, guaranteeFacts, releasedPaise } from "./guaranteeWords.js";
 import { contractRules } from "./options.js";
 import { deductedPaise, draftRequest, planOf, requestsOf } from "./securityRequests.js";
 import { billProjects, billScope, online } from "./service.js";
+// A project whose contract is not approved yet has no guarantee and no money with the client.
+export const scopesOf = (deps, actor, asked) =>
+  billProjects(deps, actor, asked, homeView, flag)
+    .map((p) => billScope(deps, actor, p.code, homeView, flag))
+    .filter((g) => contractRow(g)?.approval === "APPROVED");
 const withheldRows = (g) =>
   g.s.all(
     `SELECT w.id,w.reference,r.reference code,r.title name,w.amount_paise amountPaise,w.refund_rule rule,w.state FROM bill_withheld w JOIN proj_records r ON r.id=w.milestone_id
@@ -66,7 +71,7 @@ export function moneyOf(g, rules = contractRules(g)) {
   };
 }
 export function getMoneyWithClient(deps, { actor, query: q = {} }) {
-  const projects = billProjects(deps, actor, q.projectId, homeView, flag).map((p) => moneyOf(billScope(deps, actor, p.code, homeView, flag))),
+  const projects = scopesOf(deps, actor, q.projectId).map((g) => moneyOf(g)),
     all = (pick) => projects.reduce((n, p) => n + pick(p), 0);
   return {
     projects,
@@ -79,10 +84,11 @@ export function getMoneyWithClient(deps, { actor, query: q = {} }) {
 // ---------- the requests for a release ----------
 export function listReleases(deps, { actor, query: q = {} }) {
   return {
-    projects: billProjects(deps, actor, q.projectId, homeView, flag).map((p) => {
-      const g = billScope(deps, actor, p.code, homeView, flag);
-      return { projectId: p.code, projectName: p.name, rows: requestsOf(g).filter((r) => isRelease(r.kind)) };
-    }),
+    projects: scopesOf(deps, actor, q.projectId).map((g) => ({
+      projectId: g.projectId,
+      projectName: g.projects[0].name,
+      rows: requestsOf(g).filter((r) => isRelease(r.kind)),
+    })),
   };
 }
 export function requestRelease(deps, r, key) {

@@ -11,17 +11,17 @@ import {
 } from "../../../shared/billGuarantees.js";
 import { check } from "../eng/validators.js";
 import { photosShown } from "../qa/testFiles.js";
-import { atomic } from "../updates/store.js";
+import { atomic, today } from "../updates/store.js";
 import { clearedIn } from "./advances.js";
 import { sum } from "./calc.js";
 import "./checklist.js";
 import { postMoney } from "./events.js";
 import { registerGate } from "./gates.js";
 import { guaranteeFacts } from "./guaranteeWords.js";
-import { moneyOf } from "./moneyWithClient.js";
+import { moneyOf, scopesOf } from "./moneyWithClient.js";
 import { contractRules } from "./options.js";
 import { canOf, draftRequest, requestsOf } from "./securityRequests.js";
-import { billProjects, billScope, clientPaper, contractOf, dayOf, linkPaper, online, recordScope, textOf, whole } from "./service.js";
+import { billScope, clientPaper, contractOf, dayOf, linkPaper, online, recordScope, textOf, whole } from "./service.js";
 const table = "proj_guarantees",
   fileOf = (g, id) => (id ? (photosShown(g, [id])[0] ?? null) : null);
 // The sentence of the contract that asks for a guarantee of this kind (Step 11).
@@ -119,8 +119,7 @@ export function projectGuarantees(g) {
   };
 }
 export function listGuarantees(deps, { actor, query: q = {} }) {
-  const scopes = billProjects(deps, actor, q.projectId, homeView, flag).map((p) => billScope(deps, actor, p.code, homeView, flag));
-  return { today: scopes[0].day, docType: requestType, projects: scopes.map(projectGuarantees) };
+  return { today: today(deps), docType: requestType, projects: scopesOf(deps, actor, q.projectId).map(projectGuarantees) };
 }
 const one = (g, id) => projectGuarantees(g).rows.find((x) => x.id === id);
 // A guarantee that the bank gave: with its paper, or for an earlier row what is missing.

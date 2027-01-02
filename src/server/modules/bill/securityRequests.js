@@ -85,6 +85,14 @@ function guaranteeRequest(g, kind, x, b, { opt, terms, contract }) {
   if (kind === "RETURN") check(fact.word === "CAN_RETURN", 409, "The purpose of this guarantee is not over yet");
   return { ...out, facts: { guarantee: x, before: fact.before, outstandingPaise: cover.outstandingPaise } };
 }
+// What a guarantee covers already of other releases.
+const usedOf = (g, guaranteeId, except = "") =>
+  g.s.one(
+    "SELECT coalesce(sum(coalesce(released_paise,amount_paise)),0) n FROM bill_security_requests WHERE company_id=? AND guarantee_id=? AND kind IN ('RETENTION','SECURITY') AND state<>'WITHDRAWN' AND id<>? AND deleted_at IS NULL",
+    g.s.c,
+    guaranteeId,
+    except,
+  ).n;
 // In a draft the guarantee in exchange and the certificate may still be missing; the letter
 // does not go for approval without them.
 function releaseRequest(g, kind, b, { contract }, complete) {
@@ -97,7 +105,7 @@ function releaseRequest(g, kind, b, { contract }, complete) {
   if (plan.inExchange && (complete || given)) {
     check(given, 422, "The contract asks for a bank guarantee in exchange. Enter it first and choose it");
     check(!given.valid_to || given.valid_to >= g.day, 422, "Choose a bank guarantee that is in force");
-    check(given.amount_paise >= plan.duePaise, 422, "The bank guarantee is smaller than the money to release");
+    check(given.amount_paise - usedOf(g, given.id, b.requestId) >= plan.duePaise, 422, "The bank guarantee is smaller than the money to release");
   }
   check(!complete || b.certificateFileId, 422, "Attach the completion certificate of the client");
   return {
@@ -167,6 +175,7 @@ export function editRequest(deps, r, key) {
           until: b.until ?? row.until_on,
           guaranteeId: isRelease(row.kind) ? (b.guaranteeId ?? row.guarantee_id) : row.guarantee_id,
           certificateFileId: file,
+          requestId: row.id,
         },
         contractRules(g),
       ),
@@ -190,6 +199,7 @@ export function submitRequest(deps, r, key) {
         until: row.until_on,
         guaranteeId: row.guarantee_id,
         certificateFileId: row.certificate_file_id,
+        requestId: row.id,
       },
       contractRules(g),
       true,
