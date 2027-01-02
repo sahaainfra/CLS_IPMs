@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { actor, db } from "./helpers/catchup.js";
+import { actor, db, login } from "./helpers/catchup.js";
 import { inside, key, moment, refuses as refused, row } from "./helpers/receipts.js";
 import { openBooks, sent } from "./helpers/books.js";
 import { gstStory, november26 } from "./helpers/gstStory.js";
@@ -560,3 +560,37 @@ test("The demo of November: its rules, its bills and their words, and a second s
     assert.ok(book().books.equal);
     assert.equal(seedGst(db, december.config), 0);
   }));
+// This one writes, because the server answers on a connection of its own clock. It stands last.
+test("Every route answers from the server, refuses who has no right, and a sent step counts once", async () => {
+  open();
+  const made = november26({ bill, output });
+  post();
+  const maker = await login(naveen),
+    site = await login("ramesh.p"),
+    P = "fin/gst/",
+    at = "?gstin=" + south + "&month=" + november,
+    body = { gstin: south, month: november, papers: [made.good] },
+    once = key() + "-once";
+  for (const path of ["working", "itc", "reverse", "ledgers", "rules"]) {
+    await site(P + path + at, "GET", undefined, 403);
+    await site(P + path, "GET", undefined, 403);
+  }
+  for (const path of ["confirm", "challans", "challans/x/paid", "challans/x/cancel", "itc/statement", "itc/override", "itc/unpaid", "itc/common", "tds-credit"])
+    await site(P + path, "POST", body, 403);
+  // Naveen K prepares and does not confirm.
+  await maker(P + "confirm", "POST", body, 403);
+  assert.deepEqual(await maker(P + "itc/statement", "POST", body, 200, once), { marked: 1 });
+  assert.deepEqual(await maker(P + "itc/statement", "POST", body, 200, once), { marked: 1 });
+  await maker(P + "itc/statement", "POST", body, 409);
+  const w = await maker(P + "working" + at),
+    itc = await maker(P + "itc" + at),
+    books = await maker(P + "ledgers" + at);
+  assert.equal(w.tiles.cashPaise, 249789000);
+  assert.equal(itc.words.ELIGIBLE.totalPaise, w.tiles.eligiblePaise);
+  assert.equal(books.credit.find((r) => r.key === "used").total, -w.tiles.eligiblePaise);
+  assert.equal((await maker(P + "reverse" + at)).totals.taxPaise, w.tiles.reversePaise);
+  assert.equal((await maker(P + "rules")).rules.length, 6);
+  await maker(P + "working?month=2026-13", "GET", undefined, 422);
+  // An audit entry stands behind the written row.
+  assert.ok(row("SELECT 1 FROM core_audit WHERE entity='fin_gst_moves' LIMIT 1"));
+});
