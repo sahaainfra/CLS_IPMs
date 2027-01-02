@@ -134,18 +134,31 @@
   max-height: none;
 }
 @media (max-width: 1023px) {
-  .basicTable .basicLevel {
-    grid-area: 2/1;
+  /* Three lines of two: the name and our rate, the level and its state, the book and
+     the difference. Each line shares its width as its own words need it. */
+  .sorPage .sorTable.basicTable tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 10px;
+  }
+  .sorPage .sorTable.basicTable :is(th, .basicLevel, .basicBook) {
+    flex: 1 1 56%;
+    min-width: 0;
+    text-align: left;
+  }
+  .sorPage .sorTable.basicTable :is(.basicLevel, .basicBook) {
     color: var(--muted);
   }
-  .sorPage .basicTable .basicState {
-    grid-area: 2/2;
-    text-align: end;
+  .sorPage .sorTable.basicTable .basicState {
+    order: 1;
   }
   .sorPage .sorTable.basicTable .basicBook {
-    grid-area: 3/1;
-    color: var(--muted);
-    text-align: start;
+    order: 2;
+  }
+  .sorPage .sorTable.basicTable .basicDiff {
+    order: 3;
+    white-space: nowrap;
   }
   .sorPage .sorTable.basicTable .basicBook small {
     display: inline;
@@ -153,9 +166,6 @@
   }
   .sorPage .sorTable.basicTable .basicBook::before {
     content: attr(data-label) " ";
-  }
-  .basicTable .basicDiff {
-    grid-area: 3/2;
   }
   .sorPage .basicTable .basicDay {
     display: none;

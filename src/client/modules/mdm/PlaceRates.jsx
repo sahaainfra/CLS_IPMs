@@ -180,7 +180,7 @@ export default function PlaceRates({ actor, route, go, scope, hasPath, rateTools
                   <th scope="col" className="num">
                     {t("Basic rate of the book")}
                   </th>
-                  <th scope="col" className="num">
+                  <th scope="col" className="num basicDiff">
                     {t("Difference")}
                   </th>
                   <th scope="col">{t("Date")}</th>
