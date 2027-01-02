@@ -2,6 +2,7 @@ import { billFlag } from "../../../../shared/bill.js";
 import { statementFlag } from "../../../../shared/subStatements.js";
 import { can } from "../../../platform/authz/index.js";
 import { billingFigures } from "../../bill/figures.js";
+import { openReleases } from "../../bill/guaranteeWords.js";
 import { openBills } from "../../bill/receipts.js";
 import { isEnabled } from "../../core/flags.js";
 import { book, heldOf } from "../../ctr/statements.js";
@@ -174,6 +175,19 @@ function clients(g, day) {
         openPaise: b.openPaise,
         hold: "",
         link: open(b.id),
+      });
+    // Retention and deposit that the client released and did not pay yet (ERP-140).
+    for (const x of openReleases(one).filter((x) => x.openPaise > 0))
+      r.bills.push({
+        no: x.reference,
+        kind: "Released money",
+        project: c.project,
+        day: x.on_day,
+        due: x.on_day,
+        amountPaise: x.amountPaise,
+        openPaise: x.openPaise,
+        hold: "",
+        link: link(g, "bill.home.view", "/bill/guarantees", x.id, c.project),
       });
     for (const b of papers.filter((x) => x.state === "SUBMITTED"))
       r.waiting.push({

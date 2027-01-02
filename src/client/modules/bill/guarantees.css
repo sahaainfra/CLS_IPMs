@@ -1,0 +1,58 @@
+/* Guarantees and retention (ERP-140). Cards, tables and rows come from the bill (ra.css) and
+   the measurement book; sizes from src/client/platform/layout.css. */
+.cgWhen {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cgWhen li:has(b) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 10px;
+}
+/* On a tablet the column is narrow: the amount stands under its words. */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .cgWhen li:has(b) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.cgWhen b {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.cgPhone {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px 10px;
+}
+.cgPhone .cgWhen {
+  grid-column: 1 / -1;
+  color: var(--muted);
+  font-size: var(--detail-size);
+}
+.cgDay {
+  white-space: nowrap;
+}
+/* The bar of a letter stands clear of the bar above it, so that a finger meets one of them. */
+.cgLetter {
+  margin-top: 8px;
+}
+.cgLetter + .cgLetter {
+  padding-top: 8px;
+  border-top: 1px solid var(--edge);
+}
+.cgText {
+  display: grid;
+  gap: 6px;
+  margin: 8px 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--bg-hover);
+}
+.cgText p {
+  margin: 0;
+}

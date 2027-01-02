@@ -264,7 +264,8 @@ registerGate("DEVIATION", (g, bill) => {
     : { word: "ELIGIBLE", evidence: past.length ? [["Statement", past.map((d) => d.reference).join(", ")]] : [] };
 });
 // The price variation and the material check answer in priceVariation.js and consumption.js.
-// A guarantee that has ended stops the bill. What ends later is followed by ERP-140.
+// A guarantee that has ended stops the bill. guarantees.js (ERP-140) answers it with the
+// purpose of each one; this line stands for a server without that page.
 registerGate("GUARANTEES", (g) => {
   const list = rows(g.s, "proj_guarantees", g.projectId).filter((x) => x.valid_to),
     ended = list.filter((x) => x.valid_to < g.day);

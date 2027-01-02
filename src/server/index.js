@@ -3,6 +3,8 @@ import {scheduledFinance} from "./modules/ctr/financeAlerts.js";
 import {scheduledDebitNotes} from "./modules/ctr/debitNotes.js";
 import {withCtr} from "./modules/ctr/index.js";
 import {scheduledRegistrations} from "./modules/ctr/registrationLife.js";
+import {scheduledReleases} from "./modules/bill/moneyWithClient.js";
+import {withBill} from "./modules/bill/index.js";
 import {scheduledMilestones} from "./modules/proj/milestones.js";
 import {scheduledRates} from "./modules/plant/rates.js";
 import {withPlant} from "./modules/plant/service.js";
@@ -54,6 +56,7 @@ try {
     ["Milestone review failed", () => scheduledMilestones({db,config})],
     ["Monthly machine rates failed", () => scheduledRates({db,config})],
     ["Service reminders failed", () => scheduledServices(withPlant({db,config}))],
+    ["Retention of the client failed", () => scheduledReleases(withBill({db,config}))],
     ["IT operations failed", () => scheduledOps({db,config})],
     ["Monthly and leave updates failed", () => scheduledUpdates({db,config})],
     ["Reminders of Stores failed", () => scheduledInv({db,config})],

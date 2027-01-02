@@ -31,7 +31,7 @@ export const billPages = {
   // ERP-139
   "/bill/tax-invoices": false,
   // ERP-140
-  "/bill/guarantees": false,
+  "/bill/guarantees": true,
   // ERP-141
   "/bill/back-to-back": false,
   // ERP-142

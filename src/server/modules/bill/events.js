@@ -33,6 +33,7 @@ for (const name of [
   "receipt_memo",
   "wip_memo",
   "client_deduction",
+  "guarantee_charges",
 ])
   defineEvent("bill.post." + name, { module: "bill", money: true });
 export const tell = (g, name, payload) =>

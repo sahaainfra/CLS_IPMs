@@ -65,6 +65,15 @@ export function money(g, q = {}, action = "money") {
       "Choose party type",
     );
   const retention = deductions.filter((r) => r.kind === "Retention");
+  // What the client gave back of the retention and the deposit (ERP-140).
+  const released = (kinds) =>
+    g.s.one(
+      "SELECT coalesce(sum(released_paise),0) n FROM bill_security_requests WHERE company_id=? AND project_id=? AND kind IN (SELECT value FROM json_each(?)) AND state IN ('RELEASED','CLOSED') AND answered_on<=? AND deleted_at IS NULL",
+      g.s.c,
+      projectId,
+      JSON.stringify(kinds),
+      to,
+    ).n;
   const rows = {
     receipts: receipts.filter(inPeriod),
     payments: paid.filter(inPeriod),
@@ -162,7 +171,8 @@ export function money(g, q = {}, action = "money") {
   const duePaise = bill
     ? sum(bills) -
       sum(receipts.filter((r) => r.posted_on <= to)) -
-      sum(deductions.filter((d) => d.party_type === "CLIENT")) -
+      sum(deductions.filter((d) => d.party_type === "CLIENT")) +
+      released(["RETENTION", "SECURITY"]) -
       recovered
     : null;
   return {
@@ -202,7 +212,7 @@ export function money(g, q = {}, action = "money") {
       : null,
     retention: hold
       ? {
-          client: sum(retention.filter((r) => r.party_type === "CLIENT")),
+          client: sum(retention.filter((r) => r.party_type === "CLIENT")) - released(["RETENTION"]),
           subcontractor: sum(
             retention.filter((r) => r.party_type === "SUBCONTRACTOR"),
           ),

@@ -88,6 +88,7 @@ export const series = {
   BILL_CLI: { prefix: "CLI", createPermission: makes },
   BILL_WHD: { prefix: "WHD", createPermission: makes },
   BILL_CLD: { prefix: "CLD", createPermission: makes },
+  BILL_GRQ: { prefix: "GRQ", createPermission: makes },
   BILL_BCL: { prefix: "BCL", createPermission: makes },
   BILL_BTC: { prefix: "BTC", createPermission: makes },
 };
@@ -131,6 +132,9 @@ export const paperTables = {
   bill_type_changes: "file_id",
   // The paper that an index was read from (ERP-136).
   ctr_pv_indices: "name",
+  proj_guarantees: "file_id",
+  bill_security_requests: "answer_file_id",
+  bill_guarantee_charges: "file_id",
 };
 // Who sees the measurement book sees the sheet that the client signed.
 const paperRights = { bill_mb_checks: measureView };
