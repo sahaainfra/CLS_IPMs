@@ -14,6 +14,7 @@ import {
   requestFlag,
   requestView,
 } from "../../../shared/qa.js";
+import { approvalsPath } from "../../../shared/qaApprovals.js";
 import { pourList, templateApprove } from "../../../shared/qaChecklists.js";
 import { check } from "../eng/validators.js";
 import { dayOf, listOf, textOf } from "../engg/service.js";
@@ -192,7 +193,8 @@ export const itpResolver = (deps) =>
     right: itpView,
     flag: qaFlag,
     waiting: "SUBMITTED",
-    link: (x) => "/qa/portal?itp=" + x.doc_id + "&project=" + x.project_id,
+    // The plan has no page of its own: it is read and decided in the approvals.
+    link: (x) => approvalsPath + "?" + new URLSearchParams({ id: x.doc_id, q: itpType, project: x.project_id }),
     approved(g, row) {
       const before = g.s.one(
         "SELECT * FROM qa_itps WHERE company_id=? AND project_id=? AND reference=? AND state='APPROVED' AND id<>? AND deleted_at IS NULL",

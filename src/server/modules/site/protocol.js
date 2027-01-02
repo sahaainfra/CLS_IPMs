@@ -21,19 +21,16 @@ import {
   sitePapers,
 } from "../../../shared/siteApprovals.js";
 import { stepKind } from "../../../shared/stores.js";
-import { writeAudit } from "../../platform/audit/index.js";
 import { can } from "../../platform/authz/index.js";
-import { applies } from "../../platform/workflow/chains.js";
 import {
   coverOf,
-  peopleOf,
-  stepsOfChain,
   stopped,
   timed,
 } from "../../platform/workflow/paperFacts.js";
+import { draftProtocol } from "../core/paperDraft.js";
+import { entryMarks, markHistory, offlineMark as mark, withTrail } from "../core/paperTrail.js";
 import { shownRefs } from "../engg/drawingRefs.js";
 import { check, valid } from "../eng/validators.js";
-import { signoffTitle } from "../hr/designations.js";
 import { instant, store } from "../updates/store.js";
 const list = (rows, key) => [...new Set(rows.map((r) => r[key]).filter(Boolean))],
   refsOf = (rows) => rows.flatMap((r) => JSON.parse(r.drawing_refs_json ?? "[]")),
@@ -215,28 +212,13 @@ export const saidOf = (s, docType, id) =>
       ).n;
 // ---------- the marks of the history ----------
 // On the web or on a phone, and whether the paper was entered without signal.
-function marked(s, docType, d, history) {
-  const told = s.all(
-      "SELECT json_extract(after_json,'$.event.ordinal') n,channel FROM core_audit WHERE company_id=? AND entity='wf_instances' AND record_id=? AND json_extract(after_json,'$.event.ordinal') IS NOT NULL",
-      s.c,
-      d.id,
-    ),
-    channels = new Map(told.map((a) => [a.n, a.channel])),
-    ordinals = s.all(
-      "SELECT ordinal FROM wf_history WHERE instance_id=? ORDER BY ordinal",
-      d.id,
-    );
-  const offline = docType === itemType ? itemMarks(s, d) : paperMarks(s, docType, d);
-  const titles = new Map();
-  history.forEach((h, i) => {
-    if (!titles.has(h.userId))
-      titles.set(h.userId, s.person(h.userId)?.designation ?? null);
-    h.designation = titles.get(h.userId);
-    h.channel = channels.get(ordinals[i]?.ordinal) ?? null;
-    Object.assign(h, offline(h, i, history));
-  });
-}
-const mark = (x) => (x?.entered_offline ? { offline: true, madeAt: x.made_at } : {});
+const marked = (s, docType, d, history) =>
+  markHistory(
+    s,
+    d,
+    history,
+    docType === itemType ? itemMarks(s, d) : entryMarks(s, paperOf(docType).entity, d),
+  );
 // Every step of an item says by itself whether it waited on the phone. The steps
 // of the engine are the last ones of these kinds.
 function itemMarks(s, d) {
@@ -246,24 +228,6 @@ function itemMarks(s, d) {
     d.doc_id,
   );
   return (h, i, all) => mark(steps[steps.length - all.length + i]);
-}
-// A paper was entered without signal when its entry of that round says so.
-function paperMarks(s, docType, d) {
-  const saves = s.all(
-    `SELECT json_extract(after_json,'$.updated_at') at,json_extract(after_json,'$.entered_offline') entered_offline,json_extract(after_json,'$.made_at') made_at FROM core_audit
-     WHERE company_id=? AND entity=? AND record_id=? AND json_extract(after_json,'$.made_at') IS NOT NULL ORDER BY at,rowid`,
-    s.c,
-    paperOf(docType).entity,
-    d.doc_id,
-  );
-  const shown = new Set();
-  return (h) => {
-    if (!["submit", "resubmit"].includes(h.action)) return {};
-    const last = saves.findLast((x) => x.at <= h.at);
-    if (!last || shown.has(last.made_at)) return {};
-    shown.add(last.made_at);
-    return mark(last);
-  };
 }
 // ---------- the protocol ----------
 const scopeOf = (deps, actor, row) => ({
@@ -307,46 +271,22 @@ const unsent = (deps, docType, resolver) => (actor, id) => {
           )
         : null,
     word = closed && (row.state === "CLOSED" ? "APPROVED" : "REJECTED"),
-    context = {
-      amount: 0,
-      ...(maker && resolver.draftContext(maker, row.project_id, id)),
-    },
     reviewer = row.reviewer_id && s.person(row.reviewer_id)?.name;
   return {
-    instanceId: null,
-    taskId: null,
-    docNo: row.reference ?? title,
-    card: resolver.card({ doc_id: id, project_id: row.project_id }),
-    generatedBy: {
-      userId: maker?.userId ?? null,
-      name: maker?.name ?? null,
-      designation: maker
-        ? signoffTitle(deps.db, s.c, maker.userId, row.project_id, maker.designation)
-        : null,
+    ...draftProtocol(deps, s, {
+      chain: docType,
+      card: resolver.card({ doc_id: id, project_id: row.project_id }),
+      docNo: row.reference ?? title,
+      maker,
       at: row.created_at,
-    },
-    status: word ?? "DRAFT",
-    cycle: 1,
-    waitingWith: null,
-    steps: stepsOfChain(s, docType).map((x, i) => {
-      const base = { seq: i + 1, code: x.code, role: x.role, label: x.label, kind: stepKind(x) };
-      if (!applies(x, context)) return { ...base, state: "SKIPPED", reason: x.reason };
-      if (closed) return { ...base, state: word, by: closed.name, at: closed.at };
-      return {
-        ...base,
-        state: "PENDING",
-        names: (docType === itemType
-          ? [reviewer]
-          : peopleOf(s, x.role, row.project_id)
-        ).filter((n) => n && n !== maker?.name),
-      };
+      projectId: row.project_id,
+      context: maker ? resolver.draftContext(maker, row.project_id, id) : {},
+      status: word ?? "DRAFT",
+      stops,
+      leastRemark,
+      stepOf: () => (closed ? { state: word, by: closed.name, at: closed.at } : null),
+      namesOf: () => (docType === itemType ? [reviewer] : null),
     }),
-    history: [],
-    canAct: [],
-    canResubmit: false,
-    canWithdraw: false,
-    blocked: closed ? null : `${stops} until ${maker?.name ?? "The maker"} sends it`,
-    leastRemark,
     fact: factOf(s, docType, row),
     carried: carried(scopeOf(deps, actor, row), docType, row),
     said: saidOf(s, docType, id),
@@ -378,79 +318,10 @@ export function withProtocol(deps, docType, resolver) {
   };
 }
 // ---------- the whole history of a record ----------
-// Every save with the fields before and after, the approval, its lines and the
-// prints, for the shared history of a record. Nothing is ever deleted there.
 const lines = {
   site_daily_labour: ["site_daily_labour_lines", "labour_id"],
   site_daily_measure_sheets: ["site_daily_measures", "sheet_id"],
   site_hindrances: ["site_hindrance_idle", "hindrance_id"],
   site_work_items: ["site_work_item_events", "item_id"],
 };
-export function withHistory(deps) {
-  for (const [docType, { entity }] of Object.entries(sitePapers)) {
-    const own = deps.fileResolvers[entity];
-    deps.fileResolvers[entity] = (actor, id) => {
-      const s = store(deps, actor),
-        row = valid(id) && s.find(entity, id);
-      if (!row) return null;
-      const open =
-          deps.workflowResolvers[docType].canView(actor, id, row.project_id) ===
-          true,
-        rule = own
-          ? own(actor, id)
-          : { projectId: row.project_id, canView: open, canAttach: false };
-      return (
-        rule && {
-          ...rule,
-          canAudit: open,
-          hides: !can(actor, "bud.ledger.view", { projectId: row.project_id }),
-          get related() {
-            const [table, key] = lines[entity] ?? [];
-            return [
-              ...s
-                .all(
-                  "SELECT id FROM wf_instances WHERE company_id=? AND doc_type=? AND doc_id=?",
-                  s.c,
-                  docType,
-                  id,
-                )
-                .map((w) => ["wf_instances", w.id]),
-              ...(table
-                ? s
-                    .all(
-                      `SELECT id FROM ${table} WHERE company_id=? AND ${key}=? ORDER BY created_at LIMIT 100`,
-                      s.c,
-                      id,
-                    )
-                    .map((l) => [table, l.id])
-                : []),
-            ];
-          },
-        }
-      );
-    };
-  }
-}
-// A paper that was opened to print or taken as a file stays in its history. An
-// answer without pages and without a file is no paper.
-export const noted = (entity, paper) => (deps, r) => {
-  const note = (made) => {
-      if (made?.pages || made?.fileName)
-        writeAudit(
-          deps.db,
-          r.actor.companyId,
-          entity,
-          r.params.id,
-          null,
-          {
-            event: made.pages
-              ? { action: "print" }
-              : { action: "download", name: made.fileName },
-          },
-          r.actor.userId,
-        );
-      return made;
-    },
-    made = paper(deps, r);
-  return made instanceof Promise ? made.then(note) : note(made);
-};
+export const withHistory = (deps) => withTrail(deps, sitePapers, lines);

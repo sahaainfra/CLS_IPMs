@@ -46,7 +46,7 @@ import {
   table,
 } from "./hindrances.js";
 import { optionOf } from "./options.js";
-import { noted } from "./protocol.js";
+import { noted } from "../core/paperTrail.js";
 import { may, nameOf, siteProjects, siteRecord, siteScope } from "./service.js";
 import { openItem } from "./workItems.js";
 const pageSize = 50;

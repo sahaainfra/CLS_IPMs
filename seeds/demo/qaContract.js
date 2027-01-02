@@ -11,7 +11,7 @@ import { decideTest } from "../../src/server/modules/qa/testSteps.js";
 import { confirmWitness, putNotice, signClientTest } from "../../src/server/modules/qa/witness.js";
 import { atomic, store } from "../../src/server/modules/updates/store.js";
 import { emptyRules } from "../../src/shared/qaContract.js";
-import { qaDesk } from "./qa.js";
+import { cubeLabels, qaDesk } from "./qa.js";
 const lake = "LVR-A",
   bridge = "NH44-B",
   india = (time) =>
@@ -211,6 +211,7 @@ export function seedQaContractRows(db, config) {
           strengthsMilli: [28600, 29100, 28900],
           testedOn: "2026-11-17",
           equipmentId: s.one("SELECT id FROM qa_lab_equipment WHERE company_id=? AND reference='CTM-2'", s.c).id,
+          labels: cubeLabels(s, t.id),
         },
         { id: t.id },
         "demo-cap5-7-" + t.id,

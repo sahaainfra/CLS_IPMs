@@ -14,6 +14,8 @@ export function qaPaper(deps, { before, context, ...paper }) {
   });
   return {
     ...base,
+    // What the steps of the chain ask of a record that is not sent yet.
+    draftContext: (actor, projectId, id) => context?.(actor, projectId, id) ?? {},
     submitContext: facts,
     resubmitContext: (actor, d) => facts(actor, d.project_id, d.doc_id),
     beforeAction(actor, x, task, action, body) {

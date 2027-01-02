@@ -6,12 +6,12 @@ import { ClipboardCheck, FileText, HardHat, History, Image, MessageSquare, Rotat
 import { ncrsPath, rejectReasons, requestType } from "../../../shared/qa";
 import { deskPath } from "../../../shared/siteDesk";
 import { fullDate } from "../../../shared/longDate";
-import { ApprovalProtocol } from "../../platform/workdesk/ApprovalProtocol";
 import { DeskSection } from "../../platform/workdesk/DeskParts";
 import { DrawingRefChips } from "../../platform/workdesk/DrawingRefPicker";
 import { PhoneActionBar } from "../../platform/workdesk/PhoneActionBar";
 import { StepBar } from "../../platform/workdesk/StepBar";
 import { useEntry } from "../site/deskParts";
+import { QaProtocol } from "./QaProtocol";
 import { ClientWitness, Decisions, HandOver, inspectPath, kilometres } from "./lookParts";
 import {
   Checklist,
@@ -34,12 +34,11 @@ export function RequestPage({ actor, d, phone, go, hasPath, refresh, t }) {
   const { look, large } = useLargePhoto(t),
     [told, tell] = useState(""),
     { busy, save, error } = useEntry(actor, t),
-    [words, write] = useState(""),
     draft = d.state === "DRAFT",
     decided = !!d.finalizedAt,
     at = draft ? 0 : decided ? 4 : ["WITNESS"].includes(d.state) ? 3 : d.inspection ? 2 : 1,
-    comment = (e) => {
-      e.preventDefault();
+    // Without signal the words wait on the phone like every other entry.
+    later = (text) =>
       save(
         {
           path: registerPath.slice(1) + "/" + d.id + "/comments",
@@ -47,15 +46,16 @@ export function RequestPage({ actor, d, phone, go, hasPath, refresh, t }) {
           record: "rfi/" + d.id + "/comment/" + crypto.randomUUID(),
           name: d.reference + " · " + t("Message"),
           projectId: d.projectId,
-          body: { words },
+          body: { words: text },
         },
         (answer) => {
-          write("");
           tell(answer.queued ? "Saved on this phone. It goes when there is signal." : "");
           refresh();
         },
-      );
-    },
+      ),
+    approval = !draft && (
+      <QaProtocol {...{ actor, t, later }} docType={requestType} docId={d.id} projectId={d.projectId} />
+    ),
     form = (q) => go(formPath, "All", "", d.projectId, { q }),
     // One decision stands in the facts, several ones each on a card of its own.
     single = d.decisions.length === 1 ? d.decisions[0] : null,
@@ -103,6 +103,7 @@ export function RequestPage({ actor, d, phone, go, hasPath, refresh, t }) {
   return (
     <>
       <div className="siteScroll rfiGrid" data-request={d.reference ?? "draft"}>
+        {phone && approval}
         <div className="siteList">
           <section className="siteCard">
             <DeskSection
@@ -159,6 +160,7 @@ export function RequestPage({ actor, d, phone, go, hasPath, refresh, t }) {
                   [t("Attempt"), d.attempt > 1 ? d.attempt : null],
                 ]}
               />
+              {error}
               {told && (
                 <p className="siteNote" role="status">
                   {t(told)}
@@ -265,48 +267,7 @@ export function RequestPage({ actor, d, phone, go, hasPath, refresh, t }) {
           <HandOver {...{ d, refresh, t }} />
           <ClientWitness {...{ d, refresh, t }} />
           <Quantities rows={d.quantities} t={t} />
-          {!draft && (
-            <section className="siteCard">
-              <DeskSection title={t("History")} icon={History}>
-                <ApprovalProtocol quiet docType={requestType} docId={d.id} language={actor.language} />
-              </DeskSection>
-            </section>
-          )}
-          {d.can.comment && (
-            <section className="siteCard" data-messages={d.comments.length}>
-              <DeskSection title={t("Messages")} icon={MessageSquare} count={d.comments.length}>
-                {d.comments.length > 0 && (
-                  <ol className="siteSteps">
-                    {d.comments.map((c) => (
-                      <li key={c.id}>
-                        <p>{c.words}</p>
-                        <small>
-                          {c.by} · {moment(c.at)}
-                        </small>
-                      </li>
-                    ))}
-                  </ol>
-                )}
-                <form className="siteForm" onSubmit={comment}>
-                  <label>
-                    {t("Write a message")}
-                    <textarea
-                      rows={2}
-                      required
-                      maxLength={1000}
-                      value={words}
-                      onChange={(e) => write(e.target.value)}
-                    />
-                    <small>{t("Nothing is decided here")}</small>
-                  </label>
-                  {error}
-                  <div className="siteActs">
-                    <button disabled={busy}>{t("Send message")}</button>
-                  </div>
-                </form>
-              </DeskSection>
-            </section>
-          )}
+          {!phone && approval}
         </div>
       </div>
       {phone && buttons.length > 0 && <PhoneActionBar t={t}>{buttons}</PhoneActionBar>}

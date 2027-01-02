@@ -7,7 +7,9 @@ import { useServerData } from "../../platform/shell/useNavigation";
 import { ApiState } from "../../platform/workdesk/ApiState";
 import { DeskSection } from "../../platform/workdesk/DeskParts";
 import { PageHeader, Toolbar } from "../../platform/workdesk/PageHeader";
+import { waiverType } from "../../../shared/qaApprovals";
 import { holdsApi, PourTabs } from "./pourParts";
+import { ProtocolButton } from "./QaProtocol";
 import { moment, registerPath, shortDay, StateWord } from "./rfiParts";
 import { Reason } from "./testForms";
 import { EntryForm } from "./testParts";
@@ -104,7 +106,7 @@ export default function HoldPoints({ actor, go, scope, hasPath }) {
               </p>
               <ul className="siteLevels">
                 {r.steps.map((x) => (
-                  <Step key={x.id} {...{ x, act, t }} open={x.request && data.seesRequests && hasPath(registerPath) ? () => go(registerPath, "All", x.request.id, r.projectId) : null} />
+                  <Step key={x.id} {...{ x, actor, act, t }} projectId={r.projectId} open={x.request && data.seesRequests && hasPath(registerPath) ? () => go(registerPath, "All", x.request.id, r.projectId) : null} />
                 ))}
               </ul>
               {r.card && (
@@ -144,7 +146,7 @@ export default function HoldPoints({ actor, go, scope, hasPath }) {
   );
 }
 const tone = { DONE: "CLEARED", WAIVED: "CLEARED" };
-const Step = ({ x, act, open, t }) => (
+const Step = ({ x, actor, projectId, act, open, t }) => (
   <li data-step={x.id} data-state={x.state}>
     <span>
       <b>{t(x.title)}</b>
@@ -163,11 +165,32 @@ const Step = ({ x, act, open, t }) => (
           {t("Opened again by")} {x.reopened.by}, {moment(x.reopened.at)} · {x.reopened.reason}
         </small>
       )}
-      {(open || x.canWaive || x.canReopen) && (
+      {x.waiver && (
+        <small data-waiver={x.waiver.reference}>
+          {t("Waiver asked by")} {x.waiver.by}, {moment(x.waiver.at)} · {x.waiver.reason} · {t("With")} {x.waiver.waitingWith.join(", ")}
+        </small>
+      )}
+      {(open || x.canWaive || x.canReopen || x.canAskWaiver || x.waiver) && (
         <span className="pourActs">
           {open && (
             <button type="button" onClick={open}>
               {x.request.reference}
+            </button>
+          )}
+          {x.waiver?.canDecide && (
+            <>
+              <button type="button" className="primary" onClick={() => act({ x, act: "approve" })}>
+                {t("Agree")}
+              </button>
+              <button type="button" onClick={() => act({ x, act: "return" })}>
+                {t("Send back")}
+              </button>
+            </>
+          )}
+          {x.waiver && <ProtocolButton {...{ actor, t }} docType={waiverType} docId={x.waiver.id} projectId={projectId} />}
+          {x.canAskWaiver && (
+            <button type="button" onClick={() => act({ x, act: "ask" })}>
+              {t("Ask for a waiver")}
             </button>
           )}
           {x.canWaive && (
@@ -186,26 +209,52 @@ const Step = ({ x, act, open, t }) => (
     <StateWord state={tone[x.state] ?? ""} word={x.stateWord} t={t} />
   </li>
 );
+const forms = {
+  waive: {
+    title: "Waive the hold point",
+    press: "Waive",
+    words: "The pour does not wait for this point any more. Your name and the reason stay on it.",
+  },
+  reopen: {
+    title: "Open the hold point again",
+    press: "Open again",
+    words: "The inspection does not count any more. The pour card is held and the plant is locked until a new one is approved.",
+  },
+  // ERP-112: the Quality Engineer asks, the Quality Manager decides.
+  ask: {
+    title: "Ask for a waiver",
+    press: "Send for approval",
+    words: "The point stays open until the Quality Manager agrees.",
+  },
+  approve: {
+    title: "Agree to the waiver",
+    press: "Agree",
+    words: "The pour does not wait for this point any more. Your name and the reason stay on it.",
+  },
+  return: { title: "Send the waiver back", press: "Send back", words: "The point stays open." },
+};
 function Decide({ x, act, ...props }) {
-  const { t } = props;
+  const { t } = props,
+    form = forms[act];
   return (
     <EntryForm
       {...props}
-      title={t(act === "waive" ? "Waive the hold point" : "Open the hold point again")}
-      press={act === "waive" ? "Waive" : "Open again"}
-      save={(v, send) => send(`${holdsApi}/${x.id}/${act}`, { version: x.version, reason: v.reason })}
+      title={t(form.title)}
+      press={form.press}
+      save={(v, send) =>
+        act === "ask"
+          ? send("qa/waivers", { pointId: x.id, version: x.version, reason: v.reason })
+          : x.waiver
+            ? send(`qa/waivers/${x.waiver.id}/decide`, { action: act, ...(v.reason && { comment: v.reason }) })
+            : send(`${holdsApi}/${x.id}/${act}`, { version: x.version, reason: v.reason })
+      }
     >
       <p>
         <b>{t(x.title)}</b>
       </p>
-      <p className="siteNote">
-        {t(
-          act === "waive"
-            ? "The pour does not wait for this point any more. Your name and the reason stay on it."
-            : "The inspection does not count any more. The pour card is held and the plant is locked until a new one is approved.",
-        )}
-      </p>
-      <Reason t={t} />
+      {x.waiver && <p>{x.waiver.reason}</p>}
+      <p className="siteNote">{t(form.words)}</p>
+      {act !== "approve" && <Reason t={t} />}
     </EntryForm>
   );
 }

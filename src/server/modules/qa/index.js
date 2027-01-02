@@ -46,6 +46,9 @@ import { auditParts, findings } from "./audits.js";
 import { labelFiles } from "./cubeLabels.js";
 import { curingDays } from "./curing.js";
 import "./clearance.js";
+import { waiverType } from "../../../shared/qaApprovals.js";
+import { waiverResolver } from "./holdPoints.js";
+import { withHistory, withProtocol } from "./protocol.js";
 import { copies, rulesResolver } from "./contractRules.js";
 import { external, externalResolver } from "./externalSamples.js";
 import { methodResolver, methods } from "./methodStatements.js";
@@ -61,8 +64,7 @@ const pageOf = (path) => (row) =>
 export function withQa(deps) {
   const out = { ...deps };
   // A paper that is sent again goes through its own door and back to the engine.
-  out.workflowResolvers = {
-    ...deps.workflowResolvers,
+  const papers = {
     [itpType]: itpResolver(out),
     [requestType]: requestResolver(out),
     [cardType]: cardResolver(out),
@@ -72,7 +74,11 @@ export function withQa(deps) {
     [contractRulesType]: rulesResolver(out),
     [methodType]: methodResolver(out),
     [externalType]: externalResolver(out),
+    [waiverType]: waiverResolver(out),
   };
+  out.workflowResolvers = { ...deps.workflowResolvers };
+  for (const [type, resolver] of Object.entries(papers))
+    out.workflowResolvers[type] = withProtocol(out, type, resolver);
   out.fileResolvers = {
     ...deps.fileResolvers,
     [requests]: photoRule(out, requests, requestView, [requestCreate, inspectCreate], pageOf("/qa/inspection-requests")),
@@ -106,6 +112,7 @@ export function withQa(deps) {
       [lots, kinds.cube.table, kinds.material.table].map((t) => [t, testFiles(out, t)]),
     ),
   };
+  withHistory(out);
   return out;
 }
 export const qa = {
@@ -153,6 +160,7 @@ export const qa = {
     "tpqa_visits",
     "tpqa_findings",
     "method_statements",
+    "waivers",
   ].map((t) => "qa_" + t),
   mount: (api, deps) => mountRoutes(api, deps, qaRoutes),
 };

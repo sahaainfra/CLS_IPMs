@@ -18,6 +18,7 @@ import { DeskSection, DeskTabs } from "../../platform/workdesk/DeskParts";
 import { PageHeader, Toolbar, usePhone } from "../../platform/workdesk/PageHeader";
 import { PhoneActionBar } from "../../platform/workdesk/PhoneActionBar";
 import { SiteQueue } from "../site/deskParts";
+import { QualityGroup } from "./QaProtocol";
 import { RequestPage } from "./RequestPage";
 import {
   amount,
@@ -43,6 +44,7 @@ export default function Requests({ actor, go, route, scope, hasPath }) {
     [version, bump] = useState(0),
     [view, show] = useState("list"),
     refresh = () => bump((n) => n + 1),
+    group = route.q === "group",
     project = scope || "all",
     one = useServerData(!!route.id, api + "/" + route.id, "", undefined, String(version), true),
     raise = hasPath(formPath) && (
@@ -83,13 +85,29 @@ export default function Requests({ actor, go, route, scope, hasPath }) {
         <>
           <DeskTabs label={t("Requests for inspection")}>
             {Object.entries(views).map(([k, label]) => (
-              <button key={k} type="button" aria-pressed={view === k} data-view={k} onClick={() => show(k)}>
+              <button
+                key={k}
+                type="button"
+                aria-pressed={!group && view === k}
+                data-view={k}
+                onClick={() => {
+                  show(k);
+                  if (group) go(registerPath, "All", "", project);
+                }}
+              >
                 {t(label)}
               </button>
             ))}
+            {project !== "all" && (
+              <button type="button" aria-pressed={group} data-view="group" onClick={() => go(registerPath, "All", "", project, { q: "group" })}>
+                {t("Quality group")}
+              </button>
+            )}
           </DeskTabs>
           <div className="siteScroll siteList">
-            {view === "list" ? (
+            {group ? (
+              <QualityGroup {...{ actor, project, t }} projects={[]} choose={() => {}} />
+            ) : view === "list" ? (
               <List {...{ project, go, phone, version, t }} />
             ) : view === "activities" ? (
               <Activities {...{ project, go, hasPath, version, t }} />

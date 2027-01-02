@@ -81,22 +81,32 @@ export function Carried({ carried, t }) {
     )
   );
 }
+/** @param {{actor:any,docType:string,docId:string,projectId:string,onChange?:()=>void,thread?:any,quiet?:boolean}} props */
+export const SiteProtocol = (props) => (
+  <RecordProtocol {...props} entity={paperOf(props.docType).entity} />
+);
 /**
+ * The same for every module whose papers have a thread and a history.
+ * entity: the table of the record.
  * thread: what a page shows as the thread when the record keeps its words itself.
  * quiet: the page decides with its own buttons.
- * @param {{actor:any,docType:string,docId:string,projectId:string,onChange?:()=>void,thread?:any,quiet?:boolean}} props
+ * about: what a module adds to the card of the paper.
+ * later: keeps a message on the phone while there is no signal.
+ * @param {{actor:any,entity:string,docType:string,docId:string,projectId:string,onChange?:()=>void,thread?:any,quiet?:boolean,about?:(p:any)=>any,later?:(text:string)=>any}} props
  */
-export function SiteProtocol({
+export function RecordProtocol({
   actor,
+  entity,
   docType,
   docId,
   projectId,
   onChange = undefined,
   thread = undefined,
   quiet = false,
+  about = undefined,
+  later = undefined,
 }) {
   const t = (key, values = {}) => say(actor.language, key, values),
-    { entity } = paperOf(docType),
     [tab, show] = useState("Approval");
   return (
     <section className="siteCard apprProtocol" data-protocol={docType}>
@@ -122,6 +132,7 @@ export function SiteProtocol({
               {...{ actor, projectId }}
               entityType={entity}
               entityId={docId}
+              later={later}
             />
           )}
         </>
@@ -140,6 +151,7 @@ export function SiteProtocol({
             <>
               {p.fact && <p className="apprFact">{factOf(p.fact, t)}</p>}
               <Carried carried={p.carried} t={t} />
+              {about?.(p)}
               {p.said > 0 && (
                 <button
                   type="button"

@@ -401,9 +401,10 @@ export function workflow(deps) {
       role: step.role,
       assignee: workflowResolvers[d.doc_type]?.assignee?.(d,step) ?? null,
       place: placeOf(d, step),
-      due_by: hours
-        ? new Date(Date.parse(at) + hours * 3600000).toISOString()
-        : null,
+      // A module may know the moment itself, as the time of a pour.
+      due_by:
+        workflowResolvers[d.doc_type]?.dueAt?.(actor, d) ??
+        (hours ? new Date(Date.parse(at) + hours * 3600000).toISOString() : null),
     });
     return "SUBMITTED";
   }

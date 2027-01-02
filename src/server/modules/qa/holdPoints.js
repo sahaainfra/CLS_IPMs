@@ -1,7 +1,8 @@
 // The planned points of the ITPs, place by place: what is planned, asked for, done or
 // waived. The Quality Manager may waive a point with a reason, and open one again that
 // was cleared: when the inspection is withdrawn, or when a newer revision of the drawing
-// was released. The pour card and the plant read the same points, so an opened point
+// was released. A Quality Engineer asks for a waiver, which the Quality Manager decides
+// through the approval engine. The pour card and the plant read the same points, so an opened point
 // holds the pour from that moment on.
 import {
   noRequestKinds,
@@ -12,10 +13,13 @@ import {
   itpView,
   neverWaived,
   pointKinds,
+  holdsPath,
   pourFlag,
+  requestApprove,
   requestType,
   requestView,
 } from "../../../shared/qa.js";
+import { waiverType } from "../../../shared/qaApprovals.js";
 import { on } from "../../platform/events/index.js";
 import { can } from "../../platform/authz/index.js";
 import { check } from "../eng/validators.js";
@@ -25,8 +29,8 @@ import { nameOf, sameVersion } from "../site/service.js";
 import { atomic, instant, store, today } from "../updates/store.js";
 import { linesAt, pointState } from "./coverage.js";
 import { points } from "./itps.js";
-import { waitingWith } from "./papers.js";
-import { onlineOnly, qaProjects, qaRecord } from "./service.js";
+import { act, qaPaper, sendForApproval, waitingWith } from "./papers.js";
+import { nextNumber, onlineOnly, qaProjects, qaRecord, qaScope } from "./service.js";
 const reasonOf = (value) => {
   const words = textOf(value, "Write the reason", { needed: true });
   check(words.length >= 10, 422, "Write the reason in 10 letters or more");
@@ -47,7 +51,8 @@ const canReopen = (p) =>
   ["DONE", "WAIVED"].includes(p.state) && !noRequestKinds.includes(p.kind);
 const view = (g, p, requests = new Map()) => {
   const r = requests.get(p.request_id),
-    decides = can(g.actor, holdDecide, { projectId: p.project_id });
+    decides = can(g.actor, holdDecide, { projectId: p.project_id }),
+    asked = p.state === "PLANNED" ? (waiverOf(g, p.id) ?? null) : null;
   return {
     id: p.id,
     version: p.version,
@@ -73,7 +78,18 @@ const view = (g, p, requests = new Map()) => {
     reopened: p.reopened_at && p.state !== "DONE"
       ? { by: nameOf(g.s, p.reopened_by), at: p.reopened_at, reason: p.reopened_reason }
       : null,
-    canWaive: decides && canWaive(p),
+    waiver: asked && {
+      id: asked.id,
+      reference: asked.reference,
+      reason: asked.reason,
+      by: nameOf(g.s, asked.created_by),
+      at: asked.created_at,
+      waitingWith: waitingWith(g, waiverType, asked.id),
+      canDecide: decides && asked.created_by !== g.actor.userId,
+    },
+    canWaive: decides && canWaive(p) && !asked,
+    // The Quality Engineer asks, the Quality Manager decides.
+    canAskWaiver: !decides && canWaive(p) && !asked && can(g.actor, requestApprove, { projectId: p.project_id }),
     canReopen: decides && canReopen(p) && !pouredWith(g, p.id),
   };
 };
@@ -84,6 +100,15 @@ export function waivePoint(deps, r) {
   onlineOnly(r.body);
   sameVersion(row, r.body, () => view(g, itpOf(g, row)));
   const reason = reasonOf(r.body?.reason);
+  waivable(row);
+  check(!waiverOf(g, row.id), 409, "A Quality Engineer asked for this waiver. Decide that one");
+  return atomic(deps.db, () => {
+    waive(g, row, reason);
+    return view(g, itpOf(g, g.s.find(points, row.id)));
+  });
+}
+// Reinforcement and the cleaning of a bore are always inspected.
+function waivable(row) {
   check(
     !(row.point_type === "HOLD" && neverWaived.includes(row.kind)),
     422,
@@ -95,15 +120,74 @@ export function waivePoint(deps, r) {
     row.kind === coveringTest ? "The test answers this step" : "The pour card answers this step",
   );
   check(row.state === "PLANNED", 409, "Only a point that nobody asked for can be waived");
-  return atomic(deps.db, () => {
-    g.s.save(
-      points,
-      { state: "WAIVED", waived_by: r.actor.userId, waived_at: instant(deps), waived_reason: reason },
-      row,
+}
+const waive = (g, row, reason) =>
+  g.s.save(
+    points,
+    { state: "WAIVED", waived_by: g.actor.userId, waived_at: instant(g.deps), waived_reason: reason },
+    row,
+  );
+// ---------- a waiver that a Quality Engineer asks for ----------
+const waivers = "qa_waivers",
+  waiverOf = (g, pointId) =>
+    g.s.one(
+      "SELECT * FROM qa_waivers WHERE company_id=? AND point_id=? AND state='WAITING' AND deleted_at IS NULL",
+      g.s.c,
+      pointId,
     );
-    return view(g, itpOf(g, g.s.find(points, row.id)));
+export function askWaiver(deps, { actor, body: b = {} }, key) {
+  const { row, ...g } = qaRecord(deps, actor, points, b.pointId, requestApprove, pourFlag);
+  onlineOnly(b);
+  sameVersion(row, b, () => view(g, itpOf(g, row)));
+  const reason = reasonOf(b.reason);
+  waivable(row);
+  check(!waiverOf(g, row.id), 409, "This waiver waits for the Quality Manager already");
+  return atomic(deps.db, () => {
+    const reference = nextNumber(g, "PWV", key),
+      id = g.s.save(waivers, { project_id: g.projectId, reference, point_id: row.id, reason });
+    sendForApproval(g, { type: waiverType, id, number: reference }, key + "-send");
+    return view(g, itpOf(g, row));
   });
 }
+// The maker sends a waiver again that came back. Its reason stays.
+function sendWaiver(deps, r, key) {
+  const { row, ...g } = qaRecord(deps, r.actor, waivers, r.params?.id, requestApprove, pourFlag);
+  check(row.created_by === r.actor.userId, 403, "Only the maker can do this");
+  check(row.state === "RETURNED", 409, "This waiver is on its way");
+  waivable(g.s.find(points, row.point_id));
+  check(!waiverOf(g, row.point_id), 409, "This waiver waits for the Quality Manager already");
+  return atomic(deps.db, () => {
+    g.s.save(waivers, { state: "WAITING", sent_back: null }, row);
+    sendForApproval(g, { type: waiverType, id: row.id, number: row.reference }, key + "-send");
+  });
+}
+export function decideWaiver(deps, r, key) {
+  const { row, ...g } = qaRecord(deps, r.actor, waivers, r.params?.id, holdDecide, pourFlag);
+  onlineOnly(r.body);
+  check(["approve", "return"].includes(r.body?.action), 422, "Choose Approve or Send back");
+  return atomic(deps.db, () => {
+    act(g, waiverType, row.id, r.body, key);
+    return view(g, itpOf(g, g.s.find(points, row.point_id)));
+  });
+}
+export const waiverResolver = (deps) =>
+  qaPaper(deps, {
+    type: waiverType,
+    table: waivers,
+    scope: (d, actor, projectId) => qaScope(d, actor, projectId, cardView, pourFlag),
+    right: cardView,
+    flag: pourFlag,
+    waiting: "WAITING",
+    link: (x) => holdsPath + "?project=" + x.project_id,
+    // The point may have been asked for in the meantime.
+    before: (g, row, { action }) => action === "approve" && waivable(g.s.find(points, row.point_id)),
+    approved(g, row) {
+      waive(g, g.s.find(points, row.point_id), row.reason);
+      g.s.save(waivers, { state: "APPROVED" }, row);
+    },
+    returned: (g, row, words) => g.s.save(waivers, { state: "RETURNED", sent_back: words }, row),
+    send: sendWaiver,
+  });
 // The lines that cleared the point are kept with their dates and do not count any more.
 // `old` names those that open again; the others stay as they are.
 function openAgain(g, row, reason, old = () => true) {
@@ -257,5 +341,7 @@ export function listHoldPoints(deps, { actor, query: q = {} }) {
 export const routes = [
   ["get", "/qa/hold-points", cardView, listHoldPoints],
   ["post", "/qa/hold-points/:id/waive", holdDecide, waivePoint],
+  ["post", "/qa/waivers", requestApprove, askWaiver, 201],
+  ["post", "/qa/waivers/:id/decide", holdDecide, decideWaiver],
   ["post", "/qa/hold-points/:id/reopen", holdDecide, reopenPoint],
 ];

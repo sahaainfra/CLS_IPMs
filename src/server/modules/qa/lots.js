@@ -277,6 +277,27 @@ export function listLots(deps, { actor, query: q }) {
       })),
   };
 }
+// The lots that wait for the word of the Quality Manager: every test is approved, the
+// certificate may carry it, or a test failed. Without the hold of Stores a lot needs none.
+export const lotsToDecide = (g) =>
+  g.s
+    .all(
+      "SELECT * FROM qa_material_lots WHERE company_id=? AND project_id=? AND state='OPEN' AND deleted_at IS NULL ORDER BY received_on,reference",
+      g.s.c,
+      g.projectId,
+    )
+    .flatMap((lot) => {
+      const line = lineOf(g, lot),
+        word = lotWord(lot, line.quality_state);
+      if (word === "NO_REPORT") return [];
+      const plan = g.s.find(plans, lot.plan_id),
+        rows = testsOf(g, lot.id),
+        verdict = verdictOf(lot, plan, rows, word, coverOf(g, lot, plan, rows)),
+        failed = rows.some((t) => t.passed === 0 && t.state !== "CANCELLED");
+      if (verdict.stop && !failed) return [];
+      const since = rows.map((t) => t.approved_at ?? "").sort().at(-1) || lot.updated_at;
+      return [{ ...lot, failed, since, receiver: line.receiver, item: g.s.find("mdm_items", lot.item_id).name }];
+    });
 const named = (g, id) => (id ? nameOf(g.s, id) : null);
 function lotPage(g, lot, testRow) {
   const line = lineOf(g, lot),

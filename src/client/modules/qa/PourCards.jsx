@@ -7,7 +7,7 @@ import { curingPath } from "../../../shared/qaAdditions";
 import { fullDate } from "../../../shared/longDate";
 import { useServerData } from "../../platform/shell/useNavigation";
 import { ApiState } from "../../platform/workdesk/ApiState";
-import { ApprovalProtocol } from "../../platform/workdesk/ApprovalProtocol";
+import { QaProtocol } from "./QaProtocol";
 import { DeskSection, DeskTabs } from "../../platform/workdesk/DeskParts";
 import { DrawingRefChips } from "../../platform/workdesk/DrawingRefPicker";
 import { PageHeader, Toolbar, usePhone } from "../../platform/workdesk/PageHeader";
@@ -294,10 +294,12 @@ function CardPage({ actor, d, phone, go, hasPath, refresh, t }) {
       d.can.finish && press("finish", "End the pour", { main: false }),
       d.can.curing && press("curing", "Start of the curing", { main: false }),
     ].filter(Boolean),
+    approval = <QaProtocol {...{ actor, t }} docType={d.docType} docId={d.id} projectId={d.projectId} />,
     at = { HELD: 0, TO_CHECK: d.state === "DRAFT" ? 0 : 1, TO_RELEASE: 2, RELEASED: 3, POURING: 3, POURED: 5 }[d.place];
   return (
     <>
       <div className="siteScroll rfiGrid" data-card={d.reference}>
+        {phone && approval}
         <section className="siteCard pourTop">
           <div className="siteHead">
             <h3>
@@ -335,6 +337,7 @@ function CardPage({ actor, d, phone, go, hasPath, refresh, t }) {
           )}
         </section>
         <div className="siteList">
+          {!phone && approval}
           {d.weather && <Weather {...{ d, act, t }} />}
           <Before {...{ d, actor, go, hasPath, t }} />
           <section className="siteCard">
@@ -346,9 +349,6 @@ function CardPage({ actor, d, phone, go, hasPath, refresh, t }) {
                   [t("Pouring permission"), d.releasedAt && moment(d.releasedAt) + " · " + d.releasedBy],
                 ]}
               />
-              {(d.state !== "DRAFT" || d.sentBack) && (
-                <ApprovalProtocol quiet docType={d.docType} docId={d.id} language={actor.language} />
-              )}
             </DeskSection>
           </section>
         </div>

@@ -5,6 +5,7 @@ import {
   itpCreate,
   ncrCreate,
   qaFlag,
+  requestApprove,
   requestCreate,
   sampleCreate,
   testCreate,
@@ -45,6 +46,8 @@ export const series = {
   TPV: itpCreate,
   TPF: itpCreate,
   MS: itpCreate,
+  // ERP-112: a Quality Engineer asks to waive a planned point.
+  PWV: requestApprove,
 };
 // byServer: the server makes the record itself, whoever posts the receipt that asks
 // for it, or at night when nobody is there.
