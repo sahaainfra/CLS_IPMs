@@ -130,6 +130,7 @@
 .bimMain,
 .bimRail {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   align-content: start;
   gap: var(--card-gap);
 }
@@ -152,6 +153,9 @@
 .bimRow > b {
   max-width: 66%;
   text-align: end;
+}
+.bimRow > b:has(> .enggState) {
+  flex: none;
 }
 .bimRow small,
 .bimEvent small,
@@ -288,7 +292,8 @@
   gap: 8px;
   height: auto;
   min-height: max(40px, var(--touch));
-  padding: 0 13px;
+  margin-inline: 7px;
+  padding: 0 10px;
   box-sizing: border-box;
 }
 .bimPart > summary > b {
@@ -322,6 +327,10 @@
   margin: 0;
   box-sizing: border-box;
 }
+.frame.frame .content .bimFind button {
+  --target-margin: 0;
+  margin: 0;
+}
 .bimChoose {
   max-width: 260px;
 }
@@ -336,6 +345,9 @@
 .frame.frame .bimPage .downloads select {
   flex: none;
   width: auto;
+}
+.frame.frame .bimPage .enggCard .downloads {
+  margin-inline: 13px;
 }
 .frame.frame .content .bimElement {
   box-sizing: border-box;

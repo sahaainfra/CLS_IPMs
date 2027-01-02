@@ -2,9 +2,14 @@
 // and the pages share. In this ERP the three letters of the model file format
 // mean Issued For Construction, so the words are always "BIM model" or "model
 // file (.ifc)".
+import { modelView } from "./bimPaths.js";
 export * from "./bimPaths.js";
 export const modelManage = "bim.model.manage",
   modelRelease = "bim.model.release";
+// The lists of BIM that are printed and who may print them.
+export const bimReportKeys = Object.fromEntries(
+  ["bim-models", "bim-requirements", "bim-parts", "bim-elements"].map((key) => [key, modelView]),
+);
 // The type of the release paper in the approval engine.
 export const releaseType = "BIM_MODEL_RELEASE";
 export const disciplines = {

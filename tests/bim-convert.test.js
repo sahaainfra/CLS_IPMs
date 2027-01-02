@@ -16,7 +16,7 @@ import { statements } from "../src/server/modules/bim/reader/step.js";
 import { sendVersion } from "../src/server/modules/bim/release.js";
 import { bimScope } from "../src/server/modules/bim/service.js";
 import { provideFile } from "../src/server/modules/bim/uploads.js";
-import { memoryKey, setsKey, shapeKey, timeKey } from "../src/shared/bim.js";
+import { bimReportKeys, memoryKey, setsKey, shapeKey, timeKey } from "../src/shared/bim.js";
 const lake = "LVR-A",
   one = (sql, ...args) => db.prepare(sql).get(...args),
   all = (sql, ...args) => db.prepare(sql).all(...args),
@@ -343,4 +343,20 @@ test("the routes: paging, sums, rights, and a version that the site does not kno
   for (const part of ["report", "elements"]) await other(path + part, "GET", undefined, 403);
   await ask(path + "convert", "POST", {}, 409);
   await ask("bim/versions/nothing/report", "GET", undefined, 404);
+});
+test("the lists of BIM are signed for a person who sees the models, and for nobody else", async () => {
+  const paper = (reportKey) => ({
+    reportKey,
+    projectId: lake,
+    period: "2026-12-18",
+    filters: {},
+    fileName: `${reportKey}-2026-12-18-${lake}.xlsx`,
+    rowCount: 1,
+  });
+  const ask = await login("anitha.r"),
+    other = await login("gopal.k");
+  for (const reportKey of Object.keys(bimReportKeys)) {
+    assert.equal((await ask("core/report-signoffs", "POST", paper(reportKey))).fileName, paper(reportKey).fileName);
+    await other("core/report-signoffs", "POST", paper(reportKey), 403);
+  }
 });
