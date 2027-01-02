@@ -145,7 +145,7 @@ export function AssetPage({ tools, frame, id }) {
         ? d?.can.check && (
             <button type="button" className="primary" onClick={() => check(true)}>
               <ClipboardCheck size={16} aria-hidden="true" />
-              {t("Check at the machine")}
+              {t("Check")}
             </button>
           )
         : actions.slice(0, 1).map(([kind, label]) => (

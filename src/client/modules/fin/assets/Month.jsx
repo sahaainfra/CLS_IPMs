@@ -19,6 +19,7 @@ const before = (month, n) =>
 export function Month({ tools, frame }) {
   const { go, route, scope, lang, t } = tools,
     wide = !usePhone(899),
+    phone = usePhone(699),
     chosen = route.listParams?.period ?? null,
     [version, again] = useState(0),
     [asking, ask] = useState(false),
@@ -159,7 +160,7 @@ export function Month({ tools, frame }) {
       primary: d?.canConfirm && (
         <button type="button" className="primary" onClick={() => ask(true)}>
           <CheckCheck size={16} aria-hidden="true" />
-          {t("Confirm the depreciation")}
+          {t(phone ? "Confirm" : "Confirm the depreciation")}
         </button>
       ),
     },

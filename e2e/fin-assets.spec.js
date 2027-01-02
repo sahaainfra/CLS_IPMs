@@ -175,7 +175,7 @@ everySize(
       // ---------- at the machine, with the phone ----------
       await as("ramya.k");
       await open("&id=" + named("Tower crane").id);
-      await button(page, "Check at the machine").click();
+      await button(page, "Check").click();
       await dialog.getByLabel("Note").fill("At tower A");
       await review("check", false);
       await button(dialog, "Save").click();

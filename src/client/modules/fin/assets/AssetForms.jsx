@@ -120,6 +120,7 @@ function CostPicker({ project, newest, costs, set, lang, t }) {
               ...costs,
               { row: r, lineId: r.id, part: costs.length ? "FREIGHT" : "PRICE", amount: String(r.openPaise / 100) },
             ]);
+            look("");
           }}
         >
           <option value="">{t("Add a cost of the books")}</option>
