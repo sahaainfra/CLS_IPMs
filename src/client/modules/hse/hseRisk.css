@@ -224,11 +224,14 @@ dialog .riskRowEdit > p {
   text-align: start;
   white-space: normal;
 }
-.riskTicks button > span:last-child {
+.frame.frame .content .riskTicks .workRow > span:last-child {
   display: grid;
   flex: 1;
   gap: 2px;
   min-width: 0;
+  max-width: none;
+  justify-items: start;
+  text-align: start;
 }
 .riskTicks small {
   color: var(--muted);
