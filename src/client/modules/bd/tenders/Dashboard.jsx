@@ -22,7 +22,7 @@ export default function TenderDashboard({ actor, route, go, scope, hasPath }) {
     tiles = d && [
       ["open", "Open tenders", d.open.count, d.open.references.join(", "), () => list("")],
       ["due", "Bids due in 7 days", d.due.count, d.due.first ? d.due.first.reference + " · " + moment(d.due.first.at) : "—", () => list("due")],
-      ["emd", "EMD paid and not back", d.deposits ? money(d.deposits.paise) : "—", d.deposits ? t("{n} tenders", { n: d.deposits.tenders }) : t("No access"), null],
+      ["emd", "EMD paid and not back", d.deposits ? money(d.deposits.paise) : "—", d.deposits ? t("Tenders: {n}", { n: d.deposits.tenders }) : t("No access"), null],
       [
         "wins",
         t("Win rate {year}", { year: d.year }),
@@ -38,9 +38,9 @@ export default function TenderDashboard({ actor, route, go, scope, hasPath }) {
         <Wait error={error} t={t} />
       ) : (
         <>
-          <div className="stats tdrTiles">
+          <div className="tdrTiles">
             {tiles.map(([key, label, value, small, open]) => (
-              <button key={key} type="button" data-tile={key} disabled={!open} onClick={open ?? undefined}>
+              <button key={key} type="button" className="workRow" data-tile={key} disabled={!open} onClick={open ?? undefined}>
                 <small>{t(label)}</small>
                 <strong>{value}</strong>
                 <span>{small}</span>

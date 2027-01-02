@@ -17,6 +17,16 @@
   width: auto;
   margin: 0;
 }
+/* The nine tabs of a tender scroll sideways in their own row. */
+.tdrPage > .deskTabs {
+  max-width: 100%;
+  overflow-x: auto;
+}
+/* The language stands beside its buttons. */
+.frame.frame .tdrPage .downloads select {
+  flex: none;
+  width: auto;
+}
 /* ---------- the register and the decisions ---------- */
 .tdrRegister > ul {
   display: grid;
@@ -51,7 +61,7 @@
 .frame.frame .content .tdrRow > span {
   max-width: none;
 }
-.tdrRowMain {
+.frame.frame.frame .content .tdrRow > .tdrRowMain {
   display: grid;
   gap: 2px;
 }
@@ -67,14 +77,16 @@
   -webkit-line-clamp: 2;
   line-clamp: 2;
 }
-.frame.frame .content .tdrRowEnd {
+.frame.frame.frame .content .tdrRow > .tdrRowEnd {
   display: grid;
   align-content: start;
   justify-items: end;
   gap: 5px;
 }
-.frame.frame .content .tdrRowFacts {
+.frame.frame.frame .content .tdrRow > .tdrRowFacts {
   display: grid;
+  justify-content: stretch;
+  text-align: start;
   grid-column: 1 / -1;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 6px 12px;
@@ -160,7 +172,20 @@
   grid-column: 1 / -1;
   width: 100%;
   height: 8px;
-  accent-color: var(--brand-primary);
+  appearance: none;
+  border: 0;
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--edge);
+}
+.tdrScore progress::-webkit-progress-bar {
+  background: var(--edge);
+}
+.tdrScore progress::-webkit-progress-value {
+  background: var(--brand-primary);
+}
+.tdrScore progress::-moz-progress-bar {
+  background: var(--brand-primary);
 }
 /* ---------- the calendar ---------- */
 .tdrMonth {
@@ -186,44 +211,50 @@
 .tdrDay + .tdrDay {
   border-top: 1px solid var(--brand-desk-edge);
 }
-.tdrMonthBox {
-  overflow-x: auto;
+.tdrWeek {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
 }
-.tdrMonthTable {
-  width: 100%;
-  table-layout: fixed;
-  border-collapse: collapse;
-}
-.frame .content .tdrMonthTable :is(th, td) {
+.tdrWeek > div {
+  min-width: 0;
+  min-height: 84px;
   padding: 4px;
   border: 1px solid var(--edge);
-  text-align: start;
-  vertical-align: top;
+  border-width: 0 1px 1px 0;
   font-size: var(--detail-size);
 }
-.frame .content .tdrMonthTable td {
-  height: 84px;
+.tdrWeek > .tdrWeekDay {
+  min-height: 0;
+  color: var(--muted);
+  font-weight: 650;
 }
-.tdrMonthTable td > span {
+.tdrWeek > div:nth-child(7n) {
+  border-inline-end: 0;
+}
+.tdrWeek > div > span {
   display: inline-block;
   padding: 1px 5px;
   color: var(--muted);
 }
-.tdrMonthTable td[data-other] > span {
+.tdrWeek > [data-other] > span {
   opacity: 0.55;
 }
-.tdrMonthTable td[data-today] > span {
+.tdrWeek > [data-today] > span {
   border-radius: 9px;
   background: var(--brand-primary);
   color: var(--text-on-primary);
   font-weight: 700;
 }
-.frame.frame .content .tdrEvent {
+.frame.frame.frame .content .tdrEvent {
   --target-margin: 0;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  gap: 0;
   width: 100%;
   min-width: 0;
   height: auto;
+  min-height: 46px;
   margin: 3px 0 0;
   padding: 4px 6px;
   border: 0;
@@ -238,8 +269,13 @@
   text-align: start;
   white-space: normal;
 }
-.frame.frame .content .tdrEvent[data-kind="SUBMISSION"] {
+.frame.frame.frame .content .tdrEvent[data-kind="SUBMISSION"] {
   border-inline-start-color: var(--error);
+}
+.frame.frame.frame .content .tdrEvent > span {
+  display: block;
+  max-width: 100%;
+  text-align: start;
 }
 /* ---------- the dashboard ---------- */
 .frame.frame .content .tdrTiles {
@@ -247,8 +283,11 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--card-gap);
 }
-.frame.frame .content .tdrTiles > button {
+.frame.frame.frame .content .tdrTiles > button {
+  --target-margin: 0;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  width: 100%;
   align-content: start;
   justify-items: start;
   gap: 2px;
@@ -265,6 +304,10 @@
   text-align: start;
   white-space: normal;
   opacity: 1;
+}
+.frame.frame.frame .content .tdrTiles > button > span {
+  display: block;
+  text-align: start;
 }
 .tdrTiles strong {
   font-size: 17px;
@@ -379,7 +422,7 @@
   .frame.frame .content .tdrTiles {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
-  .frame.frame .content .tdrRowFacts {
+  .frame.frame.frame .content .tdrRow > .tdrRowFacts {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
   .tdrFields {
