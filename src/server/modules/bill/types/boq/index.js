@@ -6,7 +6,7 @@ import { beyondRate, statementOf, withinLimit } from "../../beyond.js";
 import { priced, shareOf, sum } from "../../calc.js";
 import { entriesOf, jsonList, merged, photosIn, taken, twice, withGates } from "../../planning.js";
 import { listOf } from "../../service.js";
-import { knownOf, sameItemJson } from "./identity.js";
+import { itemKey, knownOf, lineInForce, sameItemJson } from "./identity.js";
 import { masterOf } from "./items.js";
 const json = JSON.stringify;
 // What earlier bills took of an item, as certified where the client decided.
@@ -160,9 +160,9 @@ function lines(ctx, entries) {
           milli = sum(list, "quantity_milli"),
           of = { boqLineId: e.boq_line_id, code: e.item_code, extraItemId: e.extra_item_id, rule },
           // A second line of the same item goes on where the first one ends.
-          before = seen.get(keyOf(of)) ?? earlierOf(g, of, at),
+          before = seen.get(keyOf(g, of)) ?? earlierOf(g, of, at),
           amount = priced(milli, rate);
-        if (!hold) seen.set(keyOf(of), { milli: before.milli + milli, paise: before.paise + amount });
+        if (!hold) seen.set(keyOf(g, of), { milli: before.milli + milli, paise: before.paise + amount });
         return {
           entries: list,
           code: e.item_code,
@@ -194,7 +194,7 @@ function lines(ctx, entries) {
       });
   return [...made, ...balances(ctx)];
 }
-const keyOf = (x) => [x.extraItemId ?? x.boqLineId ?? "code:" + x.code, ["BEYOND", "BALANCE"].includes(x.rule) ? x.rule : ""].join("|");
+const keyOf = (g, x) => [x.extraItemId ?? itemKey(g, x.boqLineId) ?? "code:" + x.code, ["BEYOND", "BALANCE"].includes(x.rule) ? x.rule : ""].join("|");
 // What was paid on account of an extra item at less than the client then approved: the
 // same quantity at the difference of the two rates, once.
 function balances(ctx) {
@@ -246,8 +246,8 @@ function balances(ctx) {
 // What was billed before, read again when the bill leaves. `seen` goes through the bill.
 function refresh(g, i, { at, seen }) {
   const of = { boqLineId: i.boq_line_id, code: i.item_code, extraItemId: i.extra_item_id, rule: i.rate_rule },
-    before = seen.get(keyOf(of)) ?? earlierOf(g, of, at);
-  if (!i.held) seen.set(keyOf(of), { milli: before.milli + i.this_milli, paise: before.paise + i.amount_paise });
+    before = seen.get(keyOf(g, of)) ?? earlierOf(g, of, at);
+  if (!i.held) seen.set(keyOf(g, of), { milli: before.milli + i.this_milli, paise: before.paise + i.amount_paise });
   return before.milli === i.previous_milli && before.paise === i.previous_paise
     ? null
     : {
@@ -279,7 +279,7 @@ function progressOf(g, part, date, { only }) {
   }));
 }
 function worthOf(g, { fields: f }) {
-  const line = f.boq_line_id && g.s.find("proj_boq_lines", f.boq_line_id);
+  const line = lineInForce(g, f.boq_line_id);
   if (f.rate_rule) return {};
   return { contractValuePaise: line ? priced(line.quantity_milli, f.rate_paise) : null };
 }

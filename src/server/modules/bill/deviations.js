@@ -21,7 +21,7 @@ import { beyondLeft } from "./beyond.js";
 import { answeredPaper, isOpen, stateOf } from "./clientAnswers.js";
 import { tell } from "./events.js";
 import { registerGate } from "./gates.js";
-import { sameItem } from "./types/boq/identity.js";
+import { itemKey, lineInForce, sameItem, sameItemJson } from "./types/boq/identity.js";
 import { contractItems } from "./types/boq/items.js";
 import { contractRules } from "./options.js";
 import { billProjects, billScope, contractNumber, contractOf, may, recordScope, textOf, whole } from "./service.js";
@@ -100,6 +100,8 @@ export function raiseAlerts(g, key = null) {
       }
   return made;
 }
+// The key that an item has in the list now, when its paper was made under an older BOQ.
+const keyInForce = (g, row) => lineInForce(g, row.boq_line_id)?.id ?? row.item_code;
 // What is still to come of an item: the one quantity that a person gives.
 export function saveForecast(deps, { actor, body: b = {} }) {
   const g = billScope(deps, actor, b.projectId, billPrepare, flag),
@@ -163,7 +165,7 @@ export function saveStatement(deps, r, key_, past = {}) {
     old = params?.id ? recordScope(deps, actor, table, params.id, billPrepare, flag) : null,
     g = old ?? billScope(deps, actor, b.projectId, billPrepare, flag),
     contract = contractOf(g),
-    key = old ? (old.row.boq_line_id ?? old.row.item_code) : b.itemKey,
+    key = old ? keyInForce(g, old.row) : b.itemKey,
     item = itemsAgainstLimit(g).find((i) => i.key === key);
   check(item, 422, "Choose the item");
   check(!old || isOpen(old.row), 409, "Only a draft can change");
@@ -173,10 +175,10 @@ export function saveStatement(deps, r, key_, past = {}) {
   check(
     old ||
       !g.s.one(
-        "SELECT 1 FROM bill_deviation_statements WHERE company_id=? AND contract_id=? AND (boq_line_id=? OR boq_line_id IS NULL AND item_code=?) AND state IN ('DRAFT','SUBMITTED','RETURNED','WITH_CLIENT') AND deleted_at IS NULL",
+        "SELECT 1 FROM bill_deviation_statements WHERE company_id=? AND contract_id=? AND (boq_line_id IN (SELECT value FROM json_each(?)) OR boq_line_id IS NULL AND item_code=?) AND state IN ('DRAFT','SUBMITTED','RETURNED','WITH_CLIENT') AND deleted_at IS NULL",
         g.s.c,
         contract.id,
-        item.boqLineId,
+        sameItemJson(g, item.boqLineId),
         item.code,
       ),
     409,
@@ -251,7 +253,7 @@ function statementView(g, d) {
     version: d.version,
     projectId: d.project_id,
     reference: d.reference,
-    itemKey: d.boq_line_id ?? d.item_code,
+    itemKey: keyInForce(g, d),
     code: d.item_code,
     name: d.description,
     unit: d.unit,
@@ -318,8 +320,8 @@ export function listStatements(deps, { actor, query: q = {} }) {
 // of the bill count, with what stands in it past the limit.
 registerGate("DEVIATION", (g, bill) => {
   const lines = bill.lines ?? (bill.id ? g.s.all("SELECT * FROM bill_client_bill_items WHERE company_id=? AND bill_id=? AND deleted_at IS NULL", g.s.c, bill.id) : []),
-    // An item of the BOQ, or the code of the paper book.
-    nameOf = (x) => x.boq_line_id ?? x.item_code,
+    // An item of the BOQ in all its versions, or the code of the paper book.
+    nameOf = (x) => itemKey(g, x.boq_line_id) ?? x.item_code,
     live = new Set(lines.filter((i) => !i.held).map(nameOf)),
     over = new Map(lines.filter((i) => i.rate_rule === "BEYOND").map((i) => [nameOf(i), i.item_code])),
     statements = g.s.all(

@@ -3,7 +3,7 @@
 // quantity and the rate that the clause gives for it, and only that much is billed.
 import { shareOf } from "./calc.js";
 import { contractOf } from "./service.js";
-import { knownOf, ofItem, sameItemJson } from "./types/boq/identity.js";
+import { knownOf, lineInForce, ofItem, sameItemJson } from "./types/boq/identity.js";
 // The most of an item that its own rate covers.
 export const mostOf = (g, contractMilli) =>
   contractMilli + shareOf(contractMilli, contractOf(g).deviation_bp ?? 0);
@@ -11,7 +11,7 @@ export const mostOf = (g, contractMilli) =>
 // wrote the quantity of the contract down.
 export function contractedOf(g, { boqLineId, code }) {
   const known = knownOf(g, { boqLineId, code }),
-    line = boqLineId && g.s.find("proj_boq_lines", boqLineId),
+    line = lineInForce(g, boqLineId),
     contractMilli = line ? line.quantity_milli : known?.contract_milli;
   return contractMilli ? { contractMilli, earlierMilli: known?.earlier_milli ?? 0, unit: line ? line.unit : known.unit } : null;
 }

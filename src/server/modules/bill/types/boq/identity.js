@@ -6,7 +6,7 @@ function linesOf(g) {
   if (kept.has(g)) return kept.get(g);
   const rows = g.s.all(
       `SELECT b.id,b.record_id version,coalesce(b.item_code,w.code) code,b.unit FROM proj_boq_lines b JOIN proj_records r ON r.id=b.record_id AND r.kind='VERSION' AND r.state='APPROVED' AND r.deleted_at IS NULL
-       LEFT JOIN proj_wbs w ON w.id=b.wbs_id WHERE b.company_id=? AND b.project_id=? AND b.deleted_at IS NULL`,
+       LEFT JOIN proj_wbs w ON w.id=b.wbs_id WHERE b.company_id=? AND b.project_id=? AND b.deleted_at IS NULL ORDER BY r.created_at DESC,r.rowid DESC`,
       g.s.c,
       g.projectId,
     ),
@@ -22,6 +22,9 @@ function linesOf(g) {
 }
 // The ids of the lines that are this item, as a list and for json_each().
 export const sameItem = (g, id) => linesOf(g).get(id) ?? [id];
+// The line of an item in the newest version that has it: its contract quantity is the one
+// that counts, also for work that was measured under an older version.
+export const lineInForce = (g, id) => (id ? g.s.find("proj_boq_lines", sameItem(g, id)[0]) : null);
 export const sameItemJson = (g, id) => JSON.stringify(id ? sameItem(g, id) : []);
 // What stands for the item in a list: the same in every version.
 export const itemKey = (g, id) => (id ? [...sameItem(g, id)].sort()[0] : null);

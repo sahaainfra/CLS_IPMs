@@ -6,10 +6,11 @@ import { readFileSync } from "node:fs";
 import { actor, db, deps as base, login } from "./helpers/catchup.js";
 import { advance, clock } from "./helpers/auth.js";
 import { withBill } from "../src/server/modules/bill/index.js";
+import { billNeeds } from "../src/server/modules/bill/home.js";
 import { eligibleLines, partsOf } from "../src/server/modules/bill/billLines.js";
 import { getItem, listBoq, saveItemPart } from "../src/server/modules/bill/boqPages.js";
 import { priced } from "../src/server/modules/bill/calc.js";
-import { saveForecast } from "../src/server/modules/bill/deviations.js";
+import { saveForecast, saveStatement } from "../src/server/modules/bill/deviations.js";
 import { previewBill } from "../src/server/modules/bill/billPreview.js";
 import { contractRules } from "../src/server/modules/bill/options.js";
 import { billScope } from "../src/server/modules/bill/service.js";
@@ -127,7 +128,8 @@ test("a new version of the BOQ goes on with what was done of an item", trial(() 
     record = one("SELECT * FROM proj_records WHERE project_id=? AND reference='BOQ-0005'", lake),
     strip = ({ id: _i, version: _v, created_at: _a, created_by: _b, updated_at: _c, updated_by: _d, company_id: _e, ...rest }) => rest;
   entry(old, { quantity_milli: 5000000 });
-  saveForecast(deps, ask("pavan.r", { projectId: lake, itemKey: old.id, forecastMilli: 1000000, version: one("SELECT version FROM bill_qty_forecasts WHERE boq_line_id=?", old.id)?.version }));
+  saveForecast(deps, ask("pavan.r", { projectId: lake, itemKey: old.id, forecastMilli: 4000000, version: one("SELECT version FROM bill_qty_forecasts WHERE boq_line_id=?", old.id)?.version }));
+  const paper = saveStatement(deps, ask("pavan.r", { projectId: lake, itemKey: old.id, reason: "The level of the rock" }), key());
   // Step 11 writes every line anew.
   const next = s.save("proj_records", { ...strip(record), reference: "BOQ-0009" });
   db.prepare("UPDATE proj_records SET created_at='2099-01-01' WHERE id=?").run(next);
@@ -135,14 +137,26 @@ test("a new version of the BOQ goes on with what was done of an item", trial(() 
     s.save("proj_boq_lines", { ...strip(l), record_id: next, ...(l.id === old.id && { quantity_milli: 6000000 }) });
   const now = item(old.code);
   assert.notEqual(now.id, old.id);
-  assert.deepEqual([list().version.reference, now.contractMilli, now.executedMilli, now.forecastMilli, now.partId], ["BOQ-0009", 6000000, 5000000, 1000000, old.partId]);
+  assert.deepEqual([list().version.reference, now.contractMilli, now.executedMilli, now.forecastMilli, now.partId], ["BOQ-0009", 6000000, 5000000, 4000000, old.partId]);
   // The measurement of the old line and one of the new are one item in the bill: 6,000 and
-  // 25 % are 7,500 m³, so 500 m³ of the 8,000 lie beyond.
-  entry({ ...now, boqLineId: now.id }, { quantity_milli: 3000000, measured_on: "2026-12-11" });
+  // 25 % are 7,500 m³, so 500 m³ of the 8,000 lie beyond, also when the older line has them.
+  entry({ ...now, boqLineId: now.id }, { quantity_milli: 3000000, measured_on: "2026-12-09" });
   const p = preview(),
     of = (rows) => rows.filter((l) => l.code === old.code).map((l) => [l.rateRule, l.thisMilli]);
   assert.equal(of(p.lines).reduce((n, [, m]) => n + m, 0), 7500000);
   assert.deepEqual(of(p.held), [["BEYOND", 500000]]);
+  // The second line goes on where the first one of the same item ends.
+  assert.deepEqual(p.lines.filter((l) => l.code === old.code).map((l) => l.previousMilli + l.thisMilli).sort().at(-1), 7500000);
+  // The statement of the old line is the one of the item: it changes, and no second one starts.
+  const gate = () => preview().checklist.find((l) => l.key === "DEVIATION").word,
+    statement = (body, id) => saveStatement(deps, ask("pavan.r", { projectId: lake, itemKey: now.id, reason: "The level of the rock", ...body }, id), key());
+  fails(() => statement({}), 409, "A statement of this item is open already");
+  statement({ version: paper.version }, paper.id);
+  assert.deepEqual([one("SELECT contract_milli n FROM bill_deviation_statements WHERE id=?", paper.id).n, gate()], [6000000, "MISSING"]);
+  const waits = () => billNeeds(deps, actor("pavan.r"), lake).some((n) => JSON.stringify(n).includes(old.code) && n.link.includes("/bill/deviations"));
+  assert.equal(waits(), true);
+  s.save("bill_deviation_statements", { state: "WITH_CLIENT" }, s.find("bill_deviation_statements", paper.id));
+  assert.deepEqual([gate(), waits()], ["DONE", false]);
   // The old id opens the same card.
   assert.equal(getItem(deps, ask("harish.n", {}, old.id)).id, now.id);
 }));
