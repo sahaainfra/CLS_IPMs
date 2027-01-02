@@ -3,23 +3,24 @@
 .certLine {
   display: grid;
   gap: 0;
-  margin: 0;
+  margin: 8px 0 0;
   padding: 0 6px;
   list-style: none;
 }
+/* Nothing here is positioned: a section title above keeps its whole touch area. */
 .certLine > li {
-  position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: 20px minmax(0, 1fr) auto;
+  align-content: start;
   gap: 1px 10px;
-  padding: 0 0 12px 30px;
+  padding-bottom: 12px;
 }
 .certLine > li > :is(b, small, .siteView) {
-  grid-column: 1;
+  grid-column: 2;
   justify-self: start;
 }
 .certLine > li > .siteState {
-  grid-column: 2;
+  grid-column: 3;
   grid-row: 1 / span 2;
   align-self: start;
 }
@@ -33,18 +34,20 @@
 /* The line between two steps; the last one has none. */
 .certLine > li:not(:last-child)::before {
   content: "";
-  position: absolute;
-  inset: 20px auto 0 9px;
+  grid-column: 1;
+  grid-row: 2 / span 5;
+  justify-self: center;
   width: 2px;
+  margin-bottom: -12px;
   background: var(--edge);
 }
 .certLine > li[data-done="true"]:not(:last-child)::before {
   background: var(--good);
 }
 .certDot {
-  position: absolute;
-  inset: 0 auto auto 0;
   display: grid;
+  grid-column: 1;
+  grid-row: 1;
   place-items: center;
   width: 20px;
   height: 20px;
@@ -65,6 +68,12 @@
   flex-wrap: wrap;
   gap: 2px 14px;
   margin-top: 4px;
+}
+.certPaper {
+  margin-top: 8px;
+}
+.certPage [data-register="taken"] td .siteView {
+  margin-left: 8px;
 }
 .certPage [data-chosen="true"] {
   background: var(--bg-hover);
@@ -123,19 +132,23 @@
   }
   .certLine > li {
     grid-template-columns: minmax(0, 1fr);
-    align-content: start;
-    padding: 28px 0 0;
+    padding: 0;
+  }
+  .certLine > li > :is(b, small, .siteView, .siteState) {
+    grid-column: 1;
   }
   .certLine > li > .siteState {
-    grid-column: 1;
     grid-row: auto;
     justify-self: start;
     margin-top: 2px;
   }
   .certLine > li:not(:last-child)::before {
-    inset: 9px -8px auto 20px;
+    grid-row: 1;
+    align-self: center;
+    justify-self: stretch;
     width: auto;
     height: 2px;
+    margin: 0 -8px 0 20px;
   }
   .frame.frame .certHead {
     grid-template-columns: repeat(4, minmax(0, 1fr));

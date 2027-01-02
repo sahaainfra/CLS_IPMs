@@ -94,8 +94,15 @@ function List({ go, project, scope, t }) {
                     ),
                   ],
                   ["Step", (c) => t(clientSteps[c.stage])],
-                  ["Date", (c) => day(c.on)],
-                  ["Signed by", (c) => c.byName],
+                  [
+                    "Date",
+                    (c) => (
+                      <>
+                        {day(c.on)}
+                        <small>{c.byName}</small>
+                      </>
+                    ),
+                  ],
                   ["Submitted", (c) => money(c.submittedPaise), true],
                   ["Certified", (c) => money(c.certifiedPaise), true],
                   ["State", (c) => <State c={c} t={t} />],
@@ -391,7 +398,7 @@ function One({ actor, go, id, scope, t }) {
         {d.stage === "CERTIFIED" && !["RECORDED", "RETURNED"].includes(d.state) && d.source === "ERP" && (
           <section className="siteCard cbFlow">
             <DeskSection title={t("Acceptance")} icon={BadgeCheck}>
-              <ApprovalProtocol docType={d.docType} docId={d.id} language={actor.language} onChange={refresh} quiet={d.can.giveBack} summary={t("Net certified") + " " + money(d.netPaise)} />
+              <ApprovalProtocol key={version} docType={d.docType} docId={d.id} language={actor.language} onChange={refresh} quiet={d.can.giveBack} summary={t("Net certified") + " " + money(d.netPaise)} />
             </DeskSection>
           </section>
         )}
