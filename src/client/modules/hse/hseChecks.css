@@ -153,3 +153,10 @@
     border-top: 0;
   }
 }
+/* Two actions of an observation share the phone's bar by the length of their words. */
+@media (max-width: 767px) {
+  .frame .hseChecks > .phoneAction:not(:empty) > button {
+    flex: 1 1 auto;
+    width: auto;
+  }
+}
