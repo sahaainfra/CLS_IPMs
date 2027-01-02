@@ -1,4 +1,5 @@
 {
+  "Payroll and plant": {"en": "Payroll and plant", "te": "జీతాలు, ప్లాంట్", "hi": "सैलरी और प्लांट", "state": "new"},
   "Payroll and plant in the books": {"en": "Payroll and plant in the books", "te": "బుక్స్‌లో జీతాలు, మెషిన్లు, ప్లాంట్", "hi": "खातों में सैलरी, मशीनें और प्लांट", "state": "new"},
   "No machine has a figure in this month": {"en": "No machine has a figure in this month", "te": "ఈ నెల ఏ మెషిన్‌కూ లెక్క లేదు", "hi": "इस महीने किसी मशीन का हिसाब नहीं", "state": "new"},
   "By work (WBS)": {"en": "By work (WBS)", "te": "పని వారీగా (WBS)", "hi": "काम के हिसाब से (WBS)", "state": "new"},

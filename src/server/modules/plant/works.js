@@ -56,7 +56,21 @@ export function hireParts(s, bill) {
       weights.set(wbs, (weights.get(wbs) ?? 0) + r.units * r.ratePaise);
     }
   if (!weights.size) weights.set(bill.wbs_code ?? null, 1);
-  const costs = shareOut(bill.amount_paise + diesel, [...weights.values()]);
+  const costs = shareOut(bill.amount_paise + diesel, [...weights.values()]),
+    // The bill fixed the diesel that is taken back. A slip that came or went since
+    // changes only where it is taken from, never how much.
+    slips = diesel
+      ? issuedFuel(s, bill.machine_id, bill.day, bill.through_on).filter(
+          (f) => f.paise > 0,
+        )
+      : [],
+    fuel = slips.length
+      ? slips
+      : [{ wbs: bill.wbs_code ?? [...weights.keys()][0], costCode: hireCode, paise: 1 }],
+    back = shareOut(
+      diesel,
+      fuel.map((f) => f.paise),
+    );
   return [
     ...[...weights.keys()].map((wbs, i) => ({
       figure: "value",
@@ -65,9 +79,9 @@ export function hireParts(s, bill) {
       costCode: hireCode,
     })),
     ...(diesel
-      ? issuedFuel(s, bill.machine_id, bill.day, bill.through_on).map((f) => ({
+      ? fuel.map((f, i) => ({
           figure: "diesel",
-          amountPaise: f.paise,
+          amountPaise: back[i],
           wbs: f.wbs,
           costCode: f.costCode,
         }))
