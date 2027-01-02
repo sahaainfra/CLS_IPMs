@@ -80,6 +80,7 @@
 }
 .varPage .siteState[data-tone="warn"] {
   color: var(--caution);
+  background: color-mix(in srgb, var(--caution) 9%, var(--surface));
 }
 /* On a tablet the unit goes under its figure, so that every column stays. */
 @media (min-width: 768px) and (max-width: 1023px) {

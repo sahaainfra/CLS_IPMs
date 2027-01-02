@@ -10,6 +10,17 @@
   width: 2px;
   background: var(--ink);
 }
+.boqWord {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+  font-size: var(--detail-size);
+}
+.frame.frame .content .boqWord > .siteState {
+  flex: none;
+  white-space: nowrap;
+}
 .boqParts {
   margin: 0 6px 8px;
 }

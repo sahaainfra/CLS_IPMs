@@ -18,10 +18,12 @@ const filters = ["", "NEAR", "BEYOND", "NOT_STARTED"],
   many = 60;
 // "Near the limit 84 %", "Beyond the limit +30.00 %".
 export const ItemState = ({ i, t }) => (
-  <span className="siteState" data-word={i.word} data-tone={itemWordTones[i.word]}>
-    {t(itemWords[i.word])}
-    {i.word === "NEAR" && " " + percent(i.usedBp)}
-    {i.word === "BEYOND" && i.limitBp !== null && " " + signed(i.deviationBp)}
+  <span className="boqWord">
+    <span className="siteState" data-word={i.word} data-tone={itemWordTones[i.word]}>
+      {t(itemWords[i.word])}
+    </span>{" "}
+    {i.word === "NEAR" && <b>{percent(i.usedBp)}</b>}
+    {i.word === "BEYOND" && i.limitBp !== null && <b>{signed(i.deviationBp)}</b>}
   </span>
 );
 // What is done against the quantity of the contract. The dark mark is the contract, the end
@@ -40,6 +42,14 @@ export function DoneBar({ i, t }) {
     </span>
   );
 }
+// Two steps of one item in a cell, so that every step stays on a tablet.
+const Two = ({ figure, word, of, i, t }) => (
+  <td className="bookNumber">
+    {much(figure, i.unit)}
+    <small>{t(word)}</small>
+    <small>{much(of, i.unit)}</small>
+  </td>
+);
 export default function Boq({ actor, go, route, scope, hasPath }) {
   const t = boqText(actor.language),
     project = scope && scope !== "all" ? scope : "all",
@@ -155,9 +165,7 @@ function Contract({ c, go, open, t }) {
                   <th>{t("Item")}</th>
                   <th className="bookNumber">{t("Contract")}</th>
                   <th className="bookNumber">{t("Executed")}</th>
-                  <th className="bookNumber">{t("In the book")}</th>
                   <th className="bookNumber">{t("Billed")}</th>
-                  <th className="bookNumber">{t("Certified")}</th>
                   <th className="bookNumber">{t("Balance")}</th>
                   <th>{t("Status")}</th>
                 </tr>
@@ -177,10 +185,8 @@ function Contract({ c, go, open, t }) {
                       </small>
                     </th>
                     <td className="bookNumber">{much(i.contractMilli, i.unit)}</td>
-                    <td className="bookNumber">{much(i.executedMilli, i.unit)}</td>
-                    <td className="bookNumber">{much(i.approvedMilli, i.unit)}</td>
-                    <td className="bookNumber">{much(i.billedMilli, i.unit)}</td>
-                    <td className="bookNumber">{much(i.certifiedMilli, i.unit)}</td>
+                    <Two figure={i.executedMilli} word="In the book" of={i.approvedMilli} {...{ i, t }} />
+                    <Two figure={i.billedMilli} word="Certified" of={i.certifiedMilli} {...{ i, t }} />
                     <td className="bookNumber" data-tone={i.balanceMilli < 0 ? "bad" : undefined}>
                       {much(i.balanceMilli, i.unit)}
                     </td>
