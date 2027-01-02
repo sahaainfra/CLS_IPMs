@@ -57,7 +57,9 @@ export const bcaWords = {
 // delivery of our own concrete and a stock loss are no new cost: the receipt of
 // the material brought it.
 export const bookedSources = {
-  sources: ["FIN_VOUCHER", accrualType, spreadType],
+  // The last two come with ERP-179: a cost that becomes an asset leaves the project
+  // here, and the wear of an asset without a machine centre enters it.
+  sources: ["FIN_VOUCHER", accrualType, spreadType, "FIN_ASSET", "FIN_ASSET_MONTH"],
   events: [
     "ap.expense.approved",
     "ap.invoice.matched",
