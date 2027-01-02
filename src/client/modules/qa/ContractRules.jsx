@@ -114,9 +114,9 @@ export default function ContractRules({ actor, go, scope, hasPath }) {
             <div key={p.projectId} className="siteList" data-project={p.projectId}>
               {p.change && (
                 <section className="siteCard siteTable" data-change={p.change.reference}>
-                  <DeskSection title={t("Change of the rules") + " · " + p.projectId} icon={FileCheck2} summary={t(ruleStates[p.change.state])}>
+                  <DeskSection title={t("Change of the rules")} icon={FileCheck2} summary={t(ruleStates[p.change.state])}>
                     <p className="siteNote">
-                      {made(p.change, t)} · {p.change.reason}
+                      {p.projectId} · {made(p.change, t)} · {p.change.reason}
                     </p>
                     {p.change.waitingWith.length > 0 && (
                       <p className="siteNote">
@@ -146,7 +146,7 @@ export default function ContractRules({ actor, go, scope, hasPath }) {
                 </section>
               )}
               <section className="siteCard siteTable" data-rules={p.projectId}>
-                <DeskSection title={t("Rules in force") + " · " + p.projectId} icon={ScrollText} summary={p.rules ? p.rules.reference : t("None")}>
+                <DeskSection title={t("Rules in force")} icon={ScrollText} summary={p.projectId}>
                   {p.canEdit && (
                     <div className="siteButtons">
                       <button type="button" onClick={() => act({ edit: p })}>
@@ -168,14 +168,14 @@ export default function ContractRules({ actor, go, scope, hasPath }) {
               </section>
               {p.copies.length > 0 && (
                 <section className="siteCard" data-copies>
-                  <DeskSection title={t("Scanned copies of the registers") + " · " + p.projectId} icon={Files} count={p.copies.filter((c) => !c.sentOn).length}>
+                  <DeskSection title={t("Scanned copies of the registers")} icon={Files} count={p.copies.filter((c) => !c.sentOn).length}>
                     <ul className="siteLevels">
                       {p.copies.map((c) => (
                         <li key={c.quarter + c.kind}>
                           <span>
                             {t(billPapers[c.kind])}
                             <small>
-                              {c.quarter} · {c.sentOn ? t("Sent") + " " + fullDate(c.sentOn) : t("Due by") + " " + fullDate(c.dueOn)}
+                              {p.projectId} · {c.quarter} · {c.sentOn ? t("Sent") + " " + fullDate(c.sentOn) : t("Due by") + " " + fullDate(c.dueOn)}
                             </small>
                           </span>
                           {!c.sentOn && p.canCopy && (
@@ -194,13 +194,13 @@ export default function ContractRules({ actor, go, scope, hasPath }) {
               )}
               {p.history.length > 0 && (
                 <section className="siteCard">
-                  <DeskSection title={t("Earlier rules") + " · " + p.projectId} icon={History} count={p.history.length} initial={false}>
+                  <DeskSection title={t("Earlier rules")} icon={History} count={p.history.length} initial={false}>
                     <ul className="siteLevels">
                       {p.history.map((h) => (
                         <li key={h.id}>
                           <span>
                             {made(h, t)}
-                            <small>{h.reason}</small>
+                            <small>{p.projectId} · {h.reason}</small>
                           </span>
                         </li>
                       ))}
