@@ -13,7 +13,7 @@ import { PageHeader, usePhone } from "../../platform/workdesk/PageHeader";
 import { PhoneActionBar } from "../../platform/workdesk/PhoneActionBar";
 import { isoOf, localNow } from "../qa/contractParts";
 import { Facts, PhotoPick, shortDay, SiteQueue, useEntry } from "../site/deskParts";
-import { keptWords, sayNext } from "./checkParts";
+import { keptWords } from "./checkParts";
 import { whyWords } from "./PermitNeeds";
 import { nameLine, useOnline } from "./permitParts";
 import { TypeChips } from "./riskParts";
@@ -26,6 +26,7 @@ export default function PermitRequest({ actor, go, route, scope }) {
     [kind, id, type = "", day = "", machineId = ""] = (route.q || "").split("~").map(decodeURIComponent),
     open = kind === "w" || kind === "a",
     site = scope && scope !== "all" ? scope : "",
+    [kept, keep] = useState(""),
     { data, error } = useServerData(
       open && !!site,
       "hse/permits/draft",
@@ -46,9 +47,14 @@ export default function PermitRequest({ actor, go, route, scope }) {
         back={() => (route.q && !(kind === "m") ? history.back() : go(permitsPath, "All", "", scope))}
       />
       <SiteQueue actor={actor} project={site || "all"} />
-      {open && site ? (
+      {open && kept === route.q ? (
+        // Without signal no other page may be there to open, so the word stands here.
+        <p className="siteCard siteNote" role="status">
+          {t(keptWords)}
+        </p>
+      ) : open && site ? (
         data ? (
-          <Form key={route.q} {...{ actor, go, t }} d={data} asked={type} />
+          <Form key={route.q} {...{ actor, go, t }} waits={() => keep(route.q)} d={data} asked={type} />
         ) : (
           <Wait error={error} t={t} />
         )
@@ -112,7 +118,7 @@ const flip = (set, id, on) => {
   else next.delete(id);
   return next;
 };
-function Form({ actor, go, d, asked, t }) {
+function Form({ actor, go, d, asked, waits, t }) {
   const phone = usePhone(),
     online = useOnline(),
     first = [asked, d.types.find((code) => code !== d.onWay?.type), d.types[0], "GEN", d.allTypes[0]?.code].find((code) => d.allTypes.some((x) => x.code === code)),
@@ -174,7 +180,7 @@ function Form({ actor, go, d, asked, t }) {
         },
       },
       ({ queued, result }) => {
-        if (queued) sayNext(keptWords);
+        if (queued) return waits();
         go(permitsPath, "All", result?.id ?? "", d.projectId);
       },
     );
