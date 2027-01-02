@@ -16,6 +16,7 @@ import {
 import { checkPath } from "../../../shared/billBook.js";
 import { billNewPath, billSheetPath } from "../../../shared/billRa.js";
 import { boqFlag, boqPath } from "../../../shared/billBoq.js";
+import { stageFlag, stageMasterPath } from "../../../shared/billStages.js";
 import { deviationFlag, deviationsPath, extrasPath, instructionsPath } from "../../../shared/billDeviation.js";
 import { homeFlag, homePath, qsFlag, qsPath, qsView } from "../../../shared/billHome.js";
 import { termsFlag, termsPath } from "../../../shared/billTermPaths.js";
@@ -151,5 +152,14 @@ export const billPages = [
     flag: boqFlag,
     icon: "files",
     Page: lazy(() => import("./types/boq/Boq")),
+  },
+  // ERP-148
+  {
+    path: stageMasterPath,
+    label: "Stage master",
+    permission: homeView,
+    flag: stageFlag,
+    icon: "files",
+    Page: lazy(() => import("./types/stage/StageMaster")),
   },
 ];

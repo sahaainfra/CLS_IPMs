@@ -14,10 +14,8 @@ import {
   certifyBill,
 } from "../../src/server/modules/proj/billing.js";
 import { projectData } from "../../src/server/modules/proj/setup.js";
-import {
-  building,
-  bridge,
-} from "../../src/client/modules/proj/billingBasis.js";
+import { building } from "../../src/client/modules/proj/billingBasis.js";
+import { stageTemplates } from "../../src/server/modules/bill/types/stage/templates.js";
 
 import { emit, eventTypes } from "../../src/server/platform/events/index.js";
 for (const name of ["fin.receipt.posted", "fin.payment.posted"])
@@ -31,7 +29,8 @@ export function demoParts(nh) {
           valuePaise: 86000000000,
           basis: "STAGE",
           template: "Bridge",
-          stages: bridge(),
+          // The schedule of Step 11 with the numbers and the evidence of its template (ERP-148).
+          stages: stageTemplates["BRIDGE-NH44"].lines(),
         },
       ]
     : [

@@ -90,6 +90,7 @@ export const series = {
   BILL_CLD: { prefix: "CLD", createPermission: makes },
   BILL_BCL: { prefix: "BCL", createPermission: makes },
   BILL_BTC: { prefix: "BTC", createPermission: makes },
+  BILL_BSC: { prefix: "BSC", createPermission: makes },
 };
 export function nextNumber(g, key, requestKey) {
   ensureSeries(g.deps.db, { companyId: g.s.c, series: key, ...series[key] });
@@ -128,6 +129,7 @@ export const paperTables = {
   bill_mb_checks: "file_id",
   bill_papers: "file_id",
   bill_type_changes: "file_id",
+  bill_stage_changes: "file_id",
   bill_extra_items: "approval_file_id",
   bill_deviation_statements: "answer_file_id",
 };

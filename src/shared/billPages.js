@@ -47,6 +47,8 @@ export const billPages = {
   "/bill/types": true,
   // ERP-147
   "/bill/boq": true,
+  // ERP-148
+  "/bill/stages/master": true,
 };
 export const billPageBuilt = (path) =>
   !path.startsWith("/bill/") || billPages[path] === true;

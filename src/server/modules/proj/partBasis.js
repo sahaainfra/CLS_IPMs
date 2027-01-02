@@ -56,3 +56,32 @@ export function addContractPart(g, { name, type, valuePaise, stages = [] }, { dr
   check(old.version === p.version, 409, "Contract changed");
   saveSetup(g, next, old, p.lifecycle, p.approval);
 }
+// The stage schedule of one part after a change of the stage master (ERP-148), and the points
+// that it leaves open with the client. The signed baseline stays as it was signed. `dry` only
+// asks whether Step 11 would take it.
+export function setPartStages(g, { name, stages, template, points = [] }, { dry = false } = {}) {
+  const p = projectData(g);
+  check(p?.approval === "APPROVED", 422, "Approve the contract first");
+  check(!paymentTerms(g, p).pending, 409, "A terms amendment is pending");
+  const tree = stageTree(p.terms);
+  check(
+    tree.some((x) => x.name === name),
+    422,
+    "Choose a part of this contract",
+  );
+  const terms = {
+      ...structuredClone(p.terms),
+      ...scheduleTerms(tree.map((x) => (x.name === name ? { ...x, stages, ...(template && { template }) } : x))),
+    },
+    asked = Array.isArray(terms["Points to raise"]) ? terms["Points to raise"] : [],
+    fresh = points.filter((item) => !asked.some((r) => r.item === item));
+  if (fresh.length) terms["Points to raise"] = [...asked, ...fresh.map((item) => ({ item, Status: "Open" }))];
+  const next = { ...p, terms };
+  verifySchedule(g, stageTree(terms), next);
+  validate(g, next);
+  if (dry) return;
+  check(g.deps.db.isTransaction, 500, "A change of the terms is one save");
+  const old = list(g, "proj_contracts")[0];
+  check(old.version === p.version, 409, "Contract changed");
+  saveSetup(g, next, old, p.lifecycle, p.approval);
+}

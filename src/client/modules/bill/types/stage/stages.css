@@ -1,0 +1,142 @@
+/* The stage master. Cards, tables and rows come from the bill and the deviations; sizes from
+   src/client/platform/layout.css. */
+.stageTable .stageNo {
+  white-space: nowrap;
+  color: var(--muted);
+}
+.stageTable th[scope="row"] {
+  min-width: 190px;
+  font-weight: 400;
+}
+.stageTable tr[data-group] > :is(th, td) {
+  font-weight: 650;
+}
+.frame.frame .stageTable .stageOpen {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 4px;
+  font-weight: inherit;
+  white-space: normal;
+}
+.stageTable .stageOpen svg {
+  flex: none;
+  margin-top: 2px;
+}
+.stageTable tr[data-off] > :is(th, td) {
+  color: var(--muted);
+}
+.stageTable .stageTotal > :is(th, td) {
+  background: var(--brand-desk-record);
+  font-weight: 650;
+}
+.stageTable .stageProof {
+  display: none;
+}
+.stagePage [data-tone="good"]:is(b, span) {
+  color: var(--good);
+}
+.stagePage [data-tone="bad"]:is(b, span, small) {
+  color: var(--error);
+}
+.frame.frame .stageTable .stagePct {
+  width: 76px;
+  margin: 0;
+  text-align: end;
+}
+.stageTable .stagePct[aria-invalid="true"] {
+  border-color: var(--error);
+}
+.stageTable .stageOn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--target, 32px);
+  min-height: var(--target, 32px);
+}
+.stageTools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 8px 12px;
+  margin: 4px 6px;
+}
+.stageTools label {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  font-size: var(--detail-size);
+}
+.stageDraft {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 6px;
+  padding: 8px;
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  background: var(--surface);
+}
+.stagePoints {
+  margin: 8px 6px 4px;
+}
+.stagePoints h3 {
+  margin: 0;
+  font-size: inherit;
+  font-weight: 650;
+}
+.stagePoints ul {
+  margin: 4px 0 0;
+  padding-inline-start: 18px;
+}
+.stageKinds {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 4px 10px;
+  margin: 0;
+  padding: 8px;
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+}
+.frame.frame .siteForm :is(.stageKinds label, .stageKind) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.frame.frame .siteForm :is(.stageKinds, .stageKind) input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  min-height: 0;
+  margin: 0;
+}
+.stageHere {
+  display: grid;
+  gap: 2px;
+  justify-items: start;
+  margin: 4px 6px 8px;
+}
+.stageSum {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 6px;
+}
+.stagePlain[data-off] {
+  color: var(--muted);
+}
+/* On a tablet the evidence stands under the activity and the share of the item goes. */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .rfiTable.stageTable tr:not(.stageTotal) > :is(th, td):nth-child(4),
+  .rfiTable.stageTable[data-editing="false"] tr:not(.stageTotal) > :is(th, td):nth-child(7),
+  .rfiTable.stageTable[data-editing="false"] .stageTotal > td:last-child {
+    display: none;
+  }
+  .stageTable .stageProof {
+    display: block;
+  }
+}

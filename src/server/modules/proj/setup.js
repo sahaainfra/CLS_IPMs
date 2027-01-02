@@ -727,6 +727,7 @@ export function saveSetup(
       weight_bp: bp(r.Weight),
       wbs: r.WBS || null,
       proof: r.Proof || null,
+      ...tenderColumns(r),
     })),
     ["part", "code"],
   );
@@ -907,6 +908,18 @@ export function validateMilestones(c, milestones) {
     );
   }
 }
+// What the tender's schedule says of a line (ERP-148), beside what Step 11 pays by.
+const tenderColumns = (r) => ({
+  level: r.Level || null,
+  annexure_ref: r.Annexure || null,
+  sno: r["S No"] || null,
+  weight_mode: r.Mode || null,
+  basis_note: r.Note || null,
+  pro_rata_allowed: r["Pro rata"] ? +(r["Pro rata"] === "Yes") : null,
+  pro_rata_unit: r["Pro rata unit"] || null,
+  evidence_json: r.Evidence ? JSON.stringify(r.Evidence.split(",")) : null,
+  own_line: r.Own ? 1 : 0,
+});
 function synchronizer(s, id) {
   return sync;
   function sync(table, values, keys) {

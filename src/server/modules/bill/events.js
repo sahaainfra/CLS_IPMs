@@ -12,6 +12,7 @@ const events = {
   "certification.accepted": ["projectId", "docId", "docNo", "certifiedPaise"],
   // The Project Director approved another billing type for these parts of the contract.
   "part_type.changed": ["projectId", "docId", "docNo", "parts"],
+  "stages.changed": ["projectId", "docId", "docNo", "partId"],
   // An item came to 80 % or to 100 % of its deviation limit.
   "deviation.alert": ["projectId", "docId", "docNo", "levelBp", "usedBp"],
   "deviation.answered": ["projectId", "docId", "docNo", "answer"],
