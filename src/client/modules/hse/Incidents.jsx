@@ -76,6 +76,7 @@ function List({ actor, go, scope, version, t }) {
         {stats && <Figures s={stats} t={t} />}
         <Toolbar
           t={t}
+          filterSheet
           search={
             <input
               type="search"
@@ -207,6 +208,8 @@ function One({ actor, d, go, scope, refresh, t }) {
     can = { ...d.can, close: d.can.investigate && !!d.cause && d.actions.every((a) => a.doneAt) },
     buttons = steps
       .filter(([k]) => can[k])
+      // Once it is taken up, another word for it is the last thing that a person wants.
+      .sort(([a], [b]) => (first ? 0 : Number(a === "classify") - Number(b === "classify")))
       .map(([k, label], n) => (
         <button key={k} type="button" className={n ? undefined : "primary"} onClick={() => act({ what: k })}>
           {t(k === "classify" && !first ? "Classify again" : label)}

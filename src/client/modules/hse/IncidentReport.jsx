@@ -169,7 +169,7 @@ function Form({ actor, project, form, done, t }) {
           <section className="siteCard" data-photos={photos.length} data-voice={voice ? 1 : 0}>
             <DeskSection title={t("Photo and voice")} icon={MapPin} count={photos.length + (voice ? 1 : 0)}>
               <PhotoPick {...{ actor, photos, change, t }} projectId={project} />
-              <div className="siteForm incVoice">
+              <div className="siteForm">
                 <Voice receive={record} context={{ projectId: project, purpose: "VOICE_NOTE" }} language={actor.language} />
                 {voice && <p className="siteNote">{t("The voice note is added")}</p>}
               </div>

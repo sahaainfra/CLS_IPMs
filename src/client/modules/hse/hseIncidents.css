@@ -18,19 +18,18 @@
 }
 .frame.frame .content .incTypes > button[aria-pressed="true"] {
   color: var(--surface);
-  background: var(--error);
-  border-color: var(--error);
+  background-color: var(--error);
 }
 .incTypes > button > svg {
   flex: none;
 }
 .frame.frame .content .incRed {
   color: var(--surface);
-  background: var(--error);
-  border-color: var(--error);
+  background-color: var(--error);
 }
-.incVoice {
-  padding: 4px 6px;
+.sitePage.hseIncidents .siteForm,
+.sitePage.hseIncidents .sitePhotoPick {
+  padding: 8px 6px;
 }
 .incSent {
   display: grid;
