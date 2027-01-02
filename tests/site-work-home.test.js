@@ -80,6 +80,8 @@ test("what needs a decision names slab 14 and the requisition outside the plan",
   const lake = home("ramesh.p", "LVR-A").decisions,
     slab = lake.find((d) => d.kind === "BEHIND" && d.wbs === "LVR-A.04.002");
   assert.match(slab.week.title, /^Slab 14/);
+  const rcc = lake.find((d) => d.kind === "BEHIND" && d.wbs === "LVR-A.03.004");
+  assert.equal(rcc.week, null, "the shuttering in m² is not the work of the concrete line");
   assert.equal(slab.short.firm, "Bhavani Constructions");
   assert.ok(lake.some((d) => d.kind === "CLOSE" && d.wbs === "LVR-A.04.002"));
   const request = home("venkat.s", "NH44-B").decisions.find((d) => d.kind === "REQUEST");

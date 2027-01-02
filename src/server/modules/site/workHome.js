@@ -168,7 +168,7 @@ function weekPlan(desk) {
       rows = run(
         s,
         "all",
-        `SELECT coalesce(i.activity_id,i.title) AS k,i.unit,max(i.reference) AS last,sum(i.planned_milli) AS planned,sum(coalesce(i.actual_milli,0)) AS done,
+        `SELECT coalesce(i.activity_id,i.title) AS k,i.unit,max(coalesce(i.wbs_code,(SELECT a.wbs_code FROM plan_activities a WHERE a.id=i.activity_id))) AS wbs,max(i.reference) AS last,sum(i.planned_milli) AS planned,sum(coalesce(i.actual_milli,0)) AS done,
           sum(CASE WHEN coalesce(i.day,i.due_on)<:day THEN i.planned_milli ELSE 0 END) AS due
          FROM site_work_items i WHERE ${where} AND i.kind='PLAN' AND i.state<>'REJECTED' AND i.planned_milli>0 AND coalesce(i.day,i.due_on) BETWEEN :from AND :to
          GROUP BY 1,2 ORDER BY 1`,
@@ -184,6 +184,7 @@ function weekPlan(desk) {
       const doneBp = Math.round((r.done * 10000) / r.planned);
       out.push({
         projectId: g.projectId,
+        wbs: r.wbs,
         title: item.title,
         unit: r.unit,
         plannedMilli: r.planned,
@@ -370,7 +371,10 @@ function decisions(comparison, week, labour, requests, desk) {
       line.behindMilli * 10 > line.plannedMilli;
     if (behind) {
       const own = week?.rows.find(
-          (r) => r.projectId === line.projectId && r.unit === line.unit,
+          (r) =>
+            r.projectId === line.projectId &&
+            r.wbs === line.wbs &&
+            r.unit === line.unit,
         ),
         short = labour
           ?.find((x) => x.projectId === line.projectId)
