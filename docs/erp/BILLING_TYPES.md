@@ -70,6 +70,12 @@ Money is in whole paise, `qtyTh` in thousandths of the unit, `rateX4` in ten-tho
 
 Only approved work is in a line: an approved entry of the measurement book, an achieved share of a stage, an achieved milestone with its day. A quantity of the plan or of a model never is.
 
+## The items of a BOQ
+
+The type BOQ item rate reads its master from the BOQ version in force (`types/boq/items.js`). Nobody types an item: what the client approves as an extra or a substituted item comes after the BOQ, and each approval is the next version of the list. An item is the same through the versions of Step 11 by its code and unit (`types/boq/identity.js`), so what was measured and billed of it goes on. Its part is the one that was said for it, else the one whose stages name its place in the WBS, else the only part.
+
+`types/boq/daily.js` gives the work of each day at the rate of the contract, sent or approved. It is for the value of the day (ERP-150) and never the basis of a bill: `progressOf` and `workDoneValueOf` count what is approved.
+
 ## The type of a part
 
 Step 11 holds it. A change is a paper (`BTC-`, chain `BILL_TYPE_CHANGE`) with the client's agreement attached; the Project Manager and the Project Director approve, and `proj/partBasis.js` writes it into the terms in force (the signed baseline stays as it was signed). A part that has a bill, a draft or a certified line keeps its type: a new part starts from the next period. When a part goes from its stages to its items, the stages stay as the plan of the progress. They are never claimed.
