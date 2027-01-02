@@ -1,5 +1,6 @@
 import {
   BookOpenText,
+  Download,
   FileText,
   GitCompareArrows,
   Layers,
@@ -14,6 +15,7 @@ import {
   libraryPath,
   slipActions,
 } from "../../../shared/rateSchedules";
+import { importPath } from "../../../shared/sorImport";
 import { cash } from "../../../shared/rupees";
 import { api } from "../../platform/api/client";
 import { useServerData } from "../../platform/shell/useNavigation";
@@ -180,7 +182,7 @@ export default function SorBook({ actor, route, go, scope, hasPath }) {
               released={released}
             />
           ) : tab === "about" ? (
-            <About {...{ book, paper, t, dates }} />
+            <About {...{ book, paper, t, dates }} exports={hasPath(importPath)} />
           ) : (
             <Items
               key={book.id}
@@ -549,7 +551,7 @@ function Slips({ book, released, edit, paper, refresh, t, dates }) {
     </div>
   );
 }
-function About({ book, paper, t, dates }) {
+function About({ book, paper, exports, t, dates }) {
   const prior = book.editions.find((e) => e.id === book.previous);
   return (
     <section className="noteCard sorAbout">
@@ -565,12 +567,39 @@ function About({ book, paper, t, dates }) {
       {book.places.length > 0 && (
         <Row label={t("Cost index")}>{book.places.join(", ")}</Row>
       )}
+      {book.source && (
+        <>
+          <Row label={t("Imported from")}>
+            {book.source.url ? (
+              <a className="partnerFile" href={book.source.url}>
+                <FileText size={16} aria-hidden="true" />
+                {book.source.name}
+              </a>
+            ) : (
+              book.source.name
+            )}
+          </Row>
+          <Row label={t("Imported by")}>{book.source.by}</Row>
+        </>
+      )}
       {book.note && <p className="noteWords muted">{book.note}</p>}
-      {book.state !== "DRAFT" && (
+      {(book.state !== "DRAFT" || exports) && (
         <div className="noteActs sorActs">
-          <button type="button" onClick={() => paper(book.id)}>
-            {t("Open approval")}
-          </button>
+          {exports && (
+            <a
+              className="sorDownload"
+              href={"/api/v1/mdm/sor/books/" + book.id + "/export.xlsx"}
+              download
+            >
+              <Download size={16} aria-hidden="true" />
+              {t("Excel")}
+            </a>
+          )}
+          {book.state !== "DRAFT" && (
+            <button type="button" onClick={() => paper(book.id)}>
+              {t("Open approval")}
+            </button>
+          )}
         </div>
       )}
     </section>

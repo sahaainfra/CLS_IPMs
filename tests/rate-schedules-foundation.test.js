@@ -342,7 +342,8 @@ test("the settings page: 9 authorities, 4 disciplines, every option on, and the 
     ["RATES", "ENHANCED", "TENDER"].map(
       (g) => data.options.filter((o) => o.group === g).length,
     ),
-    [18, 6, 23],
+    // The 19th is the limit of a large change, used by the import of a schedule (ERP-362).
+    [19, 6, 23],
   );
   assert.equal(new Set(bdOptions.map((o) => o.key)).size, bdOptions.length);
   assert.equal(bdOption(s(), "bd.rates.own_rate_stale_days"), 90);

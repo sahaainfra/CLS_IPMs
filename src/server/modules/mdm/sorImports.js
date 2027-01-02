@@ -137,6 +137,7 @@ function head(s, r) {
     region: r.region_label,
     from: r.effective_from,
     by: personOf(s, r.created_by),
+    mine: r.created_by === s.me,
     at: r.created_at,
     savedAt: r.saved_at,
     counts: JSON.parse(r.counts_json),

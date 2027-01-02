@@ -847,8 +847,11 @@ Schedules of rates stay in Item Master: `ra_sor_books` (one row is one edition) 
 | /admin/schedule-of-rates | ff.mdm.p0606 | mdm.analyse.view |
 | /admin/schedule-of-rates/book | ff.mdm.p0650 | mdm.analyse.view |
 | /admin/schedule-of-rates/cost-index | ff.mdm.p0650 | mdm.analyse.view |
+| /admin/schedule-of-rates/import | ff.mdm.p0651 | mdm.sor.import |
 
 `mdm/sorLibrary.js` reads: `library`, `pick` (the edition in force on a date), `search`, `bookRecord`, `bookItems`, `itemOn` (an item as it stands on a day). `mdm/sorRate.js` has `rateOf(s, itemId, {place, day, region, escalateTo})`, the only place that works out the rate of a schedule on a date; every caller shows its steps. `mdm/corrections.js` makes slips, `mdm/costIndexes.js` makes cost indexes, `mdm/sorItems.js` checks items and joins the words of a heading with those of its items. An edition, a slip and a cost index are released by one type of paper, `SOR_EDITION` (`mdm/releases.js`). `chapter_id` of an item holds the code of its chapter in `ra_sor_chapters`, not an id. Drafts of slips and indexes need `mdm.rate.edit`; a draft edition keeps `mdm.analyse.edit`.
+
+Import of a schedule (ERP-362): `platform/files/workbook.js` reads every sheet of an .xlsx, .xls or .csv file on the server (`readWorkbook(bytes)`), `mdm/sorReader.js` finds the heading, the columns and the rows of a schedule without the database, `mdm/sorImports.js` keeps the file, its map and its log (`ra_sor_imports`, `ra_sor_import_maps`) and makes one draft edition through `saveBook` or `replaceBook` of `mdm/books.js`. An item of an imported edition names its sheet and row (`source_sheet`, `source_row`), an item of a data book keeps its inputs (`inputs_json`).
 
 Overheads and profit (ERP-365): `mdm/ohpProfiles.js` keeps the versions (`saveProfile`, `submitProfile`, `inForce(s, day)`, `pickProfile(s, tender, day)`, `projectProfile`), `mdm/ohpMath.js` the arithmetic (`waterfall`, `financePercent`, `withChanges`), `bd/ohp.js` the routes `/bd/ohp/*`, the figures of the books and `costingLines` for the costing of a tender. A paper that uses a profile keeps `keptOf(profile)` in its own row; analyses and estimates have it in `settings.ohp`.
 

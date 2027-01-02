@@ -18,6 +18,7 @@ import {
   libraryFlag as sorFlag,
   rateView,
 } from "../../../shared/rateSchedules.js";
+import { importFlag, importPath, importRight } from "../../../shared/sorImport.js";
 import {
   analysisPath,
   recordPath,
@@ -88,6 +89,14 @@ mdmPages.push(
     flag: sorFlag,
     icon: "folder",
     Page: lazy(() => import("./CostIndex")),
+  },
+  {
+    path: importPath,
+    label: "Import a schedule",
+    permission: importRight,
+    flag: importFlag,
+    icon: "folder",
+    Page: lazy(() => import("./SorImport")),
   },
 );
 const Partners = lazy(() => import("./partners/PartnerPages"));

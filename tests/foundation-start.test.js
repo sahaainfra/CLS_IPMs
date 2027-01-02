@@ -346,6 +346,7 @@ test("seed refusal, audit and repeatability", (t) => {
       5 + // ERP-133 with ERP-160: five more entries of the measurement book in client bills, each with its link
       1 + // ERP-163: the CFO approves how the head office cost is shared
       66 + // ERP-159: every posted issue slip waits in the posting queue
+      31 + // ERP-362: the two files of the roads schedule, their imports, the kept columns, and the headings and new items they bring
       numberSeries.length +
       flags.length + 1 + 2 + // IT and Super Admin users
       db.prepare("select count(*) n from iam_assignments").get().n,
