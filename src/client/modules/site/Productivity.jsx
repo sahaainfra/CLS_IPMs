@@ -288,7 +288,7 @@ function Table({ data, by, t, several, open }) {
           <tr key={r.id} data-row={nameOf[by](r, t)}>
             <th scope="row">
               {open ? (
-                <button type="button" className="measureOpen outputOpen" onClick={() => open(r)}>
+                <button type="button" className="outputOpen" onClick={() => open(r)}>
                   {nameOf[by](r, t)}
                 </button>
               ) : (
