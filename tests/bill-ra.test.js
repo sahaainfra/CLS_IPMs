@@ -338,7 +338,8 @@ test("a hold of a person stays when the lines are made again", () => {
   holdLine(deps, ask("pavan.r", { source: "CLIENT_DEFERRED", reason: "The client wants it in January" }, item));
   saveBill(deps, ask("pavan.r", { ...december, version: draft().version }, draft().id));
   const bill = getBill(deps, ask("pavan.r", {}, draft().id));
-  assert.deepEqual(bill.lines.filter((l) => l.held).map((l) => [l.code, l.held.source]), [["C-2.08", "CLIENT_DEFERRED"]]);
+  // E-4.05 is the panel that RA-17 put off: it waits for its testing (ERP-138).
+  assert.deepEqual(bill.lines.filter((l) => l.held).map((l) => [l.code, l.held.source]), [["C-2.08", "CLIENT_DEFERRED"], ["E-4.05", "CLIENT_DEFERRED"]]);
   assert.equal(bill.grossPaise, 745015000 - 201280000);
   // One that names an NCR ends when that NCR is closed.
   const line = () => one("SELECT * FROM bill_client_bill_items WHERE bill_id=? AND item_code='C-2.05' AND deleted_at IS NULL", draft().id),
@@ -351,7 +352,7 @@ test("a hold of a person stays when the lines are made again", () => {
   again();
   assert.equal(line().held, 0);
   s.save("qa_ncrs", { status: ncr.status }, s.find("qa_ncrs", ncr.id));
-  const held = one("SELECT id FROM bill_client_bill_items WHERE bill_id=? AND held=1 AND deleted_at IS NULL", draft().id).id,
+  const held = one("SELECT id FROM bill_client_bill_items WHERE bill_id=? AND held=1 AND item_code='C-2.08' AND deleted_at IS NULL", draft().id).id,
     asked = askOverride(deps, ask("harish.n", { reason }, held), key());
   act("mahesh.r", "BILL_OVERRIDE", asked.id);
   assert.equal(draft().gross_paise, 745015000);

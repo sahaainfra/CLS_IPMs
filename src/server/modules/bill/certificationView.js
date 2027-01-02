@@ -1,6 +1,6 @@
 // The reading side of a certification (ERP-138): the list, one certificate with its lines,
 // what the form needs, and the preview that works the paper out before it is saved.
-import { billsPath, certificationAccept, certificationFlag as flag, certificationRecord, certificationType, homeView } from "../../../shared/bill.js";
+import { billCheck, billsPath, certificationAccept, certificationFlag as flag, certificationRecord, certificationType, homeView } from "../../../shared/bill.js";
 import { files } from "../core/files/service.js";
 import { check, valid } from "../eng/validators.js";
 import { protocolOf } from "../engg/papers.js";
@@ -8,7 +8,7 @@ import { registerCommentRecord } from "../ui/comments.js";
 import { itemsOf } from "./bills.js";
 import { lineView, readBill } from "./billView.js";
 import { carriedOf } from "./carried.js";
-import { readCertification, workOut } from "./certifications.js";
+import { readCertification, stepOf, workOut } from "./certifications.js";
 import { deductionKey, expectedFor } from "./clientMatch.js";
 import { cutsOf, disputeClause, readDispute } from "./disputes.js";
 import { fillDeductions } from "./deductions.js";
@@ -78,7 +78,8 @@ export function getCertification(deps, r) {
     cut = new Map(c.differences.map((d) => [d.itemId, d])),
     dispute = g.s.one("SELECT * FROM bill_disputes WHERE company_id=? AND certification_id=? AND deleted_at IS NULL ORDER BY created_at DESC LIMIT 1", g.s.c, row.id),
     flow = row.stage === "CERTIFIED" ? protocolOf(g, certificationType, row.id) : null,
-    mine = row.state === "SUBMITTED" && flow?.waitingWith?.role === "PM" && flow.canAct.includes("approve") && may(g, certificationAccept);
+    step = flow?.canAct.length ? stepOf(g, row, flow) : null,
+    mine = step === "PM" && may(g, certificationAccept);
   return {
     ...c,
     today: g.day,
@@ -102,6 +103,8 @@ export function getCertification(deps, r) {
     can: {
       submit: row.stage === "CERTIFIED" && ["RECORDED", "RETURNED"].includes(row.state) && may(g, certificationRecord),
       again: row.stage === "CERTIFIED" && ["RECORDED", "RETURNED"].includes(row.state) && may(g, certificationRecord),
+      check: step === "BILLMGR" && may(g, billCheck),
+      giveBack: !!step,
       accept: mine,
       decide: dispute?.state === "OPEN" && may(g, certificationAccept),
       clear: may(g, "bill.client_bill.prepare"),

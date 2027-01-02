@@ -146,7 +146,9 @@ function Entry({ actor, d, go, t }) {
       <div className="siteScroll siteList" data-entry={bill.reference} data-step-chosen={step}>
         <section className="siteCard">
           <DeskSection title={t("The client's paper")} icon={FileText}>
-            <FilePick {...{ actor, files, change, t }} projectId={bill.projectId} label="Attach it first: a photo or the PDF" many={false} />
+            <div className="certPaper">
+              <FilePick {...{ actor, files, change, t }} projectId={bill.projectId} label="Attach it first: a photo or the PDF" many={false} />
+            </div>
             <div className="siteForm certHead">
               <label>
                 {t("Step")}

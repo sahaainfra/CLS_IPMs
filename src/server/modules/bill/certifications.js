@@ -5,6 +5,7 @@
 // against what we expect (clientMatch.js), the lines that are carried forward
 // (carried.js), the disputes (disputes.js) and the reading side (certificationView.js).
 import {
+  billCheck,
   certificationAccept,
   certificationFlag as flag,
   certificationRecord,
@@ -445,6 +446,30 @@ const certificatePaper = (deps) =>
       ),
     send: submitCertification,
   });
+// The Billing Manager checks it against the paper and passes it on, with the note that a big
+// difference needs. Who has it now may send it back to be entered again.
+export function checkCertification(deps, r, key) {
+  online(r.body);
+  const { row, ...g } = recordScope(deps, r.actor, table, r.params.id, billCheck, flag);
+  check(stepOf(g, row) === "BILLMGR", 409, "Only a certification that waits for acceptance is decided");
+  return atomic(deps.db, () => {
+    act(g, certificationType, row.id, { action: "approve", comment: textOf(r.body?.note, "The note is too long", { most: 500 }) ?? undefined }, key);
+    return readCertification(g, row.id);
+  });
+}
+export function returnCertification(deps, r, key) {
+  online(r.body);
+  const { row, ...g } = recordScope(deps, r.actor, table, r.params.id, homeView, flag),
+    reason = textOf(r.body?.reason, "Give a reason", { needed: true, most: 500 });
+  check(stepOf(g, row), 409, "Only a certification that waits for acceptance is decided");
+  return atomic(deps.db, () => {
+    act(g, certificationType, row.id, { action: "return", comment: reason }, key);
+    return readCertification(g, row.id);
+  });
+}
+// Whose step it is now, by the role; null when nobody has it.
+export const stepOf = (g, row, flow = protocolOf(g, certificationType, row.id)) =>
+  row.stage === "CERTIFIED" && row.state === "SUBMITTED" ? (flow?.waitingWith?.role ?? null) : null;
 // The Project Manager accepts the certificate here or in My approvals: the same step.
 export function acceptCertification(deps, r, key) {
   online(r.body);
@@ -457,9 +482,10 @@ export function acceptCertification(deps, r, key) {
 }
 // Only at the last step: the Billing Manager has seen it before.
 export function waitsForManager(g, row) {
-  check(row.stage === "CERTIFIED" && row.state === "SUBMITTED", 409, "Only a certification that waits for acceptance is decided");
-  const flow = protocolOf(g, certificationType, row.id);
-  check(flow?.waitingWith?.role === "PM", 409, "The Billing Manager checks it first");
+  const flow = protocolOf(g, certificationType, row.id),
+    step = stepOf(g, row, flow);
+  check(step, 409, "Only a certification that waits for acceptance is decided");
+  check(step === "PM", 409, "The Billing Manager checks it first");
   check(flow.canAct.includes("approve"), 403, "Client billing access denied");
 }
 export function readCertification(g, id) {
@@ -472,6 +498,7 @@ export function readCertification(g, id) {
     reference: c.reference,
     stage: c.stage,
     state: c.state,
+    source: c.source,
     byName: c.certified_by_name ?? c.recommended_by_name ?? c.checked_by_name,
     on: c.certified_on ?? c.recommended_on ?? c.checked_on,
     docRef: c.client_doc_ref,
@@ -491,5 +518,7 @@ export function readCertification(g, id) {
 export const routes = [
   ["post", "/bill/certifications", certificationRecord, recordCertification, 201],
   ["post", "/bill/certifications/:id/submit", certificationRecord, submitCertification],
+  ["post", "/bill/certifications/:id/check", billCheck, checkCertification],
+  ["post", "/bill/certifications/:id/return", homeView, returnCertification],
   ["post", "/bill/certifications/:id/accept", certificationAccept, acceptCertification],
 ];
