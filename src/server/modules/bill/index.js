@@ -19,6 +19,7 @@ import { deviationAnswerResolver, deviationResolver } from "./deviations.js";
 import { extraAnswerResolver, extraResolver } from "./extraItems.js";
 import { deviationAnswerType, deviationType, extraAnswerType, extraType } from "../../../shared/billDeviation.js";
 import "../../../shared/words/billDeviation.js";
+import "../../../shared/words/billBoq.js";
 import { termsResolver } from "./contractTerms.js";
 import { termsType } from "../../../shared/billTerms.js";
 import "../../../shared/words/billTerms.js";

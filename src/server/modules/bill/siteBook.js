@@ -34,6 +34,7 @@ import {
   online,
   recordScope,
 } from "./service.js";
+import { partOfLine } from "./types/boq/items.js";
 import { typeOf } from "./types/index.js";
 export const entries = "bill_mb_entries";
 const sources = "bill_mb_sources",
@@ -225,6 +226,7 @@ export function fromSite(deps, { actor, body: b = {} }, key) {
           contract_id: contract.id,
           reference,
           boq_line_id: x.boq.id,
+          part_id: partOfLine(g, x.boq.id),
           item_code: x.boq.code,
           description: x.boq.title ?? "",
           unit: x.boq.unit,

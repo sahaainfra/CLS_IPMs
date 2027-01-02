@@ -20,6 +20,7 @@ import { siteSource } from "../../../shared/billBook.js";
 import { deviationFlag } from "../../../shared/billDeviation.js";
 import { raiseAlerts } from "./deviations.js";
 import { tell } from "./events.js";
+import { partOfLine } from "./types/boq/items.js";
 import {
   billScope,
   contractOf,
@@ -92,6 +93,8 @@ function subject(g, b) {
   return {
     stage_id: null,
     boq_line_id: line.id,
+    // The part of the contract that the item belongs to (ERP-147).
+    part_id: partOfLine(g, line.id),
     item_code: line.item_code ?? wbs?.code ?? null,
     description: line.item_title ?? wbs?.name ?? "",
     unit: line.unit,

@@ -13,6 +13,7 @@ import {
   limitWord,
 } from "../../../shared/billDeviation.js";
 import { check, valid } from "../eng/validators.js";
+import { own } from "../proj/provision.js";
 import { photosShown } from "../qa/testFiles.js";
 import { atomic } from "../updates/store.js";
 import { mulDiv, variance } from "./calc.js";
@@ -20,6 +21,8 @@ import { beyondLeft } from "./beyond.js";
 import { answeredPaper, isOpen, stateOf } from "./clientAnswers.js";
 import { tell } from "./events.js";
 import { registerGate } from "./gates.js";
+import { sameItem } from "./types/boq/identity.js";
+import { contractItems } from "./types/boq/items.js";
 import { contractRules } from "./options.js";
 import { billProjects, billScope, contractNumber, contractOf, may, recordScope, textOf, whole } from "./service.js";
 const table = "bill_deviation_statements",
@@ -43,56 +46,36 @@ export function itemsAgainstLimit(g) {
         )
         .map((r) => [r.item, r.milli]),
     ),
-    typed = new Map(
-      g.s
-        .all("SELECT * FROM bill_qty_forecasts WHERE company_id=? AND contract_id=? AND deleted_at IS NULL", g.s.c, contract.id)
-        .map((f) => [f.boq_line_id ?? f.item_code, f]),
-    ),
+    approved = (i) => (i.boqLineId ? sameItem(g, i.boqLineId) : [i.code]).reduce((n, id) => n + (done.get(id) ?? 0), 0),
     told = Map.groupBy(
       g.s.all("SELECT item_key,level_bp,alerted_on FROM bill_deviation_alerts WHERE company_id=? AND contract_id=? AND deleted_at IS NULL", g.s.c, contract.id),
       (a) => a.item_key,
     ),
-    row = (key, { boqLineId, code, name, unit, contractMilli, earlierMilli = 0 }) => {
-      const forecast = typed.get(key),
-        executedMilli = (done.get(key) ?? 0) + earlierMilli,
-        totalMilli = executedMilli + (forecast?.forecast_milli ?? 0),
-        deviationBp = variance(totalMilli, contractMilli),
+    alertsOf = (i) => (i.boqLineId ? sameItem(g, i.boqLineId) : [i.code]).flatMap((id) => told.get(id) ?? []);
+  return contractItems(g)
+    .map((i) => {
+      const executedMilli = approved(i) + i.earlierMilli,
+        forecastMilli = i.known?.forecast_milli ?? null,
+        totalMilli = executedMilli + (forecastMilli ?? 0),
+        deviationBp = variance(totalMilli, i.contractMilli),
         usedBp = usedOf(deviationBp, limitBp);
       return {
-        key,
-        boqLineId,
-        code,
-        name,
-        unit,
-        contractMilli,
+        ...i,
+        known: undefined,
         executedMilli,
-        forecastMilli: forecast?.forecast_milli ?? null,
-        forecastOn: forecast?.forecast_on ?? null,
-        forecastVersion: forecast?.version ?? null,
+        forecastMilli,
+        forecastOn: i.known?.forecast_on ?? null,
+        forecastId: i.known?.id ?? null,
+        forecastVersion: i.known?.version ?? null,
         totalMilli,
         deviationBp,
         limitBp,
         usedBp,
         word: limitWord(usedBp),
-        alerts: (told.get(key) ?? []).map((a) => ({ levelBp: a.level_bp, on: a.alerted_on })).sort((a, b) => a.levelBp - b.levelBp),
+        alerts: alertsOf(i).map((a) => ({ levelBp: a.level_bp, on: a.alerted_on })).sort((a, b) => a.levelBp - b.levelBp),
       };
-    };
-  return [
-    ...g.s
-      .all(
-        `SELECT b.id,b.unit,b.quantity_milli,coalesce(b.item_code,w.code) code,coalesce(b.item_title,w.name) name FROM proj_boq_lines b JOIN proj_records r ON r.id=b.record_id AND r.kind='VERSION' AND r.state='APPROVED' AND r.deleted_at IS NULL
-         LEFT JOIN proj_wbs w ON w.id=b.wbs_id WHERE b.company_id=? AND b.project_id=? AND b.quantity_milli>0 AND b.deleted_at IS NULL
-         AND r.id=(SELECT r2.id FROM proj_records r2 WHERE r2.company_id=r.company_id AND r2.project_id=r.project_id AND r2.kind='VERSION' AND r2.state='APPROVED' AND r2.deleted_at IS NULL ORDER BY r2.created_at DESC,r2.rowid DESC LIMIT 1) ORDER BY code`,
-        g.s.c,
-        g.projectId,
-      )
-      .map((b) => row(b.id, { boqLineId: b.id, code: b.code, name: b.name, unit: b.unit, contractMilli: b.quantity_milli })),
-    ...[...typed.values()]
-      .filter((f) => !f.boq_line_id)
-      .map((f) =>
-        row(f.item_code, { boqLineId: null, code: f.item_code, name: f.description, unit: f.unit, contractMilli: f.contract_milli, earlierMilli: f.earlier_milli }),
-      ),
-  ].sort((a, b) => (b.usedBp ?? -1) - (a.usedBp ?? -1) || a.code.localeCompare(b.code));
+    })
+    .sort((a, b) => (b.usedBp ?? -1) - (a.usedBp ?? -1) || a.code.localeCompare(b.code));
 }
 // The people of the bill are told once at each level. An item that came back under it and
 // goes over it again is not told twice: the page shows it all the time.
@@ -100,7 +83,7 @@ export function raiseAlerts(g, key = null) {
   if (!contractRules(g).opt("deviation_alert")) return [];
   const contract = contractOf(g),
     made = [];
-  for (const x of itemsAgainstLimit(g).filter((i) => i.usedBp != null && (!key || i.key === key)))
+  for (const x of itemsAgainstLimit(g).filter((i) => i.usedBp != null && (!key || i.key === key || (i.boqLineId && sameItem(g, i.boqLineId).includes(key)))))
     for (const level of alertLevels)
       if (x.usedBp >= level && !x.alerts.some((a) => a.levelBp === level)) {
         g.s.save(alerts, {
@@ -126,12 +109,7 @@ export function saveForecast(deps, { actor, body: b = {} }) {
   check(whole(b.forecastMilli, 0, 1e15), 422, "Enter the quantity that is still to come");
   check((item.forecastVersion ?? undefined) === (b.version ?? undefined), 409, "Record changed");
   return atomic(deps.db, () => {
-    const old = g.s.one(
-      "SELECT * FROM bill_qty_forecasts WHERE company_id=? AND contract_id=? AND coalesce(boq_line_id,item_code)=? AND deleted_at IS NULL",
-      g.s.c,
-      contract.id,
-      item.key,
-    );
+    const old = item.forecastId && g.s.find(forecasts, item.forecastId);
     g.s.save(
       forecasts,
       {
@@ -152,6 +130,9 @@ export function openingItem(deps, { actor, body: b = {} }) {
   const g = billScope(deps, actor, b.projectId, billPrepare, flag),
     contract = contractOf(g);
   check(whole(b.contractMilli, 1) && whole(b.earlierMilli) && (b.forecastMilli == null || whole(b.forecastMilli)), 422, "Check the quantities");
+  // Nothing is certified that was not billed, and nothing billed without its rate.
+  check(whole(b.billedMilli ?? 0) && whole(b.certifiedMilli ?? 0, 0, b.billedMilli ?? 0), 422, "Check the quantities");
+  check(b.ratePaise == null ? !b.billedMilli : whole(b.ratePaise, 1), 422, "Check the rate");
   return atomic(deps.db, () => {
     const id = g.s.save(forecasts, {
       project_id: g.projectId,
@@ -161,6 +142,11 @@ export function openingItem(deps, { actor, body: b = {} }) {
       unit: textOf(b.unit, "Enter the unit", { needed: true, most: 20 }),
       contract_milli: b.contractMilli,
       earlier_milli: b.earlierMilli,
+      part_id: b.partId ? own(g, "proj_payment_parts", b.partId).id : null,
+      rate_paise: b.ratePaise ?? null,
+      billed_milli: b.billedMilli ?? 0,
+      certified_milli: b.certifiedMilli ?? 0,
+      wbs_code: textOf(b.wbsCode, "Check the WBS code", { most: 60 }),
       forecast_milli: b.forecastMilli ?? null,
       forecast_on: b.forecastMilli == null ? null : g.day,
       source: "EARLIER",
@@ -285,7 +271,7 @@ function statementView(g, d) {
     answeredOn: d.answered_on,
     acceptedMilli: d.accepted_milli,
     beyondRatePaise: d.beyond_rate_paise,
-    leftMilli: d.boq_line_id && d.state === "CLOSED" ? beyondLeft(g, d, d.boq_line_id) : null,
+    leftMilli: d.state === "CLOSED" ? beyondLeft(g, d, { boqLineId: d.boq_line_id, code: d.item_code }) : null,
     file: d.answer_file_id ? (photosShown(g, [d.answer_file_id])[0] ?? null) : null,
     said: said && d.answer_state !== "APPROVED" ? { ...said, state: d.answer_state } : null,
     docType: state === "ANSWER" || d.answer_state === "RETURNED" ? deviationAnswerType : deviationType,
