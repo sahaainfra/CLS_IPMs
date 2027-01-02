@@ -142,7 +142,7 @@
   min-height: var(--control);
   padding-inline: 12px;
   border: 1px solid var(--brand-desk-icon-edge);
-  border-radius: 8px;
+  border-radius: var(--corner);
   color: var(--brand-desk-action);
   font-weight: 650;
   text-decoration: none;
