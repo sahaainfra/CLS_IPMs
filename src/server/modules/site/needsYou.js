@@ -12,6 +12,7 @@ import { fullDate } from "../../../shared/longDate.js";
 import { sitePageBuilt } from "../../../shared/sitePages.js";
 import { can } from "../../platform/authz/index.js";
 import { isEnabled } from "../core/flags.js";
+import { registerNeeds } from "../ui/needSources.js";
 import { today } from "../updates/store.js";
 import { dueEntries } from "./myDay.js";
 import { hasRole } from "./service.js";
@@ -98,3 +99,4 @@ export function siteNeeds(deps, actor, projectId) {
   }
   return out;
 }
+registerNeeds(siteNeeds);

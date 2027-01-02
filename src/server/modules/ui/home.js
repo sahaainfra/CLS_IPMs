@@ -12,7 +12,7 @@ import { billNeeds } from "../bill/home.js";
 import { enggNeeds } from "../engg/needs.js";
 import { invNeeds } from "../inv/home.js";
 import { procNeeds, spendThisMonth } from "../proc/home.js";
-import { siteNeeds } from "../site/needsYou.js";
+import { needSources } from "./needSources.js";
 
 function approval(row) {
   const {
@@ -181,7 +181,7 @@ export function uiHome(deps) {
               ...ctrNeeds(deps, actor, code),
               ...billNeeds(deps, actor, code),
               ...enggNeeds(deps, actor, code),
-              ...siteNeeds(deps, actor, code),
+              ...needSources.flatMap((source) => source(deps, actor, code)),
             ])
               work.push({
                 ...item,

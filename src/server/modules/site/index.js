@@ -26,6 +26,7 @@ import "./events.js";
 import "./labourDue.js";
 import "./dprPages.js";
 import "./myDay.js";
+import "./needsYou.js";
 // The papers of Site work in the approval engine.
 export function withSite(deps) {
   const out = { ...deps };
