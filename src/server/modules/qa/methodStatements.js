@@ -10,6 +10,7 @@ import { listOf, textOf } from "../engg/service.js";
 import { may, nameOf, sameVersion, wbsOf } from "../site/service.js";
 import { atomic, instant, store } from "../updates/store.js";
 import { atPart, rulesOf } from "./contractRules.js";
+import { checkSafety, safetyClause, safetyForm, safetyOf } from "../hse/methodSafety.js";
 import { act, qaPaper, sendForApproval, waitingWith } from "./papers.js";
 import { momentOf, nextNumber, oneOf, onlineOnly, qaProjects, qaRecord, qaScope } from "./service.js";
 import { fileOf, filesOf, linkFile } from "./testFiles.js";
@@ -82,6 +83,7 @@ const page = (g, m) => {
   return {
     ...view(g, m),
     body: bodyOf(g, m),
+    safety: JSON.parse(m.safety_json ?? "null"),
     ...filesOf(g, methods, m.id, m.client_file_id, "clientPage"),
     canEdit: own && m.state === "DRAFT",
     canDecide: m.state === "SUBMITTED" && waitingWith(g, methodType, m.id).includes(g.actor.name),
@@ -101,6 +103,8 @@ export function listMethods(deps, { actor, query: q = {} }) {
         rule,
         canMake: makes,
         ...(makes && {
+          safety: safetyForm(g),
+          safetyAsked: rule.client && !!safetyClause(g),
           itps: g.s
             .all("SELECT reference,title FROM qa_itps WHERE company_id=? AND project_id=? AND state='APPROVED' AND deleted_at IS NULL ORDER BY reference", g.s.c, p.code)
             .map((x) => ({ ...x })),
@@ -127,7 +131,7 @@ export function getMethod(deps, { actor, params }) {
   return page(g, row);
 }
 // ---------- writing ----------
-function fieldsOf(g, b) {
+function fieldsOf(g, b, old = null) {
   const itp = g.s.one(
       "SELECT reference FROM qa_itps WHERE company_id=? AND project_id=? AND reference=? AND state='APPROVED' AND deleted_at IS NULL",
       g.s.c,
@@ -152,6 +156,8 @@ function fieldsOf(g, b) {
       ),
       lists,
     }),
+    // A call that does not speak of safety leaves what is there.
+    safety_json: b.safety === undefined ? (old?.safety_json ?? null) : safetyOf(g, b.safety),
   };
 }
 export function saveMethod(deps, { actor, params, body: b }, key) {
@@ -161,7 +167,7 @@ export function saveMethod(deps, { actor, params, body: b }, key) {
     check(row.maker_id === actor.userId, 403, "Only the maker can do this");
     check(row.state === "DRAFT", 409, "Only a draft can be changed");
     return atomic(deps.db, () => {
-      g.s.save(methods, fieldsOf(g, b), row);
+      g.s.save(methods, fieldsOf(g, b, row), row);
       return page(g, g.s.find(methods, row.id));
     });
   }
@@ -185,11 +191,13 @@ export function saveMethod(deps, { actor, params, body: b }, key) {
       reference: old?.reference ?? nextNumber(g, "MS", key),
       revision: old ? old.revision + 1 : 0,
       maker_id: actor.userId,
-      ...fieldsOf(g, b),
+      ...fieldsOf(g, b, old),
     });
     return page(g, g.s.find(methods, id));
   });
 }
+// Only where the statement goes on to the client does the clause of the contract count.
+const safeToSend = (g, row) => (row.safety_json || rulesOf(g).methods.client) && checkSafety(g, row);
 export function sendMethod(deps, { actor, params, body: b }, key) {
   const { row, ...g } = qaRecord(deps, actor, methods, params?.id, itpCreate, contractFlag);
   onlineOnly(b);
@@ -198,6 +206,7 @@ export function sendMethod(deps, { actor, params, body: b }, key) {
   const body = JSON.parse(row.body_json),
     empty = Object.keys(methodParts).find((k) => !body[k]);
   check(!empty, 422, "Fill in every part first: " + methodParts[empty]);
+  safeToSend(g, row);
   return atomic(deps.db, () => {
     g.s.save(methods, { state: "SUBMITTED", sent_back: null }, row);
     sendForApproval(g, { type: methodType, id: row.id, number: row.reference }, key);
@@ -232,7 +241,12 @@ export const methodResolver = (deps) =>
     flag: contractFlag,
     waiting: "SUBMITTED",
     link: (x) => methodsPath + "?id=" + x.doc_id + "&project=" + x.project_id,
-    context: (actor, projectId) => ({ byManager: may({ actor, projectId }, lotApprove) }),
+    context: (actor, projectId, id) => ({
+      byManager: may({ actor, projectId }, lotApprove),
+      safety: !!store(deps, actor).find(methods, id)?.safety_json,
+    }),
+    // The clause may be entered while the statement is on its way.
+    before: (g, row, { action }) => action === "approve" && safeToSend(g, row),
     approved(g, row) {
       const ours = { approved_by: g.actor.userId, approved_at: instant(g.deps) };
       if (rulesOf(g).methods.client)
@@ -264,6 +278,7 @@ function clientSaid(g, row, { ok, note, ...who }) {
       itp_reference: row.itp_reference,
       wbs_code: row.wbs_code,
       body_json: row.body_json,
+      safety_json: row.safety_json,
       sent_back: fields.client_note,
     });
   }
@@ -305,6 +320,7 @@ const forClient = (g, m) => ({
   state: m.state,
   stateWord: methodStates[m.state],
   body: bodyOf(g, m),
+  safety: JSON.parse(m.safety_json ?? "null"),
   client: view(g, m).client,
   canDecide: m.state === "WITH_CLIENT" && !!levelOf(g),
 });

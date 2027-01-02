@@ -1,0 +1,14 @@
+DELETE FROM ui_navigation_entries WHERE id IN ('/hse/plans','/hse/hira','/hse/jsa','/hse/permit-needs') AND created_by='migration';
+DELETE FROM wf_definitions WHERE id='QA_METHOD_STATEMENT:2' AND NOT EXISTS(SELECT 1 FROM wf_instances WHERE definition_id='QA_METHOD_STATEMENT:2');
+UPDATE wf_definitions SET active=1 WHERE id='QA_METHOD_STATEMENT:1' AND NOT EXISTS(SELECT 1 FROM wf_definitions WHERE id='QA_METHOD_STATEMENT:2');
+ALTER TABLE hse_contract_clauses DROP COLUMN rule;
+ALTER TABLE qa_method_statements DROP COLUMN safety_json;
+ALTER TABLE site_work_items DROP COLUMN machine_ids_json;
+ALTER TABLE site_work_items DROP COLUMN depth_milli;
+ALTER TABLE site_work_items DROP COLUMN height_milli;
+ALTER TABLE hse_permit_types DROP COLUMN from_milli;
+DROP TABLE IF EXISTS hse_jsa_crew;
+DROP INDEX IF EXISTS hse_jsa_method_statement_id_idx;
+ALTER TABLE hse_jsa DROP COLUMN briefed_json;
+ALTER TABLE hse_jsa DROP COLUMN method_statement_id;
+ALTER TABLE hse_hira DROP COLUMN activities_json;

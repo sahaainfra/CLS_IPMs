@@ -410,7 +410,7 @@
   "bim.settings": ["ITADM", "ITADMIN"],
   "qa.home.view": ["QCE", "QCMGR", "SE", "CM", "PM", "PD", "DIR", "QS"],
   "qa.portal.view": ["QCE", "QCMGR", "LABTECH", "PM"],
-  "qa.itp.view": ["QCE", "QCMGR", "SUPERVISOR", "SE", "CM", "PM", "PD"],
+  "qa.itp.view": ["QCE", "QCMGR", "SUPERVISOR", "SE", "CM", "PM", "PD", "HSEE"],
   "qa.itp.create": ["QCE", "QCMGR"],
   "qa.inspection_request.view": ["SUPERVISOR", "SE", "QCE", "QCMGR", "CM", "PM", "PD", "DIR", "QS"],
   "qa.inspection_request.create": ["SUPERVISOR", "SE"],

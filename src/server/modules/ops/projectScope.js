@@ -106,6 +106,7 @@ export const scope = {
   hse_induction_bookings: project(),
   hse_gate_scans: project(),
   hse_labour_documents: project(),
+  hse_jsa_crew: project(),
   hse_ppe_items: project(),
   hse_ppe_kits: project(),
   hse_ppe_issues: project(),
