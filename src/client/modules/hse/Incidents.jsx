@@ -391,7 +391,7 @@ function One({ actor, d, go, scope, refresh, t }) {
                       [t("Clause"), d.back.clause],
                       [t("Decision"), t(d.back.word)],
                       [t("Reason"), d.back.note],
-                      [t("Debit note"), d.back.debitNote],
+                      [t("Debit note"), d.back.debitNote ?? (d.back.state === "APPROVED" ? t("Subcontracts makes it") : null)],
                     ]}
                   />
                 )}

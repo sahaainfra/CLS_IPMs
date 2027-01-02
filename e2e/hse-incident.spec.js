@@ -7,12 +7,14 @@ import { projectSession } from "./two-projects-fixture";
 // Incidents and near misses on 18 Dec 2026 at 10:40: the two-minute report, the list with
 // its figures, and a lost-time injury from the report to its closure.
 const clock = Date.parse("2026-12-18T05:10:00Z");
-let code, data;
+let code,
+  data,
+  time = clock;
 usePersonalServer(
   ({ db }) => {
     data = db;
   },
-  () => clock,
+  () => time,
   (m) => {
     code = m.code ?? code;
   },
@@ -172,8 +174,7 @@ everySize(
 // A lost signal writes into the console of the browser, so this stands outside everySize.
 test("a near miss without signal with a photo: kept, sent later, on the list and for the next toolbox talk", async ({ page }, info) => {
   test.setTimeout(240000);
-  const w = page.viewportSize().width,
-    words = "A plank slipped from the staging";
+  const words = "A plank slipped from the staging";
   await page.clock.setFixedTime(clock);
   await atSite(page);
   await projectSession(page, "raju.b", () => code);
@@ -199,7 +200,10 @@ test("a near miss without signal with a photo: kept, sent later, on the list and
   await open(page, "/hse/incidents?project=LVR-A", "Incidents");
   await expect(page.locator(`[data-incident="${x.reference}"]`)).toContainText(words);
   // The morning after it is a topic for the toolbox talk.
-  const topics = (await (await page.request.get("/api/v1/hse/toolbox/suggestions?projectId=LVR-A")).json()).data;
-  expect(w).toBeGreaterThan(0);
-  expect(topics.rows).toBeDefined();
+  time = Date.parse("2026-12-19T02:00:00Z");
+  await page.clock.setFixedTime(time);
+  await projectSession(page, "anil.r", () => code);
+  const topics = (await (await page.request.get("/api/v1/hse/toolbox-talks/suggest?projectId=LVR-A")).json()).data;
+  time = clock;
+  expect(topics.rows.filter((r) => r.source === "INCIDENT").map((r) => r.reference)).toContain(x.reference);
 });

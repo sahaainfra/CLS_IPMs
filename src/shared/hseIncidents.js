@@ -47,7 +47,7 @@ export const costParts = {
 };
 export const backchargeStates = {
   ASKED: "Waiting for the Project Manager",
-  APPROVED: "Agreed, debit note made",
+  APPROVED: "Agreed",
   REFUSED: "Not charged",
   RECOVERED: "Recovered from the subcontractor",
 };
