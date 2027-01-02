@@ -145,7 +145,7 @@ everySize(
     await expect(block("variations").locator('[data-row="DS-03"]')).toContainText("+30 %");
     await expect(block("escalation").locator('[data-row="material-Steel"]')).toContainText("Above the limit");
     await expect(block("budget")).toContainText("₹86,00,00,000.00");
-    await expect(root.locator('[data-row="MATERIAL"]')).toContainText("37.440 MT");
+    await expect(root.locator('[data-row="MATERIAL"]')).toContainText("37.440 t");
     await review(page, w, "qs");
     // Each surveyor has the own project.
     await projectSession(page, "pavan.r", () => code);

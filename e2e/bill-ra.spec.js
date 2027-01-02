@@ -127,7 +127,9 @@ everySize(
     await expect(root.locator('[data-check-line][data-word="MISSING"]')).toHaveCount(0);
     await review(page, w, "ra-18");
     await page.goto("/#/bill/client-bills?project=LVR-A&q=checklist");
-    await expect(root.locator("[data-contract-line]")).toHaveCount(13);
+    // The thirteen lines of ERP-134, and the findings of the client's agency (ERP-109).
+    await expect(root.locator("[data-contract-line]")).toHaveCount(14);
+    await expect(root.locator('[data-contract-line="AGENCY"]')).toHaveCount(1);
     await review(page, w, "contract-lines");
   },
   300000,

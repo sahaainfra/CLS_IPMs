@@ -118,8 +118,12 @@ everySize(
       { path: "/qa/ncrs", name: "NCR register" },
       // ERP-108
       { path: "/qa/test-tracker", name: "Tests and cubes" },
+      // ERP-109
+      { path: "/qa/external-samples", name: "External lab samples" },
       // ERP-110
       { path: "/qa/checklists", name: "Checklists and tests" },
+      // ERP-109
+      { path: "/qa/method-statements", name: "Method statements" },
       { path: "/qa/settings", name: "Quality options" },
       // ERP-111: each behind its own option.
       { path: "/qa/curing", name: "Curing" },

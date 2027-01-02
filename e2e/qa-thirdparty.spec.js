@@ -155,7 +155,8 @@ everySize(
     // ---------- the agency ----------
     await as("rajesh.v");
     await open("tpqa?project=NH44-B", "Third-party quality (TPQA)");
-    await expect(root.locator("[data-agency]")).toContainText("Not engaged");
+    // The visit that the smaller phone recorded stands on the larger one.
+    if (w !== 390) await expect(root.locator("[data-agency]")).toContainText("Not engaged");
     await act("Record a visit");
     await dialog.getByLabel("Date of the visit").fill("2026-12-10");
     await dialog.getByLabel("Agency", { exact: true }).fill("Bharat Quality Auditors");
