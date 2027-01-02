@@ -5,6 +5,7 @@ import { routes as checks } from "./checks.js";
 import { routes as client } from "./client.js";
 import { routes as gateScans } from "./gate.js";
 import { routes as incidents } from "./incidents.js";
+import { routes as incidentRules } from "./incidentRules.js";
 import { routes as induction } from "./induction.js";
 import { routes as inspections } from "./inspections.js";
 import { routes as labour } from "./labourDocuments.js";
@@ -44,6 +45,7 @@ export const hseRoutes = [
   ...inspections,
   ...violations,
   ...incidents,
+  ...incidentRules,
   ...client,
   ...kits,
   ...ppe,

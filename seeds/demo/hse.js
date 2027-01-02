@@ -27,6 +27,7 @@ import {
   reportIncident,
   sendClosure,
 } from "../../src/server/modules/hse/incidents.js";
+import { saveHours } from "../../src/server/modules/hse/incidentRules.js";
 import { withHse } from "../../src/server/modules/hse/index.js";
 import { putSettings } from "../../src/server/modules/hse/options.js";
 import {
@@ -340,11 +341,11 @@ export function seedHseRows(db, config) {
       at(time);
       call(classify, login, { version: version("hse_incidents", id) }, { id });
     };
-    const finish = (id, [taken, sent, manager, decided], cause, action) => {
+    const finish = (id, [taken, sent, manager, decided], cause, action, more = {}) => {
       const { project_id: projectId } = s.find("hse_incidents", id),
         login = engineer[projectId];
       takeUp(id, login, taken);
-      call(investigate, login, { version: version("hse_incidents", id), cause }, { id });
+      call(investigate, login, { version: version("hse_incidents", id), cause, ...more }, { id });
       const page = call(addAction, login, { words: action, ownerId: "CLS:kiran.j", dueOn: sent.slice(0, 10) }, { id });
       at(sent);
       call(finishAction, "kiran.j", { note: "Done and shown at the toolbox talk" }, { id: page.actions[0].id });
@@ -354,13 +355,17 @@ export function seedHseRows(db, config) {
       at(decided);
       call(decideClosure, "ramesh.p", { action: "approve" }, { id }, "demo-inc-pm-" + id);
     };
+    // The man-hours before the daily labour of the ERP, from the muster of the sites.
+    for (const [projectId, from, hours, ltiOn] of [[lake, "2026-08-03", 373560, "2026-08-02"], [bridge, "2026-08-03", 247600, null]])
+      call(saveHours, "naveen.t", { projectId, from, to: "2026-11-30", hoursMilli: hours * 1000, ltiOn, source: "Muster of the site, August to November (demo)" }, undefined, "demo-hours-" + projectId);
     const hydra = incident(59, "raju.b", "2026-12-09 15:20", "2026-12-09 15:05", lake, {
       kind: "NEAR_MISS",
       words: "A bundle of bars slipped while the hydra set it down, nobody near it",
       location: "Tower B ground",
     });
     finish(hydra, ["2026-12-09 17:00", "2026-12-10 17:00", "2026-12-11 10:00", "2026-12-11 12:00"],
-      "One sling was too long for the bundle", "Two equal slings for every bundle of bars");
+      "One sling was too long for the bundle", "Two equal slings for every bundle of bars",
+      { lesson: "Two equal slings for every bundle, and nobody under the load" });
     at("2026-12-12 17:00");
     number("CSI", 7);
     const inspection = (login, body, key) => call(recordInspection, login, body, undefined, key),
@@ -409,7 +414,14 @@ export function seedHseRows(db, config) {
       firstAid: "Cleaned and dressed at the site, back to work the same day",
     });
     finish(cut, ["2026-12-14 15:00", "2026-12-15 17:30", "2026-12-16 10:00", "2026-12-16 12:30"],
-      "Cotton gloves in place of cut-resistant ones", "Cut-resistant gloves for every bar bender");
+      "Cotton gloves in place of cut-resistant ones", "Cut-resistant gloves added to the kit of the bar benders",
+      {
+        whys: ["The palm slid along the cut end of the bar", "The gloves were of cotton", "The kit of the bar benders had no cut-resistant gloves"],
+        lesson: "No cutting of bars without cut-resistant gloves",
+        // First-aid consumables.
+        costs: { FIRST_AID: 45000 },
+        wbsCode: lake + ".04.002",
+      });
     settle(audit, 3, "2026-12-15 17:00", "Mail of Spectrum Consultants, 15 Dec");
     // ---------- NH-44, 15 to 17 Dec ----------
     const second = see(447, "farhan.s", "2026-12-15 10:20", bridge, helmet);
@@ -527,11 +539,8 @@ export function seedHseRows(db, config) {
       workOrderId: bhavani,
     });
     takeUp(sheet, "anil.r", "2026-12-17 17:40");
-    call(addAction, "anil.r", {
-      words: "Tie loose sheets at the end of each shift",
-      ownerId: "CLS:raju.b",
-      dueOn: "2026-12-20",
-    }, { id: sheet });
+    for (const words of ["Toe boards along the whole slab 14 edge", "Debris chute at Tower B"])
+      call(addAction, "anil.r", { words, kind: "PREVENTIVE", ownerId: "CLS:raju.b", dueOn: "2026-12-20" }, { id: sheet });
     // ---------- 18 Dec ----------
     const pit = ask(208, "mahender.g", ["2026-12-18 04:30", "2026-12-18 05:00", "2026-12-18 19:00"], bridge, {
       type: "EXC",

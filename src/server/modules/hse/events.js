@@ -14,6 +14,8 @@ const events = {
   "penalty.approved": ["projectId", "docNo"],
   "incident.reported": [...doc, "kind"],
   "incident.closed": [...doc, "kind"],
+  // The work at the place may go on after a lost-time injury.
+  "incident.lifted": [...doc, "kind"],
 };
 for (const [name, fields] of Object.entries(events))
   defineEvent("hse." + name, { module: "hse", fields });

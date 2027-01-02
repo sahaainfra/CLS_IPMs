@@ -22,13 +22,17 @@ import {
 import { draft, entry } from "./debitNotes.js";
 import { ctrOption } from "./values.js";
 import { party } from "./workOrders.js";
-const tables = { NCR: "qa_ncrs", SAFETY: "hse_observations" };
+const tables = { NCR: "qa_ncrs", SAFETY: "hse_observations", INCIDENT: "hse_incidents" };
 defineEvent("qa.ncr.backcharge", { module: "qa", fields: ["projectId", "docNo"] });
 defineEvent("hse.observation.raised", {
   module: "hse",
   fields: ["projectId", "docNo"],
 });
 defineEvent("hse.penalty.approved", {
+  module: "hse",
+  fields: ["projectId", "docNo"],
+});
+defineEvent("hse.incident.backcharge", {
   module: "hse",
   fields: ["projectId", "docNo"],
 });
@@ -122,7 +126,31 @@ function fromObservation(p, actor, deps) {
 on("hse.observation.raised", fromObservation);
 // The penalty that the approval steps of Safety agreed to.
 on("hse.penalty.approved", fromObservation);
+// The cost of an incident that the Project Manager charges back (ERP-123).
+function fromIncident(p, actor, deps) {
+  const r = store(deps, actor).find(tables.INCIDENT, p.id || "");
+  if (!r || r.backcharge_state !== "APPROVED") return;
+  const g = scope(deps, actor, r.project_id, (x) =>
+    r.work_order_id
+      ? x.s.find("ctr_work_orders", r.work_order_id)
+      : partnerOrder(x, x.s.find("ctr_subcontractors", r.subcontractor_id || "")?.partner_id),
+  );
+  if (!g || liveNote(g.s, "INCIDENT", r.id)) return;
+  draft(
+    g,
+    {
+      kind: "OTHER",
+      words: (r.reference + " · " + r.words).slice(0, 500),
+      working: { incidentId: r.id, amountPaise: r.backcharge_paise, reason: r.backcharge_clause },
+    },
+    "incident-" + r.id + "-" + count(g.s, r.id),
+  );
+}
+on("hse.incident.backcharge", fromIncident);
 const fields = (type, status, reason) =>
+  type === "INCIDENT"
+    ? { backcharge_state: status === "POSTED" ? "RECOVERED" : "APPROVED" }
+    :
   type === "NCR"
     ? { backcharge_status: status, backcharge_reason: reason }
     : { recovery_status: status, recovery_reason: reason };
