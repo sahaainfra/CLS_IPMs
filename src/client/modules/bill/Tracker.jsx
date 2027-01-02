@@ -49,7 +49,7 @@ export default function Tracker({ actor, go, route, scope }) {
         <DueWord d={r} t={t} />
       ) : (
         <span className="siteState" data-word="WITH_CLIENT">
-          {t("No day in the contract")}
+          {t("No due day")}
         </span>
       );
   return (
@@ -163,7 +163,7 @@ export default function Tracker({ actor, go, route, scope }) {
 // Two statements, never a posting: by the contract, and under the MSMED Act.
 const Interest = ({ x, t }) => (
   <section className="siteCard" data-interest={x.projectId}>
-    <DeskSection title={t("Interest on late payment")} icon={Percent} summary={x.projectName}>
+    <DeskSection title={t("Interest on late payment")} icon={Percent} summary={x.projectId}>
       <Tiles
         list={[
           x.contract && [t("Rate of the contract"), x.contractBp ? percent(x.contractBp) : t("the rate is not entered")],

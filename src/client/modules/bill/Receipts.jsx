@@ -57,7 +57,7 @@ export default function Receipts({ actor, go, route, scope }) {
           {ask.error}
           {d.projects.map((p) => (
             <section className="siteCard" key={p.projectId} data-open-bills={p.projectId}>
-              <DeskSection title={t("Open bills")} icon={ReceiptText} count={p.open.length} summary={d.projects.length > 1 ? p.projectName : undefined}>
+              <DeskSection title={t("Open bills")} icon={ReceiptText} count={p.open.length} summary={d.projects.length > 1 ? p.projectId : undefined}>
                 {!p.open.length && (
                   <p className="siteNote" role="status">
                     {t("Every certified bill is paid")}

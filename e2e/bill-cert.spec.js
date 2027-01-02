@@ -150,6 +150,7 @@ test("SPS-15 from the paper of the PIU to the acceptance", async ({ page }) => {
   await button(bar, "Accept").click();
   await expect(root.locator("[data-certification]")).toHaveAttribute("data-state", "ACCEPTED");
   await expect(root.locator('[data-carried-line="02-P-P6"]')).toContainText("NCR-0020");
+  await expect(button(root, "Approve")).toHaveCount(0);
   await review(page, w, "accepted");
   expect(data.prepare("SELECT count(*) n FROM core_posting_queue WHERE event_name='bill.post.client_bill_certified' AND doc_id=?").get(saved.bill_id).n).toBe(1);
 });
