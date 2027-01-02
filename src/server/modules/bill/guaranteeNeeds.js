@@ -47,7 +47,7 @@ export function guaranteeNeeds(g, has) {
       )
       .map((x) => x.id),
   );
-  for (const x of guaranteeFacts(scope).facts) {
+  for (const x of guaranteeFacts(g).facts) {
     const mark = x.daysLeft === null || x.word === "CAN_RETURN" ? null : x.daysLeft < 0 ? 0 : (alertDays.findLast((n) => x.daysLeft <= n) ?? null);
     if (mark !== null)
       add(x.id + "-" + mark, x.row.number, x.daysLeft < 0 ? "Guarantee has ended" : "Guarantee ends", guaranteeKinds[x.row.kind], x.row.valid_to, offset(x.row.valid_to, -mark));

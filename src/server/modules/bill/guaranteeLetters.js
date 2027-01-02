@@ -1,12 +1,14 @@
 // The letters about guarantees and released money (ERP-140), in the company letter format.
 // The ERP writes and prints them. It sends nothing: a person sends the letter on paper or by
 // mail and then records the day and the number.
-import { partLabels, requestType } from "../../../shared/billGuarantees.js";
+import { guaranteeKinds, partLabels, requestType } from "../../../shared/billGuarantees.js";
 import { rupees } from "../../../shared/billDeductions.js";
 import { longDay, printPaper } from "../core/documentFormats.js";
 import { partnerOf } from "../fin/posting/parts.js";
 const clientName = (g, contract) => partnerOf(g.s, contract.client_code)?.name ?? contract.client_code;
-const named = (x) => "bank guarantee " + x.number + (x.bank ? " of " + x.bank : "") + " for " + rupees(x.amount_paise);
+// A guarantee that the register knows only by its name is called by that name.
+const named = (x) =>
+  (x.number.startsWith(guaranteeKinds[x.kind]) ? x.number[0].toLowerCase() + x.number.slice(1) : "bank guarantee " + x.number) + (x.bank ? " of " + x.bank : "") + " for " + rupees(x.amount_paise);
 // r: { kind, amountPaise, untilOn, part, note }; x: the guarantee; given: the guarantee that
 // we give for a release.
 export function writeLetter(g, contract, r, { guarantee: x = null, given = null, before = null, outstandingPaise = null } = {}) {

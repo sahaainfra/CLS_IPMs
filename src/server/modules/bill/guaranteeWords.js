@@ -8,13 +8,14 @@ import { shareOf, sum } from "./calc.js";
 import { completion, receivedAdvances } from "./deductions.js";
 import { daysAfter } from "./followups.js";
 export const contractRow = (g) => rows(g.s, "proj_contracts", g.projectId)[0] ?? null;
+const projectOf = (g) => g.projects?.[0] ?? g.s.one("SELECT * FROM proj_projects WHERE company_id=? AND code=?", g.s.c, g.projectId);
 // The completion in force (after an approved extension of time), the day on which the work
 // was completed, and the end of the defects period of the contract. A part with a longer
 // period of its own, such as waterproofing, has its own bond and does not move this day.
 // Completed means that no milestone of the contract is open; the certificate of the client
 // comes with ERP-142 and is attached to the request until then.
 export function contractDates(g, contract = contractRow(g)) {
-  const completionOn = contract?.revised_completion || g.projects[0].end_date,
+  const completionOn = contract?.revised_completion || projectOf(g).end_date,
     completedOn = completion(g)?.achievedOn ?? null,
     months = contract?.dlp_months || 0,
     parts = rows(g.s, "proj_defects", g.projectId).filter((d) => d.ends_on && d.months === months),
@@ -40,7 +41,7 @@ export function advanceCover(g, contract) {
   const advances = receivedAdvances(g),
     receivedPaise = sum(advances, "amount_paise"),
     outstandingPaise = receivedPaise - sum(advances, "recovered_paise"),
-    comingPaise = Math.max(0, shareOf(g.projects[0].value_paise, contract?.advance_bp ?? 0) - receivedPaise),
+    comingPaise = Math.max(0, shareOf(projectOf(g).value_paise, contract?.advance_bp ?? 0) - receivedPaise),
     bp = coverShare(contract);
   return {
     bp,

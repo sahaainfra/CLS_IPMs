@@ -13,12 +13,14 @@ import { ApprovalProtocol } from "../../platform/workdesk/ApprovalProtocol";
 import { DeskSection } from "../../platform/workdesk/DeskParts";
 import { PageHeader, usePhone } from "../../platform/workdesk/PageHeader";
 import { useSend } from "../qa/testParts";
-import { Facts } from "../site/deskParts";
+import { Facts as AllFacts } from "../site/deskParts";
 import { money, monthName } from "./bookParts";
 import { percent, PhoneLine, Register } from "./deductionParts";
 import { AnswerForm, ChargeForm, CompleteForm, GuaranteeForm, LetterForm, ReceiptForm, ReleaseForm, SentForm } from "./guaranteeForms";
 import "./guarantees.css";
 import { raText } from "./raWords";
+// Only what is known of this one.
+const Facts = ({ rows }) => <AllFacts rows={rows.filter(([, value]) => value)} />;
 const fill = (text, values) => text.replace(/\{(\w+)\}/g, (_, k) => values[k] ?? "");
 export const Word = ({ word, t }) => (
   <span className="siteState" data-state={word} data-tone={{ good: "good", bad: "bad" }[guaranteeTones[word]]}>
@@ -185,7 +187,7 @@ function Given({ actor, list, phone, show, t, first }) {
   const rows = list.flatMap((p) => p.rows.map((x) => ({ ...x, p }))).sort((a, b) => Number(!weight[a.word]) - Number(!weight[b.word]) || (weight[a.word] ?? 9) - (weight[b.word] ?? 9)),
     back = list.flatMap((p) => p.returned.map((x) => ({ ...x, p }))),
     words = (x) => nextWords(x, t, actor.language),
-    title = (x) => (list.length > 1 ? x.p.projectName + " · " : "") + nameOf(x, t);
+    under = (x) => [list.length > 1 && x.p.projectName, numberOf(x)].filter(Boolean).join(" · ");
   return (
     <>
       <section className="siteCard" data-given={rows.length}>
@@ -199,15 +201,18 @@ function Given({ actor, list, phone, show, t, first }) {
               [
                 "Guarantee",
                 (x) => (
-                  <button type="button" className="siteView cgName" aria-current={x.id === first || undefined} onClick={() => show({ kind: "view", p: x.p, x })}>
-                    {title(x)}
-                    {numberOf(x) && <small>{numberOf(x)}</small>}
-                  </button>
+                  <>
+                    {nameOf(x, t)}
+                    <small>{under(x)}</small>
+                    <button type="button" className="siteView" aria-label={t("Details") + " " + x.number} aria-current={x.id === first || undefined} onClick={() => show({ kind: "view", p: x.p, x })}>
+                      {t("Details")}
+                    </button>
+                  </>
                 ),
               ],
               ["Bank", (x) => x.bank ?? "—"],
               ["Amount", (x) => money(x.amountPaise), true],
-              ["Valid to", (x) => fullDate(x.validTo)],
+              ["Valid to", (x) => <span className="cgDay">{fullDate(x.validTo)}</span>],
               ["State", (x) => <Word word={x.word} t={t} />],
               [
                 "Next step",
@@ -222,8 +227,8 @@ function Given({ actor, list, phone, show, t, first }) {
             ]}
             phoneRow={(x) => (
               <PhoneLine
-                title={title(x)}
-                small={[[x.bank, t("Valid to") + " " + fullDate(x.validTo)].filter(Boolean).join(" · "), ...words(x)]}
+                title={nameOf(x, t)}
+                small={[under(x), [x.bank, t("Valid to") + " " + fullDate(x.validTo)].filter(Boolean).join(" · "), ...words(x)]}
                 amount={money(x.amountPaise)}
                 state={<Word word={x.word} t={t} />}
               />
@@ -241,7 +246,7 @@ function Given({ actor, list, phone, show, t, first }) {
               rows={back}
               keyOf={(x) => x.id}
               columns={[
-                ["Guarantee", title],
+                ["Guarantee", (x) => (<>{nameOf(x, t)}<small>{under(x)}</small></>)],
                 ["Bank", (x) => x.bank ?? "—"],
                 ["Amount", (x) => money(x.amountPaise), true],
                 ["Returned on", (x) => fullDate(x.returnedOn)],

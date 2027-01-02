@@ -88,7 +88,7 @@ everySize(
       await expect(road.getByRole("button")).toHaveCount(0);
       return;
     }
-    await road.getByRole("button").click();
+    await road.getByRole("button", { name: /^Details/ }).click();
     const sheet = page.getByRole("dialog");
     await expect(sheet).toContainText("3 % of contract value");
     await expect(sheet).toContainText("31 Dec 2031");

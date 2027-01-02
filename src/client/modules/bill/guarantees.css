@@ -7,15 +7,15 @@
   padding: 0;
   list-style: none;
 }
-.cgWhen li {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
+.cgWhen li:has(b) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   gap: 0 10px;
 }
 .cgWhen b {
   font-weight: 600;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 .cgPhone {
   display: grid;
@@ -28,13 +28,8 @@
   color: var(--muted);
   font-size: var(--detail-size);
 }
-.frame.frame .cbPage .cgName {
-  display: block;
-  padding-inline: 0;
-  border: 0;
-  background: none;
-  text-align: start;
-  white-space: normal;
+.cgDay {
+  white-space: nowrap;
 }
 .cgLetter + .cgLetter {
   margin-top: 8px;

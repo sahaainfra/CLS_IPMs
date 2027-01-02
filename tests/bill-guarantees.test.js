@@ -444,7 +444,7 @@ test("the routes answer from the server, in the scope of the person", async () =
   assert.equal(first.id, second.id);
   assert.equal(all("SELECT 1 FROM bill_security_requests").length, 1);
   const pdf = await manager(`bill/guarantee-requests/${first.id}/print?view=pages`);
-  assert.ok(JSON.stringify(pdf.pages).includes("Extension of bank guarantee"));
+  assert.ok(JSON.stringify(pdf.pages).includes("Extension of performance guarantee"));
   await qs(`bill/guarantee-requests/${first.id}/print`, "GET", undefined, 403);
   await manager(`bill/guarantee-requests/${first.id}/withdraw`, "POST", {}, 200);
 });
