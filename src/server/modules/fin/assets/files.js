@@ -135,10 +135,13 @@ export function registerSheet(deps, a, key, q = {}) {
 }
 export function registerFile(deps, a, q) {
   check(["pdf", "xlsx"].includes(q.format), 422, "Choose Excel or PDF");
-  return reportPaper(deps, a, registerSheet(deps, a, registerReport, q), {
-    ...q,
-    projectId: "all",
-    id: undefined,
-  });
+  return reportPaper(
+    deps,
+    a,
+    registerSheet(deps, a, registerReport, q),
+    { ...q, projectId: "all", id: undefined },
+    // The box of the format number holds so many letters.
+    "fin-dep-register",
+  );
 }
 ownReport("fin-assets", registerSheet);

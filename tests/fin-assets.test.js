@@ -12,7 +12,7 @@ import {
   wdvBp,
   wearDue,
 } from "../src/server/modules/fin/assets/book.js";
-import { registerSheet } from "../src/server/modules/fin/assets/files.js";
+import { registerFile, registerSheet } from "../src/server/modules/fin/assets/files.js";
 import { blockYear } from "../src/server/modules/fin/assets/tax.js";
 import {
   confirmMonth,
@@ -719,6 +719,14 @@ test("The demo has the figures of its prompt, and runs once", () =>
     refuses(() => assetPage(today, actor("ramya.k"), named("Excavator").id), 403, /Project/);
     refuses(() => taxPage(today, actor("ramya.k")), 403, /whole company/);
   }));
+
+test("The register prints by block and by machine with nothing cut", async () => {
+  for (const by of ["block", "machine"]) {
+    const file = await registerFile(today, actor(lakshmi), { format: "pdf", by, view: undefined });
+    assert.deepEqual(file.faults, [], by);
+    assert.equal(file.bytes.subarray(0, 4).toString(), "%PDF");
+  }
+});
 
 test("The routes ask for their right", async () => {
   const pm = await login("ramesh.p"),
