@@ -44,7 +44,7 @@ export default function PayrollPlant({ actor, go, route, scope, hasPath }) {
   return (
     <div className="accPage centrePage payPlant" data-tab={tab || "payroll"}>
       <PageHeader
-        title={t("Payroll and plant in the books")}
+        title={t("Payroll and plant")}
         parent={t("Accounts")}
         t={t}
         glyph={<WalletCards />}

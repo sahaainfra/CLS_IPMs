@@ -193,7 +193,7 @@ everySize(
         await expect(page.locator("html")).toHaveAttribute("lang", language);
         await expect(root.locator(".accCard").first()).toBeVisible();
         await expect(page.locator("h1")).toHaveText(
-          say(language, "Payroll and plant in the books"),
+          say(language, "Payroll and plant"),
         );
         await review(
           language === "te" && w === 360 ? "telugu-" + (tab || "payroll") : null,

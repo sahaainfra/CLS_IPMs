@@ -420,6 +420,8 @@ test("diesel of our store is taken back from the owner only where the terms say 
     assert.deepEqual([q.dieselPaise, q.totalPaise], [447000, before - 447000]);
     approvedBill(bill.id);
     const paper = hireSent(bill.id);
+    // A slip that comes after the approval never changes what the bill fixed.
+    slip(rig, "2026-12-11", 10000, 90000, "NH44-B.02");
     run();
     const at = (code) =>
       sum(linesOf(queueRow(paper.id).journal_id).filter((l) => l.account === code), (l) => l.debit_paise - l.credit_paise);
