@@ -11,6 +11,7 @@ import { seedPostings } from "../seeds/demo/postings.js";
 import { seedPayables } from "../seeds/demo/payables.js";
 import { seedParties } from "../seeds/demo/parties.js";
 import { seedBooks } from "../seeds/demo/books.js";
+import { seedFinStock } from "../seeds/demo/finStock.js";
 import { seedPayments } from "../seeds/demo/payments.js";
 const config = loadConfig();
 if (!config.demo)
@@ -56,6 +57,12 @@ try {
   console.log(
     "Daily progress report rows including audit:",
     seedSiteDprRows(db, config),
+  );
+  // The opening stock of every store in the books, also of the desk above. It takes
+  // the number series of the balances from before the ERP.
+  console.log(
+    "Opening stock in the books, rows including audit:",
+    seedFinStock(db, config),
   );
 } finally {
   db.close();

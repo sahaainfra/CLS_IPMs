@@ -10,6 +10,7 @@ import { voucherFiles, voucherResolvers } from "./books/vouchers.js";
 import { exceptionResolver } from "./cashLimit.js";
 import { paymentResolver } from "./paymentRuns.js";
 import { mountPayments } from "./paymentRoutes.js";
+import { mountStock } from "./stock/routes.js";
 import { exceptionType, runType } from "../../../shared/payments.js";
 // The papers of Accounts beside the change request of its masters.
 export const withFinance = (input) => {
@@ -72,5 +73,6 @@ export const fin = {
     mountCentres(api, deps);
     mountBooks(api, deps);
     mountPayments(api, deps);
+    mountStock(api, deps);
   },
 };

@@ -136,7 +136,9 @@ definePostingEvent("inv.adjust.posted", {
         const own = s.find("inv_adjustment_lines", l.id);
         return {
           figure: "value",
-          amountPaise: l.amountPaise,
+          // The stock leaves at its whole value; its value reduction comes back
+          // with an event of its own.
+          amountPaise: l.amountPaise + (l.releasePaise ?? 0),
           ...itemPlace(s, l.itemId),
           wbs: own?.wbs_code,
           costCode: own?.cost_code,
@@ -233,7 +235,7 @@ definePostingCheck({
 definePostingCheck({
   module,
   label: "Stock adjustment and loss",
-  sql: `SELECT id,reference no,project_id project,(SELECT coalesce(sum(l.value_paise-l.released_paise),0) FROM inv_adjustment_lines l WHERE l.adjustment_id=inv_adjustments.id AND l.deleted_at IS NULL) amount
+  sql: `SELECT id,reference no,project_id project,(SELECT coalesce(sum(l.value_paise),0) FROM inv_adjustment_lines l WHERE l.adjustment_id=inv_adjustments.id AND l.deleted_at IS NULL) amount
    FROM inv_adjustments WHERE company_id=?1 AND state='APPROVED' AND posted_on ${period}`,
   events: ["inv.adjust.posted"],
   figures: ["value"],
