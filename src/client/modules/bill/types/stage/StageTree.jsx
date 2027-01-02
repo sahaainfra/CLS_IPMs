@@ -80,7 +80,12 @@ export function StageTree({ lines, sum, part, partClaim, edit = null, t }) {
               x.totalOf ? (
                 <tr key={"total-" + x.totalOf.code} className="stageTotal" data-total={x.totalOf.code}>
                   <th scope="row" colSpan={2}>
-                    {x.totalOf.sno ?? x.totalOf.code} {t("Total")}
+                    {x.totalOf.sno ?? x.totalOf.code} {t("Total")}{" "}
+                    {edit && (
+                      <button type="button" className="siteView" onClick={() => edit.add(x.totalOf)}>
+                        <Plus size={14} aria-hidden="true" /> {t("Add a line here")}
+                      </button>
+                    )}
                   </th>
                   <td className="bookNumber stageGap">
                     <Sum r={x.totalOf.total} t={t} />
@@ -88,13 +93,7 @@ export function StageTree({ lines, sum, part, partClaim, edit = null, t }) {
                   <td />
                   <td />
                   <td />
-                  <td>
-                    {edit && (
-                      <button type="button" className="siteView" onClick={() => edit.add(x.totalOf)}>
-                        <Plus size={14} aria-hidden="true" /> {t("Add a line here")}
-                      </button>
-                    )}
-                  </td>
+                  <td />
                 </tr>
               ) : (
                 <Row key={x.code} {...{ x, edit, partClaim, t }} group={parents.has(x.code)} isOpen={open.has(x.code)} turn={() => turn(x.code)} />
@@ -133,20 +132,22 @@ function Row({ x, group, isOpen, turn, edit, partClaim, t }) {
             <Turn size={16} aria-hidden="true" />
           </button>
         )}
-        <span className="stageName">{x.name}</span>{" "}
-        <Marks {...{ x, t }} />
-        {(note || x.annexure) && <small>{[["BLOCK", "SUBTYPE", "GROUP"].includes(x.level) && x.annexure && t("Annexure no.") + " " + x.annexure, note].filter(Boolean).join(" · ")}</small>}
-        <small className="stageProof">{proof(x, t)}</small>
-        {free && !group && !x.fresh && (
-          <button type="button" className="siteView" onClick={() => edit.open(x)}>
-            {t("Evidence needed")}
-          </button>
-        )}
-        {x.claimedBp > 0 && (
-          <small>
-            {t("In a bill")} {pct(x.claimedBp)}
-          </small>
-        )}
+        <div className="stageText">
+          {x.name}{" "}
+          <Marks {...{ x, t }} />
+          {(note || x.annexure) && <small>{[["BLOCK", "SUBTYPE", "GROUP"].includes(x.level) && x.annexure && t("Annexure no.") + " " + x.annexure, note].filter(Boolean).join(" · ")}</small>}
+          <small className="stageProof">{proof(x, t)}</small>
+          {free && !group && !x.fresh && (
+            <button type="button" className="siteView" onClick={() => edit.open(x)}>
+              {t("Evidence needed")}
+            </button>
+          )}
+          {x.claimedBp > 0 && (
+            <small>
+              {t("In a bill")} {pct(x.claimedBp)}
+            </small>
+          )}
+        </div>
       </th>
       <td className="bookNumber">
         {free && !x.off && !x.fresh ? (

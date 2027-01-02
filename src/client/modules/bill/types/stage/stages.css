@@ -14,6 +14,7 @@
 /* The arrow stands before the name, and a long name goes on in lines of its own. */
 .frame.frame .stageTable .stageTurn {
   float: inline-start;
+  margin-inline-end: 6px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -24,6 +25,9 @@
   border: 0;
   background: none;
   color: var(--brand-desk-action);
+}
+.stageTable .stageText {
+  display: flow-root;
 }
 .stageTable tr[data-off] > :is(th, td) {
   color: var(--muted);

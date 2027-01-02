@@ -85,6 +85,18 @@ export function pricedLines(lines, { name, valuePaise }) {
       return null;
     },
     depthOf = (x) => (x.parent && all.has(x.parent) ? depthOf(all.get(x.parent)) + 1 : 0);
+  // A level that does not add up yet, on the page of a change: every line keeps the share that
+  // it has, and the gap stays open instead of being spread over the others.
+  const open = new Set();
+  for (const x of on) {
+    const { within, gap } = sums.get(x.parent || "") ?? {},
+      row = rows.get(x.code),
+      above = rows.get(x.parent);
+    if (!row || !above || !((within && gap) || open.has(x.parent))) continue;
+    open.add(x.code);
+    row.effectivePct = (above.effectivePct * givenOf(x)) / (isShare(x) ? givenOf(all.get(x.parent)) : 10000);
+    row.amountPaise = Math.round((valuePaise * row.effectivePct) / 100);
+  }
   return lines.map((x) => {
     const row = rows.get(x.code),
       item = itemOf(x),

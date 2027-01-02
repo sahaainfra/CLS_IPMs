@@ -18,7 +18,7 @@ export const sandboxProject = "SBX-PTC";
 const civil = 31132835700 + 7160971500,
   services = 11527073600,
   // Short, because the project picker of a phone has one line for it.
-  name = "PTC Shivpuri NIT (test)";
+  name = "PTC Shivpuri NIT";
 export function seedPtcSandbox({ db, config }) {
   if (!config.demo || !["development", "test"].includes(config.mode)) throw Error("Demo seeding disabled");
   const time = { now: Date.parse("2026-12-17T11:00:00+05:30") },

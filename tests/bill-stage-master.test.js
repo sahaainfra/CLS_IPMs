@@ -102,6 +102,10 @@ test("the amounts: detail, level and part agree to the paisa, and Step 11 has th
   );
 });
 test("81 and 19 % against 81.30 and 18.70 %: the point stands open with the client", () => {
+  // The same page shows an unfinished change: the other lines keep their share.
+  const draft = stageTemplates["NIT-PTC-CIVIL"].lines().map((l) => (l.code === "BB-c-4-e" ? { ...l, off: true } : l)),
+    shown = pricedLines(draft, { name: "Civil works", valuePaise: civil });
+  assert.deepEqual(shown.filter((l) => l.parent === "BB-c-4").map((l) => l.itemPct), [5, 7, 6, 7, null, 4]);
   const text =
     "Table-1 gives Building blocks 81.00 % and Misc. services 19.00 %; the schedule of quantities gives item 1.1 81.30 % and item 2.1 18.70 %. Which base does the Engineer-in-Charge apply?";
   assert.deepEqual(master(sandboxProject).points, [{ text, status: "Open" }]);

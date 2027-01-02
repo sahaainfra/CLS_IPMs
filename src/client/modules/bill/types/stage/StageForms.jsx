@@ -101,15 +101,16 @@ export function AskForm({ view, actor, changes, close, done, t }) {
       title={t("Change the schedule") + " · " + view.part.name}
       press="Send for approval"
       {...{ close, done, t }}
-      save={async (v, send) =>
-        send("bill/stages/master/changes", {
+      save={async (v, send) => {
+        if (!files.length && changes.some((c) => c.add || c.givenBp !== undefined || c.active !== undefined)) throw Error("Attach the client's letter");
+        return send("bill/stages/master/changes", {
           partId: view.part.id,
           version: view.last,
           changes,
           reason: v.reason,
           ...(files.length && { fileId: await uploadPaper(actor, files, view.projectId) }),
-        })
-      }
+        });
+      }}
     >
       <p className="siteNote">
         {changes.length} {t("lines changed")}
