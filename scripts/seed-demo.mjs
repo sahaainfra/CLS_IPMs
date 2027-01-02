@@ -12,6 +12,7 @@ import { seedPostings } from "../seeds/demo/postings.js";
 import { seedPayables } from "../seeds/demo/payables.js";
 import { seedParties } from "../seeds/demo/parties.js";
 import { seedBooks } from "../seeds/demo/books.js";
+import { seedAssets } from "../seeds/demo/assets.js";
 import { seedPayrollPlant } from "../seeds/demo/payrollPlant.js";
 import { seedApprovalAlerts } from "../seeds/demo/approvalAlerts.js";
 import { seedAccruals } from "../seeds/demo/accruals.js";
@@ -43,6 +44,8 @@ try {
       seedBooks(db, config) +
       // The employer share of the payroll and the concrete of the plant.
       seedPayrollPlant(db, config) +
+      // The fixed assets, their depreciation of November and a sale.
+      seedAssets(db, config) +
       // The limits of the approval protocol, after the papers of every step.
       seedProtocol(db, config) +
       // The accruals read the bills and the books.

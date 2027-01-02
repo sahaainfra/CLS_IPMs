@@ -15,6 +15,8 @@ import { voucherFiles, voucherResolvers } from "./books/vouchers.js";
 import { exceptionResolver } from "./cashLimit.js";
 import { paymentResolver } from "./paymentRuns.js";
 import { mountPayrollPlant } from "./payrollPlant.js";
+import { mountAssets } from "./assets/routes.js";
+import { assetResolvers } from "./assets/papers.js";
 import { mountPayments } from "./paymentRoutes.js";
 import { withStandIns } from "./protocol.js";
 import { mountProtocol } from "./protocolRoutes.js";
@@ -34,6 +36,7 @@ export const withFinance = (input) => {
       ...releaseResolvers(deps),
       [runType]: paymentResolver(deps),
       [exceptionType]: exceptionResolver(deps),
+      ...assetResolvers(deps),
     }),
   };
 };
@@ -84,6 +87,16 @@ export const fin = {
     "fin_spreads",
     "fin_budget_alerts",
     "fin_budget_releases",
+    "fin_asset_classes",
+    "fin_tax_blocks",
+    "fin_tax_openings",
+    "fin_assets",
+    "fin_asset_papers",
+    "fin_asset_costs",
+    "fin_asset_places",
+    "fin_asset_months",
+    "fin_asset_wear",
+    "fin_asset_checks",
   ],
   mount(api, deps) {
     mount(api, deps);
@@ -96,5 +109,6 @@ export const fin = {
     mountProtocol(api, deps);
     mountBudgetActual(api, deps);
     mountStock(api, deps);
+    mountAssets(api, deps);
   },
 };

@@ -1099,3 +1099,11 @@ Pages of the tenders (ERP-359), flag `ff.bd.p0802`:
 | /bd/bid-decisions, /bd/bid-decision | bd.bid_decision.view |
 
 `src/server/modules/bd/tenderDesk.js` counts for them: `tenderDashboard`, `chipSql` and `registerExtras` of the register, `readinessOf` (what is missing before the bid), `tenderCalendar`, `decisionList`, `tenderOptions`. The cards of a tender stand once, in `src/client/modules/bd/TenderRecord.jsx`, and both record pages use them.
+
+### Fixed assets (ERP-179)
+
+| Page | Gate | Permission |
+| --- | --- | --- |
+| /finance/assets | ff.fin.p2338 | fin.asset.view by project; the tax blocks and the check against the books only for a person who sees every project |
+
+The code is in `fin/assets/`: `masters.js` (the dated lives and rates, changed by `/fin/changes` with the kinds `ASSET_CLASS`, `TAX_BLOCK`, `TAX_OPENING`), `book.js` (`wearDue`, the wear by day and place), `tax.js` (`blockYear`, `taxYear`, for the computation and the deferred tax), `papers.js` (the papers and what their approval does), `months.js` (`confirmMonth`; `monthOpen` for the month close, ERP-185), `pages.js`. The prompt calls the older file `assets.js`.

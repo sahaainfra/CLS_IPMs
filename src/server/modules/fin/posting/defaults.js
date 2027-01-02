@@ -38,6 +38,9 @@ export const defaultAccounts = [
   ["240019", "Provision for gratuity", "2400"],
   ["240020", "Provision for leave", "2400"],
   ["240021", "Provision for bonus", "2400"],
+  ["160013", "Money to come for assets sold or lost", "1600"],
+  ["410005", "Profit on the sale of fixed assets", "4100"],
+  ["560024", "Loss on the sale of fixed assets", "5600"],
 ].map(([code, name, group]) => ({ code, name, group }));
 // A line is written "DR 130001 value". "party" after it: the party must be in
 // the partner master. "COST_CODE", "STOCK" and "PROVISION" say where the account

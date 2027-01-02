@@ -16,6 +16,12 @@ import {
   payablesPath,
 } from "../../../shared/payables.js";
 import { lineType, paymentsPath, payView } from "../../../shared/payments.js";
+import {
+  assetMonth,
+  assetPaper,
+  assetsPath,
+  assetsView,
+} from "../../../shared/finAssets.js";
 export const journalType = "FIN_JOURNAL";
 defineDocument(journalType, {
   module: "fin",
@@ -137,3 +143,25 @@ defineLinks(
   `SELECT l.id source_id,l.project_id,CASE l.source WHEN 'PO_ADVANCE' THEN 'PROC_ORDER' ELSE l.source END from_type,l.source_id from_id,'FIN_PAYMENT_LINE' to_type,l.id to_id,l.settled_paise amount_paise
    FROM fin_pay_lines l WHERE l.company_id=?1 AND (?2 IS NULL OR l.id=?2) AND l.state='PAID' AND l.source IN ('FIN_AP_BILL','CTR_SUB_BILL','SHUT_HIRE_BILL','PO_ADVANCE') AND l.deleted_at IS NULL`,
 );
+// The papers of a fixed asset and the depreciation of a month (ERP-179).
+defineDocument(assetPaper, {
+  module: "fin",
+  label: "Paper of a fixed asset",
+  table: "fin_asset_papers",
+  right: assetsView,
+  page: assetsPath,
+  no: (r) => r.number,
+  day: (r) => r.day,
+  amount: (r) => r.amount_paise,
+  party: (s, r) => r.partner_name,
+});
+defineDocument(assetMonth, {
+  module: "fin",
+  label: "Depreciation of a month",
+  table: "fin_asset_months",
+  right: assetsView,
+  page: assetsPath,
+  no: (r) => "DEP " + r.month,
+  day: (r) => r.confirmed_on,
+  amount: (r) => r.amount_paise,
+});

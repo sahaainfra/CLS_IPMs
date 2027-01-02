@@ -17,7 +17,8 @@ import { factsFor, salaryFree } from "./salary.js";
 // again by the rule in force on their own day. A dry run shows what would
 // change and writes nothing. The commit is a finance change request: the
 // Accounts Manager checks it and the CFO approves it. Then each journal that
-// differs is reversed, and the paper gets a new one.
+// differs is reversed, and the paper gets a new one. A journal whose cost stands
+// on a fixed asset stays: its cost left the account that the rule chose.
 const most = 500;
 const readKey = (key) => {
   const [event, from, to] = String(key).split(" ");
@@ -47,7 +48,9 @@ export function planReplay(s, key) {
   check(postingEvents.has(event), 404, "Event not found");
   const journals = s.all(
     `SELECT DISTINCT j.* FROM fin_journals j JOIN core_posting_queue q ON q.journal_id=j.id
-     WHERE j.company_id=? AND q.event_name=? AND j.posting_date BETWEEN ? AND ? AND ${standing} ORDER BY j.posting_date,j.number LIMIT ?`,
+     WHERE j.company_id=? AND q.event_name=? AND j.posting_date BETWEEN ? AND ? AND ${standing}
+       AND NOT EXISTS(SELECT 1 FROM fin_asset_costs c JOIN fin_asset_papers p ON p.id=c.paper_id JOIN fin_journal_lines l ON l.id=c.line_id WHERE l.journal_id=j.id AND p.state IN ('SUBMITTED','RETURNED','APPROVED') AND c.deleted_at IS NULL)
+       ORDER BY j.posting_date,j.number LIMIT ?`,
     s.c,
     event,
     from,

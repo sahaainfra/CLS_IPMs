@@ -521,5 +521,9 @@
   "bill.instruction.record": ["SE", "QS", "BILLMGR", "PM"],
   "site.productivity.view": ["SUPERVISOR", "SE", "CM", "PM", "PD", "DIR", "PCMGR", "PLAN", "QS"],
   "fin.stock.view": ["CFO", "ACCMGR", "ACC", "DIR", "PD", "PM"],
-  "fin.retention.view": ["CFO", "ACCMGR", "ACC", "DIR", "PD", "PM", "BILLMGR", "QS"]
+  "fin.retention.view": ["CFO", "ACCMGR", "ACC", "DIR", "PD", "PM", "BILLMGR", "QS"],
+  "fin.asset.view": ["CFO", "ACCMGR", "ACC", "DIR", "SACC"],
+  "fin.asset.create": ["ACCMGR", "ACC"],
+  "fin.asset.confirm": ["CFO", "ACCMGR"],
+  "fin.asset.verify": ["ACCMGR", "ACC", "SACC"]
 }

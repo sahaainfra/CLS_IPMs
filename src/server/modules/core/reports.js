@@ -22,6 +22,7 @@ import {partyReportKeys} from "../../../shared/finParties.js";
 import {bookReportKeys} from "../../../shared/finBooks.js";
 import {alertReportKeys} from "../../../shared/approvalAlerts.js";
 import {bcaReportKeys} from "../../../shared/budgetActual.js";
+import {assetReportKeys} from "../../../shared/finAssets.js";
 import {projectPermissions} from "../proj/reportCatalog.js";
 import {projectReport} from "../proj/reports.js";
 import {estimatePermissions,catalog as estimateCatalog,permitted as mayReport} from "../est/reportCatalog.js";
@@ -106,7 +107,7 @@ function chains(db, companyId) {
     }),
   );
 }
-export const reportPermissions = {...planPermissions,...budgetPermissions,...setupReportPermissions,...partyReportKeys,...bookReportKeys,...bcaReportKeys,...alertReportKeys,...projectPermissions,...Object.fromEntries(planningReports.map(k=>[k,"plan.baseline.view"])),"plan-weekly":"plan.weekly_plan.view","plan-ppc":"plan.weekly_plan.view","plan-programme":"plan.schedule.print","plan-dashboard":"plan.schedule.view","bud-dashboard":"bud.budget.view",...estimatePermissions,...bplantPermissions,...rmcReports,...plantPermissions,...fleetReports,
+export const reportPermissions = {...planPermissions,...budgetPermissions,...setupReportPermissions,...partyReportKeys,...bookReportKeys,...bcaReportKeys,...alertReportKeys,...assetReportKeys,...projectPermissions,...Object.fromEntries(planningReports.map(k=>[k,"plan.baseline.view"])),"plan-weekly":"plan.weekly_plan.view","plan-ppc":"plan.weekly_plan.view","plan-programme":"plan.schedule.print","plan-dashboard":"plan.schedule.view","bud-dashboard":"bud.budget.view",...estimatePermissions,...bplantPermissions,...rmcReports,...plantPermissions,...fleetReports,
  ...payPermissions, ...itemPermissions,
   "pay-dashboard":"pay.payroll.view",
   "mdm-dashboard":"mdm.record.view",
@@ -310,6 +311,11 @@ export function reports(deps, actor) {
       check(filters.digest===data.digest&&rowCount===data.rows.length,409,"Report changed, refresh before printing");
       check(!docType&&!docId,403,"Report approval mismatch");
     }
+    if(Object.hasOwn(assetReportKeys,reportKey)){
+      const data=readOwned("fin-assets",deps,actor,reportKey,{...filters});
+      check(filters.digest===data.digest&&rowCount===data.rows.length,409,"Report changed, refresh before printing");
+      check(!docType&&!docId,403,"Report approval mismatch");
+    }
     if(Object.hasOwn(subReportKeys,reportKey)){
       const data=readOwned("ctr",deps,actor,reportKey,{...filters,projectId:project||"all"});
       check(filters.digest===data.digest&&rowCount===data.rows.length,409,"Report changed, refresh before printing");
@@ -476,8 +482,7 @@ export function reports(deps, actor) {
       const chain = applyVersions(deps, actor, chains(db, companyId))[
         planning?planning.chain:fin?fin.chain:bud?bud.chain:proj?proj.chain:estimate?estimate.chain:bplant?"bplant":plant||batching||machinery||reportKey==="plant-dashboard"?"plant":[...planningReports,"project-register", "word-register", "sample", "proj-boq", "plan-programme","plan-weekly","plan-ppc"].includes(reportKey)
           ? "projects"
-          : pay || ["pay-dashboard","pay-register","pay-payslip"].includes(reportKey)?"payroll":reportKey==="hr-dashboard"?"hr":itemReport||reportKey==="mdm-dashboard"?"items":reportKey.endsWith("-dashboard")||reportKey==="turnaround"?"projects":reportKey.startsWith("proc-")?"purchase":reportKey.startsWith("inv-")?"stores":reportKey.startsWith("ctr-")||Object.hasOwn(subReportKeys,reportKey)?"subcontract":Object.hasOwn(partyReportKeys,reportKey)||Object.hasOwn(bookReportKeys,reportKey)||Object.hasOwn(bcaReportKeys,reportKey)||Object.hasOwn(alertReportKeys,reportKey)?"finance":reportKey.startsWith("engg-")?"drawings":reportKey.startsWith("qa-")?"quality":reportKey.startsWith("site-")?"sitework":reportKey.startsWith("bim-")?"projects":reportKey
-          : pay || ["pay-dashboard","pay-register","pay-payslip"].includes(reportKey)?"payroll":reportKey==="hr-dashboard"?"hr":itemReport||reportKey==="mdm-dashboard"?"items":reportKey.endsWith("-dashboard")||reportKey==="turnaround"?"projects":reportKey.startsWith("proc-")?"purchase":reportKey.startsWith("inv-")?"stores":reportKey.startsWith("ctr-")||Object.hasOwn(subReportKeys,reportKey)?"subcontract":Object.hasOwn(partyReportKeys,reportKey)||Object.hasOwn(bookReportKeys,reportKey)?"finance":reportKey.startsWith("engg-")?"drawings":reportKey.startsWith("qa-")?"quality":reportKey.startsWith("site-")?"sitework":reportKey.startsWith("bd-")?"projects":reportKey
+          : pay || ["pay-dashboard","pay-register","pay-payslip"].includes(reportKey)?"payroll":reportKey==="hr-dashboard"?"hr":itemReport||reportKey==="mdm-dashboard"?"items":reportKey.endsWith("-dashboard")||reportKey==="turnaround"?"projects":reportKey.startsWith("proc-")?"purchase":reportKey.startsWith("inv-")?"stores":reportKey.startsWith("ctr-")||Object.hasOwn(subReportKeys,reportKey)?"subcontract":Object.hasOwn(partyReportKeys,reportKey)||Object.hasOwn(bookReportKeys,reportKey)||Object.hasOwn(bcaReportKeys,reportKey)||Object.hasOwn(alertReportKeys,reportKey)||Object.hasOwn(assetReportKeys,reportKey)?"finance":reportKey.startsWith("engg-")?"drawings":reportKey.startsWith("qa-")?"quality":reportKey.startsWith("site-")?"sitework":reportKey.startsWith("bim-")||reportKey.startsWith("bd-")?"projects":reportKey
       ];
       check(chain, 422, "Unknown chain");
       const generatedAt = new Date(clock()).toISOString(),

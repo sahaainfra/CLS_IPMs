@@ -46,6 +46,11 @@ import {
 } from "../../../shared/finBooks.js";
 import { stockFlag, stockPath, stockRight } from "../../../shared/finStock.js";
 import {
+  assetsFlag,
+  assetsPath,
+  assetsView,
+} from "../../../shared/finAssets.js";
+import {
   payrollPlantFlag,
   payrollPlantPath,
 } from "../../../shared/finPayrollPlant.js";
@@ -120,6 +125,14 @@ export const finPages = [
     flag: stockFlag,
     icon: "folder",
     Page: lazy(() => import("./stock/Stock")),
+  },
+  {
+    path: assetsPath,
+    label: "Fixed assets",
+    permission: assetsView,
+    flag: assetsFlag,
+    icon: "folder",
+    Page: lazy(() => import("./assets/Assets")),
   },
   {
     path: booksPath,

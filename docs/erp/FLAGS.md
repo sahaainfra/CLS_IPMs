@@ -195,6 +195,7 @@ The API checks the IAM flag on sign-in and on authenticated IAM requests. Root a
 | ff.fin.p2336 | Machines as profit centres | OFF | ON | ON | ON | OFF | OFF |
 | ff.fin.p2337 | Stock in the books: value of each store against the ledger, material at site, theoretical against actual use, slow stock (ERP-178) | OFF | ON | ON | ON | OFF | OFF |
 | ff.fin.p2338 | Fixed assets and depreciation | OFF | ON | ON | ON | OFF | OFF |
+| ff.fin.p2338 | Fixed assets: the register with the machine, its papers and both values, the depreciation of a month, the return of each machine, the tax blocks (ERP-179) | OFF | ON | ON | ON | OFF | OFF |
 | ff.fin.p2339 | Revenue over time | OFF | ON | ON | ON | OFF | OFF |
 | ff.fin.p2340 | Cost value reconciliation and cost to complete | OFF | ON | ON | ON | OFF | OFF |
 | ff.fin.p2341 | Budget against committed against actual, the accruals of the month, costs spread over months, alerts of a budget line (ERP-182) | OFF | ON | ON | ON | OFF | OFF |

@@ -29,6 +29,7 @@ import {scheduledPartyCheck} from "./modules/fin/parties/check.js";
 import {scheduledPartyLetters} from "./modules/fin/parties/letters.js";
 import {scheduledPayrollPlant} from "./modules/fin/payrollPlant.js";
 import {completeAlerts,scheduledAlerts} from "./platform/notify/approval-alerts/queue.js";
+import {scheduledAssets} from "./modules/fin/assets/months.js";
 import {scheduledCharges} from "./modules/fin/centres/machines.js";
 import { mkdtempDisposableSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -71,6 +72,7 @@ try {
     ["Calendar update failed", () => scheduledCalendar({db,config})],
     ["Monthly charge of own machines failed", () => scheduledCharges({db,config})],
     ["Employer share and concrete charge failed", () => scheduledPayrollPlant({db,config})],
+    ["Depreciation of the month failed", () => scheduledAssets({db,config})],
     ["Accruals to take back failed", () => scheduledTakeBack({db,config})],
     ["Accruals of the month failed", () => scheduledAccruals({db,config})],
     ["Postings failed", () => scheduledPostings({db,config})],

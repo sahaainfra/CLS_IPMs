@@ -1,0 +1,12 @@
+DELETE FROM ui_navigation_entries WHERE id='/finance/assets';
+DELETE FROM wf_definitions WHERE id='FIN_ASSET:1';
+DROP TABLE IF EXISTS fin_asset_checks;
+DROP TABLE IF EXISTS fin_asset_wear;
+DROP TABLE IF EXISTS fin_asset_months;
+DROP TABLE IF EXISTS fin_asset_places;
+DROP TABLE IF EXISTS fin_asset_costs;
+DROP TABLE IF EXISTS fin_asset_papers;
+DROP TABLE IF EXISTS fin_assets;
+DROP TABLE IF EXISTS fin_tax_openings;
+DROP TABLE IF EXISTS fin_tax_blocks;
+DROP TABLE IF EXISTS fin_asset_classes;

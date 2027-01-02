@@ -9,6 +9,7 @@ import { usageOf, usageText } from "./usage.js";
 import { accountsOption } from "./options.js";
 import { limitKinds } from "./payLimits.js";
 import { protocolKinds } from "./protocolLimits.js";
+import { assetKinds } from "./assets/masters.js";
 import { readReplay, writeReplay } from "./replay.js";
 import { optionKind } from "../../../shared/finOptions.js";
 import {
@@ -97,6 +98,7 @@ export const kinds = {
   ...commonKinds,
   ...limitKinds,
   ...protocolKinds,
+  ...assetKinds,
   ACCOUNT: {
     flag: coa,
     right: "fin.coa.edit",

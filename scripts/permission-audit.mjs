@@ -1,3 +1,4 @@
+import { assetRoutes } from "../src/server/modules/fin/assets/routes.js";
 import { payrollPlantRoutes } from "../src/server/modules/fin/payrollPlant.js";
 import { stockRoutes } from "../src/server/modules/fin/stock/routes.js";
 import { centreRoutes } from "../src/server/modules/fin/centres/routes.js";
@@ -154,6 +155,7 @@ const moduleRoutes=[
   centreRoutes,
   payrollPlantRoutes,
   retentionRoutes,
+  assetRoutes,
   bookRoutes,
   budgetActualRoutes,
   paymentRoutes,
