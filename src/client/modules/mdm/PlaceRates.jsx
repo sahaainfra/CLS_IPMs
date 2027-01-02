@@ -201,7 +201,7 @@ export default function PlaceRates({ actor, route, go, scope, hasPath, rateTools
                       <small>{t("per {unit}", { unit: r.unit })}</small>
                     </td>
                     <td className="basicLevel">{levelWords(r, t)}</td>
-                    <td className="num basicBook" data-label={t("Book")}>
+                    <td className="basicBook" data-label={t("Book")}>
                       {r.book ? (
                         <>
                           {cash(r.book.paise)}

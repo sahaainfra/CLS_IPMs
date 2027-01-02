@@ -63,7 +63,10 @@ export function IncidentRules({ scope, t }) {
       </section>
       {data.sites.map((s) => (
         <section key={s.code} className="siteCard" data-muster={s.code}>
-          <DeskSection title={`${t("Man-hours before the ERP")} · ${s.name}`} icon={Clock3} count={s.muster.length}>
+          <DeskSection title={t("Man-hours before the ERP")} icon={Clock3} count={s.muster.length}>
+            <p className="siteNote">
+              <b>{s.name}</b>
+            </p>
             <p className="siteNote">{t("For days whose labour is not in the daily labour. No day counts twice")}</p>
             <ul className="siteRows">
               {s.muster.map((m) => (

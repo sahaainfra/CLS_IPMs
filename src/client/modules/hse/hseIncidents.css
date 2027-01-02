@@ -4,7 +4,8 @@
 .incTypes {
   display: grid;
   gap: 8px;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  /* Two in a row where the longest Telugu and Hindi words stay on one line. */
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 164px), 1fr));
   padding: 8px 6px;
 }
 .frame.frame .content .incTypes > button {

@@ -166,7 +166,7 @@ const Money = ({ rows, chosen, go, hasPath, t }) => (
       ["Amount", (r) => <b>{money(r.amountPaise)}</b>, true],
     ]}
     phoneRow={(r) => (
-      <PhoneLine title={<BillButton {...{ r, go, hasPath, t }} />} small={[r.client, t("Due") + " " + day(r.dueOn), r.invoice && t("Tax invoice") + " " + r.invoice]} amount={money(r.amountPaise)} state={<DueWord d={r} t={t} />} />
+      <PhoneLine title={<BillButton {...{ r, go, hasPath, t }} />} small={[r.client, t("Due") + " " + day(r.dueOn), r.invoice && t("Tax invoice") + " " + r.invoice, <DueWord key="due" d={r} t={t} />]} amount={money(r.amountPaise)} />
     )}
     t={t}
   />
@@ -204,11 +204,11 @@ function Ageing({ go, hasPath, scope, t }) {
           </form>
           <Register
             name="ageing"
-            narrow={1099}
+            narrow={1599}
             empty="Every certified bill is paid in full"
             rows={d.rows.filter((r) => r.openPaise)}
             keyOf={(r) => r.client.code}
-            columns={[["Client", client], ...bands.map(([k, label]) => [label, (r) => money(r.bands[k]), true]), ["Total", (r) => <b>{money(r.openPaise)}</b>, true]]}
+            columns={[["Client", client], ...bands.map(([k, label]) => [label, (r) => (r.bands[k] ? money(r.bands[k]) : "—"), true]), ["Total", (r) => <b>{money(r.openPaise)}</b>, true]]}
             phoneRow={(r) => <PhoneLine title={client(r)} small={bands.filter(([k]) => r.bands[k]).map(([k, label]) => t(label) + " " + money(r.bands[k]))} amount={money(r.openPaise)} />}
             t={t}
           />
@@ -294,6 +294,9 @@ function ShortPayments({ actor, go, hasPath, scope, t }) {
                   </b>
                   <small>{r.client.name}</small>
                   <small>
+                    <DueWord d={r} t={t} />
+                  </small>
+                  <small>
                     {t("Net certified")} {money(r.netPaise)} · {t("Due")} {day(r.dueOn)}
                   </small>
                   {r.receipts.map((x) => (
@@ -325,7 +328,6 @@ function ShortPayments({ actor, go, hasPath, scope, t }) {
                 </span>
                 <span className="bookFigure">
                   <b data-tone="bad">{money(r.openPaise)}</b>
-                  <DueWord d={r} t={t} />
                 </span>
               </li>
             ))}

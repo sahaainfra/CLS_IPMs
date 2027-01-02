@@ -211,8 +211,9 @@ function One({ actor, d, go, scope, refresh, t }) {
       // Once it is taken up, another word for it is the last thing that a person wants.
       .sort(([a], [b]) => (first ? 0 : Number(a === "classify") - Number(b === "classify")))
       .map(([k, label], n) => (
-        <button key={k} type="button" className={n ? undefined : "primary"} onClick={() => act({ what: k })}>
-          {t(k === "classify" && !first ? "Classify again" : label)}
+        <button key={k} type="button" className={n ? undefined : "primary"} aria-label={phone && k === "investigate" ? t(label) : undefined} onClick={() => act({ what: k })}>
+          {/* Two buttons share the bar of a phone: the long one is one word there. */}
+          {t(k === "classify" && !first ? "Classify again" : phone && k === "investigate" ? "Investigation" : label)}
         </button>
       )),
     open = (what, more = {}) => () => act({ what, ...more }),

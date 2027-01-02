@@ -146,9 +146,6 @@
     flex: 1 1 56%;
     min-width: 0;
   }
-  .frame.frame .content .basicTable td.basicBook.num {
-    text-align: left;
-  }
   .sorPage .sorTable.basicTable .basicLevel {
     flex-basis: 40%;
   }
@@ -206,5 +203,9 @@
   }
   .basicTable :is(.sorRate, .basicBook, .basicDiff, .basicDay) {
     white-space: nowrap;
+  }
+  .frame .content .basicTable td.basicBook {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
   }
 }
