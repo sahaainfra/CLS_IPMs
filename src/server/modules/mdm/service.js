@@ -4,6 +4,7 @@ import { scheduleResolver } from "./schedules.js";
 import "./events.js";
 import { editionResolver } from "./releases.js";
 import { circularFiles } from "./circulars.js";
+import { importFiles } from "./sorImports.js";
 import { ownRateResolver } from "./ownRates.js";
 import { profileResolver } from "./ohpProfiles.js";
 import { active } from "./access.js";
@@ -31,6 +32,7 @@ export function withMdm(deps) {
       ...deps.fileResolvers,
       ...partnerFiles(deps),
       ...circularFiles(deps),
+      ...importFiles(deps),
       mdm_change: (a, id) => {
         const s = store(deps, a),
           r = s.find("mdm_changes", id);

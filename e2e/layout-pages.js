@@ -108,6 +108,7 @@ const metrics = {
   "admin-items-reports": ".reportTiles > *",
   "admin-schedule-of-rates": ".sorBook",
   "admin-schedule-of-rates-cost-index": ".sorIndexes tbody tr",
+  "admin-schedule-of-rates-import": ".sorImports li",
   "admin-partners-settings": ".partnerOption",
   "admin-master-data-common-pay-components": ".masterList article",
   "payroll-reports": ".payCharts",

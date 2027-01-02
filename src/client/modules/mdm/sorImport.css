@@ -1,0 +1,158 @@
+/* The import of a schedule (ERP-362). Cards, tables and sizes come from sorLibrary.css. */
+.sorSteps .steps {
+  margin: 0;
+}
+.frame .sorSteps .steps li {
+  flex: none;
+  overflow-wrap: normal;
+  white-space: nowrap;
+}
+.sorFile {
+  max-width: 32rem;
+}
+.sorTiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--section-gap);
+  margin: 0;
+}
+.sorTiles > div {
+  padding: 8px 12px;
+}
+.sorTiles dt,
+.sorTiles small {
+  color: var(--muted);
+  font-size: var(--detail-size);
+}
+.sorTiles dd {
+  margin: 0;
+  font-size: var(--section-size);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--brand-desk-heading);
+}
+.sorTiles [data-bad] dd {
+  color: var(--bad);
+}
+.frame .sorPage :is(.sorNote, .sorWho) {
+  margin: 0;
+  padding-inline: 4px;
+}
+.sorImports,
+.sorFaults {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.sorImports li,
+.sorFaults li {
+  display: grid;
+  gap: 2px;
+  padding: 8px 12px;
+}
+.sorImports li + li,
+.sorFaults li + li {
+  border-top: 1px solid var(--edge);
+}
+.sorImports li > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.frame .sorImports p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.sorImports small,
+.sorFaults small,
+.sorTable .sorWords > small {
+  color: var(--muted);
+}
+.sorTable .sorWords > small {
+  display: block;
+}
+.sorSheetHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 16px;
+  padding: 8px 12px;
+}
+.frame .sorTick {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--control);
+  font-weight: 650;
+}
+.frame .sorTick > input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+}
+/* A wide sheet moves inside its own frame. */
+.sorGrid {
+  overflow-x: auto;
+  padding: 0 12px 8px;
+}
+.sorPage .sorGrid table {
+  width: 100%;
+}
+.sorPage .sorGrid :is(th, td) {
+  min-width: 118px;
+  padding: 6px 8px;
+  text-align: start;
+  vertical-align: top;
+  overflow-wrap: break-word;
+  font-size: var(--detail-size);
+}
+.sorPage .sorGrid td:nth-child(2) {
+  min-width: 200px;
+}
+.sorPage .sorGrid th > :is(select, input) {
+  width: 100%;
+  margin: 0;
+}
+.sorPage .sorGrid th > input {
+  margin-top: 6px;
+}
+.sorGrid select[data-kind="IGNORE"] {
+  color: var(--muted);
+}
+.sorGrid tr[data-heading] td {
+  background: var(--brand-desk-record);
+  font-weight: 650;
+}
+.sorPage .sorKinds {
+  margin: 0 12px 8px;
+}
+.sorSave {
+  justify-content: flex-end;
+}
+.frame .sorPage .sorActs :is(button, .sorDownload),
+.frame .sorPage .noteActs button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.frame .sorPage .sorDownload {
+  min-height: var(--control);
+  padding-inline: 12px;
+  border: 1px solid var(--brand-desk-icon-edge);
+  border-radius: var(--corner);
+  color: var(--brand-desk-action);
+  font-weight: 650;
+  text-decoration: none;
+}
+/* A code is one word. */
+.sorPage .sorTable th[scope="row"] {
+  white-space: nowrap;
+}
+@media (min-width: 700px) {
+  .sorTiles {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}

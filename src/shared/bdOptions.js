@@ -111,6 +111,13 @@ export const bdOptions = [
     "The fee of a tender we win is charged to its project",
     false,
   ),
+  rates(
+    "rates.import_alert_pct",
+    "Large change of a rate",
+    "Listed first when a new edition is imported",
+    10,
+    "PERCENT",
+  ),
   enhanced(
     "ai.read_nit",
     "Read the NIT",

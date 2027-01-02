@@ -125,6 +125,7 @@ test("all implemented gates match environment policy and pilots stay off", (t) =
       ...Array.from({ length: 44 }, (_, i) => ({ flag: "ff.fin.p" + (2316 + i) })),
       {flag:"ff.bd.p0801"},{flag:"ff.bd.p0802"},{flag:"ff.bd.p0803"},{flag:"ff.bd.p0850"},
       {flag:"ff.mdm.p0650"},
+      {flag:"ff.mdm.p0651"},
       {flag:"ff.bd.p0852"},
       {flag:"ff.bd.p0801"},{flag:"ff.bd.p0802"},{flag:"ff.bd.p0803"},{flag:"ff.bd.p0850"},{flag:"ff.shut.p0519"},
       {flag:"ff.bim.p3101"},
@@ -365,6 +366,7 @@ test("seed refusal, audit and repeatability", (t) => {
       28 + // ERP-136: ten indices entered and checked, two price variation statements, and the two bills with their lines that they fill again
       65 + // ERP-463: the four sample models are read: their jobs, reports, states and the lines of the requirements sheet
       66 + // ERP-159: every posted issue slip waits in the posting queue
+      31 + // ERP-362: the two files of the roads schedule, their imports, the kept columns, and the headings and new items they bring
       numberSeries.length +
       flags.length + 1 + 2 + // IT and Super Admin users
       db.prepare("select count(*) n from iam_assignments").get().n,

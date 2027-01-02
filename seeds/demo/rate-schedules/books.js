@@ -338,7 +338,7 @@ const mpBuildings = [
 ].flat();
 // The 52 items of the roads book. The last figure marks the six items whose rate
 // moves by more than a tenth in the edition that waits.
-const apRoads = [
+export const apRoads = [
   chapter(2, "Site clearance", "each", "Clearing, {}", [
     ["trees 300 mm to 600 mm girth", 386.4],
     ["trees 600 mm to 900 mm girth", 742.15],
@@ -502,24 +502,9 @@ const dsr2023 = [
       rate_paise: 8465,
     },
   ];
-// A state book prints one rate for each of its regions. The two are invented.
-const apRegions = apRoads.map((i) =>
-  i.chapter_id === "3"
-    ? {
-        ...i,
-        regionRates: {
-          "Region 1": i.rate_paise,
-          "Region 2": Math.round(i.rate_paise * 1.06),
-        },
-      }
-    : i,
-);
-// The new roads edition: a small move everywhere, a large one on six items.
-const large = new Set(["4.04", "5.02", "5.04", "5.05", "12.02", "12.07"]);
-const apNext = apRoads.map((i) => ({
-  ...i,
-  rate_paise: Math.round(i.rate_paise * (large.has(i.code) ? 1.142 : 1.036)),
-}));
+// The roads schedule comes from Excel files (roadsFile.js). In the new edition six items
+// move by more than ten percent.
+export const apLarge = new Set(["4.04", "5.02", "5.04", "5.05", "12.02", "12.07"]);
 const titles = {
   "CPWD-DSR-CIV": "Delhi Schedule of Rates (Civil)",
   "CPWD-DSR-EM": "Schedule of Rates (Electrical)",
@@ -560,8 +545,8 @@ const book = (
       base_place,
       year_label,
       effective_from,
-      items,
-      chapters: chaptersOf(items),
+      // A book with a file is imported, as the office does it.
+      ...(items === "file" ? { file: true } : { items, chapters: chaptersOf(items) }),
       title: titles[code],
       release,
       source_note,
@@ -617,11 +602,11 @@ export const books = [
     "AP",
     null,
     [
-      ["2024-25", "2024-06-01", apRegions, "2026-04-15"],
+      ["2024-25", "2024-06-01", "file", "2026-04-15"],
       [
         "2025-26",
         "2025-06-01",
-        apNext,
+        "file",
         null,
         "Demo extract, invented figures. Imported from Excel on 19 Dec 2026",
       ],
