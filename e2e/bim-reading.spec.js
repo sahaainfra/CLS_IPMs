@@ -65,6 +65,8 @@ everySize("Report of a BIM model", async (page, w) => {
   await expect(part("designer").getByRole("button", { name: "Copied" })).toBeVisible();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/Version 1\n1\. These floors/);
   await part("reading").locator(".deskToggle").click();
+  // The bars of the parts stand inside their card.
+  expect(await page.locator(".bimPart > summary").evaluateAll((list) => list.filter((e) => e.getBoundingClientRect().right > e.closest(".enggCard").getBoundingClientRect().right).length)).toBe(0);
   await review("report");
   // From a line of a part into the list of its elements.
   await columns.locator(".workRow").nth(1).click();

@@ -292,6 +292,7 @@
   gap: 8px;
   height: auto;
   min-height: max(40px, var(--touch));
+  width: calc(100% - 14px);
   margin-inline: 7px;
   padding: 0 10px;
   box-sizing: border-box;
