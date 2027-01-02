@@ -103,7 +103,13 @@ export function submitBook(deps, a, id, key) {
 }
 // An edition, a correction slip and a cost index are released by one chain. One
 // that came back is sent again with what stands in it now.
-export function sendForRelease(deps, a, row, { docNo, projectId }, key) {
+export function sendForRelease(
+  deps,
+  a,
+  row,
+  { docNo, projectId, type = editionType },
+  key,
+) {
   check(
     ["DRAFT", "RETURNED"].includes(row.state),
     409,
@@ -113,11 +119,11 @@ export function sendForRelease(deps, a, row, { docNo, projectId }, key) {
     return sendPaper(
       deps,
       a,
-      { type: editionType, id: row.id, docNo, projectId },
+      { type, id: row.id, docNo, projectId },
       key,
     );
   const flow = workflow(deps),
-    { instanceId } = flow.protocol(a, { docType: editionType, docId: row.id });
+    { instanceId } = flow.protocol(a, { docType: type, docId: row.id });
   return flow.transition(a, instanceId, "resubmit", {}, key);
 }
 export const editionPaper = (deps) =>

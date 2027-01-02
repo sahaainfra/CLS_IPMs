@@ -1,4 +1,4 @@
-import { bookKinds } from "../../../shared/rateSchedules.js";
+import { bookKinds, escalations } from "../../../shared/rateSchedules.js";
 import { bdOption } from "../bd/options.js";
 import { check, valid } from "../eng/validators.js";
 import { scale } from "../est/analysis.js";
@@ -140,6 +140,7 @@ export function rateOf(s, id, { place, day, region = "", escalateTo = "" }) {
     level = bookFacts(s, target);
     steps.push({
       kind: "ESCALATION",
+      by: "COST_INDEX",
       from: source(from),
       to: source(to),
       year: target.year_label,
@@ -169,6 +170,17 @@ export function rateOf(s, id, { place, day, region = "", escalateTo = "" }) {
 }
 export function itemRate(deps, a, id, q = {}) {
   const s = libraryRight(deps, a);
+  check(
+    !q.escalateBy || Object.hasOwn(escalations, q.escalateBy),
+    422,
+    "Choose the index",
+  );
+  // The price indices of the company come with the price variation of Accounts.
+  check(
+    q.escalateBy !== "PRICE_INDEX",
+    422,
+    "No price index is in the ERP yet. Use the cost index of the authority",
+  );
   check(
     [q.region, q.escalateTo].every(
       (v) => v === undefined || v === "" || valid(v),

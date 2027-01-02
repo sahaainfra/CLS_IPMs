@@ -1,4 +1,5 @@
 import { identity } from "../../src/server/platform/authz/index.js";
+import { seedBasicRates } from "./rate-schedules/basicRates.js";
 import { transaction } from "../../src/server/platform/db/index.js";
 import { workflow } from "../../src/server/platform/workflow/service.js";
 import { provision } from "../../src/server/modules/iam/provision.js";
@@ -132,6 +133,7 @@ export function seedBdRows(db, config) {
       releaseSlip(at(day), maker, id, "demo-" + id);
       approve(day, "SOR_EDITION", id, ["prasad.v", "anil.m"]);
     }
+    seedBasicRates({ s, maker, at, approve });
     const commercial = as("anil.m");
     if (!s.one("SELECT 1 FROM ra_ohp_profiles WHERE company_id=? LIMIT 1", s.c))
       for (const p of profiles) {

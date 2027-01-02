@@ -524,6 +524,7 @@ const titles = {
   "CPWD-DSR-CIV": "Delhi Schedule of Rates (Civil)",
   "CPWD-DSR-EM": "Schedule of Rates (Electrical)",
   "CPWD-HORT": "Schedule of Rates (Horticulture)",
+  "CPWD-BASIC": "Basic rates of materials, labour and carriage",
   "MPPWD-SOR-BLD": "SOR Building works",
   "MES-SSR": "Standard Schedule of Rates",
   "MORTH-SDB": "Standard Data Book",
@@ -567,6 +568,33 @@ const book = (
       source_note,
     }),
   );
+// What the schedule itself counts for materials, labour and carriage. Ours stand beside
+// them and never in them.
+const basics = [
+  ...[
+    ["1.01", "Portland cement OPC 43 grade", "bag", 372],
+    ["1.02", "Thermo-mechanically treated bars Fe 500D", "MT", 61200],
+    ["1.03", "Coarse sand, at the source", "cum", 1380],
+    ["1.04", "Stone aggregate 20 mm, at the source", "cum", 1240],
+    ["1.05", "Common burnt clay bricks", "each", 7.9],
+  ].map((x) => ["1", "Basic rates of materials", ...x]),
+  ...[
+    ["2.01", "Mason, skilled", "day", 910],
+    ["2.02", "Beldar, unskilled", "day", 598],
+  ].map((x) => ["2", "Basic rates of labour", ...x]),
+  ...[
+    ["3.01", "Sand and aggregate by truck, each kilometre up to 20 km", "cum", 4.6],
+    ["3.02", "Sand and aggregate by truck, each kilometre beyond 20 km", "cum", 3.9],
+  ].map((x) => ["3", "Carriage of materials", ...x]),
+].map(([chapter_id, chapterTitle, code, full_description, unit, rupees]) => ({
+  chapter_id,
+  chapterTitle,
+  code,
+  level: 1,
+  full_description,
+  unit,
+  rate_paise: Math.round(rupees * 100),
+}));
 // In the order they came. `release` is the day the edition was sent for release;
 // without it the edition is a draft.
 export const books = [
@@ -579,6 +607,9 @@ export const books = [
   ]),
   book("CPWD-HORT", "CPWD", "HORTICULTURE", "SOR", "Delhi", null, "Delhi", [
     ["2023", "2023-10-01", horticulture, "2026-04-08"],
+  ]),
+  book("CPWD-BASIC", "CPWD", "CIVIL", "BASIC_RATES", "Delhi", null, "Delhi", [
+    ["2023", "2023-10-01", basics, "2026-04-08"],
   ]),
   book(
     "MPPWD-SOR-BLD",
