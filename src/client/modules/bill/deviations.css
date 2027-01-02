@@ -65,7 +65,8 @@
   gap: 6px 12px;
   margin-top: 4px;
 }
-.varFilter [aria-pressed="true"] {
+.frame.frame .varFilter [aria-pressed="true"] {
+  background: var(--brand-primary-tint);
   font-weight: 700;
 }
 .varStages {
