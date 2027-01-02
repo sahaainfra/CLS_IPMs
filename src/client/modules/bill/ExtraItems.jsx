@@ -48,7 +48,7 @@ export default function ExtraItems({ actor, go, route, scope, hasPath }) {
       </button>
     ),
     sheet = { actor, close, done, t, today: data?.today, choices },
-    props = { actor, go, open, refresh, t, data };
+    props = { actor, go, hasPath, open, refresh, t, data };
   useEffect(() => {
     if (asked && data) open({ edit: null, instructionId: asked });
   }, [asked, !data]);
@@ -104,7 +104,7 @@ function List({ data, go, phone, page, change, t }) {
           {t("No extra item yet")}
         </p>
       ) : phone ? (
-        <ul className="siteRows">
+        <ul className="siteRows varStack">
           {data.rows.map((x) => (
             <li key={x.id}>
               <button type="button" className="workRow sitePick deskRow" data-extra={x.reference} onClick={() => open(x)}>
@@ -198,7 +198,7 @@ const Lost = ({ list, t }) => (
     </DeskSection>
   </section>
 );
-function One({ x, actor, go, open, refresh, t }) {
+function One({ x, actor, go, hasPath, open, refresh, t }) {
   const { busy, run, error } = useSend(t),
     hash = (link) => () => {
       location.hash = "#" + link;
@@ -247,11 +247,14 @@ function One({ x, actor, go, open, refresh, t }) {
               [t("Amount"), money(x.amountPaise)],
               [
                 t("Comes from"),
-                x.instruction && (
-                  <button type="button" className="siteView" onClick={() => go(instructionsPath, "All", x.instruction.id, x.projectId)}>
-                    {from(x)}
-                  </button>
-                ),
+                x.instruction &&
+                  (hasPath(instructionsPath) ? (
+                    <button type="button" className="siteView" onClick={() => go(instructionsPath, "All", x.instruction.id, x.projectId)}>
+                      {from(x)}
+                    </button>
+                  ) : (
+                    from(x)
+                  )),
               ],
               [
                 t("Rate analysis"),

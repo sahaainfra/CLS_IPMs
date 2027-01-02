@@ -23,6 +23,7 @@ import { tell } from "./events.js";
 import {
   billScope,
   contractOf,
+  flagOn,
   dayOf,
   listOf,
   nextNumber,
@@ -262,7 +263,8 @@ export const measureResolver = (deps) =>
         quantityMilli: row.quantity_milli,
       });
       // It may bring its item to the deviation limit (ERP-137).
-      if (row.boq_line_id) raiseAlerts(billScope(deps, g.actor, g.projectId, homeView, deviationFlag), row.boq_line_id);
+      if (!row.stage_id && !row.extra_item_id && flagOn(deps, g.actor, deviationFlag))
+        raiseAlerts(billScope(deps, g.actor, g.projectId, homeView, deviationFlag), row.boq_line_id ?? row.item_code);
     },
     returned: (g, row, remark) =>
       g.s.save(table, { state: "DRAFT", sent_back: remark }, row),

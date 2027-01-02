@@ -155,9 +155,9 @@ function Items({ p, open, t }) {
                   </small>
                   <small>{against(i, t)}</small>
                   <LimitBar i={i} t={t} />
+                  <LimitWord {...{ p, i, t }} />
                   {tools(i)}
                 </span>
-                <LimitWord {...{ p, i, t }} />
               </li>
             ))}
           </ul>
