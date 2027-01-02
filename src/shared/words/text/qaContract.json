@@ -84,6 +84,7 @@
   "Add signature": {"en": "Add signature", "te": "సంతకం చేర్చండి", "hi": "दस्तखत जोड़ें", "state": "new"},
   "Signed page of the register": {"en": "Signed page of the register", "te": "సంతకం ఉన్న రిజిస్టర్ పేజీ", "hi": "दस्तखत वाला रजिस्टर पेज", "state": "new"},
   "Enter the report": {"en": "Enter the report", "te": "రిపోర్ట్ ఎంటర్ చేయండి", "hi": "रिपोर्ट भरें", "state": "new"},
+  "Has arrived": {"en": "Has arrived", "te": "చేరింది", "hi": "पहुँच गया", "state": "new"},
   "Arrived at the laboratory": {"en": "Arrived at the laboratory", "te": "ల్యాబ్‌కు చేరింది", "hi": "लैब पहुंचा", "state": "new"},
   "Seal number": {"en": "Seal number", "te": "సీల్ నంబర్", "hi": "सील नंबर", "state": "new"},
   "The contract asks for a witness first": {"en": "The contract asks for a witness first", "te": "కాంట్రాక్ట్ ప్రకారం ముందు సాక్షి కావాలి", "hi": "कॉन्ट्रैक्ट में पहले गवाह ज़रूरी है", "state": "new"},

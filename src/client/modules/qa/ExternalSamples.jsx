@@ -227,7 +227,7 @@ function SampleDetail({ d, actor, phone, refresh, leave, t }) {
       ["APPROVED", "Approve", d.canApprove],
       ["send", "Send", d.canSend],
       ["report", "Enter the report", d.canReport],
-      ["arrive", "Arrived at the laboratory", d.canArrive],
+      ["arrive", "Has arrived", d.canArrive],
       ["file", "Upload report", d.canFile],
       ["RETURN", "Send back", d.canReturn],
       ["CANCEL", "Open the package again", d.canCancel],

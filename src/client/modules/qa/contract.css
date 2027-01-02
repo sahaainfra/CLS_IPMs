@@ -104,6 +104,7 @@
   display: grid;
   max-height: 264px;
   overflow-y: auto;
+  grid-auto-rows: max-content;
 }
 .contractChoices small {
   display: block;
