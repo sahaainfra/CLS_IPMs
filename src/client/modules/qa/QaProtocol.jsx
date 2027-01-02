@@ -112,7 +112,7 @@ export const QualityGroup = (props) => (
   <PeopleGroup
     {...props}
     entity={groupEntity}
-    title="Quality group"
+    name="Quality group"
     hint="Write the number of a record, like RFI-0144, to link it."
   />
 );

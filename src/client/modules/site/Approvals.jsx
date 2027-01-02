@@ -448,7 +448,7 @@ const Group = ({ go, ...props }) => (
   <PeopleGroup
     {...props}
     entity={groupEntity}
-    title="Site work group"
+    name="Site work group"
     hint="Write the number of a record, like DMS-0062, to link it."
     choose={(code) => go(approvalsPath, "All", "", code, { q: "group" })}
   />

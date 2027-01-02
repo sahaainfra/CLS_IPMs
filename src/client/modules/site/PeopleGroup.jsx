@@ -5,9 +5,9 @@ import { RecordThread } from "../../platform/workdesk/RecordThread";
 import "./approvals.css";
 /**
  * entity: the record of the group. choose: opens the group of one project.
- * @param {{actor:any,t:any,project:string,projects:{code:string,name:string}[],entity:string,title:string,hint:string,choose:(code:string)=>void}} props
+ * @param {{actor:any,t:any,project:string,projects:{code:string,name:string}[],entity:string,name:string,hint:string,choose:(code:string)=>void}} props
  */
-export function PeopleGroup({ actor, t, project, projects, entity, title, hint, choose }) {
+export function PeopleGroup({ actor, t, project, projects, entity, name, hint, choose }) {
   const code =
     project !== "all" ? project : projects.length === 1 ? projects[0].code : "";
   if (!code)
@@ -23,9 +23,9 @@ export function PeopleGroup({ actor, t, project, projects, entity, title, hint, 
         </div>
       </section>
     );
-  return <GroupThread {...{ actor, t, code, entity, title, hint }} />;
+  return <GroupThread {...{ actor, t, code, entity, name, hint }} />;
 }
-function GroupThread({ actor, t, code, entity, title, hint }) {
+function GroupThread({ actor, t, code, entity, name, hint }) {
   const { data } = useServerData(true, "ui/comments/people", "", {
     entityType: entity,
     entityId: code,
@@ -34,7 +34,7 @@ function GroupThread({ actor, t, code, entity, title, hint }) {
     <section className="siteCard" data-group={code}>
       <div className="siteHead">
         <h3>
-          {t(title)} · {code}
+          {t(name)} · {code}
         </h3>
       </div>
       <p className="siteNote">

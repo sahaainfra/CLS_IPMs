@@ -1,7 +1,7 @@
 {
   "Quality group": {"en": "Quality group", "te": "క్వాలిటీ గ్రూప్", "hi": "क्वालिटी ग्रुप", "state": "new"},
   "Quality group {project}": {"en": "Quality group {project}", "te": "క్వాలిటీ గ్రూప్ {project}", "hi": "क्वालिटी ग्रुप {project}", "state": "new"},
-  "Approval and thread": {"en": "Approval and thread", "te": "ఆమోదం, సందేశాలు", "hi": "मंज़ूरी और संदेश", "state": "new"},
+  "Approval and thread": {"en": "Approval and thread", "te": "అప్రూవల్, సందేశాలు", "hi": "मंज़ूरी और संदेश", "state": "new"},
   "Linked records": {"en": "Linked records", "te": "దీనితో కలిసిన రికార్డులు", "hi": "जुड़े रिकॉर्ड", "state": "new"},
   "Not finalized": {"en": "Not finalized", "te": "ముగియలేదు", "hi": "अभी पूरा नहीं", "state": "new"},
   "Write the number of a record, like RFI-0144, to link it.": {"en": "Write the number of a record, like RFI-0144, to link it.", "te": "RFI-0144 లాంటి రికార్డు నంబర్ రాస్తే దానికి లింక్ వస్తుంది.", "hi": "RFI-0144 जैसा रिकॉर्ड नंबर लिखें, उसका लिंक बन जाएगा.", "state": "new"},
@@ -10,13 +10,13 @@
   "Acceptance of a lot": {"en": "Acceptance of a lot", "te": "లాట్ అంగీకారం", "hi": "लॉट की स्वीकृति", "state": "new"},
   "The lot stays on quality hold in Stores": {"en": "The lot stays on quality hold in Stores", "te": "లాట్ స్టోర్స్‌లో క్వాలిటీ హోల్డ్‌లోనే ఉంటుంది", "hi": "लॉट स्टोर में क्वालिटी होल्ड पर रहता है", "state": "new"},
   "Signature of the client": {"en": "Signature of the client", "te": "క్లయింట్ సంతకం", "hi": "क्लाइंट के हस्ताक्षर", "state": "new"},
-  "Approval of the client": {"en": "Approval of the client", "te": "క్లయింట్ ఆమోదం", "hi": "क्लाइंट की मंज़ूरी", "state": "new"},
+  "Approval of the client": {"en": "Approval of the client", "te": "క్లయింట్ అప్రూవల్", "hi": "क्लाइंट की मंज़ूरी", "state": "new"},
   "In the client's portal": {"en": "In the client's portal", "te": "క్లయింట్ పోర్టల్‌లో", "hi": "क्लाइंट के पोर्टल में", "state": "new"},
   "At the site, {n} m away": {"en": "At the site, {n} m away", "te": "సైట్‌లో, {n} మీ దూరంలో", "hi": "साइट पर, {n} मी दूर", "state": "new"},
   "Lifted": {"en": "Lifted", "te": "ఎత్తివేశారు", "hi": "हटाया गया", "state": "new"},
   "Not lifted": {"en": "Not lifted", "te": "ఇంకా ఎత్తివేయలేదు", "hi": "अभी नहीं हटा", "state": "new"},
-  "Not all approved": {"en": "Not all approved", "te": "అన్నీ ఆమోదం కాలేదు", "hi": "सभी मंज़ूर नहीं", "state": "new"},
-  "All approved": {"en": "All approved", "te": "అన్నీ ఆమోదమయ్యాయి", "hi": "सभी मंज़ूर", "state": "new"},
+  "Not all approved": {"en": "Not all approved", "te": "అన్నీ అప్రూవ్ కాలేదు", "hi": "सभी मंज़ूर नहीं", "state": "new"},
+  "All approved": {"en": "All approved", "te": "అన్నీ అప్రూవ్ అయ్యాయి", "hi": "सभी मंज़ूर", "state": "new"},
   "Release of the plant": {"en": "Release of the plant", "te": "ప్లాంట్ విడుదల", "hi": "प्लांट की रिलीज़", "state": "new"},
   "No planned points and not usable": {"en": "No planned points and not usable", "te": "ప్లాన్ పాయింట్లు రావు, వాడలేరు", "hi": "प्लान के पॉइंट नहीं बनते, उपयोग नहीं होता", "state": "new"},
   "The next step of the work waits": {"en": "The next step of the work waits", "te": "తర్వాతి పని ఆగి ఉంటుంది", "hi": "काम का अगला चरण रुका है", "state": "new"},
@@ -46,5 +46,5 @@
   "Send the waiver back": {"en": "Send the waiver back", "te": "మినహాయింపును వెనక్కి పంపండి", "hi": "छूट वापस भेजें", "state": "new"},
   "A Quality Engineer asked for this waiver. Decide that one": {"en": "A Quality Engineer asked for this waiver. Decide that one", "te": "క్వాలిటీ ఇంజినీర్ ఈ మినహాయింపు అడిగారు. దానిపై నిర్ణయం తీసుకోండి", "hi": "क्वालिटी इंजीनियर ने यह छूट मांगी है. उसी पर निर्णय लें", "state": "new"},
   "This waiver waits for the Quality Manager already": {"en": "This waiver waits for the Quality Manager already", "te": "ఈ మినహాయింపు ఇప్పటికే క్వాలిటీ మేనేజర్ దగ్గర ఉంది", "hi": "यह छूट पहले से क्वालिटी मैनेजर के पास है", "state": "new"},
-  "This waiver is on its way": {"en": "This waiver is on its way", "te": "ఈ మినహాయింపు ఆమోదంలో ఉంది", "hi": "यह छूट मंज़ूरी में है", "state": "new"}
+  "This waiver is on its way": {"en": "This waiver is on its way", "te": "ఈ మినహాయింపు అప్రూవల్‌లో ఉంది", "hi": "यह छूट मंज़ूरी में है", "state": "new"}
 }

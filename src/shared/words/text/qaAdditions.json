@@ -72,7 +72,6 @@
   "Photo of the audit": {"en": "Photo of the audit", "te": "ఆడిట్ ఫోటో", "hi": "ऑडिट की फ़ोटो", "state": "new"},
   "Give the marks": {"en": "Give the marks", "te": "మార్కులు వేయండి", "hi": "अंक दें", "state": "new"},
   "0 to 10 marks for each line. What is not looked at yet stays empty.": {"en": "0 to 10 marks for each line. What is not looked at yet stays empty.", "te": "ప్రతి లైన్‌కి 0 నుంచి 10 మార్కులు. ఇంకా చూడనిది ఖాళీగా ఉంచండి.", "hi": "हर लाइन के 0 से 10 अंक। जो अभी नहीं देखा, उसे खाली रखें।", "state": "new"},
-  "Add a finding": {"en": "Add a finding", "te": "లోపం రాయండి", "hi": "कमी लिखें", "state": "new"},
   "Photo of the finding": {"en": "Photo of the finding", "te": "లోపం ఫోటో", "hi": "कमी की फ़ोटो", "state": "new"},
   "Say what was done": {"en": "Say what was done", "te": "ఏం చేశారో రాయండి", "hi": "क्या किया, लिखें", "state": "new"},
   "Add a photo of the finding": {"en": "Add a photo of the finding", "te": "లోపం ఫోటో పెట్టండి", "hi": "कमी की फ़ोटो जोड़ें", "state": "new"},
