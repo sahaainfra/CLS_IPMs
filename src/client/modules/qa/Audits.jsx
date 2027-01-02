@@ -61,10 +61,12 @@ export default function Audits({ actor, go, route, scope, hasPath }) {
           <Wait error={one.error} t={t} />
         )
       ) : all.data ? (
-        <div className="siteScroll siteList">
-          <List data={all.data} {...{ open, make, t }} />
+        <>
+          <div className="siteScroll siteList">
+            <List data={all.data} {...{ open, make, t }} />
+          </div>
           {phone && add && <PhoneActionBar t={t}>{add}</PhoneActionBar>}
-        </div>
+        </>
       ) : (
         <Wait error={all.error} t={t} />
       )}

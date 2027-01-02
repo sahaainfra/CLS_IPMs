@@ -124,7 +124,7 @@ function Element({ x, actor, phone, refresh, t }) {
       ),
       x.can.cement && (
         <button key="cement" type="button" data-act="cement" onClick={() => act("cement")}>
-          {t("Cement of this concrete")}
+          {t("Cement")}
         </button>
       ),
     ].filter(Boolean),
