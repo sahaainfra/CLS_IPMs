@@ -172,7 +172,7 @@ const stillOpen = (g, hold) =>
     ? null
     : hold;
 const keyOf = (line) =>
-  line.fields.stage_id ?? line.fields.milestone_id ?? line.fields.boq_line_id ?? "code:" + line.code;
+  line.fields.carried_id ?? line.fields.stage_id ?? line.fields.milestone_id ?? line.fields.boq_line_id ?? "code:" + line.code;
 // A saved line of a bill as the gates read it.
 export function lineOfItem(g, item) {
   const type = typeOfKind(item.item_kind) ?? typeOf("BOQ");

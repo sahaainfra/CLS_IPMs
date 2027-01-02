@@ -5,6 +5,7 @@ import {
   billFlag,
   billPrepare,
   billsPath,
+  certificationRecord,
   deductionFlag,
   deductionsPath,
   homeView,
@@ -15,7 +16,9 @@ import {
   settingsFlag,
   settingsPath,
   variationFlag,
+  trackerPath,
 } from "../../../shared/bill.js";
+import { certFlag, certNewPath, certsPath, receiptsPath } from "../../../shared/billCert.js";
 import { checkPath } from "../../../shared/billBook.js";
 import { billNewPath, billSheetPath } from "../../../shared/billRa.js";
 import { deviationFlag, deviationsPath, extrasPath, instructionsPath } from "../../../shared/billDeviation.js";
@@ -154,6 +157,38 @@ export const billPages = [
     Page: lazy(() => import("./Instructions")),
   },
   // ERP-138
+  {
+    path: trackerPath,
+    label: "Certification and payments",
+    permission: homeView,
+    flag: certFlag,
+    icon: "files",
+    Page: lazy(() => import("./Tracker")),
+  },
+  {
+    path: certsPath,
+    label: "Certifications",
+    permission: homeView,
+    flag: certFlag,
+    icon: "files",
+    Page: lazy(() => import("./Certifications")),
+  },
+  {
+    path: certNewPath,
+    label: "Record certification",
+    permission: certificationRecord,
+    flag: certFlag,
+    icon: "files",
+    Page: lazy(() => import("./CertificationNew")),
+  },
+  {
+    path: receiptsPath,
+    label: "Money received",
+    permission: homeView,
+    flag: certFlag,
+    icon: "files",
+    Page: lazy(() => import("./Receipts")),
+  },
   // ERP-139
   // ERP-140
   // ERP-141

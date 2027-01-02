@@ -12,7 +12,7 @@ import { EntryForm, FilePick, uploadAll, useSend } from "../qa/testParts";
 import { shortDay } from "../site/deskParts";
 import { milliOf, money, much, plain } from "./bookParts";
 import { AnswerForm, FileLink, Known, ItemWord, Pages, PaperFlow, SendForm, VariationTabs, Wait } from "./deviationParts";
-import { percent } from "./raParts";
+import { percent } from "./deductionParts";
 import { variationText } from "./deviationWords";
 const api = "bill/extra-items",
   isScope = (x) => x.kind === "CHANGE_OF_SCOPE",

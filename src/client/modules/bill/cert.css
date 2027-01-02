@@ -1,0 +1,143 @@
+/* The client's side of a bill (ERP-138). Cards, tables and rows come from the bill (ra.css)
+   and the measurement book; sizes from src/client/platform/layout.css. */
+.certLine {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 0 6px;
+  list-style: none;
+}
+.certLine > li {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 1px 10px;
+  padding: 0 0 12px 30px;
+}
+.certLine > li > :is(b, small, .siteView) {
+  grid-column: 1;
+  justify-self: start;
+}
+.certLine > li > .siteState {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: start;
+}
+.certLine b {
+  font-weight: 650;
+}
+.certLine small {
+  color: var(--muted);
+  font-size: var(--detail-size);
+}
+/* The line between two steps; the last one has none. */
+.certLine > li:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  inset: 20px auto 0 9px;
+  width: 2px;
+  background: var(--edge);
+}
+.certLine > li[data-done="true"]:not(:last-child)::before {
+  background: var(--good);
+}
+.certDot {
+  position: absolute;
+  inset: 0 auto auto 0;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--edge);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--surface);
+}
+[data-done="true"] > .certDot {
+  border-color: var(--good);
+  background: var(--good);
+}
+[data-next="true"] > .certDot {
+  border-color: var(--brand-desk-action);
+}
+.certTools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  margin-top: 4px;
+}
+.certPage [data-chosen="true"] {
+  background: var(--bg-hover);
+}
+.certPage .bookFigure b[data-tone="bad"] {
+  color: var(--error);
+}
+.certPage .bookFigure .siteState {
+  justify-self: end;
+}
+.frame.frame .certHead {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: end;
+  gap: 8px;
+  margin: 8px 0 0;
+}
+.frame.frame .certPick {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.certPick legend {
+  padding: 0;
+  font-weight: 650;
+}
+.frame.frame .certPick label,
+.frame.frame .certCheck {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  margin: 0;
+}
+.certPick label > span {
+  flex: 1;
+}
+.frame.frame :is(.certPick, .certCheck) input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  min-height: 0;
+  margin: 0;
+}
+.certWords p {
+  margin: 0 0 8px;
+}
+@media (min-width: 768px) {
+  /* One horizontal line, a step a column. */
+  .certLine {
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  .certLine > li {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    padding: 28px 0 0;
+  }
+  .certLine > li > .siteState {
+    grid-column: 1;
+    grid-row: auto;
+    justify-self: start;
+    margin-top: 2px;
+  }
+  .certLine > li:not(:last-child)::before {
+    inset: 9px -8px auto 20px;
+    width: auto;
+    height: 2px;
+  }
+  .frame.frame .certHead {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}

@@ -90,6 +90,9 @@ export const series = {
   BILL_CLD: { prefix: "CLD", createPermission: makes },
   BILL_BCL: { prefix: "BCL", createPermission: makes },
   BILL_BTC: { prefix: "BTC", createPermission: makes },
+  // ERP-138: a dispute about a certificate, a reminder to the client
+  BILL_DSP: { prefix: "BDP", createPermission: makes },
+  BILL_RMD: { prefix: "RMD", createPermission: makes },
 };
 export function nextNumber(g, key, requestKey) {
   ensureSeries(g.deps.db, { companyId: g.s.c, series: key, ...series[key] });
@@ -133,6 +136,9 @@ export const paperTables = {
   ctr_pv_indices: "name",
   bill_extra_items: "approval_file_id",
   bill_deviation_statements: "answer_file_id",
+  bill_carried_lines: "cleared_file_id",
+  bill_disputes: "decided_file_id",
+  bill_short_reasons: "file_id",
 };
 // Who sees the measurement book sees the sheet that the client signed and what the client
 // asked for.

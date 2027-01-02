@@ -119,7 +119,7 @@ export const placedHolds = (g, billId) =>
     (billId ? itemsOf(g, billId) : [])
       .filter((i) => i.held && !i.held_source_id)
       .map((i) => [
-        i.stage_id ?? i.milestone_id ?? i.boq_line_id ?? "code:" + i.item_code,
+        i.carried_id ?? i.stage_id ?? i.milestone_id ?? i.boq_line_id ?? "code:" + i.item_code,
         { gate: i.held_source_type, id: null, no: i.held_source_no, reason: i.held_reason },
       ]),
   );

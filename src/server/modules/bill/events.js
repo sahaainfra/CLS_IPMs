@@ -9,7 +9,7 @@ const events = {
   "client_bill.revised": ["projectId", "docId", "docNo", "revision", "reason"],
   // One step of the client: checked, recommended or certified.
   "client_bill.step": ["projectId", "docId", "docNo", "step", "on"],
-  "certification.accepted": ["projectId", "docId", "docNo", "certifiedPaise"],
+  "certification.accepted": ["projectId", "docId", "docNo", "billId", "certifiedPaise", "on"],
   // The Project Director approved another billing type for these parts of the contract.
   "part_type.changed": ["projectId", "docId", "docNo", "parts"],
   // The use of a material is above the limit of the contract (ERP-136).
@@ -19,6 +19,12 @@ const events = {
   "deviation.answered": ["projectId", "docId", "docNo", "answer"],
   // The client decided an extra item or a change of scope. What it approved raises the sale value.
   "extra_item.decided": ["projectId", "docId", "docNo", "answer", "amountPaise"],
+  // ERP-138. The docId of client_bill.paid and payment.short is the bill.
+  "certification.disputed": ["projectId", "docId", "docNo", "billId", "amountPaise"],
+  "dispute.decided": ["projectId", "docId", "docNo", "billId", "amountPaise"],
+  "receipt.approved": ["projectId", "docId", "docNo", "amountPaise", "on"],
+  "client_bill.paid": ["projectId", "docId", "docNo", "on"],
+  "payment.short": ["projectId", "docId", "docNo", "receiptId", "shortPaise", "on"],
   "gate.held": ["projectId", "docId", "docNo", "gate", "sourceNo", "amountPaise"],
   "gate.released": ["projectId", "docId", "docNo", "gate", "sourceNo", "amountPaise"],
 };

@@ -1,25 +1,32 @@
 // What the client checked, recommended and certified. It is entered only from the
 // client's own paper, which is attached. A certification counts after the Billing
 // Manager and the Project Manager accept it: then the bill goes to the ledger of
-// certified bills (Step 11) and once to Accounts. ERP-138 adds the dispute, the
-// deductions of the client against the expected ones and the page.
+// certified bills (Step 11) and once to Accounts. ERP-138: what the client took off
+// against what we expect (clientMatch.js), the lines that are carried forward
+// (carried.js), the disputes (disputes.js) and the reading side (certificationView.js).
 import {
+  certificationAccept,
   certificationFlag as flag,
   certificationRecord,
   certificationType,
+  deductionType,
   differenceReasons,
   homeView,
   ledgerKinds,
-  trackerPath,
 } from "../../../shared/bill.js";
+import { bigDifference, certsPath } from "../../../shared/billCert.js";
 import { check } from "../eng/validators.js";
-import { paperResolver, sendForApproval } from "../engg/papers.js";
+import { instanceOf, paperResolver, protocolOf, sendForApproval } from "../engg/papers.js";
+import { act } from "../qa/papers.js";
+import { workflow } from "../../platform/workflow/service.js";
 import { enterCertifiedBill } from "../proj/billing.js";
 import { recoverAdvance } from "../proj/advances.js";
 import { atomic, offset } from "../updates/store.js";
-import { freeEntries } from "./billLines.js";
+import { entriesOf, freeEntries } from "./billLines.js";
 import { itemsOf } from "./bills.js";
-import { priced, shareOf, sum } from "./calc.js";
+import { net, priced, shareOf, sum } from "./calc.js";
+import { carriedBilled, carry, ncrOf } from "./carried.js";
+import { compareDeductions, enterNew, matchPenalties, netEffect, settlePenalties, taken } from "./clientMatch.js";
 import { fillDeductions, lateMilestones } from "./deductions.js";
 import { postMoney, tell } from "./events.js";
 import { openStep } from "./followups.js";
@@ -59,27 +66,31 @@ function certifiedLines(g, bill, given) {
       const l = named.get(i.id);
       named.delete(i.id);
       if (!l) return { item: i, paise: i.amount_paise, milli: i.this_milli, bp: i.stage_pct_claimed_bp };
-      // A stage by its share, a measured item by its quantity at the contract
-      // rate, and a line without a rate (escalation) by the client's amount.
-      const [got, most, paise] =
-        i.stage_pct_claimed_bp != null
-          ? [l.certifiedBp, i.stage_pct_claimed_bp, () => stagePaise(g, i, got)]
-          : i.rate_paise
-            ? [l.certifiedMilli, i.this_milli, () => priced(got, i.rate_paise)]
-            : [l.certifiedPaise, i.amount_paise, () => got];
-      check(whole(got, 0, most), 422, "The client cannot certify more than we claimed");
-      check(
-        got === most || Object.hasOwn(differenceReasons, l.reason ?? ""),
-        422,
-        "Give the reason of each difference",
-      );
+      // A stage by its share, a measured item by its quantity at the rate of the contract
+      // or at the smaller one that the client took, and a line without a rate (escalation)
+      // by the client's amount.
+      const rate = l.certifiedRatePaise ?? i.rate_paise,
+        [got, most, paise] =
+          i.stage_pct_claimed_bp != null
+            ? [l.certifiedBp, i.stage_pct_claimed_bp, () => stagePaise(g, i, got)]
+            : i.rate_paise
+              ? [l.certifiedMilli ?? (l.certifiedRatePaise == null ? undefined : i.this_milli), i.this_milli, () => priced(got, rate)]
+              : [l.certifiedPaise, i.amount_paise, () => got];
+      check(whole(got, 0, most) && (!i.rate_paise || whole(rate, 0, i.rate_paise)), 422, "The client cannot certify more than we claimed");
+      const same = got === most && rate === i.rate_paise,
+        ncr = same ? null : ncrOf(g, l.ncrNo);
+      check(same || Object.hasOwn(differenceReasons, l.reason ?? ""), 422, "Give the reason of each difference");
       return {
         item: i,
         milli: i.rate_paise ? got : 0,
         bp: i.stage_id ? got : null,
-        paise: got === most ? i.amount_paise : paise(),
-        reason: l.reason ?? null,
-        note: textOf(l.note, "The note is too long", { most: 500 }),
+        rate,
+        paise: same ? i.amount_paise : paise(),
+        // What is left at the contract rate. Another rate leaves an amount only.
+        leftMilli: i.rate_paise && rate === i.rate_paise ? most - got : 0,
+        reason: same ? null : l.reason,
+        note: textOf(l.note, "Say it in words", { needed: !same, most: 500 }),
+        ncrNo: ncr?.reference ?? null,
       };
     });
   check(!named.size, 422, "Choose the lines of this bill");
@@ -92,7 +103,62 @@ function stagePaise(g, i, bp) {
     shareOf(stage.amount_paise, i.previous_bp)
   );
 }
+const difference = (l) => ({
+  itemId: l.item.id,
+  code: l.item.item_code,
+  description: l.item.description,
+  claimedPaise: l.item.amount_paise,
+  certifiedPaise: l.paise,
+  certifiedBp: l.bp,
+  certifiedMilli: l.milli,
+  ...(l.rate !== l.item.rate_paise && { certifiedRatePaise: l.rate }),
+  leftMilli: l.leftMilli,
+  reason: l.reason,
+  note: l.note,
+  ncrNo: l.ncrNo,
+});
+// Everything that the server works out of the client's paper, before anything is saved: the
+// lines, the deductions of the contract on what was certified, what the client took off
+// besides, and the net. The form shows it as a preview; the record keeps the same.
+export function workOut(g, bill, b) {
+  const lines = certifiedLines(g, bill, b.items),
+    certified = sum(lines, "paise"),
+    worked = fillDeductions(g, contractRules(g), {
+      id: bill.id,
+      grossPaise: certified,
+      kind: bill.bill_kind_detail,
+      on: bill.period_to,
+      materials: [],
+    }),
+    // Secured advance is agreed with the bill, not with its lines.
+    secured = JSON.parse(bill.deductions_json).filter((l) => l.kind === "SECURED_PAID"),
+    deductions = certified ? [...worked.lines, ...secured] : [],
+    workedNetPaise = certified ? net(certified, deductions) : 0,
+    cuts = compareDeductions(deductions, b.deductions),
+    penalties = matchPenalties(g, bill, b.clientDeductions),
+    netPaise = workedNetPaise + cuts.reduce((n, d) => n + netEffect(d), 0) - taken(penalties),
+    differences = lines.filter((l) => l.paise !== l.item.amount_paise).map(difference),
+    gap = bill.gross_paise - certified;
+  check(whole(netPaise), 422, "Check the net of the client");
+  // The paper states its own net. Another one than ours means that something is not entered.
+  check(b.netPaise == null || b.netPaise === netPaise, 422, "The net of the client is another one. Enter what it took off");
+  return {
+    lines,
+    certified,
+    deductions,
+    workedNetPaise,
+    cuts,
+    penalties,
+    netPaise,
+    differences,
+    big:
+      gap > bigDifference.paise ||
+      gap > shareOf(bill.gross_paise, bigDifference.bp) ||
+      cuts.some((d) => Math.abs(netEffect(d)) > bigDifference.paise),
+  };
+}
 export function recordCertification(deps, r, key) {
+  online(r.body);
   const { actor, body: b = {} } = r,
     { row: bill, ...g } = recordScope(
       deps,
@@ -126,28 +192,9 @@ export function recordCertification(deps, r, key) {
     409,
     "The client is past this step",
   );
-  const rules = contractRules(g),
-    money = b.stage !== "CHECKED",
-    lines = money ? certifiedLines(g, bill, b.items) : [],
-    certified = sum(lines, "paise"),
-    worked = money
-      ? fillDeductions(g, rules, {
-          id: bill.id,
-          grossPaise: certified,
-          kind: bill.bill_kind_detail,
-          on: bill.period_to,
-          materials: [],
-        })
-      : null,
-    // Secured advance is agreed with the bill, not with its lines.
-    secured = JSON.parse(bill.deductions_json).filter(
-      (l) => l.kind === "SECURED_PAID",
-    ),
-    deductions = worked ? [...worked.lines, ...secured] : [],
-    workedNet = worked && certified ? worked.netPaise + sum(secured) : 0,
-    netPaise = b.netPaise ?? workedNet;
-  check(!money || whole(netPaise), 422, "Check the net of the client");
   return atomic(deps.db, () => {
+    if (wrong) withdrawNew(g, wrong, b.clientDeductions);
+    const x = b.stage === "CHECKED" ? null : workOut(g, bill, b);
     if (wrong) g.s.save(table, { state: "WITHDRAWN" }, wrong);
     const id = g.s.save(table, {
       project_id: g.projectId,
@@ -159,23 +206,15 @@ export function recordCertification(deps, r, key) {
       client_doc_ref: textOf(b.docRef, "Check the number of the document", { most: 80 }),
       client_doc_file_id: file,
       submitted_paise: bill.gross_paise,
-      ...(money && {
-        certified_paise: certified,
-        deductions_json: JSON.stringify(deductions),
-        worked_net_paise: workedNet,
-        net_paise: netPaise,
-        differences_json: JSON.stringify(
-          lines
-            .filter((l) => l.paise !== l.item.amount_paise)
-            .map((l) => ({
-              itemId: l.item.id,
-              code: l.item.item_code,
-              claimedPaise: l.item.amount_paise,
-              certifiedPaise: l.paise,
-              reason: l.reason,
-              note: l.note,
-            })),
-        ),
+      ...(x && {
+        certified_paise: x.certified,
+        deductions_json: JSON.stringify(x.deductions),
+        worked_net_paise: x.workedNetPaise,
+        net_paise: x.netPaise,
+        differences_json: JSON.stringify(x.differences),
+        deduction_differences_json: JSON.stringify(x.cuts),
+        penalties_json: JSON.stringify(b.stage === "CERTIFIED" ? enterNew(g, bill, x.penalties, file, on, key) : x.penalties),
+        big_difference: Number(x.big),
       }),
       note: textOf(b.note, "The note is too long", { most: 500 }),
     });
@@ -192,7 +231,7 @@ export function recordCertification(deps, r, key) {
     );
     openStep(g, bill, b.stage, { doneOn: on, withWhom: name });
     if (b.stage === "CERTIFIED")
-      for (const l of lines)
+      for (const l of x.lines)
         g.s.save(
           "bill_client_bill_items",
           {
@@ -208,8 +247,21 @@ export function recordCertification(deps, r, key) {
       step: b.stage,
       on,
     });
+    if (b.stage === "CERTIFIED" && b.submit === true)
+      return submitCertification(deps, { actor, params: { id }, body: {} }, key + "-submit");
     return readCertification(g, id);
   });
+}
+// A certificate that is entered again: the deductions that only it named, and that nobody
+// has decided yet, go with it, unless the new one names them again.
+function withdrawNew(g, row, named) {
+  const again = new Set(listOf(named, "Check the deductions", 30).map((d) => d?.deductionId));
+  for (const p of JSON.parse(row.penalties_json).filter((x) => x.word === "NOT_EXPECTED" && !x.expectedPaise && !again.has(x.deductionId))) {
+    const d = g.s.find("bill_client_deductions", p.deductionId),
+      paper = d && instanceOf(g, deductionType, d.id);
+    if (paper?.status !== "SUBMITTED" || d.created_by !== g.s.me) continue;
+    workflow(g.deps).transition(g.actor, paper.id, "withdraw", {}, "certificate-again-" + row.id + "-" + d.id);
+  }
 }
 // The Quantity Surveyor sends the certification on for acceptance.
 export function submitCertification(deps, r, key) {
@@ -251,6 +303,30 @@ function milestoneBilled(g, recordId, on) {
   );
   if (m) g.s.save("ctr_milestones", { billed_on: on }, m);
 }
+const disputedOn = (g, id) =>
+  g.s.one("SELECT coalesce(sum(amount_paise),0) n FROM bill_disputes WHERE company_id=? AND certification_id=? AND deleted_at IS NULL", g.s.c, id).n;
+// What the client did not certify is carried forward; a slip of arithmetic is corrected.
+function leaveOver(g, bill, row) {
+  const cut = new Map(JSON.parse(row.differences_json).map((d) => [d.itemId, d])),
+    items = itemsOf(g, bill.id).filter((i) => !i.held);
+  carriedBilled(g, items.map((i) => ({ ...i, entryIds: entriesOf(g, i.id).map((e) => e.id) })));
+  for (const i of items) {
+    const d = cut.get(i.id),
+      entryIds = i.certified_paise ? [] : entriesOf(g, i.id).map((e) => e.id);
+    // What the client took nothing of can be claimed again with the same measurement.
+    if (!i.certified_paise) freeEntries(g, i.id);
+    if (d && d.reason !== "ARITHMETIC")
+      carry(g, bill, row.id, {
+        item: i,
+        reason: d.reason,
+        note: d.note,
+        ncr: d.ncrNo && { id: ncrOf(g, d.ncrNo)?.id, no: d.ncrNo },
+        paise: d.claimedPaise - d.certifiedPaise,
+        milli: d.leftMilli,
+        entryIds,
+      });
+  }
+}
 // The last yes: the ledger, the advance, the withheld money and Accounts, once.
 function accept(deps, x, row) {
   const g = billScope(deps, x.actor, x.projectId, homeView, flag),
@@ -290,12 +366,10 @@ function accept(deps, x, row) {
     for (const l of lines.filter((l) => l.kind === "WITHHELD_REFUND"))
       enterRefund(g, terms, bill, l.sourceId, on);
   }
-  // What the client took nothing of, such as a line that is paid on testing, can
-  // be claimed again with the same measurement.
-  for (const i of itemsOf(g, bill.id))
-    if (!i.held && !i.certified_paise) freeEntries(g, i.id);
+  if (!escalation) leaveOver(g, bill, row);
+  settlePenalties(g, row.id, JSON.parse(row.penalties_json));
   const paidBy = offset(on, terms.paymentDays ?? 0);
-  g.s.save(table, { state: "ACCEPTED" }, row);
+  g.s.save(table, { state: "ACCEPTED", disputed_paise: disputedOn(g, row.id) }, row);
   g.s.save(
     bills,
     {
@@ -311,7 +385,9 @@ function accept(deps, x, row) {
   tell(g, "certification.accepted", {
     docId: row.id,
     docNo: row.reference,
+    billId: bill.id,
     certifiedPaise: row.certified_paise,
+    on,
   });
   if (row.certified_paise)
     postMoney(g, escalation ? "escalation_certified" : "client_bill_certified", {
@@ -328,21 +404,38 @@ function accept(deps, x, row) {
             of(kind),
           ]),
         ),
-        // Refunded milestone money is a posting of its own (enterRefund).
-        receivable: row.net_paise - of("WITHHELD_REFUND"),
-        // What the client's own net differs from ours. Accounts sees it.
-        difference: row.net_paise - row.worked_net_paise,
+        // What the client owes by the contract. Refunded milestone money is a posting of its
+        // own (enterRefund), and so is a penalty once it is decided (ERP-135, Safety).
+        receivable: row.worked_net_paise - of("WITHHELD_REFUND"),
+        // What it takes off beside the contract and the penalties: it stays owed until it is
+        // settled. Accounts sees it.
+        difference: row.net_paise + taken(JSON.parse(row.penalties_json)) - row.worked_net_paise,
       },
     });
 }
-export const certificationResolver = (deps) =>
+export function certificationResolver(deps) {
+  const paper = certificatePaper(deps);
+  return {
+    ...paper,
+    beforeAction(actor, x, task, action, body) {
+      paper.beforeAction(actor, x, task, action, body);
+      const row = deps.db.prepare("SELECT big_difference big FROM bill_certifications WHERE id=?").get(x.doc_id);
+      check(
+        action !== "approve" || task.role !== "BILLMGR" || !row.big || String(body?.comment ?? "").trim().length >= 5,
+        422,
+        "The difference is big: write a note for the Project Manager",
+      );
+    },
+  };
+}
+const certificatePaper = (deps) =>
   paperResolver(deps, {
     type: certificationType,
     table,
     right: homeView,
     flag,
     waiting: "SUBMITTED",
-    link: (x) => trackerPath + "?certification=" + x.doc_id,
+    link: (x) => `${certsPath}?project=${x.project_id}&id=${x.doc_id}`,
     approved: (g, row) => accept(deps, g, row),
     returned: (g, row, remark) =>
       g.s.save(
@@ -352,24 +445,51 @@ export const certificationResolver = (deps) =>
       ),
     send: submitCertification,
   });
+// The Project Manager accepts the certificate here or in My approvals: the same step.
+export function acceptCertification(deps, r, key) {
+  online(r.body);
+  const { row, ...g } = recordScope(deps, r.actor, table, r.params.id, certificationAccept, flag);
+  waitsForManager(g, row);
+  return atomic(deps.db, () => {
+    act(g, certificationType, row.id, { action: "approve", comment: textOf(r.body?.comment, "The note is too long", { most: 500 }) ?? undefined }, key);
+    return readCertification(g, row.id);
+  });
+}
+// Only at the last step: the Billing Manager has seen it before.
+export function waitsForManager(g, row) {
+  check(row.stage === "CERTIFIED" && row.state === "SUBMITTED", 409, "Only a certification that waits for acceptance is decided");
+  const flow = protocolOf(g, certificationType, row.id);
+  check(flow?.waitingWith?.role === "PM", 409, "The Billing Manager checks it first");
+  check(flow.canAct.includes("approve"), 403, "Client billing access denied");
+}
 export function readCertification(g, id) {
   const c = g.s.find(table, id);
   return {
     id: c.id,
     version: c.version,
+    projectId: c.project_id,
     billId: c.bill_id,
     reference: c.reference,
     stage: c.stage,
     state: c.state,
+    byName: c.certified_by_name ?? c.recommended_by_name ?? c.checked_by_name,
+    on: c.certified_on ?? c.recommended_on ?? c.checked_on,
+    docRef: c.client_doc_ref,
     submittedPaise: c.submitted_paise,
     certifiedPaise: c.certified_paise,
     deductions: JSON.parse(c.deductions_json),
     workedNetPaise: c.worked_net_paise,
     netPaise: c.net_paise,
     differences: JSON.parse(c.differences_json),
+    deductionDifferences: JSON.parse(c.deduction_differences_json),
+    clientDeductions: JSON.parse(c.penalties_json),
+    bigDifference: !!c.big_difference,
+    disputedPaise: c.disputed_paise,
+    note: c.note,
   };
 }
 export const routes = [
   ["post", "/bill/certifications", certificationRecord, recordCertification, 201],
   ["post", "/bill/certifications/:id/submit", certificationRecord, submitCertification],
+  ["post", "/bill/certifications/:id/accept", certificationAccept, acceptCertification],
 ];

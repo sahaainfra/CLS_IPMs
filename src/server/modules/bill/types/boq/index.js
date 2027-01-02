@@ -137,7 +137,7 @@ function lines(ctx, entries) {
       const extra = e.extra_item_id && g.s.find("bill_extra_items", e.extra_item_id),
         { rate, rule = null, hold = null } = rateOf(ctx, e, extra),
         line = {
-          entries: [e], code: e.item_code, wbsCode: e.wbs_code, extra, beyond: e.beyond, billId: exceptId, hold,
+          entries: [e], code: e.item_code, wbsCode: e.wbs_code, extra, beyond: e.beyond, billId: exceptId, hold, deferred: ctx.carried.hold(e.id),
           fields: { boq_line_id: e.boq_line_id },
         };
       return { e, rate, rule, ...withGates(ctx, "BOQ", line) };

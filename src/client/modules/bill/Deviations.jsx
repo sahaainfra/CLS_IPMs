@@ -10,7 +10,7 @@ import { EntryForm, useSend } from "../qa/testParts";
 import { shortDay } from "../site/deskParts";
 import { milliOf, money, much, plain } from "./bookParts";
 import { AnswerForm, FileLink, Known, ItemWord, PaperFlow, SendForm, VariationTabs, Wait } from "./deviationParts";
-import { percent } from "./raParts";
+import { percent } from "./deductionParts";
 import { variationText } from "./deviationWords";
 const statements = "bill/deviation-statements",
   few = 8,

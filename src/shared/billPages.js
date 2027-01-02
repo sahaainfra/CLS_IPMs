@@ -29,7 +29,10 @@ export const billPages = {
   "/bill/extra-items": true,
   "/bill/instructions": true,
   // ERP-138
-  "/bill/tracker": false,
+  "/bill/tracker": true,
+  "/bill/certifications": true,
+  "/bill/certification-new": true,
+  "/bill/receipts": true,
   // ERP-139
   "/bill/tax-invoices": false,
   // ERP-140

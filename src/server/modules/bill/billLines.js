@@ -4,6 +4,8 @@
 // never shows another bill than the one that is saved. What a line is and how it is priced
 // stands with its billing type (ERP-146, types/); here the types are only put together.
 import { check } from "../eng/validators.js";
+import { carriedForward } from "./carried.js";
+import { carriedLines, carriedPick, chosenCarried, collectCarried } from "./carriedLines.js";
 import { partsOf, partWays, twice } from "./planning.js";
 import { dayOf, listOf } from "./service.js";
 import { billable, billingTypes, commonLine, typeOf, typeOfKind } from "./types/index.js";
@@ -52,6 +54,8 @@ function contextOf(g, rules, body, { to, part = null, exceptId, kept = new Map()
     kept,
     left,
     ways,
+    // What the client left of an earlier bill, and what of it still waits (ERP-138).
+    carried: carriedForward(g, exceptId),
     parts: partsOf(g),
     wayOf: (partId) => typeOf(ways.get(partId)),
     off: new Set(listOf(body.leaveOut ?? [], "Check the lines", 500)),
@@ -62,13 +66,15 @@ function contextOf(g, rules, body, { to, part = null, exceptId, kept = new Map()
 }
 // The records that a line stands for. None of them is in two lines of a bill.
 export const recordsOf = (l) =>
-  l.entries?.map((e) => (e.over ? "over:" : "") + e.id) ?? [l.fields.stage_id ?? l.fields.milestone_id ?? l.fields.part_id + "|" + l.code];
-export const chosenByHand = (b) => billingTypes().some((t) => b[t.picks] !== undefined);
+  l.entries?.map((e) => (e.over ? "over:" : "") + e.id) ?? [l.fields.carried_id ?? l.fields.stage_id ?? l.fields.milestone_id ?? l.fields.part_id + "|" + l.code];
+export const chosenByHand = (b) => [carriedPick, ...billingTypes().map((t) => t.picks)].some((k) => b[k] !== undefined);
 // The lines of a bill as a person would choose them again, for its next revision.
-export const choiceOf = (g, items) =>
-  Object.fromEntries(billingTypes().map((t) => [t.picks, t.again(g, items.filter((i) => t.kinds.includes(i.item_kind)))]));
+export const choiceOf = (g, items) => ({
+  ...Object.fromEntries(billingTypes().map((t) => [t.picks, t.again(g, items.filter((i) => !i.carried_id && t.kinds.includes(i.item_kind)))])),
+  [carriedPick]: items.filter((i) => i.carried_id).map((i) => i.carried_id),
+});
 // Every line of a bill, decided and priced, before anything is written.
-// b.mbEntryIds, b.stages, b.milestoneIds: what a person chose. Without them the server
+// b.mbEntryIds, b.stages, b.milestoneIds, b.carriedIds: what a person chose. Without them the server
 // takes everything that is eligible; b.leaveOut names what stays for a later bill and
 // b.claims a smaller share of a stage. kept: the holds that a person placed before.
 export function planLines(g, rules, b, x) {
@@ -77,7 +83,9 @@ export function planLines(g, rules, b, x) {
     types = billingTypes(),
     // Everything is collected before the first line is made.
     picked = types.map((t) => (byHand ? t.chosen(ctx) : t.collect(ctx))),
-    lines = types.flatMap((t, i) => t.lines(ctx, picked[i]));
+    again = byHand ? chosenCarried(ctx) : collectCarried(ctx),
+    made = types.flatMap((t, i) => t.lines(ctx, picked[i])),
+    lines = [...made, ...carriedLines(ctx, again, made)];
   for (const { fields: f } of byHand ? lines : []) {
     check(ctx.mine(f.part_id), 422, "Choose the lines of this part");
     // The same work is not paid by its quantity and as a stage.
@@ -107,11 +115,11 @@ export const workDoneValueOf = (g, part, from, to) =>
 export function eligibleLines(g, rules, part, { to, exceptId, kept }) {
   const type = typeOfPart(g, part);
   if (!type) return [];
-  const ctx = contextOf(g, rules, {}, { to, exceptId, kept });
-  return type
-    .lines(ctx, type.collect(ctx))
+  const ctx = contextOf(g, rules, {}, { to, exceptId, kept }),
+    made = type.lines(ctx, type.collect(ctx));
+  return [...made, ...carriedLines(ctx, collectCarried(ctx), made)]
     .filter((l) => (l.fields.part_id ?? part.id) === part.id)
-    .map((l) => commonLine(g, type, l));
+    .map((l) => commonLine(g, typeOfKind(l.fields.item_kind), l));
 }
 // The tables of a part for a printed bill. A type may bring its own layout.
 export function reportTables(g, rules, part, period) {

@@ -111,7 +111,7 @@ function lines(ctx, claims) {
       code: row.code,
       wbsCode: row.wbs,
       hold: c.hold && readHold(c.hold),
-      deferred: c.deferred && { gate: "CLIENT_DEFERRED", ...c.deferred },
+      deferred: c.deferred ? { gate: "CLIENT_DEFERRED", ...c.deferred } : ctx.carried.hold(row.id),
       fields: {
         item_kind: "STAGE",
         part_id: part?.id ?? null,

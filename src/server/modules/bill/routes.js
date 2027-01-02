@@ -24,6 +24,13 @@ import { routes as extraItems } from "./extraItems.js";
 import { routes as deviations } from "./deviations.js";
 import { routes as qs } from "./qsDashboard.js";
 import { routes as receipts } from "./receipts.js";
+// ERP-138
+import { routes as carried } from "./carried.js";
+import { routes as certificates } from "./certificationView.js";
+import { routes as disputes } from "./disputes.js";
+import { routes as receiptPages } from "./receiptPages.js";
+import { routes as reminders } from "./reminders.js";
+import { routes as tracker } from "./tracker.js";
 import { routes as terms } from "./termTemplates.js";
 import { routes as withheld } from "./withheld.js";
 export const billRoutes = [
@@ -45,6 +52,12 @@ export const billRoutes = [
   ...receipts,
   ...priceVariation,
   ...consumption,
+  ...carried,
+  ...certificates,
+  ...disputes,
+  ...receiptPages,
+  ...reminders,
+  ...tracker,
   ...comparison,
   ...dashboard,
   ...qs,

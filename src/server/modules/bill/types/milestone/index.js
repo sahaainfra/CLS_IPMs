@@ -58,6 +58,7 @@ function lines(ctx, ids) {
       milestone: m,
       code: m.code,
       wbsCode: null,
+      deferred: ctx.carried.hold(id),
       fields: {
         item_kind: "MILESTONE",
         part_id: owner?.id ?? null,

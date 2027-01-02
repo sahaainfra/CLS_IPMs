@@ -269,5 +269,12 @@
   "Price variation and material": {"en": "Price variation and material", "te": "ధర తేడా, మెటీరియల్", "hi": "दाम का फ़र्क और मटेरियल", "state": "new"},
   "The price variation of the quarter, and the steel and cement used against the theory.": {"en": "The price variation of the quarter, and the steel and cement used against the theory.", "te": "ఈ క్వార్టర్ ధర తేడా; లెక్క ప్రకారం, నిజంగా వాడిన స్టీల్, సిమెంట్.", "hi": "तिमाही का दाम का फ़र्क, और हिसाब के मुकाबले लगा स्टील और सीमेंट।", "state": "new"},
   "Sale value, cost and margin": {"en": "Sale value, cost and margin", "te": "కాంట్రాక్ట్ విలువ, ఖర్చు, మార్జిన్", "hi": "कॉन्ट्रैक्ट कीमत, खर्च और मार्जिन", "state": "new"},
-  "The sale value of each project against the cost of its budget.": {"en": "The sale value of each project against the cost of its budget.", "te": "ఒక్కో ప్రాజెక్ట్ కాంట్రాక్ట్ విలువ, దాని బడ్జెట్ ఖర్చు.", "hi": "हर प्रोजेक्ट की कॉन्ट्रैक्ट कीमत और उसके बजट का खर्च।", "state": "new"}
+  "The sale value of each project against the cost of its budget.": {"en": "The sale value of each project against the cost of its budget.", "te": "ఒక్కో ప్రాజెక్ట్ కాంట్రాక్ట్ విలువ, దాని బడ్జెట్ ఖర్చు.", "hi": "हर प्रोजेक्ट की कॉन्ट्रैक्ट कीमत और उसके बजट का खर्च।", "state": "new"},
+  "Money received": {"en": "Money received", "te": "వచ్చిన డబ్బు", "hi": "मिली रकम", "state": "new"},
+  "Reminder to approve": {"en": "Reminder to approve", "te": "అప్రూవ్ చేయాల్సిన లెటర్", "hi": "मंज़ूरी के लिए पत्र", "state": "new"},
+  "Reminder to send": {"en": "Reminder to send", "te": "పంపాల్సిన లెటర్", "hi": "भेजना बाकी पत्र", "state": "new"},
+  "7 days late": {"en": "7 days late", "te": "7 రోజులు ఆలస్యం", "hi": "7 दिन लेट", "state": "new"},
+  "15 days late": {"en": "15 days late", "te": "15 రోజులు ఆలస్యం", "hi": "15 दिन लेट", "state": "new"},
+  "30 days late": {"en": "30 days late", "te": "30 రోజులు ఆలస్యం", "hi": "30 दिन लेट", "state": "new"},
+  "Bank rate of the Reserve Bank, a year": {"en": "Bank rate of the Reserve Bank, a year", "te": "రిజర్వ్ బ్యాంక్ బ్యాంక్ రేటు, ఏడాదికి", "hi": "रिज़र्व बैंक का बैंक रेट, सालाना", "state": "new"}
 }

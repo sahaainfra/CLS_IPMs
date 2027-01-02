@@ -459,6 +459,7 @@ import {seedBillDeductions} from "./billDeductions.js";
 import {seedBillLimits} from "./billDeviations.js";
 import {seedBillingTypes,seedTypeRows} from "./bill-types.js";
 import {seedBillPrice} from "./billPrice.js";
+import {seedBillCertification} from "./billCert.js";
 import {seedShutRows} from "./shut.js";
 import {seedBimRows} from "./bim.js";
 import {seedQaRows} from "./qa.js";
@@ -524,6 +525,7 @@ export const moduleRows = [
   seedBillDeductions,
   seedBillPrice,
   seedBillLimits,
+  seedBillCertification,
 ];
 export function seedTwoProjects(db, env = process.env,fileRoot=undefined,baselineOnly=false,skipPlanning=false,skipFinance=false,skipProcurement=false) {
   const config = loadConfig(env);
