@@ -27,6 +27,7 @@ export default function JsaBrief({ actor, go, route, scope }) {
   return (
     <div className="sitePage hseRisk">
       <PageHeader title={t("Brief the crew")} parent={d?.reference ?? "JSA"} glyph={<HardHat />} t={t} back={back} />
+      {d && <SiteQueue actor={actor} project={d.projectId} />}
       {d ? <Brief key={d.id} {...{ actor, d, t }} refresh={() => bump((n) => n + 1)} /> : <Wait error={error} t={t} />}
     </div>
   );
