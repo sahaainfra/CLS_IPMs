@@ -4,7 +4,6 @@
 export const guaranteeManage = "bill.guarantee.manage",
   guaranteesPath = "/bill/guarantees",
   requestType = "BILL_GUARANTEE";
-export const guaranteeTabs = { "": "Guarantees", releases: "Retention and releases", requests: "Requests" };
 export const guaranteeKinds = {
   PERFORMANCE: "Performance guarantee",
   ADVANCE: "Mobilisation advance guarantee",

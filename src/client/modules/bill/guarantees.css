@@ -1,0 +1,53 @@
+/* Guarantees and retention (ERP-140). Cards, tables and rows come from the bill (ra.css) and
+   the measurement book; sizes from src/client/platform/layout.css. */
+.cgWhen {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cgWhen li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 10px;
+}
+.cgWhen b {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.cgPhone {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px 10px;
+}
+.cgPhone .cgWhen {
+  grid-column: 1 / -1;
+  color: var(--muted);
+  font-size: var(--detail-size);
+}
+.frame.frame .cbPage .cgName {
+  display: block;
+  padding-inline: 0;
+  border: 0;
+  background: none;
+  text-align: start;
+  white-space: normal;
+}
+.cgLetter + .cgLetter {
+  margin-top: 8px;
+  border-top: 1px solid var(--edge);
+}
+.cgText {
+  display: grid;
+  gap: 6px;
+  margin: 8px 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--bg-hover);
+}
+.cgText p {
+  margin: 0;
+}

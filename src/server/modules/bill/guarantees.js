@@ -10,6 +10,7 @@ import {
   requestType,
 } from "../../../shared/billGuarantees.js";
 import { check } from "../eng/validators.js";
+import { photosShown } from "../qa/testFiles.js";
 import { atomic } from "../updates/store.js";
 import { clearedIn } from "./advances.js";
 import { sum } from "./calc.js";
@@ -21,7 +22,8 @@ import { moneyOf } from "./moneyWithClient.js";
 import { contractRules } from "./options.js";
 import { canOf, draftRequest, requestsOf } from "./securityRequests.js";
 import { billProjects, billScope, clientPaper, contractOf, dayOf, linkPaper, online, recordScope, textOf, whole } from "./service.js";
-const table = "proj_guarantees";
+const table = "proj_guarantees",
+  fileOf = (g, id) => (id ? (photosShown(g, [id])[0] ?? null) : null);
 // The sentence of the contract that asks for a guarantee of this kind (Step 11).
 function termOf(contract, kind) {
   const terms = JSON.parse(contract.terms || "{}"),
@@ -70,7 +72,7 @@ function registerRows(g, { contract, terms, opt }, requests, cleared) {
           validTo: x.row.valid_to,
           claimUntil: x.row.claim_until,
           term: x.row.required_by ?? termOf(contract, x.row.kind),
-          fileId: x.row.file_id,
+          file: fileOf(g, x.row.file_id),
           chargesPaise: charges.get(x.id) ?? 0,
           word: x.word,
           daysLeft: x.daysLeft,
@@ -111,7 +113,7 @@ export function projectGuarantees(g) {
     returned: returnedRows(g),
     totalPaise: sum(rows),
     toActCount: rows.filter((x) => ["ENDED", "EXTENSION_NEEDED", "EXPIRING", "NO_DATE"].includes(x.word)).length,
-    requests,
+    requests: requests.map((r) => ({ ...r, certificate: fileOf(g, r.certificateFileId), answerFile: fileOf(g, r.answerFileId) })),
     money: moneyOf(g, rules),
     can: canOf(g),
   };
