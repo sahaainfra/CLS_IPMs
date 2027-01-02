@@ -90,7 +90,7 @@ everySize(
     await button(root.locator(".deskTabs"), "Reconciliation").click();
     await expect(root.locator('[data-client="MCC-03"]')).toContainText("RA-18");
     const steel = table("LVR-A", "client", "Steel");
-    for (const text of ["6,240.000 t", "6,402.240 t", "+2.60 %", "±2.00 %", "Beyond the limit: 37.440 t", "₹21,86,496.00", "₹58,400.00"]) await expect(steel).toContainText(text);
+    for (const text of ["6,240.000 t", "6,402.240 t", "+2.60 %", "±2.00 %", "Beyond the limit", "37.440 t", "₹21,86,496.00", "₹58,400.00"]) await expect(steel).toContainText(text);
     await expect(table("LVR-A", "client", "Cement")).toContainText("−1.20 %");
     await expect(table("LVR-A", "client", "Cement")).toContainText("Within the limit");
     await expect(table("LVR-A", "stores", "ITM-00123")).toContainText("No norm is there for this use");

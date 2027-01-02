@@ -50,7 +50,7 @@ function Secured({ s, t }) {
   const short = s.outstandingPaise > s.coverPaise;
   return (
     <div data-secured={s.outstandingPaise}>
-      <DeskSection title={t("Secured advance of the client")} icon={ShieldCheck}>
+      <DeskSection title={t("Secured advance")} icon={ShieldCheck}>
         <dl className="centreFacts">
           {[
             ["Outstanding", money(s.outstandingPaise)],

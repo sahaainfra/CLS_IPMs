@@ -12,7 +12,8 @@ const tones = { WITHIN: "good", BEYOND: "bad", NOT_KNOWN: "wait" },
   limit = (r) => (r.minusBp == null ? "+" + percent(r.plusBp) : r.plusBp === r.minusBp ? "±" + percent(r.plusBp) : "+" + percent(r.plusBp) + (r.minusBp ? " / −" + percent(r.minusBp) : ""));
 const Word = ({ r, t }) => (
   <span className="stockWords">
-    <State tone={tones[r.word]}>{t(r.under ? "Below the limit" : useWords[r.word]) + (r.beyondMilli ? ": " + figure(r.beyondMilli, r.unit) : "")}</State>
+    <State tone={tones[r.word]}>{t(r.under ? "Below the limit" : useWords[r.word])}</State>
+    {r.beyondMilli > 0 && <b>{figure(r.beyondMilli, r.unit)}</b>}
     {r.why && <small>{t(noTheory[r.why] ?? noTheory.NONE)}</small>}
   </span>
 );
@@ -20,8 +21,7 @@ const columns = (first) => [
   ["Material", first],
   ["Theory", (r) => figure(r.shouldMilli, r.unit), true],
   ["Used", (r) => figure(r.usedMilli, r.unit), true],
-  ["Difference", (r) => figure(r.differenceMilli, r.unit), true, (r) => r.differenceMilli == null],
-  ["%", (r) => signedPercent(r.bp), true, (r) => r.bp == null],
+  ["Difference", (r) => (r.differenceMilli == null ? "—" : <Name name={figure(r.differenceMilli, r.unit)} small={signedPercent(r.bp)} />), true, (r) => r.differenceMilli == null],
   ["Limit", limit, true],
 ];
 const beyond = ["Value beyond the limit", (r) => (r.beyondPaise == null ? "—" : <Name name={money(r.beyondPaise)} small={money(r.ratePaise) + " / " + r.unit} />), true, (r) => r.beyondPaise == null];
@@ -32,16 +32,17 @@ export function Use({ d, t }) {
     <>
       {d.projects.map((p) => (
         <section className="accCard" key={p.id} data-project={p.id}>
+          <p className="stockProject">{p.name}</p>
           {p.client.rows.length > 0 && (
             <div data-client={p.client.reference}>
-              <DeskSection title={[p.name, p.client.reference, p.client.bill?.split("/").at(-1), fullDate(p.client.on)].filter(Boolean).join(" · ")} icon={ClipboardCheck} count={p.client.rows.length}>
-                <p className="accNote">{t("The check for the client: certified quantities and the limits of the contract, from the start of the work.")}</p>
+              <DeskSection title={[p.client.reference, p.client.bill?.split("/").at(-1)].filter(Boolean).join(" · ")} icon={ClipboardCheck} count={p.client.rows.length}>
+                <p className="accNote">{fullDate(p.client.on) + " · " + t("The check for the client: certified quantities and the limits of the contract, from the start of the work.")}</p>
                 <Table name="client" rows={p.client.rows} keyOf={(r) => r.material} columns={[...columns((r) => t(r.material)), ["State", (r) => <Word {...{ r, t }} />], beyond]} t={t} />
               </DeskSection>
             </div>
           )}
           <div data-stores={p.stores.length}>
-            <DeskSection title={p.name + " · " + t("By the records of Stores")} icon={Scale} count={p.stores.length}>
+            <DeskSection title={t("By the records of Stores")} icon={Scale} count={p.stores.length}>
               <p className="accNote">{t("Issued less returned in these days, against the work done, the mix designs and the allowed wastage.")}</p>
               {p.stores.length ? (
                 <Table
@@ -67,7 +68,7 @@ export function Use({ d, t }) {
           </div>
           {p.free.length > 0 && (
             <div data-free={p.free.length}>
-              <DeskSection title={p.name + " · " + t("Free material of subcontractors")} icon={HandCoins} count={p.free.length}>
+              <DeskSection title={t("Free material")} icon={HandCoins} count={p.free.length}>
                 <Table
                   name="free"
                   rows={p.free}
