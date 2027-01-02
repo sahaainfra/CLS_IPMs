@@ -8,6 +8,7 @@ import {
   giveBackCommon,
   inStatementByHand,
   itcLines,
+  outOfStatement,
   reverseCharge,
   runUnpaid,
 } from "./moves.js";
@@ -43,6 +44,7 @@ export const gstRoutes = [
   ["get", "/fin/gst/ledgers", gstView, (d, a, r) => ledgers(d, a, r.query)],
   ["get", "/fin/gst/rules", gstView, (d, a) => rules(d, a)],
   ["post", "/fin/gst/itc/statement", gstEdit, (d, a, r) => inStatementByHand(d, a, r.body)],
+  ["post", "/fin/gst/itc/statement/undo", gstEdit, (d, a, r) => outOfStatement(d, a, r.body)],
   ["post", "/fin/gst/itc/override", gstEdit, (d, a, r, key) => askOverride(d, a, r.body, key), 201],
   ["post", "/fin/gst/itc/unpaid", gstEdit, (d, a, r) => runUnpaid(d, a, r.body)],
   ["post", "/fin/gst/itc/common", gstEdit, (d, a, r) => giveBackCommon(d, a, r.body), 201],

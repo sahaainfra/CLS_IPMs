@@ -70,6 +70,21 @@ export function Credits({ tools, frame }) {
         </button>
       </span>
     );
+  // A wrong mark is taken back where the eligible ones are chosen alone.
+  const back = (r) =>
+    d.can.edit &&
+    word === "ELIGIBLE" &&
+    r.marked && (
+      <span className="prunActs">
+        <button
+          type="button"
+          className="prunSmall"
+          onClick={() => open({ kind: "undo", r })}
+        >
+          {t("It is not in GSTR-2B")}
+        </button>
+      </span>
+    );
   return frame(
     d,
     <>
@@ -192,7 +207,7 @@ export function Credits({ tools, frame }) {
                       <td>
                         {r.partner ?? "—"}
                         {r.why && <small>{whyOf(r, t)}</small>}
-                        {acts(r)}
+                        {acts(r) || back(r)}
                       </td>
                       {heads.map((h) => (
                         <td key={h} className="num postMoney">
@@ -220,7 +235,7 @@ export function Credits({ tools, frame }) {
                         .filter(Boolean)
                         .join(" · ")}
                     </small>
-                    {acts(r)}
+                    {acts(r) || back(r)}
                   </span>
                   <span className="payEnd">
                     <b className="postMoney">{money(r.totalPaise)}</b>
@@ -336,6 +351,22 @@ function Sheet({ sheet: { kind, r, m }, d, lang, t, close, done }) {
           />
         </div>
       </Overlay>
+    );
+  if (kind === "undo")
+    return (
+      <FormSheet
+        {...form}
+        heading={r.invoiceNo}
+        help="The mark is taken back and the credit is held again until the invoice is in GSTR-2B."
+        label="It is not in GSTR-2B"
+        run={() =>
+          send("itc/statement/undo", "POST", { ...at, paper: r.id }, done)
+        }
+      >
+        <p className="accNote">
+          {[r.partner, money(r.totalPaise)].join(" · ")}
+        </p>
+      </FormSheet>
     );
   if (kind === "statement")
     return (

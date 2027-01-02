@@ -17,6 +17,7 @@ import {
   inStatementByHand,
   itcLines,
   markInStatement,
+  outOfStatement,
   reverseCharge,
   runUnpaid,
 } from "../src/server/modules/fin/gst/moves.js";
@@ -208,6 +209,11 @@ test("A credit is held until its invoice is in GSTR-2B, and counts from that mon
     const due = toPay(december, actor(naveen), { projectId: lake }).rows.find((r) => r.no === "GCA/1187");
     assert.equal(due.keptPaise, 0);
     refuses(() => statement([held], "2026-12"), 409);
+    // A wrong mark is taken back while its month is open, and can be set again.
+    outOfStatement(december, actor(naveen), { gstin: south, paper: held });
+    assert.equal(read(south, "2026-12").tiles.heldPaise, 64350000 + transferIgst);
+    refuses(() => outOfStatement(december, actor(naveen), { gstin: south, paper: held }), 409, /not marked/);
+    statement([held], "2026-12");
     // The next step says it again: nothing is written twice.
     const r = { gstin: south, projects: [lake] };
     assert.equal(atomic(db, () => markInStatement(december, actor(naveen), r, "2026-12", [{ type: "FIN_AP_DIRECT", id: held }])), 0);
@@ -318,7 +324,7 @@ const bankOf = () =>
   );
 test("A month is confirmed once, in its order, and its figures stay as they are", () =>
   inside(() => {
-    story();
+    const { good } = story();
     refuses(() => confirmMonth(december, actor(naveen), { gstin: south, month: november, cashPaise: 249789000 }), 403);
     refuses(() => confirmMonth(december, actor(lakshmi), { gstin: south, month: november, cashPaise: 1 }), 409, /figures changed/);
     refuses(() => confirmMonth(december, actor(lakshmi), { gstin: south, month: "2026-12", cashPaise: 0 }), 409, /not over/);
@@ -334,6 +340,7 @@ test("A month is confirmed once, in its order, and its figures stay as they are"
     assert.equal(left(["160005", "160006", "160007"]), 64350000 + transferIgst);
     assert.equal(open("160010"), 0);
     assert.ok(book().books.equal);
+    refuses(() => outOfStatement(december, actor(naveen), { gstin: south, paper: good }), 409, /confirmed/);
     // A paper that comes late does not touch the month. It is in the next one.
     bill({ no: "LATE/1", day: "2026-11-30", taxable: 1000000, cgst: 90000, sgst: 90000, blocked: false });
     output({ no: "TI/LATE", day: "2026-11-30", cgst: 500000, sgst: 500000 });

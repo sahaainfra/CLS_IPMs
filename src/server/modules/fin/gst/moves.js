@@ -187,6 +187,27 @@ export function inStatementByHand(deps, a, b) {
     return { marked: markInStatement(deps, a, r, month, found) };
   });
 }
+/** POST /fin/gst/itc/statement/undo: a paper was marked by mistake. Its credit is held
+ * again. What counted in a confirmed month stays. */
+export function outOfStatement(deps, a, b) {
+  const g = gstScope(deps, a, gstEdit),
+    { s } = g,
+    r = chosen(g, b?.gstin),
+    m = s.one(
+      `SELECT * FROM ${table} WHERE company_id=? AND gstin=? AND source_id=? AND kind='STATEMENT' AND deleted_at IS NULL`,
+      s.c,
+      r.gstin,
+      String(b?.paper ?? ""),
+    );
+  check(m, 409, "This invoice is not marked as in GSTR-2B");
+  return atomic(deps.db, () => {
+    const p = gstFacts(s, r, today(deps).slice(0, 7)).papers.find((x) => x.id === m.source_id),
+      counted = (p?.parts ?? []).map((x) => x.claimed).filter(Boolean);
+    for (const month of counted) openMonth(s, r, month);
+    s.save(table, { deleted_at: instant(deps) }, m);
+    return { id: m.id };
+  });
+}
 // ---------- claimed without it ----------
 /** POST /fin/gst/itc/override: a credit that is not in GSTR-2B is claimed with a
  * reason. The Accounts Manager and the CFO approve it. */
@@ -539,6 +560,7 @@ export function itcLines(deps, a, q = {}) {
           partner: p.partnerName,
           day: p.day,
           project: p.project,
+          marked: why === "STATEMENT",
           ...sum,
           totalPaise: total(sum),
         });

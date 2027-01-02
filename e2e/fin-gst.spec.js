@@ -111,6 +111,10 @@ everySize(
     await page.keyboard.press("Escape");
     await root.getByLabel("Word", { exact: true }).selectOption("HELD");
     await expect(root.locator("[data-invoice]")).toHaveCount(1);
+    await root.getByLabel("Word", { exact: true }).selectOption("ELIGIBLE");
+    await button(root.locator('[data-invoice="SKA/88"]'), "It is not in GSTR-2B").click();
+    await expect(button(dialog, "It is not in GSTR-2B")).toBeVisible();
+    await page.keyboard.press("Escape");
 
     await tab("Reverse charge");
     await expect(root.locator('[data-invoice="SRL/77"]')).toContainText("₹64,800.00");
