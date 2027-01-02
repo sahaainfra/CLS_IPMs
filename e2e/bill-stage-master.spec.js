@@ -154,6 +154,8 @@ everySize(
     await button(form, "Send for approval").click();
     const waiting = root.locator('[data-state="SUBMITTED"]');
     await expect(waiting).toContainText("BSC-");
+    // The page stays with its project: two parts, and none of NH-44.
+    await expect(root.locator("[data-part]")).toHaveCount(2);
     await expect(waiting).toContainText("Venkat S");
     await expect(waiting.locator('[data-diff="BB-c-4-e"]')).toContainText("Line switched off");
     await expect(button(root, "Change the schedule")).toHaveCount(0);

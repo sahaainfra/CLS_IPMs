@@ -200,7 +200,7 @@ const count = (v, message) => {
   return +v;
 };
 export function getMaster(deps, { actor, query: q = {} }) {
-  const projects = billProjects(deps, actor, q.partId ? null : q.projectId, homeView, flag),
+  const projects = billProjects(deps, actor, q.projectId, homeView, flag),
     places = projects.flatMap((p) => {
       const g = billScope(deps, actor, p.code, homeView, flag),
         contract = contractIn(g),
