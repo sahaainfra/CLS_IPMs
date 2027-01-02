@@ -97,6 +97,18 @@ export function stopPour(g, card, at) {
       409,
     );
 }
+// Is this work item held now? Work that has begun goes on while a crane that only serves it
+// waits for its lifting permit: that lift is held at the log of the crane. Work that names
+// the crane itself is held like any other.
+function holdOf(g, item) {
+  const gate = permitGate(g, workOfItem(item));
+  if (item.state !== "WORKING" || !gate.missing.includes("LFT")) return gate;
+  const { why } = permitNeeds(g, { item });
+  if (why.find((x) => x.code === "LFT").by === "MACHINE") return gate;
+  const needed = gate.needed.filter((code) => code !== "LFT"),
+    missing = gate.missing.filter((code) => code !== "LFT");
+  return { ...gate, needed, missing, pass: !missing.length, words: missing.length ? "Held: no active permit for " + typeWords(missing) : null };
+}
 // Work that stands still, or must, for want of a permit: what is planned for today or
 // earlier, what is going on, and what was refused at its start. { item, missing }.
 export function heldWork(g) {
@@ -108,7 +120,7 @@ export function heldWork(g) {
       g.projectId,
       g.day,
     )
-    .map((item) => ({ item, ...permitGate(g, workOfItem(item)) }))
+    .map((item) => ({ item, ...holdOf(g, item) }))
     .filter((x) => !x.pass);
 }
 // The newest permit of a type that is asked for or approved for this work and not over.
@@ -129,7 +141,7 @@ export function permitOnWay(g, item, types) {
 }
 // What the work desk says of the permits of one work item: held, and the permit on its way.
 export function permitHold(g, item) {
-  const gate = permitGate(g, workOfItem(item)),
+  const gate = holdOf(g, item),
     on = gate.pass ? null : permitOnWay(g, item, gate.missing);
   return (
     gate.needed.length > 0 && {

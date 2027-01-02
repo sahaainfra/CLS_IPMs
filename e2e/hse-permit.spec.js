@@ -138,7 +138,7 @@ everySize(
     await expect(column("NH44-B", "waiting")).toContainText("PTW-0210");
     await expect(column("NH44-B", "open")).toContainText("PTW-0205");
     await expect(column("NH44-B", "refused")).toContainText("PTW-0209");
-    await expect(page.locator('[data-held-item="WI-0102"]')).toContainText("PTW-0312");
+    await expect(page.locator('[data-held-item="WI-0207"]')).toContainText("PTW-0210");
     await look("board");
     await open(page, "/hse/permits?project=all", "Permits to work");
     await expect(page.locator("[data-permits]")).not.toHaveAttribute("data-permits", "0");

@@ -184,9 +184,9 @@ test("the board of both sites, the work that is held, and what waits for each pe
     assert.deepEqual(names(lake), { active: ["PTW-0311"], waiting: ["PTW-0312"], ending: [], open: [], refused: [] });
     assert.deepEqual(names(bridge), { active: ["PTW-0208"], waiting: ["PTW-0210"], ending: [], open: ["PTW-0205"], refused: ["PTW-0209"] });
     const held = board.sites.flatMap((s) => s.held).map((w) => [w.reference, w.missing.join(), w.permit?.reference ?? null]);
-    // The columns are being lifted and their lifting permit is not authorised yet.
-    assert.deepEqual(held.find((x) => x[0] === "WI-0102"), ["WI-0102", "LFT", "PTW-0312"]);
-    assert.ok(!held.some((x) => x[0] === "WI-0101"));
+    // The pit of pier P8 has no permit, the welding waits for PTW-0210. The columns go on: only
+    // their crane waits for PTW-0312, and its lift is held at the log of the crane.
+    assert.deepEqual(held, [["WI-0201", "EXC", null], ["WI-0207", "HOT", "PTW-0210"]]);
     const past = call(permitBoard, "naveen.t", { projectId: lake, date: "2026-12-17" }).sites[0];
     assert.deepEqual([past.columns.active.map((x) => x.reference), past.held], [["PTW-0309"], []]);
     const waits = (who, projectId) => call(permitApprovals, who, { projectId }).rows.map((x) => [x.what, x.reference]);
