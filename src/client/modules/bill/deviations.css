@@ -98,6 +98,9 @@
   .varTable .siteState {
     white-space: normal;
   }
+  .varTable td:last-child {
+    min-width: 116px;
+  }
 }
 /* On a phone the state goes under the name of the item. */
 @media (max-width: 767px) {
