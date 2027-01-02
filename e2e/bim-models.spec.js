@@ -105,7 +105,8 @@ everySize("BIM models list, record and settings", async (page, w) => {
   await expect(page.locator("[data-line]")).toHaveCount(11);
   await review("requirements");
   if (!phone) {
-    const line = page.locator('[data-line="QUANTITIES"]');
+    // A line that the file cannot answer: a person looks and says so.
+    const line = page.locator('[data-line="LEVELS"]');
     await line.getByRole("button").click();
     await dialog.getByLabel("Clause of the contract").fill("6.14");
     await dialog.getByLabel("Page", { exact: true }).fill("88");

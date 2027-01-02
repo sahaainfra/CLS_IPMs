@@ -287,7 +287,7 @@
   align-items: center;
   gap: 8px;
   height: auto;
-  min-height: 40px;
+  min-height: max(40px, var(--touch));
   padding: 0 13px;
   box-sizing: border-box;
 }
@@ -324,6 +324,21 @@
 }
 .bimChoose {
   max-width: 260px;
+}
+/* The bar above is drawn smaller than its target of 44 px. */
+.deskSection .bimPart:first-of-type {
+  margin-top: 4px;
+}
+.frame.frame .content .bimPart > summary + .bimItem {
+  margin-top: 4px;
+}
+/* The language stands beside its buttons, not across the card. */
+.frame.frame .bimPage .downloads select {
+  flex: none;
+  width: auto;
+}
+.frame.frame .content .bimElement {
+  box-sizing: border-box;
 }
 .bimElement small,
 .bimItem .bimFrom {

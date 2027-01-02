@@ -107,12 +107,21 @@ const Figures = ({ of }) =>
     ));
 const Source = ({ source, t }) => source !== "MODEL" && <small className="bimFrom">{t(sourceWords[source])}</small>;
 function Parts({ d, t, actor, pick }) {
-  const floors = [...new Set(d.groups.map((x) => x.storey))];
+  const floors = [...new Set(d.groups.map((x) => x.storey))],
+    [shown, open] = useState([]);
   return (
     <section className="enggCard" data-part="parts">
       <DeskSection title={t("Parts and quantities")} icon={Boxes} count={d.totals.length}>
         {d.totals.map((x) => (
-          <details key={x.category} className="bimPart" data-category={x.category}>
+          <details
+            key={x.category}
+            className="bimPart"
+            data-category={x.category}
+            onToggle={(e) => {
+              const now = e.currentTarget.open;
+              open((list) => [...list.filter((c) => c !== x.category), ...(now ? [x.category] : [])]);
+            }}
+          >
             <summary>
               <b>{t(partWord(x.category))}</b>
               <small>{number(x.count)}</small>
@@ -120,7 +129,7 @@ function Parts({ d, t, actor, pick }) {
                 <Figures of={x} />
               </span>
             </summary>
-            {floors.flatMap((storey) =>
+            {shown.includes(x.category) && floors.flatMap((storey) =>
               d.groups
                 .filter((y) => y.category === x.category && y.storey === storey)
                 .map((y) => (
@@ -277,7 +286,7 @@ function Reading({ d, t, dates, version }) {
           </Row>
         ))}
         <Row label={t("Size of the file")}>{sizeText(version.size)}</Row>
-        <Row label={t("Time of the reading")}>{t("{n} seconds", { n: (d.milliseconds / 1000).toFixed(1) })}</Row>
+        <Row label={t("Time of the reading")}>{t("{n} seconds", { n: (d.milliseconds / 1000).toFixed(2) })}</Row>
         <Row label={t("Most memory")}>{d.memoryMb ? d.memoryMb + " MB" : "—"}</Row>
         <Row label={t("Read on")}>{dates(indianDay(d.readAt))}</Row>
         <Row label={t("File for the 3D page")}>{t("Not made yet")}</Row>

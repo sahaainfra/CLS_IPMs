@@ -253,7 +253,9 @@ export function readElements(path, { shapeVolume = true, keepSets = [] } = {}) {
         }
       }
       const face = (k) => (faces && body && !body.why ? Math.round(body[k] * units.length ** 2 * 1e6) : null),
-        section = rectangle(args[6]),
+        section = rectangle(args[5], args[6]),
+        // A column, a pile and a footing stand on their rectangle, a beam lies along it.
+        sized = section && (/^IFC(COLUMN|FOOTING|PILE)/.test(type) ? !section.lying : /^IFC(BEAM|MEMBER)/.test(type) && section.lying),
         mm = (n) => Math.round(n * units.length * 1000),
         width = (stated.length ?? []).find(([label]) => sameName(label) === "width")?.[1];
       const where = whereIs(id),
@@ -271,7 +273,7 @@ export function readElements(path, { shapeVolume = true, keepSets = [] } = {}) {
         grade: named(props, /^(concrete ?|strength ?|material ?)?(grade|strength ?class)$/i) ?? /\bM ?-?\d{2,3}\b/.exec(material.words ?? "")?.[0] ?? null,
         size:
           named(props, /^(size|dimensions?|section)$/i) ??
-          (section && /^IFC(COLUMN|BEAM|FOOTING|PILE|MEMBER)/.test(type) ? section.map(mm).join(" × ") + " mm" : null),
+          (sized ? section.sides.map(mm).join(" × ") + " mm" : null),
         thickness:
           material.thick > 0 ? mm(material.thick) : width > 0 && /^IFC(WALL|SLAB|PLATE|COVERING)/.test(type) ? Math.round(width * 1000) : null,
         code: codeOf(codes.get(id)) ?? codeOf(codes.get(kindId)),

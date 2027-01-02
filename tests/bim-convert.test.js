@@ -79,6 +79,8 @@ test("the raw faces of a column of 300 × 450 mm, 3.050 m high", () => {
   const column = read(sample("rev-a")).elements.find((e) => e.tag === "STB-0-COL-001");
   assert.deepEqual([column.side, column.bottom, column.top, column.size], [4575000, 135000, 135000, "300 × 450 mm"]);
   assert.equal(read(sample("rev-a")).elements.find((e) => e.category === "IFCWINDOW").side, null);
+  // The beams of the sample are drawn from their plan: that is no section of a beam.
+  assert.equal(read(sample("rev-a")).elements.find((e) => e.tag === "STB-0-BEM-001").size, null);
 });
 // Lines that are added to the sample before its end, with numbers of their own.
 const withLines = (name, lines) => {
@@ -171,6 +173,7 @@ test("millimetres, a round column, a tilted beam, a used part and a solid of fac
   assert.ok(Math.abs(of.A.side / 1e6 - Math.PI * 0.6 * 3) < 0.003);
   // 400 mm stands upright after the turn? The section's X is the Y of the site, its Y the height.
   assert.deepEqual([of.B.volume, of.B.bottom, of.B.top, of.B.side], [400000, 1000000, 1000000, 4160000]);
+  assert.deepEqual([of.B.size, of.A.size], ["200 × 400 mm", null]);
   assert.equal(of.C.volume, 3200000);
   assert.deepEqual([of.D.volume, of.D.bottom, of.D.top, of.D.side], [500000, 1000000, 1000000, 2000000]);
 });

@@ -253,12 +253,22 @@ export function shapes(m) {
     }
     return [];
   }
-  /** The two sides of a rectangular section, when the element is one pushed rectangle. */
-  function rectangle(representation) {
+  /** The two sides of a rectangular section, when the element is one pushed rectangle.
+   *  lying: the rectangle was pushed along the ground, as the section of a beam is. Pushed
+   *  upwards it is the plan of the beam, and says nothing of its section. */
+  function rectangle(placement, representation) {
     const items = bodyItems(representation),
       one = items.length === 1 ? m.get(items[0]) : null,
       p = one?.type === "IFCEXTRUDEDAREASOLID" ? m.get(one.args[0]) : null;
-    return p?.type === "IFCRECTANGLEPROFILEDEF" && p.args[3] > 0 && p.args[4] > 0 ? [p.args[3], p.args[4]] : null;
+    if (p?.type !== "IFCRECTANGLEPROFILEDEF" || !(p.args[3] > 0 && p.args[4] > 0)) return null;
+    try {
+      const f = inside(place(placement), axis(one.args[1])),
+        up = Math.abs(turn(f, direction(one.args[2], [0, 0, 1]))[2]);
+      return { sides: [p.args[3], p.args[4]], lying: up < 0.5 };
+    } catch (e) {
+      if (e instanceof NoShape || e instanceof TypeError) return null;
+      throw e;
+    }
   }
   return { bodyOf, rectangle };
 }
