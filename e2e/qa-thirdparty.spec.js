@@ -65,9 +65,9 @@ everySize(
         if (!(await own.count())) await button(bar, "More").click();
         await button(bar, name).click();
       },
-      file = async () => {
+      file = async (shown = "service-after.png") => {
         await dialog.locator('input[type="file"]').last().setInputFiles(paper);
-        await expect(dialog).toContainText("service-after.png");
+        await expect(dialog).toContainText(shown);
       };
     await page.clock.setFixedTime(clock);
 
@@ -92,7 +92,7 @@ everySize(
     await row("TPS-0012").click();
     await expect(sample("TPS-0012")).toContainText("S-4471");
     await expect(sample("TPS-0012")).toContainText("Sanjay M");
-    await expect(sample("TPS-0012").getByTitle("QR code of the sample")).toHaveCount(1);
+    await expect(sample("TPS-0012").locator("svg title", { hasText: "QR code of the sample" })).toHaveCount(1);
     await review(page, w, "sample");
 
     // ---------- the report of the steel, and its lot ----------
@@ -103,7 +103,7 @@ everySize(
     await dialog.getByLabel("Report number").fill("SSTL/26/1240");
     for (const [label, value] of [["0.2 % proof stress", "565.2"], ["Tensile strength", "648.9"], ["Elongation", "16.4"]])
       await dialog.getByLabel(label).fill(value);
-    for (const pick of await dialog.getByLabel("Result", { exact: true }).all()) await pick.selectOption("yes");
+    for (const pick of await dialog.locator('select[name^="ok-"]').all()) await pick.selectOption("yes");
     await file();
     await review(page, w, "report", { full: false });
     if (decide) {
@@ -133,7 +133,7 @@ everySize(
     await dialog.locator(".contractChoices input").first().check();
     await dialog.getByLabel("What the pieces are").fill("cube samples");
     await dialog.getByLabel("Seal number").fill("S-44" + w);
-    await file();
+    await file("Photos 1");
     await review(page, w, "pack", { full: false });
     if (decide) {
       await button(dialog, "Seal the package").click();
@@ -155,7 +155,8 @@ everySize(
     // ---------- the agency ----------
     await as("rajesh.v");
     await open("tpqa?project=NH44-B", "Third-party quality (TPQA)");
-    await expect(root.locator("[data-agency]")).toContainText("Not engaged");
+    // The visit that the smaller phone recorded stands on the larger one.
+    if (w !== 390) await expect(root.locator("[data-agency]")).toContainText("Not engaged");
     await act("Record a visit");
     await dialog.getByLabel("Date of the visit").fill("2026-12-10");
     await dialog.getByLabel("Agency", { exact: true }).fill("Bharat Quality Auditors");
