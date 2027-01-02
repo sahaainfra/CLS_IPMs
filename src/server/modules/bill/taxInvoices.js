@@ -14,6 +14,7 @@ import {
   invoiceType,
   invoiceView,
   momentOrder,
+  notePapers,
   noteReasons,
 } from "../../../shared/billInvoice.js";
 import { financialYear } from "../../../shared/numbering.js";
@@ -311,7 +312,7 @@ function issue(deps, x, row) {
   );
   if (row.owed_paise) changeNet(g, bill, signOf(row) * row.owed_paise, g.day);
   const paper = {
-    docType: invoiceType,
+    docType: notePapers[row.doc_kind] ?? invoiceType,
     docId: row.id,
     docNo: reference,
     postingDate: g.day,

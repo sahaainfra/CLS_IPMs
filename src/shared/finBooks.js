@@ -50,6 +50,9 @@ export const paperTypes = {
   FIN_AP_DIRECT: "PI",
   FIN_AP_DEBIT_NOTE: "DN",
   CTR_DEBIT_NOTE: "DN",
+  BILL_TAX_INVOICE: "SI",
+  BILL_CREDIT_NOTE: "CN",
+  BILL_DEBIT_NOTE: "DN",
   PAYMENT: "PV",
   RECEIPT: "RV",
 };

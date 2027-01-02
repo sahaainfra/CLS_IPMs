@@ -189,6 +189,8 @@ test("a client bill shows its certificate, its receipts and the day the money is
   assert.deepEqual(x.open, [
     { step: "COLLECTION", openPaise: 4086000000, due: "2026-12-29" },
   ]);
+  // The tax invoice stands between them and takes nothing of what is open (ERP-139).
+  assert.deepEqual([step(x, "TAX_INVOICE").state, step(x, "TAX_INVOICE").papers.map((p) => p.no)], ["DONE", ["TI/26-27/0041"]]);
   const short = of("BILL_CLIENT_BILL", idOf("bill_bills", "NH44-B/SPS-13")),
     { amount_paise: got, short_paise: missing } = row(
       "SELECT * FROM bill_receipt_allocations WHERE bill_id=?",

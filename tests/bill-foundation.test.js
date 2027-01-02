@@ -166,15 +166,16 @@ test("every record has a number of its own series, and a bill the number of its 
   assert.equal(contractNumber(g, "bill_bills", "INFRA-1/RA"), "INFRA-1/RA-08");
   db.prepare("DELETE FROM bill_bills WHERE reference='INFRA-1/RA-07'").run();
 });
-// 35 of ERP-130 and the seven blocks of the QS dashboard (ERP-131).
-test("42 options: the standard, the contract, a project and a client contract", async () => {
+// 35 of ERP-130, the seven blocks of the QS dashboard (ERP-131) and the GST on the secured
+// advance (ERP-139).
+test("43 options: the standard, the contract, a project and a client contract", async () => {
   const pm = await as("ramesh.p"),
     pd = await as("mahesh.r"),
     read = async (get, option) => (await get("bill/settings")).options.find((o) => o.key === "bill.opt." + option),
     values = (o) => [o.company.value, ...o.projects.map((p) => [p.projectId, p.value, p.from])];
   const first = await pd("bill/settings");
-  assert.equal(billOptions.length, 42);
-  assert.deepEqual([first.options.length, first.alwaysOn.length, first.changes.length, first.canChangeCompany], [42, 7, 0, true]);
+  assert.equal(billOptions.length, 43);
+  assert.deepEqual([first.options.length, first.alwaysOn.length, first.changes.length, first.canChangeCompany], [43, 7, 0, true]);
   assert.deepEqual(values(await read(pd, "ncr_gate")), [true, [lake, true, "STANDARD"], [bridge, true, "STANDARD"]]);
   // What the contract says counts where nobody set a value.
   assert.deepEqual(values(await read(pd, "stage_part_claim")), [null, [lake, false, "TERMS"], [bridge, false, "TERMS"]]);
@@ -469,7 +470,7 @@ test("My work names what waits for the surveyor, the manager and Accounts", () =
   assert.ok(titles("pavan.r", lake).includes("LVR-A/RA-18 · Certification to record"));
   assert.ok(titles("pavan.r", lake).includes("LVR-A/RA-19 · Bill to prepare"));
   // Accounts sees a payment a week ahead, everyone who follows it when it is late.
-  assert.deepEqual(titles("naveen.k", bridge), ["NH44-B/SPS-14 · Payment due"]);
+  assert.deepEqual(titles("naveen.k", bridge), ["NH44-B/SPS-14 · Payment due", "NH44-B/SPS-16 · Tax invoice to send for approval"]);
   assert.deepEqual(titles("swathi.k", lake), []);
   for (const n of billNeeds(deps, actor("harish.n"), lake)) assert.match(n.link, /^\/(bill|proj)\//);
 });
@@ -478,8 +479,8 @@ test("the menu has the pages in order, and opens only those that are there", asy
     paths = (title) => groups.find((x) => x.title === title)?.pages.map((p) => p.path);
   // ERP-131 opens the dashboard and the desk of the QS, ERP-132 the billing terms and
   // ERP-133 the measurement book, ERP-134 the bills, ERP-135 the deductions, ERP-138 the
-  // tracker and the money received.
-  assert.deepEqual(paths("Client billing"), ["/bill/home", "/bill/qs", "/bill/terms", "/bill/mb-entries", "/bill/client-bills", "/bill/deductions", "/bill/tracker", "/bill/receipts", "/bill/settings"]);
+  // tracker and the money received, ERP-139 the tax invoices.
+  assert.deepEqual(paths("Client billing"), ["/bill/home", "/bill/qs", "/bill/terms", "/bill/mb-entries", "/bill/client-bills", "/bill/deductions", "/bill/tracker", "/bill/receipts", "/bill/tax-invoices", "/bill/settings"]);
   assert.deepEqual(paths("More billing pages")?.sort(), ["/bill/advances", "/bill/retention"]);
   assert.deepEqual(
     all("SELECT label FROM ui_navigation_entries WHERE group_name='Client billing' AND menu=1 ORDER BY position").flat(),

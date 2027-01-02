@@ -8,7 +8,8 @@ export const invoiceFlag = "ff.bill.p2219",
   invoicesPath = "/bill/tax-invoices";
 export const docKinds = { INVOICE: "Tax invoice", CREDIT: "Credit note", DEBIT: "Debit note" };
 export const invoiceFormats = { INVOICE: "CLS/BIL/F-30", CREDIT: "CLS/BIL/F-31", DEBIT: "CLS/BIL/F-32" };
-export const invoiceCopies = ["Original for recipient", "Duplicate for supplier"];
+// The names of the notes in the books.
+export const notePapers = { CREDIT: "BILL_CREDIT_NOTE", DEBIT: "BILL_DEBIT_NOTE" };
 export const invoiceStates = {
   DRAFT: "Draft",
   SUBMITTED: "In approval",

@@ -19,6 +19,7 @@ import { billScope } from "../src/server/modules/bill/service.js";
 import { getInvoice, listInvoices, printInvoice } from "../src/server/modules/bill/taxInvoicePages.js";
 import { createInvoice, dropNote, invoiceAt, settlementNote, submitInvoice } from "../src/server/modules/bill/taxInvoices.js";
 import { splitOf, taxSecured } from "../src/server/modules/bill/deductions.js";
+import { readBook } from "../src/server/modules/fin/books/books.js";
 import { files } from "../src/server/modules/core/files/service.js";
 import { store } from "../src/server/modules/updates/store.js";
 import { workflow } from "../src/server/platform/workflow/service.js";
@@ -167,6 +168,12 @@ test("an invoice on submission: the cut of the client makes a credit note that c
     assert.equal(billOf("NH44-B/SPS-15").certified_net_paise, net);
     const shown = getInvoice(deps, ask("lakshmi.v", {}, id));
     assert.deepEqual([shown.after, shown.notes.map((n) => [n.reference, n.invoiceNo])], [{ taxablePaise: 2064000000, totalPaise: 2435520000 }, [["CDN-26-27/0001", "TI/26-27/0043"]]]);
+    // The sales register of the books: the detail, its parent and the sum, also over a month end.
+    const book = (from, to) => readBook(deps, actor("lakshmi.v"), "sales", { from, to }),
+      year = book("2026-11-01", "2026-12-31");
+    assert.deepEqual(year.rows.map((r) => [r.type, r.number, r.invoiceNo, r.totalPaise]), [["SI", "TI/26-27/0042", "TI/26-27/0042", 3044400000], ["SI", "TI/26-27/0041", "TI/26-27/0041", 4782540000], ["SI", "TI/26-27/0043", "TI/26-27/0043", 3957720000], ["CN", "CDN-26-27/0001", "TI/26-27/0043", -1522200000]]);
+    assert.equal(book("2026-11-01", "2026-11-30").totals.totalPaise + book("2026-12-01", "2026-12-31").totals.totalPaise, year.totals.totalPaise);
+    assert.equal(book("2026-12-01", "2026-12-31").totals.totalPaise, shown.after.totalPaise);
     fails(() => createInvoice(deps, ask("naveen.k", { invoiceId: id, reason: "CERTIFICATION", words: "Once more" }), key()), 409, "The invoice says what the bill says: no note is needed");
   }));
 test("a draft follows the certificate, and a note that waited for it falls away", () =>

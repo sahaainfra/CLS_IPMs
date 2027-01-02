@@ -27,14 +27,15 @@ export const chains = {
  *  steps?:Record<string,string>,names?:string[],papers?:(row:any)=>string[],where?:string,
  *  no?:(row:any)=>string,day?:(row:any)=>string|null,amount?:(row:any)=>number|null,
  *  settled?:(row:any,s:any)=>number,due?:(row:any,s:any)=>string|null,project?:(row:any,s:any)=>string|null,
- *  party?:(s:any,row:any)=>string|null,state?:(row:any)=>string,done?:string[]}} DocumentSpec */
+ *  party?:(s:any,row:any)=>string|null,aside?:boolean,state?:(row:any)=>string,done?:string[]}} DocumentSpec */
 /** @type {Map<string,DocumentSpec & {type:string}>} */
 export const documents = new Map();
 const types = new Map();
 /**
  * One kind of paper. `right` opens it in its project and `money` shows its
  * amount; `page` opens one paper by its id; `names` are the other names that the
- * approval, the posting queue or a journal use for it.
+ * approval, the posting queue or a journal use for it; `aside` is a paper between two
+ * steps that carries no money itself: what is open goes past it.
  * @param {string} type @param {DocumentSpec} spec */
 export function defineDocument(type, spec) {
   for (const name of [type, ...(spec.names ?? [])]) {

@@ -276,5 +276,7 @@
   "7 days late": {"en": "7 days late", "te": "7 రోజులు ఆలస్యం", "hi": "7 दिन लेट", "state": "new"},
   "15 days late": {"en": "15 days late", "te": "15 రోజులు ఆలస్యం", "hi": "15 दिन लेट", "state": "new"},
   "30 days late": {"en": "30 days late", "te": "30 రోజులు ఆలస్యం", "hi": "30 दिन लेट", "state": "new"},
-  "Bank rate of the Reserve Bank, a year": {"en": "Bank rate of the Reserve Bank, a year", "te": "రిజర్వ్ బ్యాంక్ బ్యాంక్ రేటు, ఏడాదికి", "hi": "रिज़र्व बैंक का बैंक रेट, सालाना", "state": "new"}
+  "Bank rate of the Reserve Bank, a year": {"en": "Bank rate of the Reserve Bank, a year", "te": "రిజర్వ్ బ్యాంక్ బ్యాంక్ రేటు, ఏడాదికి", "hi": "रिज़र्व बैंक का बैंक रेट, सालाना", "state": "new"},
+  "GST on the secured advance": {"en": "GST on the secured advance", "te": "సెక్యూర్డ్ అడ్వాన్స్ మీద GST", "hi": "सिक्योर्ड एडवांस पर GST", "state": "new"},
+  "The secured advance counts in the taxable value of the bill and of its tax invoice. Confirm with the tax adviser.": {"en": "The secured advance counts in the taxable value of the bill and of its tax invoice. Confirm with the tax adviser.", "te": "సెక్యూర్డ్ అడ్వాన్స్‌ను కూడా బిల్లు, ట్యాక్స్ ఇన్‌వాయిస్ విలువలో కలిపి పన్ను లెక్కిస్తారు. ట్యాక్స్ అడ్వైజర్‌తో కన్ఫర్మ్ చేయండి.", "hi": "सिक्योर्ड एडवांस भी बिल और टैक्स इनवॉइस के टैक्स योग्य मूल्य में जुड़ता है. टैक्स सलाहकार से पक्का करें.", "state": "new"}
 }

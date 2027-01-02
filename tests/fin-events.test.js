@@ -442,6 +442,35 @@ const papers = [
       ["140005", "Cr", 88],
     ],
   ],
+  // ERP-139: the GST that waited on the certified bill is owed with the invoice. A note of
+  // another rate or of a settlement also changes what the client owes.
+  [
+    "bill.invoice.issued",
+    () => ({ projectId: road, amountPaise: 1180, party: "CL-NHAI", docType: "BILL_TAX_INVOICE", taxSplit: { cgst: 90, sgst: 90, igst: 0, gst: 180 } }),
+    [
+      ["240018", "Dr", 180],
+      ["240007", "Cr", 90],
+      ["240008", "Cr", 90],
+    ],
+  ],
+  [
+    "bill.post.credit_note",
+    () => ({ projectId: road, amountPaise: 1180, party: "CL-NHAI", docType: "BILL_TAX_INVOICE", taxSplit: { cgst: 90, sgst: 90, igst: 0, gst: 0, value: 1000, receivable: 1180 } }),
+    [
+      ["400001", "Dr", 1000],
+      ["240007", "Dr", 90],
+      ["240008", "Dr", 90],
+      ["140001", "Cr", 1180],
+    ],
+  ],
+  [
+    "bill.post.debit_note",
+    () => ({ projectId: road, amountPaise: 180, party: "CL-NHAI", docType: "BILL_TAX_INVOICE", taxSplit: { cgst: 0, sgst: 0, igst: 180, gst: 180, value: 0, receivable: 0 } }),
+    [
+      ["240018", "Dr", 180],
+      ["240009", "Cr", 180],
+    ],
+  ],
   [
     "proj.milestone.released",
     () => ({ projectId: road, amountPaise: 77, party: "CL-NHAI" }),

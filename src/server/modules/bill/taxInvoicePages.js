@@ -2,13 +2,14 @@
 // its bill and its certificate, and the paper itself (CLS/BIL/F-30, F-31 and F-32).
 import { billsPath, homeView } from "../../../shared/bill.js";
 import { certsPath } from "../../../shared/billCert.js";
-import { docKinds, invoiceCreate, invoiceFlag as flag, invoiceFormats, invoicesPath, invoiceType, invoiceView, momentOrder, noteReasons } from "../../../shared/billInvoice.js";
+import { docKinds, invoiceCreate, invoiceFlag as flag, invoiceFormats, invoicesPath, invoiceType, invoiceView, momentOrder, notePapers, noteReasons } from "../../../shared/billInvoice.js";
 import { billPageBuilt } from "../../../shared/billPages.js";
 import { fullDate } from "../../../shared/longDate.js";
 import { lastFour } from "../../../shared/payments.js";
 import { linkCode } from "../../platform/print/checkCode.js";
 import { printPaper } from "../core/documentFormats.js";
 import { check, valid } from "../eng/validators.js";
+import { registerSalesPapers } from "../fin/books/books.js";
 import { sum } from "./calc.js";
 import { providerReady } from "./eInvoice.js";
 import { receivedOn, taxesTaken } from "./receiptPages.js";
@@ -210,15 +211,54 @@ export async function printInvoice(deps, r) {
       people: [
         {
           role: "Authorised signatory",
-          name: name(g, row.approved_by) ?? "",
+          // The one from before the ERP was signed on its own paper.
+          name: row.source === "EARLIER" ? "Signed on the first paper" : (name(g, row.approved_by) ?? ""),
           designation: "Accounts Manager",
-          state: row.approved_by ? "signed" : "waiting",
-          at: row.approved_at ? fullDate(row.approved_at.slice(0, 10)) : "",
+          state: row.state === "APPROVED" ? "signed" : "waiting",
+          at: row.state === "APPROVED" ? day : "",
         },
       ],
     },
   });
 }
+// The sales register of the books (ERP-161): each issued paper on its day, a credit note with
+// a minus. A note shows the number and the day of its invoice.
+registerSalesPapers((g, { from, to }) =>
+  g.s
+    .all(
+      `SELECT i.*,o.reference invoice_no,o.invoice_on invoice_date,
+        (SELECT j.number FROM fin_journals j WHERE j.company_id=i.company_id AND j.source_id=i.id AND j.source_type=CASE i.doc_kind WHEN 'CREDIT' THEN '${notePapers.CREDIT}' WHEN 'DEBIT' THEN '${notePapers.DEBIT}' ELSE '${invoiceType}' END AND j.kind<>'REVERSAL' ORDER BY j.number DESC LIMIT 1) journal
+       FROM bill_tax_invoices i LEFT JOIN bill_tax_invoices o ON o.id=i.invoice_id
+       WHERE i.company_id=?1 AND i.state='APPROVED' AND i.invoice_on BETWEEN ?2 AND ?3 AND i.project_id IN (SELECT value FROM json_each(?4)) AND i.deleted_at IS NULL ORDER BY i.invoice_on,i.doc_kind<>'INVOICE',i.gstin_from,i.reference`,
+      g.s.c,
+      from,
+      to,
+      JSON.stringify(g.codes),
+    )
+    .map((r) => {
+      const sign = r.doc_kind === "CREDIT" ? -1 : 1;
+      return {
+        id: r.id,
+        day: r.invoice_on,
+        number: r.reference,
+        type: { INVOICE: "SI", CREDIT: "CN", DEBIT: "DN" }[r.doc_kind],
+        project: r.project_id,
+        party: JSON.parse(r.parties_json).to.name,
+        partyGstin: r.gstin_to,
+        ourGstin: r.gstin_from,
+        invoiceNo: r.invoice_no ?? r.reference,
+        invoiceDate: r.invoice_date ?? r.invoice_on,
+        journal: r.journal,
+        taxablePaise: sign * r.taxable_paise,
+        cgstPaise: sign * r.cgst_paise,
+        sgstPaise: sign * r.sgst_paise,
+        igstPaise: sign * r.igst_paise,
+        totalPaise: sign * r.total_paise,
+        creditPaise: 0,
+        credit: "NONE",
+      };
+    }),
+);
 export const routes = [
   ["get", "/bill/tax-invoices", invoiceView, listInvoices],
   ["get", "/bill/tax-invoices/:id", invoiceView, getInvoice],
