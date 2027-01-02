@@ -29,6 +29,8 @@ export const optionFields = {
   quantityBp: { type: "SHARE", label: "Quantity tolerance (%)" },
   ratePaise: { type: "MONEY", label: "Rate tolerance (₹)" },
   toleranceBp: { type: "SHARE", label: "Tolerance (%)" },
+  // Retention (ERP-169)
+  discountBp: { type: "SHARE", label: "Discount rate a year (%)" },
   // Supplier bills (ERP-164)
   fromPaise: { type: "MONEY", label: "From this amount (₹)" },
   days: { type: "DAYS", label: "Days" },

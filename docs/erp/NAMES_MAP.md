@@ -899,6 +899,8 @@ Deductions (ERP-135): `fillDeductions(g, rules, { id, grossPaise, kind, on })` i
 
 Guarantees and money with the client (ERP-140): `guaranteeFacts(g)` in `bill/guaranteeWords.js` gives every guarantee its word, and `contractDates(g)` the completion, the day of completion and the end of the defects period; the dashboard, the gate GUARANTEES, the alerts and the page read them. `moneyOf(g)` in `bill/moneyWithClient.js` has retention, deposit and withheld money with the day of each part, `releasedPaise(g, kind)` what came back. `releaseRule(text)` in `shared/billGuarantees.js` reads the release sentence of the contract. `draftRequest(g, kind, {...}, key)` in `bill/securityRequests.js` makes a letter. `ctr_bank_guarantees` of the prompt is `proj_guarantees` here, `bill_retention_ledger` is `bill_deductions` with the party CLIENT, and `/bill/releases` is an API whose page is `/bill/guarantees`.
 
+Retention on both sides (ERP-169): `heldRows(g, 'client' | 'ours')` in `fin/retention/held.js` reads `moneyOf` of Client billing and `portions` of Subcontracts; `expectedReleases(g, rows)` gives every part with its day for the cash flow (ERP-183), `bookMatch` puts each balance beside its ledger account, `blockedMoney` in `blocked.js` has one row for each project.
+
 ### Tender data (ERP-356)
 
 | Page | Gate | Permission |
@@ -988,6 +990,7 @@ The prompts say `subledger-balances.js`. Here: `src/server/modules/fin/parties/`
 | Page | Gate | Permission |
 | --- | --- | --- |
 | /finance/cost-centres, /finance/profit-centres, /finance/overheads | ff.fin.p2322 | fin.centre.view; to move a cost fin.centre.create; the head office fin.pl.view_overheads |
+| /finance/retention (tabs with `q`: none for Held by clients, `ours`, `blocked`) | ff.fin.p2328 | fin.retention.view; a release needs the right of its module: bill.guarantee.manage for the client's side, ctr.retention.release for ours; the comparison with the books fin.party.view |
 
 Centres are not a table. `centreBook(s)` in `fin/centres/places.js` gives each line of cost or income its centre when `writeJournal` writes it: the code of the project, `EQ.<machine>`, `RMC.<project>`, `HO` and `HO.<department>`. FR-04 of part 23.10 is the event `bud.overhead.allocated` here, sent by the run of the budget (`POST /bud/alloc/runs`, now with its month). `chargeMachines` in `fin/centres/machines.js` sends `plant.internal_hire.month`. The close of a month asks `clearing(s, day)` in `fin/centres/transfers.js`.
 

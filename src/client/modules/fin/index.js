@@ -49,6 +49,7 @@ import {
   paymentsFlag,
   paymentsPath,
 } from "../../../shared/payments.js";
+import { retentionFlag, retentionPath, retentionView } from "../../../shared/finRetention.js";
 const Master = lazy(() => import("./MasterPage"));
 const WbsMapping = lazy(() => import("./WbsMapping"));
 const [accounts] = financePages;
@@ -157,6 +158,15 @@ export const finPages = [
     icon: "folder",
     Page,
   })),
+  // ERP-169
+  {
+    path: retentionPath,
+    label: "Retention and deposits",
+    permission: retentionView,
+    flag: retentionFlag,
+    icon: "folder",
+    Page: lazy(() => import("./retention/Retention")),
+  },
   {
     path: tracePath,
     label: "Where this money went",
