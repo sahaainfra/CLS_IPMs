@@ -18,6 +18,7 @@ import {
   libraryFlag as sorFlag,
   rateView,
 } from "../../../shared/rateSchedules.js";
+import { basicFlag, leadPath } from "../../../shared/basicRates.js";
 import {
   analysisPath,
   recordPath,
@@ -90,6 +91,15 @@ mdmPages.push(
     Page: lazy(() => import("./CostIndex")),
   },
 );
+// ERP-363
+mdmPages.push({
+  path: leadPath,
+  label: "Lead and lift",
+  permission: rateView,
+  flag: basicFlag,
+  icon: "folder",
+  Page: lazy(() => import("./LeadLift")),
+});
 const Partners = lazy(() => import("./partners/PartnerPages"));
 mdmPages.push(
   ...[

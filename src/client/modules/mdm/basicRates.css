@@ -1,0 +1,190 @@
+/* Sizes come from src/client/platform/layout.css. Rows are those of the schedules. */
+.placeSwitch {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 32rem;
+  font-weight: 650;
+  color: var(--brand-desk-heading);
+}
+.frame .placeSwitch > select {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+.basicFigures {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+}
+.basicFigures > div {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+  padding: 8px 12px;
+  background: var(--paper);
+}
+.basicFigures dt {
+  color: var(--muted);
+  font-size: var(--detail-size);
+}
+.basicFigures dd {
+  margin: 0;
+  color: var(--brand-desk-heading);
+  font-size: var(--section-size);
+  font-weight: 700;
+}
+.sorPage .sorTable small,
+.sorSheet .sorFound small {
+  display: block;
+  color: var(--muted);
+  font-size: var(--detail-size);
+  font-weight: 400;
+}
+.sorSheet .sorFound .num small {
+  display: inline;
+}
+.basicColumns {
+  display: grid;
+  align-items: start;
+  gap: 10px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.basicLift {
+  padding: 4px 12px 8px;
+}
+.frame .basicLift p {
+  margin: 0 0 6px;
+}
+.basicLift p small {
+  display: block;
+  color: var(--muted);
+}
+.basicFloors {
+  width: 100%;
+  border-collapse: collapse;
+}
+.frame .basicFloors :is(th, td) {
+  border-block-end: 1px solid var(--edge);
+  padding: 5px 2px;
+  font-size: var(--body-size);
+  text-align: start;
+}
+.frame .basicFloors .num {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+.sorPage .basicAsk {
+  padding: 4px 12px 8px;
+}
+.sorWorking li[data-used] {
+  color: var(--brand-desk-heading);
+  background: var(--brand-desk-record);
+  border-radius: 8px;
+}
+.sorWorking li[data-used] {
+  padding-inline: 8px;
+}
+.basicQuotes {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  margin: 0;
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+.basicQuote,
+.basicSlab {
+  display: grid;
+  align-items: end;
+  gap: 8px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.basicQuote > :is(.basicChoose, input:nth-of-type(1)),
+.basicSlab > .sorPick {
+  grid-column: 1/-1;
+}
+.noteForm .basicChoose {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.noteForm .basicChoose > input {
+  flex: none;
+  width: auto;
+  margin: 0;
+}
+.basicPicked {
+  margin-inline-start: 8px;
+  color: var(--brand-desk-heading);
+}
+.frame .basicMoves h3 {
+  margin: 4px 0;
+  color: var(--brand-desk-heading);
+  font-size: var(--body-size);
+}
+.sorSheet .basicLines {
+  max-height: none;
+}
+@media (max-width: 1023px) {
+  .basicTable .basicLevel {
+    grid-area: 2/1;
+    color: var(--muted);
+  }
+  .sorPage .basicTable .basicState {
+    grid-area: 2/2;
+    text-align: end;
+  }
+  .sorPage .basicTable .basicBook {
+    grid-area: 3/1;
+    color: var(--muted);
+    text-align: start;
+  }
+  .sorPage .basicTable .basicBook small {
+    display: inline;
+    margin-inline-start: 5px;
+  }
+  .sorPage .basicTable .basicBook::before {
+    content: attr(data-label) " ";
+  }
+  .basicTable .basicDiff {
+    grid-area: 3/2;
+  }
+  .sorPage .basicTable .basicDay {
+    display: none;
+  }
+  .sorPage .leadTable :is(.leadKm, .leadIn, .leadExtra) {
+    grid-column: 1/-1;
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    color: var(--muted);
+  }
+  .sorPage .leadTable :is(.leadKm, .leadIn, .leadExtra)::before {
+    content: attr(data-label);
+  }
+}
+@media (min-width: 640px) {
+  .basicQuote {
+    align-items: center;
+    grid-template-columns: auto minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1.1fr);
+  }
+  .basicQuote > :is(.basicChoose, input:nth-of-type(1)) {
+    grid-column: auto;
+  }
+  .basicSlab {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  }
+}
+@media (min-width: 1024px) {
+  .basicColumns {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  }
+  .basicTable :is(.sorRate, .basicBook, .basicDiff, .basicDay) {
+    white-space: nowrap;
+  }
+}

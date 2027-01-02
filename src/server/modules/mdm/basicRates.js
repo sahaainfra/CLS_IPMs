@@ -174,7 +174,10 @@ const staleEverywhere = (s, day) =>
   ).n;
 // ---------- beside the book ----------
 // The basic rates of a book: a book of that kind, or the chapter of it in a schedule.
-export const basicItem = `(b.book_kind='BASIC_RATES' OR EXISTS (SELECT 1 FROM ra_sor_chapters c WHERE c.book_id=b.id AND c.code=i.chapter_id AND c.title LIKE '%basic rate%' AND c.deleted_at IS NULL))`;
+const inChapter = (word) =>
+  `EXISTS (SELECT 1 FROM ra_sor_chapters c WHERE c.book_id=b.id AND c.code=i.chapter_id AND c.title LIKE '%${word}%' AND c.deleted_at IS NULL)`;
+// Its carriage rates are no rate of a resource; lead and lift takes them.
+const basicItem = `((b.book_kind='BASIC_RATES' AND NOT ${inChapter("carriage")}) OR ${inChapter("basic rate")})`;
 const fromBooks = `FROM ra_sor_items i JOIN ra_sor_books b ON b.id=i.book_id AND b.company_wide=1 AND b.state IN ('APPROVED','SUPERSEDED') AND b.deleted_at IS NULL
  WHERE i.company_id=? AND i.deleted_at IS NULL AND i.rate_kind='RATE' AND i.is_deleted_in_edition=0 AND ${basicItem}`;
 export const basicItemOf = (s, id) => s.one(`SELECT i.id,i.code,i.unit,b.code book ${fromBooks} AND i.id=?`, s.c, id);
