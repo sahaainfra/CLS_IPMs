@@ -77,11 +77,13 @@ test("Debit notes of the demo, and the amount of each kind", async () => {
   assert.deepEqual(
     list.rows.map((n) => [n.reference, n.status, n.amount, n.bill]),
     [
+      // ERP-122: the safety penalty of OBS-0451.
+      ["SDN-0004", "Draft", 1000000, null],
       ["SDN-0003", "Disputed", 1860000, null],
       ["SDN-0002", "On bill", 450000, "SRA-0001"],
     ],
   );
-  assert.deepEqual(list.counts, { Disputed: 1, "On bill": 1, WAITING: 1 });
+  assert.deepEqual(list.counts, { Draft: 1, Disputed: 1, "On bill": 1, WAITING: 1 });
   for (const [status, refs] of [
     ["Disputed", ["SDN-0003"]],
     ["WAITING", ["SDN-0003"]],

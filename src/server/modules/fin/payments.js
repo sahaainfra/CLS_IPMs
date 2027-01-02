@@ -26,6 +26,7 @@ import {
 } from "./apTax.js";
 import { linesOf, netOf, stand, standOf } from "./ap.js";
 import { optionValue } from "./options.js";
+import { registerPayable, sources } from "./paySources.js";
 import { subcontractor } from "./posting/parts.js";
 // What the company owes and may pay: approved bills of suppliers, bills,
 // advances and released retention of subcontractors. Each source says what one
@@ -54,18 +55,7 @@ export function payProjects(g, asked) {
   return [asked];
 }
 // ---------- the sources ----------
-/** @type {Map<string,{label:string,priority?:string,list:(g:any,codes:string[])=>any[],one:(g:any,id:string)=>any}>} */
-export const sources = new Map();
-/** A later step brings its own papers here, such as the statutory dues of a
- * month with `priority: "STATUTORY"`. `list` and `one` answer a paper: id, no,
- * about, project, partner {code,name}, totalPaise (what the paper settles in
- * all), taxPaise (TDS already cut on it), otherPaise (other deductions),
- * grossPaise, dueOn, receivedOn, holds [{key,words}], keptPaise (kept back for now),
- * link. */
-export const registerPayable = (source, spec) => {
-  sources.set(source, spec);
-  return () => sources.delete(source);
-};
+export { registerPayable };
 const inList = (codes) => JSON.stringify(codes);
 // GST that is not in the supplier's GSTR-2B is kept back by the option.
 function gstKept(s, b, x, lines) {
@@ -119,6 +109,7 @@ function supplierBill(g, b) {
 }
 registerPayable(billType, {
   label: "Supplier bill",
+  givesBack: true,
   list: (g, codes) =>
     g.s
       .all(

@@ -1,0 +1,24 @@
+DELETE FROM core_paper_issues WHERE format_id IN (SELECT id FROM qa_formats WHERE format_no='CLS/HSE/F-07');
+DELETE FROM qa_formats WHERE format_no='CLS/HSE/F-07';
+DELETE FROM ui_navigation_entries WHERE id IN ('/hse/penalty-schedule','/hse/client-penalties') AND created_by='migration';
+DELETE FROM wf_definitions WHERE id IN ('HSE_PENALTY_RULES:1','HSE_WORKER_REMOVAL:1','HSE_ARRANGEMENT:1') AND created_by='migration' AND NOT EXISTS (SELECT 1 FROM wf_instances i WHERE i.definition_id=wf_definitions.id);
+DROP INDEX IF EXISTS hse_client_penalties_source_observation_id_idx;
+ALTER TABLE hse_client_penalties DROP COLUMN our_bill_on;
+ALTER TABLE hse_client_penalties DROP COLUMN our_bill_no;
+ALTER TABLE hse_client_penalties DROP COLUMN source_observation_id;
+DROP INDEX IF EXISTS hse_client_penalties_work_order_id_idx;
+ALTER TABLE hse_client_penalties DROP COLUMN work_order_id;
+DROP INDEX IF EXISTS hse_observations_origin_idx;
+ALTER TABLE hse_observations DROP COLUMN origin_id;
+DROP TABLE IF EXISTS hse_arrangements;
+DROP TABLE IF EXISTS hse_worker_removals;
+DROP TABLE IF EXISTS hse_warning_letters;
+DROP TABLE IF EXISTS hse_penalty_rule_changes;
+-- Before this step a rule knew no work order.
+DELETE FROM hse_penalty_rules WHERE work_order_id IS NOT NULL;
+DROP INDEX IF EXISTS hse_penalty_rules_code_idx;
+DROP INDEX IF EXISTS hse_penalty_rules_work_order_id_idx;
+ALTER TABLE hse_penalty_rules DROP COLUMN removes;
+ALTER TABLE hse_penalty_rules DROP COLUMN severity;
+ALTER TABLE hse_penalty_rules DROP COLUMN words_te;
+ALTER TABLE hse_penalty_rules DROP COLUMN work_order_id;

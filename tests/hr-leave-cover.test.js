@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { actor, db, deps, login } from "./helpers/catchup.js";
+import { actor, db, deps, login, startAt } from "./helpers/catchup.js";
 import {
   store,
   today,
@@ -8,6 +8,8 @@ import {
   offset,
 } from "../src/server/modules/updates/store.js";
 import { workflow } from "../src/server/platform/workflow/service.js";
+// The leave of these tests is in February 2027, so the server keeps its own day.
+startAt("2027-01-02T06:00:00Z");
 const projectId = "LVR-A",
   key = () => crypto.randomUUID();
 import {
@@ -37,7 +39,9 @@ test("cover acceptance, scoped duty transfer, approval delegation, return and ab
         coverAct(d, denied, { id: pending, projectId, action: "accept" });
         activate(d, a, s.find("hr_covers", pending));
       }),
-    /Cover lacks access to Slab 11, Tower B/,
+    // The first work of the Project Manager that a Site Engineer may not open
+    // (ERP-182: the alert of a budget line stands before the pour of slab 11).
+    /Cover lacks access to Budget line LVR-A\.04\.002 TMT Fe550D · Reinforcement at 100 %/,
   );
   assert.equal(s.find("hr_covers", pending).state, "Requested");
   const id = request({ cover: sub.userId });

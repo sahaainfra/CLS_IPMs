@@ -504,5 +504,18 @@
   "fin.payrun.release": ["CFO", "ACCMGR"],
   "fin.cashpay.view": ["CFO", "ACCMGR", "ACC", "DIR", "SACC"],
   "fin.cashpay.create": ["ACCMGR", "ACC", "SACC"],
-  "shut.hire_bill.create": ["SK", "SACC"]
+  "shut.hire_bill.create": ["SK", "SACC"],
+  "fin.protocol.view": ["CFO", "ACCMGR", "ACC", "DIR"],
+  "fin.sod.accept": ["DIR"],
+  "ntf.approval.view": ["BILLMGR", "DOCCTRL", "DESIGN", "SUPERVISOR", "PLANTOP", "FOREMAN", "DIR", "CFO", "ACCMGR", "PROCMGR", "COMMGR", "HRMGR", "QCMGR", "PCMGR", "PD", "PM", "CM", "SE", "PMSUP", "SK", "SACC", "QCE", "HSEE", "ACC", "PCE", "PLAN", "PAY", "QS", "FINEX", "PROCIC", "MDSTEW", "SYSADM", "ITADM", "BPIC", "PLANTMGR", "EST", "ITADMIN", "SUPERADMIN", "ESTMGR", "TDRMGR", "TDREX", "MD", "BIMCO", "LABTECH", "HSEMGR"],
+  "ntf.approval.admin": ["DIR", "CFO", "ACCMGR", "PROCMGR", "COMMGR", "HRMGR", "QCMGR", "HSEMGR", "PLANTMGR", "BILLMGR", "ESTMGR"],
+  "fin.bca.view": ["CFO", "ACCMGR", "ACC", "DIR", "PD", "PM", "PCMGR"],
+  "fin.accrual.create": ["ACCMGR", "ACC"],
+  "fin.accrual.confirm": ["CFO", "ACCMGR"],
+  "fin.budget_release.create": ["PM"],
+  "qa.curing.record": ["SUPERVISOR", "SE"],
+  "qa.audit.create": ["QCMGR"],
+  "qa.contract_rules.edit": ["QCMGR", "PM"],
+  "qa.external_sample.view": ["QCE", "QCMGR", "LABTECH", "SE", "CM", "PM", "PD"],
+  "qa.tpqa.record": ["QCE", "QCMGR"]
 }

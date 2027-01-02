@@ -41,9 +41,10 @@ export function stateOf(spec, row, approval) {
   return approval === "APPROVED" ? "DONE" : "WAITING";
 }
 const keyOf = (type, id) => type + "|" + id;
-/** The papers of these kinds and ids. One that is gone is left out.
+/** The papers of these kinds and ids. One that is gone is left out. Each is read with
+ * its own right, and with `view`, the right of the page that asks; null asks no other.
  * @returns {Map<string,any>} */
-function readPapers(s, a, wanted) {
+export function readPapers(s, a, wanted, view = traceView) {
   const papers = new Map(),
     approvals = Map.groupBy(
       s.all(
@@ -68,7 +69,7 @@ function readPapers(s, a, wanted) {
         project = spec.project ? spec.project(row, s) : row.project_id,
         // Without a project the paper belongs to the company.
         at = { projectId: project ?? null },
-        visible = can(a, traceView, at) && can(a, spec.right, at),
+        visible = (!view || can(a, view, at)) && can(a, spec.right, at),
         priced =
           visible &&
           (!spec.money || can(a, spec.money, at)) &&
@@ -92,7 +93,7 @@ function readPapers(s, a, wanted) {
 }
 // The links on one side of a paper, step by step. A long chain ends at the limit.
 const limit = 400;
-function walk(s, root, forward) {
+export function walk(s, root, forward) {
   const [near, far] = forward ? ["from", "to"] : ["to", "from"],
     seen = new Set([keyOf(root.type, root.id)]),
     found = [];
@@ -309,7 +310,7 @@ export function paperLinks(s, a, list) {
     return p?.visible ? { ...brief(p), label: p.spec.label } : null;
   };
 }
-const numberOf = (p) =>
+export const numberOf = (p) =>
   p.spec.no ? p.spec.no(p.row) : (p.row.reference ?? "");
 const brief = (p) => ({
   type: p.type,

@@ -189,19 +189,19 @@ The API checks the IAM flag on sign-in and on authenticated IAM requests. Root a
 | ff.fin.p2333 | GST credit and the e-way bill check | OFF | ON | ON | ON | OFF | OFF |
 | ff.fin.p2334 | TDS and Form 26AS | OFF | ON | ON | ON | OFF | OFF |
 | ff.fin.p2335 | Statutory dues and labour cess | OFF | ON | ON | ON | OFF | OFF |
-| ff.fin.p2336 | Machines as profit centres | OFF | ON | ON | ON | OFF | OFF |
+| ff.fin.p2336 | Payroll and plant in the books: the employer share, concrete charged to the works, own and hired machines, diesel of the store against the log (ERP-177) | OFF | ON | ON | ON | OFF | OFF |
 | ff.fin.p2337 | Accounts, the step of ERP-178 | OFF | ON | ON | ON | OFF | OFF |
 | ff.fin.p2338 | Fixed assets and depreciation | OFF | ON | ON | ON | OFF | OFF |
 | ff.fin.p2339 | Revenue over time | OFF | ON | ON | ON | OFF | OFF |
 | ff.fin.p2340 | Cost value reconciliation and cost to complete | OFF | ON | ON | ON | OFF | OFF |
-| ff.fin.p2341 | Accruals and budget alerts | OFF | ON | ON | ON | OFF | OFF |
+| ff.fin.p2341 | Budget against committed against actual, the accruals of the month, costs spread over months, alerts of a budget line (ERP-182) | OFF | ON | ON | ON | OFF | OFF |
 | ff.fin.p2342 | Cash flow and the cash curve of a project | OFF | ON | ON | ON | OFF | OFF |
 | ff.fin.p2343 | Loans, cash credit and drawing power | OFF | ON | ON | ON | OFF | OFF |
 | ff.fin.p2344 | Period close | OFF | ON | ON | ON | OFF | OFF |
 | ff.fin.p2345 | Year end, tax audit and the yearly GST return | OFF | ON | ON | ON | OFF | OFF |
 | ff.fin.p2346 | Accounts, the step of ERP-187 | OFF | ON | ON | ON | OFF | OFF |
 | ff.fin.p2347 | Queries and papers of the auditor | OFF | ON | ON | ON | OFF | OFF |
-| ff.fin.p2348 | Accounts, the step of ERP-189 | OFF | ON | ON | ON | OFF | OFF |
+| ff.fin.p2348 | Accounts protocol: dated limits, stand-ins and the matrix of duties (ERP-189) | OFF | ON | ON | ON | OFF | OFF |
 | ff.fin.p2349 | Accounts, the step of ERP-190 | OFF | ON | ON | ON | OFF | OFF |
 | ff.fin.p2350 | Unusual entries, morning summary and partner portal | OFF | ON | ON | ON | OFF | OFF |
 | ff.fin.p2351 | Site overheads and mess | OFF | ON | ON | ON | OFF | OFF |
@@ -210,7 +210,7 @@ The API checks the IAM flag on sign-in and on authenticated IAM requests. Root a
 | ff.fin.p2354 | Our own e-way bills | OFF | ON | ON | ON | OFF | OFF |
 | ff.fin.p2355 | Connection to the government portals | OFF | ON | ON | ON | OFF | OFF |
 | ff.fin.p2356 | Labour licences and registers | OFF | ON | ON | ON | OFF | OFF |
-| ff.fin.p2357 | Alerts when a paper is approved | OFF | ON | ON | ON | OFF | OFF |
+| ff.fin.p2357 | Alerts of final approvals in the group chats, and the approval of a paper with its links (ERP-198) | OFF | ON | ON | ON | OFF | OFF |
 | ff.fin.p2358 | Page of an approved paper | OFF | ON | ON | ON | OFF | OFF |
 | ff.fin.p2359 | Check of the whole Accounts step | OFF | ON | ON | ON | OFF | OFF |
 | ff.mdm.p0606 | Schedule editions, analysis list and record, rate impact | OFF | ON | ON | ON | OFF | OFF |

@@ -1,5 +1,6 @@
 import { FileText, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
+import { priceCycles, priceValues } from "../../../shared/billPrice";
 import { checkLevels } from "../../../shared/billOptions";
 import {
   chainWords,
@@ -40,7 +41,17 @@ const read = {
         }))
       : null,
   COMPONENTS: (v) =>
-    v.length ? v.map((r) => ({ name: r.name, bp: hundredths(r.percent) ?? 0 })) : null,
+    v.length
+      ? v.map((r) => ({ name: r.name, bp: hundredths(r.percent) ?? 0, ...(r.index?.trim() && { index: r.index.trim() }) }))
+      : null,
+  PRICE_CYCLE: (v) => v || null,
+  PRICE_VALUE: (v) => v || null,
+  PARTS: (v) => (v.length ? v.map(({ partId, part }) => ({ partId, part })) : null),
+  NORMS: (v) =>
+    v.length ? v.map((r) => ({ code: r.code.trim(), material: r.material, milli: Math.round(Number(r.each) * 1000) })) : null,
+  STOCK_MATERIALS: (v) =>
+    v.length ? v.map(({ material, itemId, code, name }) => ({ material, itemId, code, name })) : null,
+  ITEMS: (v) => (v.length ? v.map(({ itemId, code, name }) => ({ itemId, code, name })) : null),
   PART_MONEY: (v) => {
     const rows = Object.entries(v ?? {})
       .filter(([, rupees]) => rupees !== "")
@@ -65,13 +76,24 @@ const start = {
       word: r.word ?? (r.step === "RECOMMENDED" ? "recommends" : "certifies"),
       row: i,
     })),
-  COMPONENTS: (v) => (v ?? []).map((r, i) => ({ name: r.name, percent: shown(r.bp), row: i })),
+  COMPONENTS: (v) => (v ?? []).map((r, i) => ({ name: r.name, percent: shown(r.bp), index: r.index ?? "", row: i })),
+  PRICE_CYCLE: (v) => v ?? "",
+  PRICE_VALUE: (v) => v ?? "",
+  PARTS: (v) => v ?? [],
+  NORMS: (v) => (v ?? []).map((r, i) => ({ code: r.code, material: r.material, each: String(r.milli / 1000), row: i })),
+  STOCK_MATERIALS: (v) => (v ?? []).map((r, i) => ({ ...r, row: i })),
+  ITEMS: (v) => (v ?? []).map((r, i) => ({ ...r, row: i })),
   PART_MONEY: (v) => Object.fromEntries((v ?? []).map((r) => [r.partId, shown(r.paise)])),
 };
 let lastRow = 1000;
 export default function TermForm({ d, fresh, t, done, close }) {
   const { busy, send, error } = useSend("bill/", t),
-    fields = ownFields.filter((f) => f.kind !== "PART_MONEY" || d.parts.length > 1),
+    // A field of parts needs more than one, a field of materials a limit in the contract.
+    fields = ownFields.filter((f) =>
+      ["PART_MONEY", "PARTS"].includes(f.kind)
+        ? d.parts.length > 1
+        : !["NORMS", "STOCK_MATERIALS"].includes(f.kind) || d.limited.length > 0,
+    ),
     [form, set] = useState(() =>
       Object.fromEntries(fields.map((f) => [f.key, start[f.kind](d.values[f.key])])),
     ),
@@ -118,7 +140,7 @@ export default function TermForm({ d, fresh, t, done, close }) {
                   {list.map((f) => (
                     <Field
                       key={f.key}
-                      {...{ f, t, parts: d.parts, value: form[f.key] }}
+                      {...{ f, t, parts: d.parts, items: d.stockItems ?? [], materials: d.limited, value: form[f.key] }}
                       put={(value) => put(f.key, value)}
                     />
                   ))}
@@ -181,7 +203,7 @@ function alike(a, b) {
     );
   return plain(a) === plain(b);
 }
-function Field({ f, value, put, parts, t }) {
+function Field({ f, value, put, parts, items, materials, t }) {
   const input = (more) => (
     <label data-field={f.key}>
       <span>
@@ -271,7 +293,7 @@ function Field({ f, value, put, parts, t }) {
       return (
         <Rows
           {...{ f, value, put, t }}
-          fresh={{ name: "", percent: "" }}
+          fresh={{ name: "", percent: "", index: "" }}
           add="Add a share"
           cells={(r, change) => (
             <>
@@ -291,7 +313,93 @@ function Field({ f, value, put, parts, t }) {
                 value={r.percent}
                 onChange={(e) => change({ percent: e.target.value })}
               />
+              <input
+                aria-label={t("Index it follows")}
+                placeholder={t("Index it follows")}
+                maxLength={120}
+                value={r.index}
+                onChange={(e) => change({ index: e.target.value })}
+              />
             </>
+          )}
+        />
+      );
+    case "PRICE_CYCLE":
+      return choice(Object.entries(priceCycles));
+    case "PRICE_VALUE":
+      return choice(Object.entries(priceValues));
+    case "PARTS":
+      return (
+        <fieldset data-field={f.key}>
+          <legend>{t(f.label)}</legend>
+          {parts.map((p) => (
+            <label key={p.id} className="termTick">
+              <input
+                type="checkbox"
+                checked={value.some((x) => x.partId === p.id)}
+                onChange={(e) =>
+                  put(e.target.checked ? [...value, { partId: p.id, part: p.name }] : value.filter((x) => x.partId !== p.id))
+                }
+              />
+              {p.name}
+            </label>
+          ))}
+        </fieldset>
+      );
+    case "NORMS":
+      return (
+        <Rows
+          {...{ f, value, put, t }}
+          fresh={{ code: "", material: materials[0], each: "" }}
+          add="Add an item"
+          cells={(r, change) => (
+            <>
+              <input
+                aria-label={t("Number of the item")}
+                placeholder={t("Number of the item")}
+                required
+                maxLength={60}
+                value={r.code}
+                onChange={(e) => change({ code: e.target.value })}
+              />
+              <MaterialOf {...{ r, change, materials, t }} />
+              <input
+                aria-label={t("Quantity in one unit")}
+                className="termSmall"
+                type="number"
+                inputMode="decimal"
+                min="0"
+                step="0.001"
+                required
+                value={r.each}
+                onChange={(e) => change({ each: e.target.value })}
+              />
+            </>
+          )}
+        />
+      );
+    case "STOCK_MATERIALS":
+      return (
+        <Rows
+          {...{ f, value, put, t }}
+          fresh={{ material: materials[0], itemId: "" }}
+          add="Add a stock item"
+          cells={(r, change) => (
+            <>
+              <MaterialOf {...{ r, change, materials, t }} />
+              <ItemOf {...{ r, change, items, value, t }} />
+            </>
+          )}
+        />
+      );
+    case "ITEMS":
+      return (
+        <Rows
+          {...{ f, value, put, t }}
+          fresh={{ itemId: "" }}
+          add="Add a material"
+          cells={(r, change) => (
+<ItemOf {...{ r, change, items, value, t }} />
           )}
         />
       );
@@ -345,6 +453,31 @@ function Field({ f, value, put, parts, t }) {
       return null;
   }
 }
+const MaterialOf = ({ r, change, materials, t }) => (
+  <select aria-label={t("Material of the contract")} value={r.material} onChange={(e) => change({ material: e.target.value })}>
+    {materials.map((m) => (
+      <option key={m}>{m}</option>
+    ))}
+  </select>
+);
+const ItemOf = ({ r, change, items, value, t }) => (
+  <select
+    aria-label={t("Material")}
+    required
+    value={r.itemId}
+    onChange={(e) => {
+      const item = items.find((i) => i.id === e.target.value);
+      change({ itemId: item?.id ?? "", code: item?.code, name: item?.name });
+    }}
+  >
+    <option value="">{t("Choose")}</option>
+    {items.map((i) => (
+      <option key={i.id} value={i.id} disabled={value.some((x) => x !== r && x.itemId === i.id)}>
+        {i.name}
+      </option>
+    ))}
+  </select>
+);
 // Lines that a person adds and takes out.
 function Rows({ f, value, put, fresh, add, cells, t }) {
   return (

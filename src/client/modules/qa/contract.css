@@ -1,0 +1,116 @@
+/* The pages of the contract rules (ERP-109). Cards, rows, forms and bars come from Site
+   work and the tests; sizes from src/client/platform/layout.css. */
+.qaContract .siteState[data-tone="warn"] {
+  color: var(--caution);
+  background: color-mix(in srgb, var(--caution) 9%, var(--surface));
+}
+.contractRules {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.contractRules > li {
+  display: grid;
+  gap: 4px;
+  padding: 8px 6px;
+}
+.contractRules > li + li {
+  border-top: 1px solid var(--edge);
+}
+.contractRule {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+.contractRule > span:first-child {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+}
+.contractRule small {
+  color: var(--muted);
+  font-size: var(--detail-size);
+}
+.contractSum {
+  font-variant-numeric: tabular-nums;
+}
+/* The six stages of a sample with their person and time. */
+.contractSteps {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+}
+.contractSteps > li {
+  display: grid;
+  grid-template-columns: 130px minmax(0, 1fr);
+  gap: 8px;
+  padding: 4px 0 4px 10px;
+  border-left: 3px solid var(--edge);
+  color: var(--muted);
+}
+.contractSteps > li b {
+  font-weight: 400;
+}
+.contractSteps > li small {
+  font-size: var(--detail-size);
+}
+.contractSteps > li[data-done] {
+  border-left-color: var(--brand-desk-action);
+  color: var(--ink);
+}
+.contractSteps > li[aria-current] b {
+  font-weight: 700;
+}
+.contractSeal {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+.contractSeal > dl {
+  flex: 1;
+  min-width: 0;
+}
+.contractSeal > svg {
+  flex: none;
+  margin: 6px;
+  background: #fff;
+}
+.contractList {
+  padding: 0 6px 6px;
+}
+.contractList ul {
+  margin: 0;
+  padding: 0 12px 8px 28px;
+}
+.contractTable th[scope="row"] {
+  font-weight: 400;
+}
+/* ---------- forms ---------- */
+.contractPick,
+.contractPart {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  margin: 0;
+  padding: 8px 10px 10px;
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+}
+.contractChoices {
+  display: grid;
+  max-height: 264px;
+  overflow-y: auto;
+  grid-auto-rows: max-content;
+}
+.contractChoices small {
+  display: block;
+  color: var(--muted);
+  font-size: var(--detail-size);
+}
+.contractAdd {
+  justify-self: start;
+}

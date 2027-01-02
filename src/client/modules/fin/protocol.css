@@ -1,0 +1,54 @@
+/* The approval protocol of Accounts. Cards, rows, tables and states come from
+   accountSettings.css, the small buttons from payments.css. */
+.protoPeople {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.protoPeople b,
+.protoPeople .protoAmount {
+  display: block;
+  font-weight: 600;
+}
+.protoPeople .protoAmount {
+  color: var(--brand-desk-action);
+  font-variant-numeric: tabular-nums;
+}
+.protoTable tbody th small {
+  font-weight: 400;
+}
+.protoPair {
+  display: block;
+}
+.protoRules > li {
+  align-items: start;
+}
+@media (min-width: 900px) {
+  .protoTable table {
+    table-layout: fixed;
+  }
+  .protoPage .protoTable :is(th, td) {
+    vertical-align: top;
+    padding-block: 7px;
+  }
+}
+@media (max-width: 899px) {
+  .protoTable td .protoPeople,
+  .protoDuties td > :last-child {
+    flex: 0 1 62%;
+  }
+  .protoTable td::before {
+    flex: 1 1 0;
+  }
+}
+/* The word of a conflict is long: on a phone it stands under the person. */
+@media (max-width: 699px) {
+  .frame .content .protoConflicts > li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+    gap: 6px;
+  }
+}

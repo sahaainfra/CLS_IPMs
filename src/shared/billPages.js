@@ -20,9 +20,10 @@ export const billPages = {
   "/bill/client-bill-new": true,
   "/bill/bills": true,
   // ERP-135
-  "/bill/deductions": false,
+  "/bill/deductions": true,
   // ERP-136
-  "/bill/price-variation": false,
+  "/bill/price-variation": true,
+  "/bill/consumption": true,
   // ERP-137
   "/bill/deviations": false,
   // ERP-138
@@ -41,6 +42,8 @@ export const billPages = {
   "/bill/approvals": false,
   // ERP-145
   "/bill/reports": false,
+  // ERP-146
+  "/bill/types": true,
 };
 export const billPageBuilt = (path) =>
   !path.startsWith("/bill/") || billPages[path] === true;

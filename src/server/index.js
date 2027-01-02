@@ -11,14 +11,20 @@ import {scheduledOps} from "./modules/ops/index.js";
 import {scheduledUpdates} from "./modules/updates/index.js";
 import {scheduledInv} from "./modules/inv/reminders.js";
 import {scheduledTests} from "./modules/qa/lots.js";
+import { scheduledNotices } from "./modules/qa/witness.js";
 import {scheduledSafety} from "./modules/hse/inspections.js";
 import { escalate } from "./modules/qa/inspect.js";
 import {scheduledCalendar} from "./modules/core/holidaySources.js";
 import {scheduledTakeBack} from "./modules/fin/books/vouchers.js";
+import {scheduledAccruals} from "./modules/fin/accruals.js";
 import {scheduledPostings} from "./modules/fin/engine.js";
 import {completeLinks} from "./modules/fin/documents.js";
+import {scheduledCuring} from "./modules/qa/curing.js";
+import {scheduledWeather} from "./modules/qa/weather.js";
 import {scheduledPartyCheck} from "./modules/fin/parties/check.js";
 import {scheduledPartyLetters} from "./modules/fin/parties/letters.js";
+import {scheduledPayrollPlant} from "./modules/fin/payrollPlant.js";
+import {completeAlerts,scheduledAlerts} from "./platform/notify/approval-alerts/queue.js";
 import {scheduledCharges} from "./modules/fin/centres/machines.js";
 import { mkdtempDisposableSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -52,20 +58,32 @@ try {
     ["Monthly and leave updates failed", () => scheduledUpdates({db,config})],
     ["Reminders of Stores failed", () => scheduledInv({db,config})],
     ["Tests that are due by days failed", () => scheduledTests({db,config})],
+    ["Curing days that were missed failed", () => scheduledCuring({db,config})],
+    ["Weather of the pours failed", () => scheduledWeather({db,config})],
+    ["Notices of tests to the client failed", () => scheduledNotices({db,config})],
     ["Safety equipment that is over failed", () => scheduledSafety({db,config})],
     ["Requests that wait too long failed", () => escalate({db,config})],
     ["Calendar update failed", () => scheduledCalendar({db,config})],
     ["Monthly charge of own machines failed", () => scheduledCharges({db,config})],
+    ["Employer share and concrete charge failed", () => scheduledPayrollPlant({db,config})],
     ["Accruals to take back failed", () => scheduledTakeBack({db,config})],
+    ["Accruals of the month failed", () => scheduledAccruals({db,config})],
     ["Postings failed", () => scheduledPostings({db,config})],
     ["Check of the party ledgers failed", () => scheduledPartyCheck({db,config})],
     ["Balance letters of Accounts failed", () => scheduledPartyLetters({db,config})],
+    ["Approval alerts failed", () => scheduledAlerts({db,config})],
   ];
   // The papers that were saved before the chain was kept take their links once.
   try {
     completeLinks({ db, config });
   } catch (error) {
     console.error("Links of papers failed", error.message);
+  }
+  // The groups of the chat, and the papers whose approval is told in them.
+  try {
+    completeAlerts({ db, config });
+  } catch (error) {
+    console.error("Groups of the approval alerts failed", error.message);
   }
   if (config.mode !== "test") {
     const tick = () => {

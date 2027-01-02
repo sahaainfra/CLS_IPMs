@@ -35,6 +35,7 @@ export const canMake = (g, kind) =>
 const paysWages = (g) =>
   isEnabled(g.deps.db, labourFlag, g.deps.config.mode, g.s.c) &&
   ctrOption(g.s, g.projectId, wagesOption);
+const penaltyUnits = { WORKER: "worker", DAY: "day", ITEM: "item" };
 const terms = (o) => JSON.parse(o.order_detail || "{}");
 export const hireRates = (o) =>
   (terms(o).machines ?? []).map((m, index) => ({
@@ -253,11 +254,14 @@ const work = {
     );
     const { amountPaise, table } = penaltyOf(g.o, r);
     check(amountPaise > 0, 422, "The record has no penalty");
+    // The working of Safety: 2 workers × the rate. A lower agreed amount is one sum.
+    const w = JSON.parse(r.penalty_working_json || "{}"),
+      counted = !table && w.count > 1 && w.count * w.unitPaise === amountPaise;
     return {
       detail: { observationId: r.id },
       source: ["SAFETY", r.id],
       lines: [
-        line(r.penalty_reason || r.finding, 1000, "lump sum", amountPaise, {
+        line(r.penalty_reason || r.finding, counted ? w.count * 1000 : 1000, counted ? penaltyUnits[w.unit] : "lump sum", counted ? w.unitPaise : amountPaise, {
           about:
             r.reference +
             " · " +

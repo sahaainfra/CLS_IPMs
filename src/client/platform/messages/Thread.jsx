@@ -2,8 +2,21 @@ import { useState, useEffect } from "react";
 import { Check, ScanLine } from "lucide-react";
 import { api } from "../api/client";
 import { chatText } from "./labels";
+import { say } from "../../../shared/words/say";
 import { sendMedia } from "./outbox";
 import { ownerKey } from "../device/syncQueue";
+import { GroupMessage } from "./Groups";
+// The photos of the project and the cards of its group stand in one order of time. A
+// message that says nothing of its time stays behind the one before it.
+function inOrder(media, cards) {
+  let last = "";
+  return [
+    ...media.map((m) => ({ at: (last = m.createdAt ?? last), m })),
+    ...cards.map((m) => ({ at: m.createdAt, m })),
+  ]
+    .sort((x, y) => x.at.localeCompare(y.at))
+    .map((x) => x.m);
+}
 export function useThread(project) {
   const [data, set] = useState(null);
   useEffect(() => {
@@ -94,12 +107,18 @@ function Pending({ item, t }) {
     </div>
   );
 }
-export function Thread({ data, queue, follow, t, language }) {
+export function Thread({ data, queue, follow, t, language, cards = null, go = null, project = "" }) {
   return (
     <>
       {data?.error && <p role="alert">{t("Chat unavailable")}</p>}
-      {data?.messages?.map(
-        ({
+      {cards?.error && <p role="alert">{t("Alerts unavailable")}</p>}
+      {cards?.ready && !cards.error && !cards.all.length && !data && (
+        <p className="muted">{t("No alert yet")}</p>
+      )}
+      {inOrder(data?.messages ?? [], cards?.all ?? []).map((message) => {
+        if (message.kind)
+          return <GroupMessage key={message.id} m={message} {...{ language, go, project }} t={(k, v = {}) => say(language, k, v)} />;
+        const {
           id,
           mine,
           sender,
@@ -108,7 +127,8 @@ export function Thread({ data, queue, follow, t, language }) {
           facts,
           code,
           linkedRecord: r,
-        }) => (
+        } = message;
+        return (
           <div
             key={id}
             data-message-id={id}
@@ -162,8 +182,8 @@ export function Thread({ data, queue, follow, t, language }) {
               </>
             )}
           </div>
-        ),
-      )}
+        );
+      })}
       {queue.map((item) => (
         <Pending key={item.key} item={item} t={t} />
       ))}

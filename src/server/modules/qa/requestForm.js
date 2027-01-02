@@ -4,7 +4,7 @@
 //                  point, for a rejected request, or for a draft of this person
 //   elementStates  where each picked element is, for each of the three purposes
 import {
-  cardKinds,
+  noRequestKinds,
   purposes,
   requestApprove,
   requestCreate,
@@ -94,7 +94,7 @@ export function openPoints(g) {
        ORDER BY planned_on IS NULL,planned_on,location,sequence`,
       g.s.c,
       g.projectId,
-      JSON.stringify(cardKinds),
+      JSON.stringify(noRequestKinds),
     ),
     lines = linesAt(g, rows.map((p) => p.id));
   return rows.flatMap((p) => {
@@ -304,7 +304,7 @@ export function elementStates(deps, { actor, query: q = {} }) {
       location: item.location,
       wbsCode: item.wbs_code,
       activityId: item.activity_id,
-    }).filter((p) => !cardKinds.includes(p.kind)),
+    }).filter((p) => !noRequestKinds.includes(p.kind)),
     lines = linesAt(g, all.map((p) => p.id)),
     codes = picks.elements.map((e) => e.code ?? e.id).sort(byName);
   return {

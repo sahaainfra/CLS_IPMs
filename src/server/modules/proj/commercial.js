@@ -241,6 +241,16 @@ export function editTerms(g, b, key, id, mode) {
       "Check security deposit",
     );
   const next = { ...p, terms };
+  // How a part of a signed contract is paid changes with the client's agreement, in the
+  // paper of Client billing (partBasis.js), and not once it has a bill.
+  if (signed && flag(g, "ff.bill.p2226")) {
+    const now = new Map(stageTree(p.terms).map((x) => [x.name, x.basis]));
+    check(
+      stageTree(terms).every((x) => !now.has(x.name) || now.get(x.name) === x.basis),
+      422,
+      "Change the billing type on its own page, with the client's agreement",
+    );
+  }
   validate(g, next);
   if (!signed) {
     applyTerms(g, p, next.terms, pack.id);

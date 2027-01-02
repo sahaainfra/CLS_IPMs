@@ -23,3 +23,21 @@ export function fuelLine(s, projectId, { slip, line }) {
   );
   return row ?? null;
 }
+// The diesel that the store gave to a machine in some days, slip by slip and work
+// by work, less what came back.
+export const issuedFuel = (s, machineId, from, to) =>
+  s
+    .all(
+      `SELECT l.wbs_code AS wbs,l.cost_code AS costCode,l.quantity_milli AS given,l.returned_milli AS back,l.value_paise AS value FROM inv_issue_slips d
+       JOIN inv_issues l ON l.slip_id=d.id WHERE d.company_id=? AND d.machine_id=? AND d.kind='MACHINE' AND d.state='POSTED' AND d.day BETWEEN ? AND ?
+       AND d.deleted_at IS NULL AND l.deleted_at IS NULL ORDER BY d.day,d.reference,l.position`,
+      s.c,
+      machineId,
+      from,
+      to,
+    )
+    .map(({ given, back, value, ...r }) => ({
+      ...r,
+      milli: given - (back ?? 0),
+      paise: value - Math.round(((value ?? 0) * (back ?? 0)) / given),
+    }));

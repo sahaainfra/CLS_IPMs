@@ -8,10 +8,9 @@ import { castCubes, enterCubeResult } from "../../src/server/modules/qa/tests.js
 import {
   decideTest,
   sendResult,
-  sendSample,
 } from "../../src/server/modules/qa/testSteps.js";
 import { atomic } from "../../src/server/modules/updates/store.js";
-import { qaDesk } from "./qa.js";
+import { cubeLabels, qaDesk } from "./qa.js";
 const lake = "LVR-A",
   bridge = "NH44-B",
   india = (time) =>
@@ -72,7 +71,7 @@ export function seedQaTestRows(db, config) {
         call(
           enterCubeResult,
           login,
-          { version: test(id).version, strengthsMilli, testedOn: day, equipmentId },
+          { version: test(id).version, strengthsMilli, testedOn: day, equipmentId, labels: cubeLabels(s, id) },
           { id },
           "demo-set-result-" + id,
         );
@@ -91,12 +90,13 @@ export function seedQaTestRows(db, config) {
         location: "Tower B · Columns, level 11",
         wbsCode: lake + ".03.004",
         plantId: plant(lake),
-      }),
-      a1 = sets(bridge, "yusuf.m", "2026-12-09", 2, {
-        grade: "M35",
-        location: "Abutment A1, wall",
-        plantId: plant(bridge),
       });
+    // Abutment A1 goes to the laboratory as TPS-0010 (qaContract.js).
+    sets(bridge, "yusuf.m", "2026-12-09", 2, {
+      grade: "M35",
+      location: "Abutment A1, wall",
+      plantId: plant(bridge),
+    });
     // ---------- the machines ----------
     const machine = (login, projectId, body) => {
       at("2026-11-14 10:00");
@@ -138,18 +138,6 @@ export function seedQaTestRows(db, config) {
         "2026-11-28",
       );
     checked(result("yusuf.m", p5[0], 28, "2026-12-10", [42300, 42700, 42800], ctm2), "rajesh.v", "2026-12-10", "2026-12-11");
-    // Abutment A1: sent, and nothing has come back.
-    for (const set of a1) {
-      at("2026-12-10 11:00");
-      const { id } = set.tests[0];
-      call(
-        sendSample,
-        "yusuf.m",
-        { version: test(id).version, laboratoryId: "SSTL", sentOn: "2026-12-10", labReference: "TPS-0010" },
-        { kind: "cube", id },
-        "demo-a1-send-" + id,
-      );
-    }
     // Columns of level 11 this morning: they wait for Sunitha K.
     for (const [i, values] of [
       [49400, 49600, 49800],

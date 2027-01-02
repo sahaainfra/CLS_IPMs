@@ -265,7 +265,7 @@ function fieldsOf(g, b, old = null) {
 const codeOf = (s, vendorId) => s.find("mdm_catalog", vendorId).code;
 // The tax that we hold back from the rent, by the dated master of Accounts and
 // counted with the other bills of the hirer in the year. A claim is no rent.
-const tdsFor = (s, row) => {
+export const tdsFor = (s, row) => {
   if (row.kind !== "RENT" || !row.passed_paise) return null;
   const partnerCode = codeOf(s, row.vendor_id);
   return tdsOf(s, {

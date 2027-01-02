@@ -173,6 +173,8 @@ Check `can(actor, key, { projectId })` in `src/server/platform/authz/index.js`. 
 | shut.master.edit | SK, PM | Current |
 | shut.settings.edit | PM, PD | Current |
 | shut.hire_bill.create | SK, SACC | Current |
+| qa.curing.record | SUPERVISOR, SE | Current |
+| qa.audit.create | QCMGR | Current |
 | ctr.subhome.view | QS, PROCIC, PROCMGR, COMMGR, PM, ACCMGR, CFO, PD, DIR, PCMGR, PLAN, SE, SK, PMSUP | Current |
 | ctr.rating.run | COMMGR | Current |
 | ctr.rating.remark | PM | Current |
@@ -335,7 +337,7 @@ Check `can(actor, key, { projectId })` in `src/server/platform/authz/index.js`. 
 | qa.ncr.decide | QCMGR | Current |
 | qa.ncr.cost.view | QCMGR, PM, PD, DIR, QS | Current |
 | qa.cost.view | QCMGR, PM, PD, DIR | Reserved |
-| qa.report.view | QCE, QCMGR, CM, PM, PD, DIR | Reserved |
+| qa.report.view | QCE, QCMGR, CM, PM, PD, DIR | Current |
 | qa.settings.edit | PM, PD | Current |
 | qa.consultant.witness | CONSULTANT | Current |
 | hse.home.view | HSEE, HSEMGR, SE, CM, PM, PD, DIR | Reserved |
@@ -516,8 +518,16 @@ Add each dashboard at `/<module>/home`. Migrate its existing row in `ui_navigati
 | /qa/inspection-requests/inspect (the prompt: /qa/inspection-requests/:id/inspect), the request with `id` | qa | ERP-104 | qa.inspection.create | ff.qa.p2004 |
 | /qa/pour-cards, one card with `id` (the prompt: /qa/pour-cards/:id) | qa | ERP-105 | qa.pour_card.view | ff.qa.p2005 |
 | /qa/hold-points | qa | ERP-105 | qa.pour_card.view | ff.qa.p2005 |
+| /qa/curing, one element with `id` (the id of its pour card) | qa | ERP-111 | qa.pour_card.view | ff.qa.p2011 |
+| /qa/element-files, one element with `id` | qa | ERP-111 | qa.report.view | ff.qa.p2011 |
+| /qa/lookahead | qa | ERP-111 | qa.report.view | ff.qa.p2011 |
+| /qa/audits, one audit with `id` | qa | ERP-111 | qa.report.view | ff.qa.p2011 |
 | /qa/portal | qa | ERP-106 | qa.portal.view | ff.qa.p2006 |
 | /portal/qa/rfis, the one page of the client's consultant, outside the menu and the shell; one request with `id` | qa | ERP-106 | qa.consultant.witness | ff.qa.p2006 |
+| /qa/external-samples, one package with `id` | qa | ERP-109 | qa.external_sample.view | ff.qa.p2009 |
+| /qa/contract-rules | qa | ERP-109 | qa.external_sample.view | ff.qa.p2009 |
+| /qa/tpqa, one visit with `id` | qa | ERP-109 | qa.external_sample.view | ff.qa.p2009 |
+| /qa/method-statements, one with `id` | qa | ERP-109 | qa.itp.view | ff.qa.p2009 |
 | /hse/settings | hse | ERP-115 | hse.settings.edit | ff.hse.p2101 |
 | /hse/workers | hse | ERP-119 | hse.worker.view | ff.hse.p2105 |
 | /hse/gate | hse | ERP-119 | hse.worker.view | ff.hse.p2105 |
@@ -533,6 +543,8 @@ Add each dashboard at `/<module>/home`. Migrate its existing row in `ui_navigati
 | /bill/client-bills (the list; one bill with `id`; the lines of the checklist of a contract with `q=checklist`) | bill | ERP-134 | bill.home.view; to send and revise bill.client_bill.submit; to propose a checklist line bill.client_bill.check | ff.bill.p2214 |
 | /bill/client-bill-new | bill | ERP-134 | bill.client_bill.prepare | ff.bill.p2214 |
 | /bill/bills/:id/checklist | bill | ERP-134 | bill.home.view to read, bill.client_bill.prepare to attach and send, bill.client_bill.check to ask for a release | ff.bill.p2214 |
+| /bill/deductions (tabs with `q`: none for Advances, `retention`, `withheld`, `client`; `id` names the bill, or the client deduction) | bill | ERP-135 | bill.home.view; to enter a client deduction bill.client_bill.prepare, to decide it bill.deduction.decide, to enter an advance bill.receipt.record, to enter withheld money bill.client_bill.check, to ask for its refund bill.client_bill.submit | ff.bill.p2215 |
+| /bill/price-variation (`id` names the bill of a statement, `q` the project when both are shown), /bill/consumption | bill | ERP-136 | bill.home.view; to make a statement, enter an index or make a check bill.client_bill.prepare, to check an index bill.client_bill.check | ff.bill.p2216 |
 | /bill/home | bill | ERP-131 | bill.home.view | ff.bill.p2211 |
 | /bill/qs (the prompt: the older /bill/qs-dashboard) | bill | ERP-131 | bill.qs.view | ff.bill.p2236 |
 | /site | site | opens the Site work dashboard (ERP-091); not in the menu | site.workhome.view | ff.site.p1902 |
@@ -565,7 +577,7 @@ Add each dashboard at `/<module>/home`. Migrate its existing row in `ui_navigati
 | Punch | GET and POST /api/v1/hr/punch, att.* permissions, /att/punch |
 | Payroll | GET /api/v1/pay/register reads pay_periods and pay_items. /pay/pages and /pay/my-payslips use pay_documents. /pay/no-bank and /pay/runs/:id/warnings check HR profiles |
 | Pay components | /admin/master-data/common/pay-components uses pay.payroll.view. /api/v1/pay/components uses pay_components and pay_run_components. Changes require pay.payroll.create via pay.component and HR_PAY. |
-| Chat | msg_media and msg_receipts, one thread per project. Groups and members are future work. |
+| Chat | msg_media and msg_receipts for the photos and codes of a project. msg_conversations, msg_members and msg_messages for the groups (ERP-198); ERP-202 extends them. |
 
 ## Shared pieces added by 051D
 
@@ -826,6 +838,7 @@ Inspection and decisions (ERP-104): `src/server/modules/qa/inspect.js`. `decide`
 
 QC portal and witness (ERP-106): `src/server/modules/qa/portal.js` counts the day of Quality from the records of their own parts and decides nothing. `handovers.js`: `holds(g, userId)` says whether this person may act on the inspections of another one today; ask it instead of comparing `inspector_id`. `consultant.js` is all that the client's consultant reads, field by field: a new column stays inside until it is named there. `src/server/platform/authz/partnerDoor.js` closes every other route of the ERP to people of another company, also routes that come later: a new partner role gets one line with the doors of its portal. Not satisfied is `consultant_state` WITNESSED with the request REJECTED.
 
+Contract quality rules (ERP-109): `rulesOf(g)` in `src/server/modules/qa/contractRules.js` gives the rules of a project that are in force; read them there and nowhere else. `witness.js` counts witnesses, `externalSamples.js` the packages and the share of the outside laboratory, `tpqa.js` the visits of the agency, `methodStop` in `methodStatements.js` says whether work waits for its method statement.
 
 Quality: use `src/server/modules/qa/`. RFI means Request for Inspection; a question to the designer is a Technical query (TQ). `qaScope`, `qaRecord`, the numbers and `onlineOnly` are in `service.js`, `optionOf` in `options.js`, ITPs, planned points and the three purposes in `itps.js`, requests in `requests.js`, the hold of a pour in `pourCards.js` (`holdsOf`, `pourStop`), NCRs in `ncrWork.js`, the quality budget in `budget.js`. The built pages stand in `src/shared/qaPages.js`. The options of Site work and Quality share `core/optionBook.js`, `src/shared/optionKinds.js` and `platform/workdesk/OptionsPage.jsx`; a new module uses these and `core/moduleScope.js`, `core/mountRoutes.js`. The interface for ERP-102 to ERP-114 is in `prompt-log/ERP-101.md`.
 
@@ -893,6 +906,9 @@ Billing terms (ERP-132): a bill reads its terms through `contractRules(g)` in `o
 Client's measurement book (ERP-133): `bill/siteBook.js` makes entries from the approved rows of `site_daily_measures`; `bill_mb_sources` says which row stands in which entry, and nothing else may write it. `getEligibility` in `bill/bookPages.js` answers every line that no bill has, with its gates: the preview of a bill (ERP-134) starts from it. The gates of a line are asked through `eligibility` in `bill/gates.js`; `siteGates.js` has what Quality and Safety know, `lineGates.js` the drawing and the quantity of the contract. `holdPointsAt(g, rows)` in `qa/clearance.js` says for any place, element and drawing revision which hold point is open. `openNcrs` in `site/measureChecks.js` finds the NCRs of a place, by the activity or the WBS code. A check of the client is a row of `bill_mb_checks`, one for each level (`recordCheck` in `bill/clientChecks.js`).
 
 RA bills (ERP-134). What stands in a bill is decided in one place, `planLines` in `bill/billLines.js`; the preview (`billPreview.js`) and the draft (`saveBill` in `bills.js`) both use it, and `partWays` says whether a part is billed by its items, its stages or its milestones. `readBill` and `getBill` in `billView.js` show a bill, `checklist(g, rules, bill)` in `checklist.js` answers its lines. A later prompt answers a line of the checklist with `registerGate("CONSUMPTION" | "PRICE_VARIATION" | "DEVIATION" | "GUARANTEES" | "REGISTERS" | "MATERIAL_BILLS", (g, bill) => …)`: null or `{ word: "ELIGIBLE", evidence: [[label, value]] }` is Done, an answer without a word is Missing with its `reason`. The papers of a bill are `bill_papers` (`papersOf`, `keepPaper`); a revision goes on with the papers of the one before. Events: `bill.client_bill.submitted`, `bill.client_bill.revised`, `bill.gate.held`, `bill.gate.released`, and the note `bill.post.wip_memo` for Accounts at the submission (taken back with a minus by a revision).
+
+Deductions (ERP-135): `fillDeductions(g, rules, { id, grossPaise, kind, on })` in `bill/deductions.js` makes every line and the net of a bill, with `notes` that say why a line of the contract is not there; `calc.js` has the arithmetic and nothing else may have it. Without `materials` it asks the stores (`materialsAtSite(g, itemIds, on)`); the list of the contract is the billing term `securedItems`, the rate of the interest on the advance `advanceInterestBp`. `workingOf(line, t)` in `src/shared/billDeductions.js` says a line in words, in any language. `recovery-preview` of the prompts is `recoverySchedule` in `bill/advances.js`. The deductions of the client are `bill_client_deductions` through `bill/clientDeductions.js` (`expectedOn(g, bill)` gives the ones of a bill), withheld money `bill/withheld.js`. Events: `bill.post.advance_received`, `bill.post.withheld_refund`, `bill.post.client_deduction`.
+Price variation (ERP-136): `componentPaise(value, shareBp, base, months)` in `ctr/priceFormula.js` is the one arithmetic, for the client and the subcontractors; `ctr/priceIndices.js` has the one table of the indices (`ctr_pv_indices`, the prompts' `ctr.pv.indices`). `ctr_pvc_formulas` of the prompts is the clause Price escalation of the contract with the billing terms `priceComponents`, `priceCycle`, `priceValue` and `priceParts`; `ctr_escalation_calcs` is `bill_escalation_statements`. `workOut(g, rules, from, to)` in `bill/priceVariation.js` says what a statement comes to and what it waits for. The check of the material is `consumptionNow(g, rules, { bill, upto })` in `bill/consumption.js`; the norms of the contract are the billing term `consumptionNorms`, its stock items `consumptionItems`. Event: `consumption.above`.
 
 ### Tender data (ERP-356)
 
@@ -1002,3 +1018,44 @@ The prompts say vendor invoices of 22.06 and `ap.js` of part 23.03. Here: `fin/a
 | /finance/journals | ff.fin.p2320 | fin.journal.view; to enter a voucher fin.journal.create |
 
 The prompts say `gl.js`. Here: `fin/journals.js` writes every journal, and `fin/books/` reads them: `books.js` (day book, registers; `registerSalesPapers` for the tax invoices), `ledger.js` (`accountLines`, cash book, bank book), `trial.js`. `vouchers.js` keeps the manual voucher (`fin_vouchers`) and writes its journal with the last approval. `typeOfVoucher` and `controlAccounts` in `src/shared/finBooks.js` say what a voucher is and which accounts only a module writes.
+
+Payments: a module brings its own papers with `registerPayable` of `fin/paySources.js` (`account` is the account that the payment takes down). A line on a control account gets its party by a voucher with `placesLine` and `party` (`fin/books/party.js`), POST `/fin/vouchers`; GET `/fin/vouchers/parties/:line` gives the choice. The consultant's concessions: `/portal/qa/concessions/:id` of `qa/consultant.js`.
+
+### Payroll, machinery and the concrete plant in the books (ERP-177)
+
+| Page | Gate | Permission |
+| --- | --- | --- |
+| /finance/payroll-plant | ff.fin.p2336 | fin.ledger.view; salary figures only with pay.salary.view in that project |
+
+`fin/payrollPlant.js` sends two events each minute, before the postings: `pay.post.employer_share` (`sendShares`, one for each approved register of a month that has ended) and `rmc.delivery.accepted` (`chargeConcrete`, one for each received load, at the cost of 1 m³ of the last closed month of its plant). `deployedOn` in `pay/deployment.js` answers the days of a person by project. `hireParts` in `plant/works.js` splits a hire bill by the works of its shifts. `dieselChecks` gives the diesel of the store against the machine log; ERP-191 reads it. `senderOf` in `fin/sender.js` picks the person who sends a paper of the server. `shareOut` in `src/shared/shareOut.js` divides paise by weights to the paisa.
+
+## Accounts protocol (ERP-189)
+
+Use `src/server/modules/fin/protocol.js`. The list `documents` holds the money papers of Accounts. Their steps come from the approval engine (`definitionOf(s, chain)`), their limits from dated masters (`protocolLimits.js` with the kind `PROTOCOL_LIMIT`, and the bands of `payLimits.js`), their makers from the rights. `cfoDecides(s, chain, amountPaise, optionKey, projectId)` is the one answer to whether the CFO approves. A later prompt that builds a paper uses its chain, which stands already: `FIN_IMPREST`, `FIN_CLIENT_CREDIT`, `FIN_WRITE_OFF`, `FIN_REVENUE`, `FIN_PERIOD_CLOSE`, `FIN_PERIOD_REOPEN`, `FIN_BANK_LETTER`. It registers its resolver under the same name with `stepUp: true`, adds the right that opens it to `papers`, and puts `make` in place of `makers`. `registerCoverStart` of `updates/cover.js` tells a module that a leave with its cover was approved. `sod.js` holds the pairs of duties. `seeds/demo/approve.js` approves in the demo and gives the code where the paper asks for it; `tests/helpers/code.js` does the same in a test.
+
+### Approval alerts in the group chats (ERP-198)
+
+| Page | Gate | Permission |
+| --- | --- | --- |
+| /approvals/TYPE/ID | ff.fin.p2357 | ntf.approval.view, and the view right of the paper and of each linked record |
+| /settings/approval-alerts | ff.fin.p2357 | ntf.approval.admin: a Director all papers, the head of a department those of the department |
+
+Server: `src/server/platform/notify/approval-alerts/` and `src/server/modules/msg/conversations.js`. The prompts name `ntf_approval_posts` and the routes; here they are the tables of the migration 20270104119800. A new kind of paper gets its groups with one row in `seeds/base/approval-alert-catalogue-23.js`; what it is about and its linked records with `describeApproval(types, { about, links })` in `links.js`; who sees its money stands in `moneyRights` of `cards.js`, and a kind that is not there shows no amount. `onFinalAct(fn)` of `platform/events` tells every final act.
+
+## Budget against actual and the accruals of a month (ERP-182)
+
+| Page | Gate | Permission |
+| --- | --- | --- |
+| /finance/budget-actual (tabs accruals and alerts) | ff.fin.p2341 | fin.bca.view; to run the accruals fin.accrual.create; to confirm them fin.accrual.confirm; to ask for a line above its budget fin.budget_release.create |
+
+`costFacts(g, day)` in `fin/budgetActual.js` gives every budget line, commitment and cost of a project once, each from one source: the cost ledger of the budget (`entries(g, until)` in `bud/ledger.js`), the measured work without a bill (`unbilledWork` in `site/measures.js`), and from the books only what `bookedSources` in `src/shared/budgetActual.js` names. A new event whose cost is in the books and not in the cost ledger gets its line there. `collect` in `fin/accrualSources.js` reads what a month has used without a bill. The gate of the budget asks `registerRelease`, and `onCost` tells of each cost the moment it stands in the ledger.
+
+## Violations and penalties (ERP-122)
+
+| Page | Flag | Right to read; to act |
+| --- | --- | --- |
+| /hse/penalties | ff.hse.p2108 | hse.penalty.view; on the observation hse.penalty.propose |
+| /hse/penalty-schedule | ff.hse.p2108 | hse.penalty.view; to ask for a change hse.rules.edit |
+| /hse/client-penalties | ff.hse.p2108 | hse.penalty.view; to enter hse.client_penalty.record |
+
+`penaltyRules.js` has the schedule: `ruleOf(g, code, orderId)` is the rule in force, `ruleAt` the one of an earlier moment, `rulesIn(g)` those of a project. `saveRule` of `permitTypes.js` is gone: `requestRules` and `decideRules` take its place. `violations.js` keeps `penaltyWorking`, `proposePenalty`, `recover`, `recoveryRecord` (a closed record that only carries a recovery, with `origin_id`) and `penaltiesOf(g, month)`, the figures for the dashboard. `penaltyMonth.js` answers the page, `warnings.js` has the letter (format `CLS/HSE/F-07`) and the removal list, `arrangements.js` the work that we did at the cost of the party. `notesOf` in `ctr/debitNotes.js` says how far the debit note of a safety record is.

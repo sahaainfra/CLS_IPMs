@@ -1,6 +1,5 @@
 // The events of Quality that enter the books.
 import {
-  awaitPostingEvent,
   definePostingCheck,
   definePostingEvent,
 } from "../fin/posting/registry.js";
@@ -41,11 +40,13 @@ definePostingEvent("qa.post.plant_concrete_rejection", {
     parts: [{ figure: "amount", amountPaise: row.amount_paise }],
   }),
 });
-awaitPostingEvent("qa.post.testing_accrual", {
+definePostingEvent("qa.post.testing_accrual", {
   module,
   step,
   label: "Laboratory test done and not billed",
-  act: "Quality accepts the test report",
+  // Posted here it would stand beside the bill of the laboratory for good. The run of the
+  // month (ERP-182) writes it on the last day, takes it back, and stops at the bill.
+  memo: "The accruals of the month bring it into the books until the bill comes",
 });
 definePostingCheck({
   module,

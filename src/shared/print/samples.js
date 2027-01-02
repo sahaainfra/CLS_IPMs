@@ -359,6 +359,14 @@ export function sampleData(
           () => clause + " " + clause,
         ),
       };
+    case "CLS/HSE/F-07":
+      return {
+        ...common,
+        to: party("Sample Works Contractor", "Subcontractor"),
+        details: [...details.slice(0, 2), ["Rule", "R-00"], ["Instance", "1"]],
+        subject: "Written warning: helmet, shoes or vest not worn",
+        paras: rows(Math.max(3, Math.round(lines / 4)), () => clause),
+      };
     case "CLS/STR/F-01":
       return {
         ...order,

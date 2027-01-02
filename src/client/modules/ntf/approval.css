@@ -1,0 +1,299 @@
+/* The approval of one paper, and the settings of the alerts. Cards, rows, tables
+   and states come from ../fin/accountSettings.css, the terms from approvalCard.css. */
+.apFacts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 6px 16px;
+  margin: 0;
+  padding: 8px 6px 4px;
+}
+.apFacts dt,
+.apSign dt {
+  color: var(--muted);
+  font-size: var(--detail-size);
+}
+.apFacts dd,
+.apSign dd {
+  margin: 0;
+  font-weight: 600;
+}
+.apPage .apTerms {
+  margin: 6px;
+}
+.frame .content .apPage .apTerms b {
+  color: var(--caution);
+}
+.apSplit {
+  display: grid;
+  gap: var(--section-gap);
+  align-items: start;
+}
+@media (min-width: 900px) {
+  .apSplit {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+}
+/* ---------- the chain: left to right on a desk, a list on a phone ---------- */
+.apChain {
+  overflow: hidden;
+  list-style: none;
+  display: grid;
+  margin: 0;
+  padding: 4px 0 0;
+}
+.apChain > li {
+  display: grid;
+}
+.apChain > li + li {
+  border-top: 1px solid var(--edge);
+}
+.apChain > li[data-closed] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 6px;
+}
+.apChain > li > div,
+.frame.frame .content .apChain > li > button {
+  --target-margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 1px;
+  width: 100%;
+  height: auto;
+  margin: 0;
+  padding: 7px 6px;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  color: var(--ink);
+  font-size: var(--body-size);
+  font-weight: 400;
+  text-align: start;
+  white-space: normal;
+}
+.apChain b {
+  font-weight: 650;
+}
+.frame.frame .content .apChain > li > button b {
+  color: var(--brand-desk-action);
+}
+.frame.frame .content .apChain > li > button:hover {
+  background: var(--brand-desk-record);
+}
+.apChain > li[data-own] {
+  background: var(--brand-desk-record);
+}
+.frame.frame .content .apChain .apNodeTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.apChain .accState {
+  max-width: none;
+  white-space: nowrap;
+}
+@media (min-width: 700px) {
+  .apChain {
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    gap: 8px 18px;
+    padding: 8px 2px 2px;
+  }
+  .apChain > li,
+  .apChain > li + li {
+    position: relative;
+    border: 1px solid var(--edge);
+    border-radius: 9px;
+  }
+  /* The small line between two records shows the way. */
+  .apChain > li:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    inset-inline-start: 100%;
+    top: 50%;
+    width: 18px;
+    border-top: 1px solid var(--brand-desk-icon-edge);
+  }
+  .apChain > li[data-closed] {
+    border-style: dashed;
+  }
+}
+/* ---------- who approved ---------- */
+.frame .content .apCycle {
+  margin: 8px 6px 2px;
+  color: var(--muted);
+  font-size: var(--detail-size);
+  font-weight: 650;
+}
+.apTimeline {
+  list-style: none;
+  margin: 0;
+  padding: 4px 6px 0 20px;
+}
+.apTimeline > li {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 0;
+}
+.apTimeline > li::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: -14px;
+  top: 12px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--brand-desk-icon-edge);
+}
+.apTimeline > li[data-act="approve"]::before {
+  background: var(--good);
+}
+.apTimeline > li:is([data-act="return"], [data-act="reject"])::before {
+  background: var(--error);
+}
+.apTimeline > li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  inset-inline-start: -11px;
+  top: 22px;
+  bottom: -10px;
+  border-inline-start: 1px solid var(--edge);
+}
+.apTimeline b {
+  font-weight: 650;
+}
+.frame .content .apPage .apRemark {
+  color: var(--ink);
+}
+.apSign {
+  display: grid;
+  gap: 6px;
+  margin: 8px 0 0;
+  padding: 8px 6px 4px;
+  border-top: 1px solid var(--edge);
+}
+.apSign dd > span {
+  display: block;
+}
+.apGroup {
+  padding: 7px 6px;
+}
+/* A group with its facts underneath, whether it can be opened or not. */
+.frame.frame .content [data-group] > .accPick > span {
+  display: grid;
+  gap: 1px;
+}
+/* ---------- the settings ---------- */
+.alSummary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+.alRow small {
+  overflow-wrap: anywhere;
+}
+.alBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 8px;
+  padding: 4px;
+}
+.frame.frame .content .alBar > label {
+  flex: 1 1 130px;
+  max-width: 220px;
+  margin: 0;
+}
+.frame.frame .content :is(.alFile, .alSmall) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: auto;
+  min-height: var(--control);
+  margin: 0;
+  padding: 3px 12px;
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--brand-desk-action);
+  font-size: var(--detail-size);
+  font-weight: 650;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.alPager {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+  padding: 6px;
+}
+.alGroups {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.alGroup {
+  display: grid;
+  gap: 4px;
+  padding: 2px 0;
+  border-top: 1px solid var(--edge);
+}
+.alGroup[data-on] {
+  padding-bottom: 8px;
+}
+.frame.frame .alForm .alCheck {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: max(var(--touch), var(--control));
+  margin: 0;
+}
+.frame.frame .alForm .alCheck > input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  min-height: 0;
+  margin: 0;
+}
+/* One person under another: a line between them, and a little more than the touch size,
+   because a sheet on the phone may start on a part of a pixel. */
+.frame.frame .alForm .alPeople > .alCheck {
+  min-height: max(calc(var(--touch) + 4px), var(--control));
+}
+.alPeople > .alCheck + .alCheck {
+  border-top: 1px solid var(--edge);
+}
+.alHow {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: 8px;
+  padding-inline-start: 28px;
+}
+.frame.frame .alHow select {
+  margin: 0;
+}
+/* A state in the table keeps its word whole. */
+.frame .content .alSummary .accState {
+  max-width: none;
+  overflow-wrap: normal;
+  white-space: nowrap;
+}
+.alFailed {
+  color: var(--error);
+}
+.apOpen {
+  display: grid;
+  margin-top: 8px;
+}

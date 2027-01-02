@@ -15,6 +15,7 @@ import { EntryForm, Paper } from "../qa/testParts";
 import { Reason } from "../qa/testForms";
 import { Facts, PhotoPick, shortDay, SiteQueue, useEntry } from "../site/deskParts";
 import { keptWords, newObservation, ObservationFields, observationBody, place, sayNext, sitesPath, useCheckForm, useTold } from "./checkParts";
+import { PenaltyPanel } from "./PenaltyPanel";
 import { hour, indiaDay, Pages, useSite, useTop, Wait } from "./workerParts";
 import { hseText } from "./words";
 const api = "hse/observations",
@@ -119,7 +120,7 @@ export default function Observations({ actor, go, route, scope }) {
         ) : (
           <>
             <SiteQueue actor={actor} project={d.projectId} />
-            <One {...{ d, go, t }}>{!phone && steps.length > 0 && <div className="siteButtons">{steps}</div>}</One>
+            <One {...{ d, go, t }} refresh={refresh} language={actor.language}>{!phone && steps.length > 0 && <div className="siteButtons">{steps}</div>}</One>
             {phone && steps.length > 0 && <PhoneActionBar t={t}>{steps}</PhoneActionBar>}
           </>
         )
@@ -250,7 +251,7 @@ export default function Observations({ actor, go, route, scope }) {
     </div>
   );
 }
-function One({ d, go, children, t }) {
+function One({ d, go, refresh, language, children, t }) {
   return (
     <div className="siteList hseTwo siteScroll">
       <section className="siteCard" data-detail={d.reference}>
@@ -316,6 +317,7 @@ function One({ d, go, children, t }) {
           </DeskSection>
         </section>
       )}
+      <PenaltyPanel {...{ d, go, refresh, language, t }} />
     </div>
   );
 }

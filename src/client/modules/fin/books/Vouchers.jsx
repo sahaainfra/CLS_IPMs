@@ -321,11 +321,11 @@ function Voucher({ actor, id, back, go, scope, hasPath, lang, t }) {
                       entityType={voucherEntity}
                       entityId={x.id}
                       language={lang}
-                      canAttach={x.can.edit}
+                      canAttach={x.can.submit}
                       addLabel={t("Add the photo or PDF")}
                       key={"files" + version}
                     />
-                    {x.can.edit && x.needsPaper && !x.files && (
+                    {x.can.submit && x.needsPaper && !x.files && (
                       <p className="accNote">
                         {say(lang, "Above {amount} a voucher needs its paper", {
                           amount: cash(x.paperFromPaise),
@@ -334,12 +334,16 @@ function Voucher({ actor, id, back, go, scope, hasPath, lang, t }) {
                     )}
                   </DeskSection>
                 </section>
-                {(x.journal || x.corrects || x.reverseOn) && (
+                {(x.journal || x.corrects || x.reverseOn || x.party) && (
                   <section className="accCard">
                     <ul className="accLevels">
                       {[
                         x.journal && ["In the books", number(x.journal)],
                         x.corrects && ["Corrects", number(x.corrects)],
+                        x.party && [
+                          "Party of the line",
+                          x.party.name + " · " + x.party.code,
+                        ],
                         x.reversedBy
                           ? ["Taken back", number(x.reversedBy)]
                           : x.reverseOn && [

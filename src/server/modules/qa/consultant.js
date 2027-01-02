@@ -16,10 +16,12 @@ import { inUse, textOf } from "../engg/service.js";
 import { nameOf } from "../site/service.js";
 import { store } from "../updates/store.js";
 import { decisionViews, witness } from "./inspect.js";
+import { ncrs, signConcession } from "./ncrWork.js";
 import { optionOf } from "./options.js";
 import { linesOf, requests } from "./requests.js";
 import { distanceOf, qaProjects, qaRecord } from "./service.js";
 const root = "portal/qa/rfis/",
+  concessions = "portal/qa/concessions/",
   isOn = (s, projectId) => optionOf(s, projectId, "qa.opt.consultant_witness");
 // What a request shows to the consultant. New columns stay inside until they are named
 // here.
@@ -51,6 +53,19 @@ const brief = (g, row) => ({
   consultantBy: row.consultant_state === "DECLINED" ? null : nameOf(g.s, row.consultant_by),
   consultantAt: row.consultant_at,
 });
+// What a concession shows: what is not right and why it may stay. No cost, no lower
+// rate, and not whose work it is.
+const conceded = (g, row) => ({
+  id: row.id,
+  version: row.version,
+  projectId: row.project_id,
+  reference: row.reference,
+  title: row.defect,
+  location: row.location,
+  toSign: row.consultant_state === "INVITED",
+  signedBy: nameOf(g.s, row.consultant_by),
+  signedAt: row.consultant_at,
+});
 const open = ["SUBMITTED", "INSPECTING", "WITNESS"];
 export function listInvited(deps, { actor, query: q = {} }) {
   const s = store(deps, actor),
@@ -74,6 +89,13 @@ export function listInvited(deps, { actor, query: q = {} }) {
     row = (r) => brief({ s }, r);
   return {
     projects,
+    // Work of a structural element that stays as it is, by a concession.
+    concessions: s
+      .all(
+        "SELECT * FROM qa_ncrs WHERE company_id=? AND project_id IN (SELECT value FROM json_each(?)) AND consultant_state IS NOT NULL AND deleted_at IS NULL ORDER BY consultant_state<>'INVITED',consultant_at DESC,reference LIMIT 100",
+        ...args,
+      )
+      .map((r) => conceded({ s }, r)),
     // Those that wait for the signature first, then those to come to.
     waiting: s
       .all(
@@ -204,6 +226,43 @@ export function signRequest(deps, r, key) {
   witness(deps, r, key, who);
   return pageOf(g, g.s.find(requests, row.id));
 }
+// ---------- a concession ----------
+function concession(deps, { actor, params }) {
+  const g = qaRecord(deps, actor, ncrs, params?.id, consultantWitness, portalFlag);
+  check(isOn(g.s, g.projectId) && g.row.consultant_state, 404, "Record not found");
+  return g;
+}
+export function openConcession(deps, r) {
+  const { row, ...g } = concession(deps, r),
+    at = (fileId, size) => `/api/v1/${concessions}${row.id}/photos/${fileId}?size=${size}`,
+    photos = JSON.parse(row.photo_ids_json);
+  return {
+    ...conceded(g, row),
+    project: g.s.one("SELECT name FROM proj_projects WHERE company_id=? AND code=?", g.s.c, g.projectId).name,
+    foundOn: row.found_on,
+    reason: row.concession_reason,
+    photoIds: photos,
+    photos: Object.fromEntries(photos.map((id) => [id, { small: at(id, "thumb"), large: at(id, "preview") }])),
+    me: { name: g.actor.name },
+  };
+}
+export function signConceded(deps, r) {
+  const { row } = concession(deps, r);
+  check(r.body?.version === row.version, 409, "Record changed");
+  signConcession(deps, r);
+  return openConcession(deps, r);
+}
+export async function openConcessionPhoto(deps, r) {
+  const { row, ...g } = concession(deps, r),
+    id = String(r.params.fileId);
+  check(JSON.parse(row.photo_ids_json).includes(id), 404, "File not found");
+  check(fileOf(g, id).mime.startsWith("image/"), 404, "File not found");
+  return paper(
+    storage(deps.config.fileRoot).read(id, r.query?.size === "preview" ? "preview" : "thumb"),
+    "image/jpeg",
+    row.reference + ".jpg",
+  );
+}
 // ---------- files ----------
 const fileOf = (g, id) => {
   const file = g.s.find("core_files", id);
@@ -238,4 +297,7 @@ export const routes = [
   ["post", "/portal/qa/rfis/:id/sign", consultantWitness, signRequest],
   ["get", "/portal/qa/rfis/:id/photos/:fileId", consultantWitness, openPhoto],
   ["get", "/portal/qa/rfis/:id/drawings/:revisionId", consultantWitness, openSheet],
+  ["get", "/portal/qa/concessions/:id", consultantWitness, openConcession],
+  ["post", "/portal/qa/concessions/:id/sign", consultantWitness, signConceded],
+  ["get", "/portal/qa/concessions/:id/photos/:fileId", consultantWitness, openConcessionPhoto],
 ];

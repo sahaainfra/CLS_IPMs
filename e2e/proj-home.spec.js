@@ -24,7 +24,7 @@ everySize("Projects dashboard", async (page, w) => {
     "2",
     (w < 768 ? "₹86.00 L" : cash(860000000)), // M-04, kept back from SPS-14
     "1",
-    (w < 768 ? "₹72.39 Cr" : cash(72390000000)),
+    (w < 768 ? "₹4.90 Cr" : cash(4902000000)),
     "106",
   ]);
   await expect(rows).toHaveCount(6);
@@ -102,7 +102,8 @@ everySize("Projects dashboard", async (page, w) => {
     "0",
     (w < 768 ? "₹0.00" : cash(0)),
     "0",
-    (w < 768 ? "₹67.49 Cr" : cash(67488000000)),
+    // Every part is paid by its items since BTC-0001 (ERP-146): no stage is claimed.
+    (w < 768 ? "₹0.00" : cash(0)),
     "76",
   ]);
   await chooseProject(page, 2);

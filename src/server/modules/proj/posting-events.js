@@ -28,7 +28,7 @@ definePostingCheck({
   module,
   label: "Mobilisation advance received",
   sql: `SELECT id,reference no,project_id project,amount_paise amount FROM bill_advances WHERE company_id=?1 AND direction='received' AND activation_id IS NOT NULL
-   AND received_on BETWEEN ?2 AND ?3 AND deleted_at IS NULL`,
+   AND received_on BETWEEN ?2 AND ?3 AND deleted_at IS NULL AND NOT EXISTS(SELECT 1 FROM bill_advance_receipts r WHERE r.advance_id=bill_advances.id)`,
   events: ["proj.advance.received"],
   figures: ["value", "amount"],
   side: "DR",

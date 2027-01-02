@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { actor, db, deps as base, login } from "./helpers/catchup.js";
 import { advance, clock } from "./helpers/auth.js";
-import { qaDesk, seedQaRows } from "../seeds/demo/qa.js";
+import { cubeLabels, qaDesk, seedQaRows } from "../seeds/demo/qa.js";
 import { seedQaBudget } from "../seeds/demo/qaBudget.js";
 import { withEngg } from "../src/server/modules/engg/index.js";
 import { withSite } from "../src/server/modules/site/index.js";
@@ -491,7 +491,7 @@ test("cube results: three cubes, the right day, and an NCR when a set is below t
     tests = Object.fromEntries(all("SELECT age_days,id FROM qa_cube_tests WHERE sample_id=?", sample)),
     // ERP-108: a result names the machine of the laboratory.
     equipmentId = one("SELECT id FROM qa_lab_equipment WHERE reference='CTM-1'").id,
-    enter = (id, strengthsMilli, testedOn, who = "prakash.t") => call(enterCubeResult, who, { version: one("SELECT version v FROM qa_cube_tests WHERE id=?", id).v, strengthsMilli, testedOn, equipmentId }, { id });
+    enter = (id, strengthsMilli, testedOn, who = "prakash.t") => call(enterCubeResult, who, { version: one("SELECT version v FROM qa_cube_tests WHERE id=?", id).v, strengthsMilli, testedOn, equipmentId, labels: cubeLabels(desk.s, id) }, { id });
   fails(() => enter(tests[7], [20000, 20000], "2026-12-18"), 422, "Enter the strength of the 3 cubes");
   fails(() => enter(tests[7], [20000, 20000, 20000], "2026-12-18"), 422, "The cubes are not old enough on this day");
   fails(() => enter(tests[7], [20000, 20000, 20000], "2026-12-21"), 422, "Check the date of the test");
@@ -704,14 +704,18 @@ test("the migration goes back and comes again on a database in use", () => {
       // The hand-overs and the order of the day came with ERP-106.
       later106 = 2,
       // The cost, the actions and the messages of an NCR came with ERP-107.
-      later107 = 3;
+      later107 = 3,
+      // The labels, the weather, the curing days and the audits came with ERP-111.
+      later111 = 6,
+      // The contract rules, the samples of a laboratory and the agency came with ERP-109.
+      later109 = 9;
     while (copy.prepare("SELECT 1 FROM core_migrations WHERE id LIKE '%_qa_foundation'").get()) migrateDown(copy);
     // ERP-108 adds four tables, which go first and come last.
-    assert.deepEqual([tables(), ncrs()], [all - 17 - later103 - later110 - later106 - later107, kept]);
+    assert.deepEqual([tables(), ncrs()], [all - 17 - later103 - later110 - later106 - later107 - later111 - later109, kept]);
     assert.equal(copy.prepare("SELECT label FROM ui_navigation_entries WHERE id='/quality'").get().label, "Quality");
     for (const name of ["20261231110100_qa_foundation", "20270101110800_qa_tests"])
       copy.exec(readFileSync(`migrations/${name}.up.sql`, "utf8"));
-    assert.deepEqual([tables(), ncrs()], [all - later103 - later110 - later106 - later107, kept]);
+    assert.deepEqual([tables(), ncrs()], [all - later103 - later110 - later106 - later107 - later111 - later109, kept]);
     copy.close();
   } finally {
     rmSync(folder, { recursive: true });

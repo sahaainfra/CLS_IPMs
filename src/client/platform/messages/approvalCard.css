@@ -1,0 +1,185 @@
+/* The card of a final approval in the chat, the strip of the groups and the
+   choice of the alerts. Sizes come from src/client/platform/layout.css. */
+.frame .content .apCard {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  font-size: var(--body-size);
+  color: var(--ink);
+}
+.frame .content .apCard p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.apCard + .apCard {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--edge);
+}
+.frame .content .apHead {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--muted);
+  font-size: var(--detail-size);
+}
+.frame .content .apHead b {
+  flex: none;
+  display: inline;
+  color: var(--good);
+}
+.apHead svg {
+  flex: none;
+  color: var(--good);
+}
+.apCard[data-act="REJECTED"] .apHead :is(b, svg) {
+  color: var(--error);
+}
+.apCard[data-closed] .apHead :is(b, svg) {
+  color: var(--muted);
+}
+.frame .content .apPaper b,
+.frame .content .apMore b {
+  display: inline;
+  color: var(--ink);
+  font-size: inherit;
+}
+.frame .content .apMore {
+  color: var(--muted);
+}
+.apMoney {
+  white-space: nowrap;
+}
+.apLevels {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  margin: 2px 0 0;
+  padding: 0;
+  font-size: var(--detail-size);
+}
+.apLevels li::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-inline-end: 5px;
+  border-radius: 50%;
+  background: var(--good);
+  vertical-align: 1px;
+}
+.apCard[data-act="REJECTED"] .apLevels li::before {
+  background: var(--muted);
+}
+.apTerms {
+  padding: 5px 8px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--caution) 9%, var(--surface));
+  font-size: var(--detail-size);
+}
+.frame .content .apTerms b {
+  color: var(--caution);
+}
+.apTerms ul {
+  margin: 2px 0 0;
+  padding-inline-start: 18px;
+}
+.apFoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 2px;
+}
+.frame .content .apFoot small {
+  color: var(--muted);
+  font-size: var(--detail-size);
+}
+.frame.frame .content .mediaBubble .apFoot button {
+  flex: none;
+  width: auto;
+  margin: 0;
+  padding-inline: 14px;
+  color: var(--brand-desk-action);
+  background: var(--brand-desk-section);
+  border-color: transparent;
+  font-weight: 650;
+}
+.mediaBubble.apBubble {
+  width: min(92%, 420px);
+}
+.apTime {
+  display: block;
+  color: var(--muted);
+  font-size: var(--detail-size);
+  text-align: end;
+}
+/* ---------- the groups ---------- */
+.conversation .chatGroups {
+  flex: none;
+  margin: 0;
+  padding: 4px var(--panel-inset);
+  border-bottom: 1px solid var(--edge);
+  background: var(--surface);
+}
+.conversation .chatReadOnly {
+  margin: 0;
+  padding: 10px var(--panel-inset);
+  border-top: 1px solid var(--edge);
+  background: var(--surface);
+  color: var(--muted);
+  font-size: var(--detail-size);
+}
+.frame.frame .conversation .chatTitle .chatAlerts {
+  width: auto;
+  padding-inline: 12px;
+  white-space: nowrap;
+}
+@media (min-width: 1024px) and (pointer: fine) {
+  .frame.frame .conversation .chatTitle .chatAlerts {
+    border: 1px solid var(--edge);
+  }
+}
+.frame .conversation > .deskDetail {
+  padding-inline: var(--panel-inset);
+}
+.alertFollow {
+  flex: none;
+  margin-top: 14px;
+}
+.frame.frame .conversation .chatOlder {
+  display: block;
+  width: auto;
+  margin: 0 auto 10px;
+}
+.alertChoice {
+  display: grid;
+  gap: 10px;
+}
+.alertChoice fieldset {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.alertChoice label:has(> :is([type="radio"], [type="checkbox"])) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: max(var(--touch), var(--control));
+  margin: 0;
+}
+.frame.frame .alertChoice :is([type="radio"], [type="checkbox"]) {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  min-height: 0;
+  margin: 0;
+}
+.alertChoice p {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--detail-size);
+}

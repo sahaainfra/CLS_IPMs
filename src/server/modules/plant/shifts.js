@@ -13,6 +13,7 @@ import {
 } from "./entries.js";
 import { operation } from "../../../shared/plantPages.js";
 import { plantEnabled } from "./service.js";
+import { workOf } from "./works.js";
 
 export function machineUnits(s, id) {
   return (
@@ -55,6 +56,7 @@ export function shiftFields(s, r, b) {
   const operator = b.operator ?? s.person(s.me).name;
   field(valid(operator), "operator", "Enter the operator");
   return {
+    wbs_code: workOf(s, r.project_id, b.wbsCode),
     operator: operator.trim(),
     working_milli: work,
     idle_milli: idle,
@@ -77,6 +79,7 @@ export function detailFields(s, r) {
         diesel: d.diesel_milli / 1000,
         idleDiesel: d.idle_diesel_milli / 1000,
         slip: d.slip,
+        wbsCode: d.wbs_code,
       }
     : {};
 }

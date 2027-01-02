@@ -46,6 +46,7 @@ export const builders = {
   "CLS/ACC/F-33": titled(slip, "JOURNAL VOUCHER"),
   "CLS/ACC/F-34": debit,
   "CLS/SIT/F-01": dailyReport,
+  "CLS/HSE/F-07": titled(letter, "WRITTEN SAFETY WARNING"),
 };
 // Marks across the page. The text under them stays readable.
 export const marks = {

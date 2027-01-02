@@ -626,7 +626,10 @@ export function workflow(deps) {
         actor.companyId,
         actor.userId,
         key ?? null,
-      )
+      ) &&
+      // Who may not decide the paper is told so below, not asked for a code.
+      extra.asksCode() &&
+      describe(actor, original).canAct.includes("approve")
         ? extra.verify(session)
         : null;
     return write(

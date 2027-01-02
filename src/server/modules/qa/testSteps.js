@@ -21,6 +21,7 @@ import { check } from "../eng/validators.js";
 import { dayOf, listOf, partnerOf, textOf } from "../engg/service.js";
 import { photosOf, sameVersion, wholeOf } from "../site/service.js";
 import { atomic, instant, today } from "../updates/store.js";
+import { keepScans, scanned, scanNeeded } from "./cubeLabels.js";
 import { equipmentOf } from "./labEquipment.js";
 import { stopLot } from "./lots.js";
 import { testFields } from "./ncrFields.js";
@@ -30,6 +31,8 @@ import { act, qaPaper, sendForApproval } from "./papers.js";
 import { linkPhotos, oneOf, onlineOnly, qaRecord, qaScope } from "./service.js";
 import { fileOf, linkFile } from "./testFiles.js";
 import { cubeRule } from "./testPlans.js";
+import { followed } from "./testFollowers.js";
+import { witnessStop } from "./witness.js";
 export const kinds = {
   cube: { table: "qa_cube_tests", type: cubeTestType },
   material: { table: "qa_tests", type: materialTestType },
@@ -177,7 +180,8 @@ const dayTested = (x, b, least) => {
   );
   return day;
 };
-export function materialResult(deps, r, key) {
+// own: false when the report belongs to the sample that carried several tests (ERP-109).
+export function materialResult(deps, r, key, { own = true } = {}) {
   const x = start(deps, { ...r, params: { ...r.params, kind: "material" } }, testEnter),
     { g, row } = x,
     b = r.body;
@@ -234,9 +238,10 @@ export function materialResult(deps, r, key) {
       },
       row,
     );
-    if (b.reportFileId) linkFile(g, x.table, row.id, report, "REPORT");
+    if (b.reportFileId && own) linkFile(g, x.table, row.id, report, "REPORT");
     if (!passed && row.lot_id) stopLot(g, row.lot_id, row.reference + " · " + row.title);
     submit(x, key + "-send");
+    if (own) followed(g, x.table, row.id);
     return page(x);
   });
 }
@@ -266,7 +271,7 @@ const cubeOf = (c, n) => {
   };
 };
 // Only the strengths, as an outside laboratory may give them, or cube by cube.
-export function cubeResult(deps, r, key) {
+export function cubeResult(deps, r, key, { own = true } = {}) {
   const x = open(deps, { ...r, params: { ...r.params, kind: "cube" } }, testEnter),
     { g, row } = x,
     b = r.body;
@@ -293,7 +298,8 @@ export function cubeResult(deps, r, key) {
     fck = gradeStrength(sample.grade),
     limit = fck === null ? null : fck - cubeRule(g).dropMilli,
     // The earlier ages only show the way; the set is judged at 28 days.
-    passed = row.age_days === 28 && limit !== null ? mean >= limit : null;
+    passed = row.age_days === 28 && limit !== null ? mean >= limit : null,
+    scans = scanNeeded(g, row) ? scanned(g, row, b.labels) : [];
   return atomic(deps.db, () => {
     g.s.save(
       x.table,
@@ -323,8 +329,10 @@ export function cubeResult(deps, r, key) {
       },
       row,
     );
-    if (b.reportFileId) linkFile(g, x.table, row.id, report, "REPORT");
+    if (b.reportFileId && own) linkFile(g, x.table, row.id, report, "REPORT");
+    keepScans(g, scans);
     submit(x, key + "-send");
+    if (own) followed(g, x.table, row.id);
     return page(x);
   });
 }
@@ -342,7 +350,7 @@ function sampleResult(deps, r, key) {
 }
 // The report of the laboratory, also after the result was typed. The one before it
 // stays readable.
-export function addReport(deps, r) {
+export function addReport(deps, r, _key, { own = true } = {}) {
   const x = start(deps, r, testEnter),
     { g, row } = x;
   check(
@@ -353,7 +361,10 @@ export function addReport(deps, r) {
   const id = fileOf(g, r.body?.fileId);
   return atomic(deps.db, () => {
     g.s.save(x.table, { report_file_id: id }, row);
-    linkFile(g, x.table, row.id, id, "REPORT");
+    if (own) {
+      linkFile(g, x.table, row.id, id, "REPORT");
+      followed(g, x.table, row.id);
+    }
     return page(x);
   });
 }
@@ -428,14 +439,15 @@ const resolver = (deps, kind) => {
         422,
         "Upload the report of the laboratory first",
       );
-      if (step === "QCE")
-        g.s.save(
-          table,
-          { state: "CHECKED", checked_by: g.actor.userId, checked_at: instant(g.deps) },
-          row,
-        );
+      if (step !== "QCE") return witnessStop(g, table, row);
+      g.s.save(
+        table,
+        { state: "CHECKED", checked_by: g.actor.userId, checked_at: instant(g.deps) },
+        row,
+      );
+      followed(g, table, row.id);
     },
-    approved: (g, row) =>
+    approved(g, row) {
       g.s.save(
         table,
         {
@@ -445,9 +457,11 @@ const resolver = (deps, kind) => {
           approved_at: instant(g.deps),
         },
         row,
-      ),
+      );
+      followed(g, table, row.id);
+    },
     // A result that comes back is entered again; its NCR stays with it.
-    returned: (g, row, words) =>
+    returned(g, row, words) {
       g.s.save(
         table,
         row.missed_reason
@@ -472,7 +486,9 @@ const resolver = (deps, kind) => {
                 : { values_json: "{}" }),
             },
         row,
-      ),
+      );
+      followed(g, table, row.id);
+    },
     send: () => check(false, 409, "Enter the result of this test again on its page"),
   });
 };

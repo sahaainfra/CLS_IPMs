@@ -1,11 +1,12 @@
 // The events of Payroll that enter the books. Salary figures are read here for
 // the journal only; a page shows them to people with pay.salary.view.
 import {
-  awaitPostingEvent,
   definePostingCheck,
   definePostingEvent,
 } from "../fin/posting/registry.js";
 import { total } from "../fin/posting/parts.js";
+import { shareOut } from "../../../shared/shareOut.js";
+import { deployedOn, lent } from "./deployment.js";
 const module = "pay",
   step = 5;
 const paper = (s, row) => {
@@ -36,13 +37,33 @@ function person(s, project, code) {
 }
 const run = ({ s, row }) => {
   const { d } = paper(s, row),
-    deductions = d.deductionsPaise ?? 0;
+    deductions = d.deductionsPaise ?? 0,
+    gross = row.amount_paise + deductions,
+    // A salary goes to the projects by the days of the person there. Wages settle
+    // the daily labour, which has its project and its work already.
+    places = d.employee
+      ? deployedOn(s, {
+          code: d.employee,
+          projectId: row.project_id,
+          period: row.posting_date.slice(0, 7),
+        })
+      : [{ projectId: row.project_id, weight: 1 }],
+    paise = shareOut(
+      gross,
+      places.map((x) => x.weight),
+    ),
+    parts = places.map((x, i) => ({
+      figure: "gross",
+      amountPaise: paise[i],
+      project: x.projectId,
+    }));
   return {
     common: person(s, row.project_id, d.employee ?? d.worker),
     parts: [
-      { figure: "gross", amountPaise: row.amount_paise + deductions },
+      ...parts,
       { figure: "deductions", amountPaise: deductions },
       { figure: "net", amountPaise: row.amount_paise },
+      ...lent(parts, row.project_id),
     ],
   };
 };
@@ -106,11 +127,42 @@ for (const [name, label] of [
   ["pay.benefit.approved", "Bonus or gratuity approved"],
 ])
   definePostingEvent(name, { module, step, label });
-awaitPostingEvent("pay.post.employer_share", {
+// What the company pays above the salaries of an approved register, and what it
+// sets aside, kept in fin_payroll_shares by project.
+definePostingEvent("pay.post.employer_share", {
   module,
   step,
   label: "Employer share of PF and ESI",
-  act: "Payroll approves the month with the employer share of each person",
+  read({ s, row }) {
+    const r = s.find("fin_payroll_shares", row.doc_id),
+      parts = JSON.parse(r.projects_json).flatMap((p) => [
+        { figure: "share", amountPaise: p.pf + p.esi + p.other, project: p.project },
+        {
+          figure: "provision",
+          amountPaise: p.gratuity + p.leave + p.bonus,
+          project: p.project,
+        },
+      ]);
+    return {
+      common: { reference: r.month },
+      parts: [
+        ...parts,
+        ...["pf", "esi", "other", "gratuity", "leave", "bonus"].map((k) => ({
+          figure: k,
+          amountPaise: r[k + "_paise"],
+        })),
+        ...lent(parts, row.project_id),
+      ],
+    };
+  },
+});
+definePostingCheck({
+  module,
+  label: "Employer share of PF and ESI",
+  sql: `SELECT id,number no,project_id project,amount_paise amount FROM fin_payroll_shares WHERE company_id=?1 AND month||'-28' BETWEEN ?2 AND ?3 AND deleted_at IS NULL`,
+  events: ["pay.post.employer_share"],
+  figures: ["pf", "esi", "other", "gratuity", "leave", "bonus"],
+  side: "CR",
 });
 const papers = {
   runs: "pay.run.approved",

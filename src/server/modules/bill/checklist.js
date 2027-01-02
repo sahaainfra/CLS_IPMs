@@ -5,6 +5,7 @@
 // ERP knows today, and a later source takes their place.
 import { checkLines, registerPapers } from "../../../shared/billRa.js";
 import { holdersOf } from "../plant/serviceVisits.js";
+import { hasAgency, heldBy } from "../qa/tpqa.js";
 import { rows } from "../proj/provision.js";
 import { checksOf, sharesOf } from "./clientChecks.js";
 import { ask, registerGate } from "./gates.js";
@@ -142,6 +143,15 @@ const answers = {
   LABOUR_DOCUMENTS: (g, { terms, opt }, bill) =>
     outside(g, "LABOUR_DOCUMENTS", bill, terms.labourDocuments && opt("labour_documents_gate")),
   REGISTERS: (g, { opt }, bill) => outside(g, "REGISTERS", bill, registersAsked(opt, bill)),
+  // The client may hold the payment while a serious finding of its agency is open past
+  // its day (ERP-109). That is the word of the client, so the bill itself is not stopped.
+  AGENCY(g) {
+    if (!hasAgency(g)) return { word: "NOT_NEEDED" };
+    const late = heldBy(g);
+    return late.length
+      ? { word: "AT_RISK", no: late.map((f) => f.reference).join(", "), reason: "A serious finding of the agency is open past its day" }
+      : { word: "DONE" };
+  },
   MATERIAL_BILLS: (g, { opt, terms }, bill) =>
     outside(g, "MATERIAL_BILLS", bill, registersAsked(opt, bill) && namesMaterialBills(g, terms.contractId ?? null)),
   DEVIATION: (g, _, bill, { live }) =>
@@ -253,32 +263,7 @@ registerGate("DEVIATION", (g, bill) => {
     ? { no: waits.map((d) => d.reference).join(", "), reason: "The deviation statement is not with the client yet" }
     : { word: "ELIGIBLE", evidence: past.length ? [["Statement", past.map((d) => d.reference).join(", ")]] : [] };
 });
-// The check of ERP-136 for this bill. Until its page is there nobody is told that the
-// use was compared, and the bill does not wait for it.
-registerGate("CONSUMPTION", (g, bill) => {
-  const done = bill.id && g.s.one(
-    "SELECT reference FROM bill_consumption_checks WHERE company_id=? AND bill_id=? AND deleted_at IS NULL LIMIT 1",
-    g.s.c,
-    bill.id,
-  );
-  return done ? { word: "ELIGIBLE", evidence: [["Check", done.reference]] } : { word: "NOT_CHECKED" };
-});
-// The price variation bill of the same days, where the contract has the clause.
-registerGate("PRICE_VARIATION", (g, bill) => {
-  const esc = g.s.one(
-    "SELECT reference,state,note FROM bill_bills WHERE company_id=? AND project_id=? AND bill_kind_detail='ESCALATION' AND period_from<=? AND period_to>=? AND state NOT IN ('WITHDRAWN','SUPERSEDED') AND deleted_at IS NULL ORDER BY period_to DESC,reference DESC LIMIT 1",
-    g.s.c,
-    g.projectId,
-    bill.period_to ?? g.day,
-    bill.period_from ?? g.day,
-  );
-  if (!esc) return { word: "NOT_NEEDED" };
-  return {
-    word: ["SUBMITTED", "CERTIFIED"].includes(esc.state) ? "ELIGIBLE" : "NOT_NEEDED",
-    reason: ["SUBMITTED", "CERTIFIED"].includes(esc.state) ? undefined : "It goes as its own bill",
-    evidence: [["Bill", esc.reference]],
-  };
-});
+// The price variation and the material check answer in priceVariation.js and consumption.js.
 // A guarantee that has ended stops the bill. What ends later is followed by ERP-140.
 registerGate("GUARANTEES", (g) => {
   const list = rows(g.s, "proj_guarantees", g.projectId).filter((x) => x.valid_to),

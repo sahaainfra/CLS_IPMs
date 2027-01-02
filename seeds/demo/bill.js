@@ -10,6 +10,7 @@ import { shareOf } from "../../src/server/modules/bill/calc.js";
 import { recordCertification } from "../../src/server/modules/bill/certifications.js";
 import { lateMilestones } from "../../src/server/modules/bill/deductions.js";
 import { withBill } from "../../src/server/modules/bill/index.js";
+import { enterWithheld } from "../../src/server/modules/bill/withheld.js";
 import {
   recordEarlierBill,
   recordEarlierCertification,
@@ -18,8 +19,6 @@ import {
   recordSignedTerms,
 } from "../../src/server/modules/bill/provision.js";
 import {
-  enterWithheld,
-  recordClientDeduction,
   recordInstruction,
   saveConsumption,
   saveDeviation,
@@ -205,6 +204,31 @@ export function seedBillRows(db, config) {
       call(manager, lake, {
         certifyingChain: [{ step: "CERTIFIED", by: "Spectrum Consultants (PMC)", word: "certifies" }],
         registersRule: "ALTERNATE",
+        // The secured advance is for reinforcement steel (ERP-135).
+        securedItems: ["ITM-00125"],
+        // Invented shares and quantities of the demonstration contract (ERP-136). The price of
+        // steel and cement moves the certified bills of a quarter. The E&M lot of the paper book
+        // has no quantity of steel or cement, so RA-19 is not known yet.
+        values: {
+          priceComponents: [
+            { name: "Steel", bp: 2000, index: "Steel, demo index" },
+            { name: "Cement", bp: 1000, index: "Cement, demo index" },
+          ],
+          priceCycle: "QUARTERLY",
+          priceValue: "CERTIFIED",
+          consumptionNorms: [
+            { code: "C-2.05", material: "Steel", milli: 1000 },
+            { code: "C-2.08", material: "Steel", milli: 0 },
+            { code: "C-3.02", material: "Cement", milli: 420 },
+            { code: "C-3.03", material: "Cement", milli: 380 },
+          ],
+          consumptionRule:
+            "Above the limit is the contractor's own wastage. Below the limit the contractor explains the use to the client.",
+        },
+        consumptionItems: [
+          ["Steel", "ITM-00125"],
+          ["Cement", "CEM-00019"],
+        ],
         sourceNote: "Demo contract LDL/CIV/2024/11, invented terms",
       }),
     );
@@ -216,6 +240,15 @@ export function seedBillRows(db, config) {
           { step: "CERTIFIED", by: "PIU", word: "approves" },
         ],
         stagePartClaim: false,
+        // Invented shares and indices of the price adjustment, every month (ERP-136).
+        values: {
+          priceComponents: [
+            { name: "Steel", bp: 4000, index: "Steel for bridges, demo index" },
+            { name: "Labour", bp: 2500, index: "Labour, demo index" },
+          ],
+          priceCycle: "MONTHLY",
+          priceValue: "CLAIMED",
+        },
         sourceNote: "Demo contract NHAI/PIU-KNL/NH44/BR/2025/03, invented terms",
       }),
     );
@@ -294,13 +327,13 @@ export function seedBillRows(db, config) {
         certifiedPaise: taxed,
         certifiedNetPaise: rupees(40860000),
         deductions: [
-          { kind: "GST", sign: 1, bp: 1800, amountPaise: shareOf(taxed, 1800) },
+          { kind: "GST", sign: 1, bp: 1800, basePaise: taxed, amountPaise: shareOf(taxed, 1800) },
           secured("SECURED_PAID", 1, 3840000),
           secured("SECURED_RECOVERED", -1, 3510000),
-          { kind: "RETENTION", sign: -1, bp: 500, amountPaise: shareOf(taxed, 500) },
-          { kind: "ADVANCE", sign: -1, bp: 1000, amountPaise: shareOf(taxed, 1000) },
-          { kind: "TDS", sign: -1, bp: 200, amountPaise: shareOf(taxed, 200) },
-          { kind: "CESS", sign: -1, bp: 100, amountPaise: shareOf(taxed, 100) },
+          { kind: "RETENTION", sign: -1, bp: 500, basePaise: taxed, amountPaise: shareOf(taxed, 500) },
+          { kind: "ADVANCE", sign: -1, bp: 1000, basePaise: taxed, amountPaise: shareOf(taxed, 1000) },
+          { kind: "TDS", sign: -1, bp: 200, basePaise: taxed, amountPaise: shareOf(taxed, 200) },
+          { kind: "CESS", sign: -1, bp: 100, basePaise: taxed, amountPaise: shareOf(taxed, 100) },
         ],
       });
     certified(lake, ra17, "LVR-A-RA-17", "Spectrum Consultants", {
@@ -416,7 +449,7 @@ export function seedBillRows(db, config) {
         ["DEDUCTIONS", "DONE"],
       ].map(([key, word, evidence]) => ({ key, word, evidence })),
       // TMT at site and not built in, 96.500 t at the contract rate.
-      materials: [{ quantityMilli: 96500, ratePaise: rupees(58400) }],
+      materials: [{ name: "TMT Fe550D", unit: "MT", quantityMilli: 96500, ratePaise: rupees(58400) }],
     });
     saveConsumption(
       deps,
@@ -424,8 +457,8 @@ export function seedBillRows(db, config) {
         billId: bill18,
         on: "2026-12-08",
         materials: [
-          { material: "Steel", unit: "MT", theoreticalMilli: 6240000, actualMilli: 6402240 },
-          { material: "Cement", unit: "MT", theoreticalMilli: 18420000, actualMilli: 18198960 },
+          { material: "Steel", unit: "t", theoreticalMilli: 6240000, actualMilli: 6402240, ratePaise: rupees(58400) },
+          { material: "Cement", unit: "t", theoreticalMilli: 18420000, actualMilli: 18198960 },
         ],
       }),
       { reference: "MCC-03", source: "EARLIER" },
@@ -493,19 +526,6 @@ export function seedBillRows(db, config) {
         fileId: paper(lake, "RA-18-check", "Check measurement of RA-18"),
       }),
       "demo-check-ra-18",
-    );
-    recordClientDeduction(
-      deps,
-      call(surveyor(lake), lake, {
-        kind: "SAFETY_PENALTY",
-        sourceNo: "CSP-0001",
-        description: "Safety penalty in the notice of Spectrum Consultants",
-        noticeOn: "2026-12-12",
-        amountPaise: rupees(10000),
-        expectedBillId: bill18,
-        fileId: paper(lake, "CSP-0001-notice", "Safety notice of 12 December"),
-      }),
-      "demo-cld-1",
     );
 
     // ---------- 16 to 18 December ----------

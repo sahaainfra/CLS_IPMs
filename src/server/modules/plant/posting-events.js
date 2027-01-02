@@ -4,6 +4,7 @@ import {
   definePostingEvent,
 } from "../fin/posting/registry.js";
 import { partnerOf } from "../fin/posting/parts.js";
+import { hireParts } from "./works.js";
 const module = "plant",
   step = 7;
 definePostingEvent("plant.hire.approved", {
@@ -20,7 +21,9 @@ definePostingEvent("plant.hire.approved", {
         partner: partnerOf(s, row.party ?? agreement?.note),
         reference: agreement?.number,
       },
-      parts: [{ figure: "value", amountPaise: row.amount_paise }],
+      // By the works where it worked. Diesel of our store that the owner bears is
+      // taken back from him.
+      parts: hireParts(s, bill),
     };
   },
 });
@@ -76,7 +79,16 @@ definePostingEvent("plant.internal_hire.month", {
         machine: charge?.machine_id,
         reference: charge?.month,
       },
-      parts: [],
+      // A charge of before ERP-177 has no works: the project alone.
+      parts: (JSON.parse(charge?.works_json || "[]").length
+        ? JSON.parse(charge.works_json)
+        : [{ wbs: null, paise: row.amount_paise }]
+      ).map((w) => ({
+        figure: "works",
+        amountPaise: w.paise,
+        wbs: w.wbs,
+        costCode: row.cost_code,
+      })),
     };
   },
 });
@@ -91,7 +103,7 @@ definePostingCheck({
 definePostingCheck({
   module,
   label: "Hire bill of a machine approved",
-  sql: `SELECT a.id,a.number no,a.project_id project,a.amount_paise amount FROM plant_actions a JOIN wf_instances w ON w.company_id=a.company_id AND w.doc_id=a.id AND w.status='APPROVED' AND w.deleted_at IS NULL
+  sql: `SELECT a.id,a.number no,a.project_id project,a.amount_paise+coalesce((SELECT json_extract(d.calculation,'$.dieselPaise') FROM plant_rent_drafts d WHERE d.id=a.id),0) amount FROM plant_actions a JOIN wf_instances w ON w.company_id=a.company_id AND w.doc_id=a.id AND w.status='APPROVED' AND w.deleted_at IS NULL
    WHERE a.company_id=?1 AND a.kind='hire-bill' AND a.through_on BETWEEN ?2 AND ?3 AND a.deleted_at IS NULL`,
   events: ["plant.hire.approved"],
   figures: ["value", "amount"],

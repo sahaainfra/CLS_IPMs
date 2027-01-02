@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { db, login } from "./helpers/catchup.js";
 import { advance, clock } from "./helpers/auth.js";
 import { acceptLot, certificateOf, demoItem, lotsDesk, plan, receipt, rejectLot, seedQaLots } from "../seeds/demo/qaLots.js";
+import { cubeLabels } from "../seeds/demo/qa.js";
 import { seedQaTestRows } from "../seeds/demo/qaTests.js";
 import { releaseLine, changeHold } from "../src/server/modules/inv/holds.js";
 import { recordOf } from "../src/server/modules/inv/vendorRecord.js";
@@ -234,7 +235,7 @@ test("cubes by IS 516, the machine with its calibration, and the acceptance of a
     machine = one("SELECT * FROM qa_lab_equipment WHERE reference='CTM-1'"),
     cube = (loadN, more = {}) => ({ lengthMm: 150, widthMm: 150, heightMm: 150, weightG: 8100, loadN, failure: "SATISFACTORY", ...more }),
     enter = (more = {}, who = "prakash.t") =>
-      call(cubeResult, who, { version: C(set.id).version, testedOn: "2026-12-21", equipmentId: machine.id, cubes: [cube(450000), cube(460000), cube(470000)], ...more }, { id: set.id });
+      call(cubeResult, who, { version: C(set.id).version, testedOn: "2026-12-21", equipmentId: machine.id, cubes: [cube(450000), cube(460000), cube(470000)], labels: cubeLabels(d.s, set.id), ...more }, { id: set.id });
   fails(() => enter({ testedOn: "2026-12-18" }), 422, "The cubes are not old enough on this day");
   d.at("2026-12-21 15:00");
   try {
@@ -269,7 +270,7 @@ test("cubes by IS 516, the machine with its calibration, and the acceptance of a
   assert.equal(acceptance([35999], 40000, rule).weak, 1);
   assert.equal(acceptance([], 40000, rule).word, "No 28-day result");
   const { grades } = read(getCubes, "murali.d", { projectId: "all" });
-  assert.deepEqual(grades.map((g) => [g.grade, g.word, g.results.map((r) => r.meanMilli)]), [["M40", "Passes", [49600, 48900, 49100]], ["M35", "Fails", [42600, 30200]]]);
+  assert.deepEqual(grades.map((g) => [g.grade, g.word, g.results.map((r) => r.meanMilli)]), [["M40", "Passes", [49600, 48900, 49100]], ["M35", "Fails", [44167, 44233, 42600, 30200]]]);
   assert.equal(grades[0].confirmed, false);
 });
 
@@ -279,7 +280,7 @@ test("the limits of the contract take the place of the example", () => {
     d.at("2027-01-06 11:00");
     const id = one("SELECT t.id FROM qa_cube_tests t JOIN qa_cube_samples s ON s.id=t.sample_id WHERE s.location='Abutment A1, wall' AND t.age_days=28 LIMIT 1").id,
       machine = one("SELECT id FROM qa_lab_equipment WHERE reference='CTM-2'").id;
-    call(cubeResult, "yusuf.m", { version: C(id).version, testedOn: "2027-01-06", equipmentId: machine, strengthsMilli: [30000, 30100, 30200] }, { id });
+    call(cubeResult, "yusuf.m", { version: C(id).version, testedOn: "2027-01-06", equipmentId: machine, strengthsMilli: [30000, 30100, 30200], labels: cubeLabels(d.s, id) }, { id });
     assert.deepEqual([C(id).passed, C(id).ncr_id], [1, null]);
   });
   d.at("2026-12-18 10:40");

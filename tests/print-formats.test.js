@@ -68,10 +68,11 @@ const words = (paper) =>
   paper.pages.flatMap((p) =>
     p.ops.filter((o) => o.t === "text").map((o) => o.s),
   );
-test("the register: 27 papers in seven modules, each with its number and revision", async () => {
+test("the register: 28 papers in eight modules, each with its number and revision", async () => {
   const get = await login("sridhar.v"),
     all = await get("core/document-formats");
-  assert.equal(all.formats.length, 27);
+  // The written safety warning came with ERP-122.
+  assert.equal(all.formats.length, 28);
   assert.equal(all.canEdit, true);
   const { formats } = await get("core/document-formats?module=STR");
   assert.deepEqual(

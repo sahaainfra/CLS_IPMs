@@ -89,6 +89,7 @@ export const series = {
   BILL_WHD: { prefix: "WHD", createPermission: makes },
   BILL_CLD: { prefix: "CLD", createPermission: makes },
   BILL_BCL: { prefix: "BCL", createPermission: makes },
+  BILL_BTC: { prefix: "BTC", createPermission: makes },
 };
 export function nextNumber(g, key, requestKey) {
   ensureSeries(g.deps.db, { companyId: g.s.c, series: key, ...series[key] });
@@ -126,6 +127,10 @@ export const paperTables = {
   bill_mb_entries: "check_file_id",
   bill_mb_checks: "file_id",
   bill_papers: "file_id",
+  bill_advance_receipts: "advice_file_id",
+  bill_type_changes: "file_id",
+  // The paper that an index was read from (ERP-136).
+  ctr_pv_indices: "name",
 };
 // Who sees the measurement book sees the sheet that the client signed.
 const paperRights = { bill_mb_checks: measureView };

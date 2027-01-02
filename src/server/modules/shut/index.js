@@ -7,6 +7,7 @@ import { resolvers } from "./papers.js";
 import { shutRoutes } from "./routes.js";
 import "./close.js";
 import "./events.js";
+import "./payable.js";
 export function withShut(deps) {
   const out = {
     ...deps,

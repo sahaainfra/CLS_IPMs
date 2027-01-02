@@ -1,7 +1,9 @@
 import { changeOption } from "../src/server/modules/ctr/options.js";
 import test from "node:test";
 import assert from "node:assert/strict";
-import { login, db } from "./helpers/catchup.js";
+import { login, db, startAt } from "./helpers/catchup.js";
+// The papers of the demo have fixed days, so the server keeps its own day.
+startAt("2027-01-02T06:00:00Z");
 const url = "ctr/subcontractors",
   projectId = "LVR-A";
 test("scoped draft, replay, duplicate detection, missing papers and selection", async () => {

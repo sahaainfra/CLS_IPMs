@@ -30,6 +30,8 @@ export async function api(
     !/^fin\/settings\/accounts\/[a-z]+(?:\.\w+)+$/.test(path) &&
     !/^fin\/parties\/[a-z]+\/(?:[\w.-]|%[A-F\d]{2})+(?:\/statement)?$/.test(path) &&
     !/^fin\/centres\/(?:[\w-]|%[A-F\d]{2})+(?:\.(?:[\w-]|%[A-F\d]{2})+)*\/statement$/.test(path) &&
+    !/^approvals\/[\w.]+\/(?:[\w.-]|%[A-F\d]{2})+$/.test(path) &&
+    !/^ntf\/approval-(?:routes|follows)\/[\w.]+$/.test(path) &&
     !/^ui\/agentic\/(?:suggestions\/)?[\w:-]+\/[\w-]+$/.test(path)
   )
     throw Error("Expected a relative API path");
@@ -38,7 +40,10 @@ export async function api(
   if (body !== undefined) headers["Content-Type"] = "application/json";
   if (method !== "GET") headers["Idempotency-Key"] = key || crypto.randomUUID();
   if (owner) headers["X-Upload-Owner"] = owner;
+  // What a page does not know yet is left out, never sent as the word "undefined".
   const params = new URLSearchParams(query);
+  for (const [name, value] of Object.entries(query ?? {}))
+    if (value === undefined) params.delete(name);
   if (project) params.set("projectId", project);
   const suffix = params.size ? "?" + params : "";
   const response = await fetch("/api/v1/" + path + suffix, {

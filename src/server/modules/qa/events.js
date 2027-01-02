@@ -26,8 +26,8 @@ for (const name of ["raised", "rectified", "concession_approved", "closed"])
 //                             itself posts once, through Subcontracts.
 //   plant_concrete_rejection  a load refused at the pour: from the project to the
 //                             loss of the plant, at the cost of its batch
-//   testing_accrual           a laboratory test that is done and not billed; the
-//                             bill takes it back with a negative one (Step 23)
+//   testing_accrual           a memo of a laboratory test that is done and not
+//                             billed. The accruals of the month (ERP-182) write it
 //   supplier_rejection        a memo for a debit note to the supplier
 export const postings = [
   "ncr_rework_cost",

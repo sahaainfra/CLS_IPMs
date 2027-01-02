@@ -12,6 +12,7 @@ import {
   measureView,
   overrideType,
 } from "../../../shared/bill.js";
+import { pricePath } from "../../../shared/billPrice.js";
 import { requestView } from "../../../shared/qa.js";
 import { check, valid } from "../eng/validators.js";
 import { requestLink } from "../qa/requests.js";
@@ -19,6 +20,8 @@ import { partsOf } from "./billLines.js";
 import { papersShown } from "./billPapers.js";
 import { sum } from "./calc.js";
 import { checklist, missingOf, withOwners } from "./checklist.js";
+import { expectedOn } from "./clientDeductions.js";
+import { notesOf } from "./deductionPages.js";
 import { contractRules } from "./options.js";
 import { may, recordScope } from "./service.js";
 const parse = JSON.parse;
@@ -158,8 +161,10 @@ export function getBill(deps, r) {
   check(valid(r.params.id), 422, "Choose a bill");
   const { row, ...g } = recordScope(deps, r.actor, "bill_bills", r.params.id, homeView, flag),
     lines = checklistNow(g, row),
-    work = row.source === "ERP" && row.bill_kind_detail !== "ESCALATION",
-    draft = row.state === "DRAFT" && work,
+    ours = row.source === "ERP",
+    draft = row.state === "DRAFT" && ours,
+    // The lines of a price variation bill come from its statement (ERP-136).
+    measured = row.bill_kind_detail !== "ESCALATION",
     history = g.s
       .all(
         "SELECT id,revision,state,gross_paise,superseded_reason FROM bill_bills WHERE company_id=? AND project_id=? AND reference=? AND id<>? AND deleted_at IS NULL ORDER BY revision",
@@ -174,6 +179,8 @@ export function getBill(deps, r) {
     today: g.day,
     checklist: lines,
     missing: missingOf(lines).length,
+    notes: notesOf(g, row),
+    expected: expectedOn(g, row),
     papers: papersShown(g, row.id),
     requests: requests(g, row.id),
     revisions: history,
@@ -184,16 +191,17 @@ export function getBill(deps, r) {
         row.contract_id,
       ),
     format: row.client_format_id ? g.s.find("bill_client_formats", row.client_format_id)?.name : null,
+    statementLink: measured ? null : `${pricePath}?project=${g.projectId}&id=${row.id}`,
     docType: billType,
     overrideType,
     entriesLink: may(g, measureView) ? measurePath : null,
     can: {
-      change: draft && may(g, billPrepare),
+      change: draft && measured && may(g, billPrepare),
       submit: draft && may(g, billPrepare),
       release: draft && may(g, billCheck),
-      send: row.state === "APPROVED" && work && may(g, billSubmit),
+      send: row.state === "APPROVED" && ours && may(g, billSubmit),
       revise:
-        work && ["APPROVED", "SUBMITTED"].includes(row.state) && row.client_state !== "CERTIFIED" && may(g, billSubmit),
+        ours && ["APPROVED", "SUBMITTED"].includes(row.state) && row.client_state !== "CERTIFIED" && may(g, billSubmit),
     },
   };
 }
@@ -201,7 +209,7 @@ export function getChecklist(deps, r) {
   check(valid(r.params.id), 422, "Choose a bill");
   const { row, ...g } = recordScope(deps, r.actor, "bill_bills", r.params.id, homeView, flag),
     lines = checklistNow(g, row),
-    draft = row.state === "DRAFT" && row.source === "ERP" && row.bill_kind_detail !== "ESCALATION";
+    draft = row.state === "DRAFT" && row.source === "ERP";
   return {
     id: row.id,
     version: row.version,

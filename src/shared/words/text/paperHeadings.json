@@ -37,6 +37,7 @@
   "ISSUED TO": {"en": "ISSUED TO", "te": "ఎవరికి జారీ", "hi": "किसे जारी", "state": "new"},
   "Item description": {"en": "Item description", "te": "ఐటమ్ వివరాలు", "hi": "आइटम का ब्योरा", "state": "new"},
   "JOURNAL VOUCHER": {"en": "JOURNAL VOUCHER", "te": "జర్నల్ వోచర్", "hi": "जर्नल वाउचर", "state": "new"},
+  "WRITTEN SAFETY WARNING": {"en": "WRITTEN SAFETY WARNING", "te": "భద్రతా హెచ్చరిక లేఖ", "hi": "सुरक्षा की लिखित चेतावनी", "state": "new"},
   "LETTER": {"en": "LETTER", "te": "లేఖ", "hi": "चिट्ठी", "state": "new"},
   "MEASUREMENT SHEET": {"en": "MEASUREMENT SHEET", "te": "కొలతల షీట్", "hi": "माप शीट", "state": "new"},
   "Material given free by us": {"en": "Material given free by us", "te": "మనం ఉచితంగా ఇచ్చిన మెటీరియల్", "hi": "हमारा मुफ़्त दिया सामान", "state": "new"},

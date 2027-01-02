@@ -455,10 +455,15 @@ import {seedCtrRows} from "./ctr.js";
 import {seedEnggRows} from "./engg.js";
 import {seedBdRows} from "./bd.js";
 import {seedBillRows} from "./bill.js";
+import {seedBillDeductions} from "./billDeductions.js";
+import {seedBillingTypes,seedTypeRows} from "./bill-types.js";
+import {seedBillPrice} from "./billPrice.js";
 import {seedShutRows} from "./shut.js";
 import {seedBimRows} from "./bim.js";
 import {seedQaRows} from "./qa.js";
 import { seedQaTestRows } from "./qaTests.js";
+import { seedQaAdditionRows } from "./qaAdditions.js";
+import { seedQaContractRows } from "./qaContract.js";
 import {seedHseRows} from "./hse.js";
 import {seedHseWorkerRows} from "./hseWorkers.js";
 import {seedMdmRows} from "./mdm.js";
@@ -501,16 +506,22 @@ export const moduleRows = [
   seedSiteRows,
   seedSiteDeskRows,
   seedBdRows,
+  seedBillingTypes,
   seedBillRows,
+  seedTypeRows,
   seedShutRows,
   seedBimRows,
   seedQaRows,
   // After Quality: a row waits for the hold points of its place.
   seedSiteMeasureRows,
   seedQaTestRows,
+  seedQaAdditionRows,
+  seedQaContractRows,
   seedHseRows,
   seedHseWorkerRows,
   seedClientBook,
+  seedBillDeductions,
+  seedBillPrice,
 ];
 export function seedTwoProjects(db, env = process.env,fileRoot=undefined,baselineOnly=false,skipPlanning=false,skipFinance=false,skipProcurement=false) {
   const config = loadConfig(env);

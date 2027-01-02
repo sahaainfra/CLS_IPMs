@@ -83,6 +83,21 @@ export const scope = {
   qa_ncr_costs: project(),
   qa_capa_actions: project(),
   qa_ncr_comments: project(),
+  qa_cube_labels: project(),
+  qa_pour_weather: project(),
+  qa_curing_days: project(),
+  qa_audits: project(),
+  qa_audit_parts: project(),
+  qa_audit_findings: project(),
+  qa_contract_rules: project(),
+  qa_register_copies: project(),
+  qa_witness_notices: project(),
+  qa_witnesses: project(),
+  qa_external_samples: project(),
+  qa_external_tests: project(),
+  qa_tpqa_visits: project(),
+  qa_tpqa_findings: project(),
+  qa_method_statements: project(),
   hse_plans: project(),
   hse_hira: project(),
   hse_jsa: project(),
@@ -116,6 +131,10 @@ export const scope = {
   hse_contract_clauses: project(),
   hse_client_penalties: project(),
   hse_checklist_changes: project(),
+  hse_penalty_rule_changes: project(),
+  hse_warning_letters: project(),
+  hse_worker_removals: project(),
+  hse_arrangements: project(),
   hse_drills: project(),
   hse_observations: project(),
   ctr_labour_commitments: project(),
@@ -228,6 +247,7 @@ export const scope = {
      fin_replays
      fin_subledger_checks fin_balance_confirmations
      fin_replays fin_pay_limits fin_cash_cases fin_cheque_books
+     fin_protocol_limits fin_sod_acceptances
      mdm_banks mdm_currencies mdm_exchange_rates mdm_payment_terms mdm_tds_forms mdm_tds_sections
      mdm_partner_ids mdm_partner_banks mdm_partner_changes mdm_partner_groups
      inv_ageing_settings mdm_label_settings mis_defaults mis_periods
@@ -241,6 +261,12 @@ export const scope = {
      ui_navigation_entries ui_options ui_preferences ui_profile_layouts
      wf_activations wf_authority_limits wf_delegations wf_policy_changes
      wf_submit_checklists`,
+  ),
+  // The groups of the chat and the alerts in them belong to the company.
+  ...list(
+    "company",
+    `msg_conversations msg_members msg_messages ntf_approval_settings ntf_approval_events ntf_approval_routes
+     ntf_approval_posts ntf_approval_mutes ntf_approval_follows ntf_push_queue`,
   ),
 };
 export function scopeOf(table, columns) {

@@ -24,7 +24,24 @@ import { routes as plans } from "./testPlans.js";
 import { routes as checklists } from "./checklists.js";
 import { routes as steps } from "./testSteps.js";
 import { routes as tracker } from "./testTracker.js";
+import { routes as labels } from "./cubeLabels.js";
+import { routes as weather } from "./weather.js";
+import { routes as curing } from "./curing.js";
+import { routes as elementFiles } from "./elementFile.js";
+import { routes as lookahead } from "./lookahead.js";
+import { routes as audits } from "./audits.js";
+import { routes as contractRules } from "./contractRules.js";
+import { routes as witness } from "./witness.js";
+import { routes as external } from "./externalSamples.js";
+import { routes as tpqa } from "./tpqa.js";
+import { routes as methods } from "./methodStatements.js";
 export const qaRoutes = [
+  ...labels,
+  ...weather,
+  ...curing,
+  ...elementFiles,
+  ...lookahead,
+  ...audits,
   ...settings,
   ...itps,
   ...requestList,
@@ -49,4 +66,9 @@ export const qaRoutes = [
   ...tracker,
   ...steps,
   ...checklists,
+  ...contractRules,
+  ...witness,
+  ...external,
+  ...tpqa,
+  ...methods,
 ];

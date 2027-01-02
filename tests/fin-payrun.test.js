@@ -23,6 +23,8 @@ import { workflow } from "../src/server/platform/workflow/service.js";
 import { files } from "../src/server/modules/core/files/service.js";
 import { createBill, readBillPage, submitBill } from "../src/server/modules/fin/ap.js";
 import { registerGstStatement } from "../src/server/modules/fin/apTax.js";
+import { withShut } from "../src/server/modules/shut/index.js";
+import { sendBill } from "../src/server/modules/shut/hireBills.js";
 import { createChange } from "../src/server/modules/fin/changes.js";
 import {
   askException,
@@ -60,6 +62,7 @@ import { atomic, store } from "../src/server/modules/updates/store.js";
 import { changeType } from "../src/shared/finance.js";
 import { billEntity } from "../src/shared/payables.js";
 import { blockedWords, exceptionType, runType } from "../src/shared/payments.js";
+import { hireType } from "../src/shared/shuttering.js";
 const lake = "LVR-A",
   road = "NH44-B",
   naveen = "naveen.k",
@@ -74,11 +77,11 @@ let n = 0;
 const picture = readFileSync(new URL("../seeds/demo/challan.png", import.meta.url));
 // ---------- steps ----------
 // An approval with the code that the person gave in this session.
-function act(who, docType, docId, action = "approve", code = docType === runType) {
+function act(who, docType, docId, action = "approve", code = true) {
   const f = workflow(deps),
     a = actor(who),
-    { taskId } = f.protocol(a, { docType, docId });
-  if (code && action === "approve")
+    { taskId, review } = f.protocol(a, { docType, docId });
+  if (code && review?.stepUp && action === "approve")
     store(deps, a).save("wf_factor_checks", {
       task_id: taskId,
       session_ref: digest(session),
@@ -514,6 +517,52 @@ test("the release enters the books once: the supplier is settled and our bank go
     assert.ok(!JSON.stringify(check).includes('"PRP/26-27/' + line.id));
     // A bill of the head office is not in the ledger of the project.
     assert.equal(row("SELECT 1 x FROM fin_payments WHERE reference=?", r.number + "-1"), undefined);
+  }));
+test("an approved hire bill of Shuttering is paid less its TDS, once, and settles the hirer", () =>
+  inside(() => {
+    openBooks();
+    quiet();
+    setLimits();
+    bank("KEH");
+    const hire = withShut(deps),
+      { id } = row("SELECT id FROM shut_hire_bills WHERE bill_no='KEH/INV/1126'"),
+      mine = () => toPay(deps, actor(naveen)).rows.find((r) => r.id === id),
+      pass = (who) => {
+        const f = workflow(hire),
+          { taskId } = f.protocol(actor(who), { docType: hireType, docId: id });
+        f.transition(actor(who), taskId, "act", { action: "approve", comment: "" }, key());
+      };
+    // A draft of Stores is no debt yet, and a bill that waits is shown with its hold.
+    assert.equal(mine(), undefined);
+    sendBill(hire, { actor: actor("naresh.p"), params: { id } }, key());
+    assert.deepEqual(mine().holds.map((h) => h.key), ["APPROVAL"]);
+    for (const who of ["ramesh.p", "lakshmi.v"]) pass(who);
+    const b = row("SELECT * FROM shut_hire_bills WHERE id=?", id),
+      net = b.total_paise - b.tds_paise;
+    assert.ok(b.tds_paise > 0);
+    assert.deepEqual(
+      [mine().leftPaise, mine().taxPaise, mine().partnerCode, mine().dueOn, mine().holds],
+      [net, b.tds_paise, "KEH", b.approved_on, []],
+    );
+    postAll();
+    const owedBefore = balance("230004", "KEH"),
+      r = proposeIt();
+    assert.deepEqual(r.lines.map((l) => [l.source, l.settledPaise]), [[hireType, net]]);
+    send(r.id);
+    act(lakshmi, runType, r.id);
+    release(r.id, suresh);
+    assert.equal(postAll().failed, 0);
+    const line = see(r.id).lines[0],
+      j = row("SELECT * FROM fin_journals WHERE source_type='FIN_PAYMENT_LINE' AND source_id=?", line.id);
+    assert.deepEqual(entry(j.id).slice().sort(), [
+      ["150002", "Cr", net],
+      ["230004", "Dr", net],
+    ]);
+    assert.equal(Math.abs(balance("230004", "KEH") - owedBefore), net);
+    assert.equal(mine(), undefined);
+    // The bank returns it: the bill is owed again.
+    returnLine(deps, actor(lakshmi), line.id, { reason: "The account is closed", day });
+    assert.equal(mine().leftPaise, net);
   }));
 test("the bank sends the money back: reversed with its reason, owed again, and paid by the next run", () =>
   inside(() => {

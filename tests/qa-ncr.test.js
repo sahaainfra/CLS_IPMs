@@ -3,11 +3,12 @@ import assert from "node:assert/strict";
 import { mkdtempDisposableSync } from "node:fs";
 import { actor, db, deps as base, login } from "./helpers/catchup.js";
 import { advance, clock } from "./helpers/auth.js";
-import { qaDesk } from "../seeds/demo/qa.js";
+import { cubeLabels, qaDesk } from "../seeds/demo/qa.js";
 import { seedDashboard } from "../seeds/demo/ctrDashboard.js";
 import { withCtr } from "../src/server/modules/ctr/index.js";
 import { withEngg } from "../src/server/modules/engg/index.js";
 import { withSite } from "../src/server/modules/site/index.js";
+import { listInvited, openConcession, signConceded } from "../src/server/modules/qa/consultant.js";
 import { withQa } from "../src/server/modules/qa/index.js";
 import { pool } from "../src/server/modules/ctr/jmsPool.js";
 import { outstanding } from "../src/server/modules/ctr/financeLedger.js";
@@ -185,7 +186,7 @@ test("a failed cube of our concrete is the cost of the plant", () => {
     advance(28 * 86400000);
     const machine = one("SELECT id FROM qa_lab_equipment WHERE reference='CTM-2'").id;
     db.prepare("UPDATE qa_lab_equipment SET valid_to='2027-12-31' WHERE id=?").run(machine);
-    const r = call(enterCubeResult, "yusuf.m", { version: t.version, strengthsMilli: [29000, 29500, 30000], testedOn: "2027-01-15", equipmentId: machine }, { id: t.id });
+    const r = call(enterCubeResult, "yusuf.m", { version: t.version, strengthsMilli: [29000, 29500, 30000], testedOn: "2027-01-15", equipmentId: machine, labels: cubeLabels(desk.s, t.id) }, { id: t.id });
     assert.equal(r.tests.find((x) => x.ageDays === 28).ncrId, null);
     const from = { projectId: bridge, originKind: "TEST", originId: t.id },
       made = call(openNcr, "rajesh.v", { ...from, severity: "MAJOR", defect: "28-day cubes below the limit" }),
@@ -407,6 +408,25 @@ test("use as it is: the Project Manager agrees, and the client's consultant sign
     fails(() => call(signConcession, "venkat.s", {}, { id }), 403);
     assert.equal(call(signConcession, "sanjay.m", {}, { id }).status, "CONCESSION_APPROVED");
     fails(() => call(signConcession, "sanjay.m", {}, { id }), 409);
+  });
+  // The same on his own page: the reason and the photos, no cost, no name of a firm.
+  inside(() => {
+    const id = ncr("NCR-0020").id,
+      list = () => call(listInvited, "sanjay.m", {}).concessions;
+    assert.deepEqual(list(), []);
+    fails(() => call(openConcession, "sanjay.m", {}, { id }), 404);
+    ask(id, { structural: true, reducedRatePaise: 40000 });
+    end("venkat.s", id);
+    assert.deepEqual(list().map((x) => [x.reference, x.toSign]), [["NCR-0020", true]]);
+    const page = call(openConcession, "sanjay.m", {}, { id });
+    assert.equal(page.reason, "The cores are above the limit");
+    assert.ok(!/paise|firm|responsible|40000/i.test(JSON.stringify(page)));
+    fails(() => call(openConcession, "venkat.s", {}, { id }), 403);
+    fails(() => call(signConceded, "sanjay.m", { version: page.version - 1 }, { id }), 409, "Record changed");
+    const signed = call(signConceded, "sanjay.m", { version: page.version }, { id });
+    assert.deepEqual([signed.toSign, signed.signedBy, byId(id).status], [false, "Sanjay M", "CONCESSION_APPROVED"]);
+    fails(() => call(signConceded, "sanjay.m", { version: signed.version }, { id }), 409);
+    assert.equal(list()[0].toSign, false);
   });
 });
 

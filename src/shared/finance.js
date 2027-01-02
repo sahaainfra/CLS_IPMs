@@ -89,6 +89,7 @@ export const kindLabels = {
   PAYMENT_TERM: "Payment term",
   PAY_LIMIT: "Limit of payments",
   CASH_CASE: "Case of a cash exception",
+  PROTOCOL_LIMIT: "Limit of an approval",
 };
 // Words of the fields a change request can hold.
 export const fieldLabels = {

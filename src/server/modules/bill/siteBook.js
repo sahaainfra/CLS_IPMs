@@ -24,7 +24,7 @@ import { rowHolds } from "../site/measures.js";
 import { placeKey } from "../qa/service.js";
 import { atomic, instant } from "../updates/store.js";
 import { priced, sum } from "./calc.js";
-import { eligibility } from "./gates.js";
+import { gatesOfLine } from "./planning.js";
 import { contractRules } from "./options.js";
 import {
   billScope,
@@ -34,6 +34,7 @@ import {
   online,
   recordScope,
 } from "./service.js";
+import { typeOf } from "./types/index.js";
 export const entries = "bill_mb_entries";
 const sources = "bill_mb_sources",
   json = JSON.stringify,
@@ -141,7 +142,7 @@ export function getSiteRows(deps, { actor, query: q = {} }) {
     list = proposals(g, rows).map((x) => {
       const [r] = x.rows,
         photoIds = x.rows.flatMap((m) => parse(m.proof_files)),
-        gates = eligibility(g, rules.opt, { rows: x.rows, boqLineId: r.boq_line_id });
+        gates = gatesOfLine(g, rules.opt, typeOf("BOQ"), { rows: x.rows, boqLineId: r.boq_line_id });
       return {
         key: r.id,
         rowIds: x.rows.map((m) => m.id),
@@ -309,7 +310,7 @@ export function nameDrawings(g, id, work, used = []) {
 }
 // The gates of one entry. The stage or the item of a client's change goes with it.
 export const gatesOf = (g, rules, e) =>
-  eligibility(g, rules.opt, {
+  gatesOfLine(g, rules.opt, typeOf(e.stage_id ? "STAGE" : "BOQ"), {
     entries: [e],
     code: e.item_code,
     wbsCode: e.wbs_code,

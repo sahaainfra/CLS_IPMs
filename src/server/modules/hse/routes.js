@@ -12,6 +12,10 @@ import { routes as settings } from "./options.js";
 import { routes as gate } from "./permitGate.js";
 import { routes as permits } from "./permits.js";
 import { routes as types } from "./permitTypes.js";
+import { routes as arrangements } from "./arrangements.js";
+import { routes as penaltyMonth } from "./penaltyMonth.js";
+import { routes as penaltyRules } from "./penaltyRules.js";
+import { routes as warnings } from "./warnings.js";
 import { routes as risk } from "./risk.js";
 import { routes as talks } from "./talks.js";
 import { routes as violations } from "./violations.js";
@@ -35,6 +39,10 @@ export const hseRoutes = [
   ...checklists,
   ...inspections,
   ...violations,
+  ...penaltyRules,
+  ...penaltyMonth,
+  ...warnings,
+  ...arrangements,
   ...incidents,
   ...client,
   ...kits,

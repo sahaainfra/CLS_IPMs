@@ -3,7 +3,7 @@
 // what is checked, for which of the three purposes, and whether the pour waits for
 // it. Nothing of this is a rule in the code: each project has its own ITPs.
 import {
-  cardKinds,
+  noRequestKinds,
   itpCreate,
   itpType,
   itpView,
@@ -19,7 +19,9 @@ import { check } from "../eng/validators.js";
 import { dayOf, listOf, textOf } from "../engg/service.js";
 import { activityOf, may, sameVersion, wbsOf } from "../site/service.js";
 import { atomic, instant } from "../updates/store.js";
+import { checkCovering, coveringTestFor } from "./beforeCovering.js";
 import { freeElements, linesAt, standing } from "./coverage.js";
+import { methodStop } from "./methodStatements.js";
 import { checkLine, checklists, replayed } from "./lineSettings.js";
 import { optionOf } from "./options.js";
 import { act, qaPaper, sendForApproval, waitingWith } from "./papers.js";
@@ -100,7 +102,7 @@ const checklistOf = (g, id) => {
 function stepOf(g, x, n) {
   const kind = oneOf(x?.kind, pointKinds, "Choose what is checked"),
     type = oneOf(x.type, pointTypes, "Choose the point type"),
-    byCard = cardKinds.includes(kind);
+    byCard = noRequestKinds.includes(kind);
   check(
     !x.purpose || Object.hasOwn(purposes, x.purpose),
     422,
@@ -142,6 +144,7 @@ export function createItp(deps, { actor, body: b }, key) {
           reference,
         );
     check(steps.length, 422, "Write the steps");
+    checkCovering(g, steps);
     check(
       !old || ["APPROVED", "REPLACED"].includes(old.state),
       409,
@@ -254,7 +257,7 @@ export function planPoints(deps, { actor, body: b }) {
           activity?.id ?? "",
         );
       if (old) return old.id;
-      return g.s.save(points, {
+      const id = g.s.save(points, {
         project_id: g.projectId,
         itp_id: itp.id,
         step_no: step.no,
@@ -275,6 +278,8 @@ export function planPoints(deps, { actor, body: b }) {
         planned_on: dayOf(x.plannedOn, "Check the date"),
         state: "PLANNED",
       });
+      coveringTestFor(g, g.s.find(points, id));
+      return id;
     }),
   );
 }
@@ -313,7 +318,7 @@ export function earlierHolds(g, point, elements = []) {
 // purpose cannot be chosen. One purpose that can be chosen is chosen; of several the
 // next one is only suggested.
 export function inspectionPurposes(g, place, elements = []) {
-  const rows = pointsAt(g, place).filter((p) => !cardKinds.includes(p.kind)),
+  const rows = pointsAt(g, place).filter((p) => !noRequestKinds.includes(p.kind)),
     lines = linesAt(g, rows.map((p) => p.id)),
     choices = Object.keys(purposes).map((purpose) => {
       const mine = rows.filter((p) => p.purpose === purpose),
@@ -335,13 +340,13 @@ export function inspectionPurposes(g, place, elements = []) {
           : next
             ? holds.length
               ? "An earlier hold point is not done"
-              : null
+              : methodStop(g, next)
             : rejected
               ? "Ask for the re-inspection of the rejected request"
               : open
                 ? "A request is open"
                 : "All steps are done",
-        request = why && !holds.length ? (rejected ?? open) : null;
+        request = why && !next ? (rejected ?? open) : null;
       return {
         purpose,
         label: purposes[purpose],

@@ -5,7 +5,7 @@
 import { billFlag as flag, billPrepare, billStates, homeView } from "../../../shared/bill.js";
 import { check } from "../eng/validators.js";
 import { own } from "../proj/provision.js";
-import { periodOf, planLines, seriesOf, seriesPart } from "./billLines.js";
+import { periodOf, planLines, recordsOf, seriesOf, seriesPart } from "./billLines.js";
 import { lineView, partViews } from "./billView.js";
 import { kindOf, lastBill, nextReference, openDraft, partOfDraft, placedHolds, registersDue } from "./bills.js";
 import { priced, sum } from "./calc.js";
@@ -63,7 +63,7 @@ export function previewBill(deps, { actor, body: b = {} }) {
     live = items.filter((i) => !i.held),
     grossPaise = sum(live, "amount_paise"),
     kind = kindOf(items, b.final === true),
-    { lines: deductions, netPaise } = fillDeductions(g, rules, {
+    { lines: deductions, notes, netPaise } = fillDeductions(g, rules, {
       id: draft?.id,
       grossPaise,
       kind,
@@ -85,7 +85,7 @@ export function previewBill(deps, { actor, body: b = {} }) {
     views = items.map((i, n) => ({
       ...lineView(g, i),
       // What the page sends back to leave a line out.
-      ids: lines[n].entries?.map((e) => e.id) ?? [i.stage_id ?? i.milestone_id],
+      ids: recordsOf(lines[n]),
     }));
   return {
     projectId: g.projectId,
@@ -107,6 +107,7 @@ export function previewBill(deps, { actor, body: b = {} }) {
     grossPaise,
     heldPaise: sum(views.filter((l) => l.held)),
     deductions,
+    notes,
     netPaise,
     checklist: check_,
     missing: missingOf(check_).length,

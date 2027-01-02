@@ -22,6 +22,8 @@ const templates = [
   "when it does not come back, or from {amount}",
   "from {amount}",
   "{name} on leave: with {cover} as cover",
+  "{cover} stands in for {holder} until {date}",
+  "In place of {holder}",
   "{item} until {role} sends it again",
   "{item} until {role} sends it",
   "{item} until {role} approves",

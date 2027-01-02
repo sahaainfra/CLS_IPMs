@@ -8,6 +8,7 @@ import {
   certificationFlag,
   certificationRecord,
   deductionDecide,
+  deductionsPath,
   homeView,
   measureCreate,
   measurePath,
@@ -46,7 +47,7 @@ export function billNeeds(deps, actor, projectId) {
   if (!flagOn(deps, actor, certificationFlag)) return [];
   const g = scopeOf(deps, actor, projectId),
     needs = [],
-    need = (d, title, detail, due, path) =>
+    need = (d, title, detail, due, path, tab = "") =>
       needs.push({
         id: "bill-" + title.toLowerCase().replaceAll(" ", "-") + "-" + d.id,
         project: projectId,
@@ -57,7 +58,7 @@ export function billNeeds(deps, actor, projectId) {
         due,
         since: d.updated_at ?? d.submittedOn ?? null,
         updatedAt: d.updated_at ?? d.submittedOn ?? null,
-        link: link(path, projectId, d.id),
+        link: link(path, projectId, d.id) + tab,
       }),
     list = (sql, ...args) => g.s.all(sql, g.s.c, projectId, ...args);
   if (has(measureCreate))
@@ -110,7 +111,7 @@ export function billNeeds(deps, actor, projectId) {
     for (const d of list(
       "SELECT id,reference,description,updated_at FROM bill_client_deductions WHERE company_id=? AND project_id=? AND state='DEDUCTED' AND decision IS NULL AND deleted_at IS NULL ORDER BY updated_at LIMIT 50",
     ))
-      need(d, "Client deduction to decide", d.description, null, "/bill/back-to-back");
+      need(d, "Client deduction to decide", d.description, null, deductionsPath, "&q=client");
   return needs;
 }
 // My profile of a Quantity Surveyor opens with the way to the QS dashboard.

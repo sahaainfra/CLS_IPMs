@@ -6,6 +6,7 @@
 import { homeFlag, homeView } from "../../../shared/billHome.js";
 import { check } from "../eng/validators.js";
 import { rows } from "../proj/provision.js";
+import { partsOf, partWays } from "./billLines.js";
 import { mulDiv, priced, shareOf, sum } from "./calc.js";
 import { billingFigures, planMonths, planUpTo } from "./figures.js";
 import { billProjects, billScope, dayOf } from "./service.js";
@@ -40,6 +41,9 @@ export function unbilledWork(g) {
        FROM bill_client_bills b WHERE b.company_id=? AND b.project_id=? AND b.kind<>'ESCALATION' AND b.deleted_at IS NULL`,
     ),
     known = ledger.paise === ledger.split,
+    ways = partWays(g),
+    // The stages of a part that is paid by its items only plan the progress.
+    byStages = new Set(partsOf(g).filter((p) => ways.get(p.id) === "STAGE").map((p) => p.name)),
     stages = !known
       ? []
       : all(
@@ -48,7 +52,7 @@ export function unbilledWork(g) {
            +(SELECT coalesce(sum(i.stage_pct_claimed_bp),0) FROM bill_client_bill_items i JOIN bill_bills b ON b.id=i.bill_id WHERE i.stage_id=s.id AND i.held=0 AND i.deleted_at IS NULL AND b.deleted_at IS NULL AND b.state='SUBMITTED') claimed
            FROM proj_payment_stages s WHERE s.company_id=? AND s.project_id=? AND s.deleted_at IS NULL AND s.achieved_bp>0 AND s.amount_paise>0
             AND NOT EXISTS (SELECT 1 FROM proj_payment_stages x WHERE x.company_id=s.company_id AND x.project_id=s.project_id AND x.part=s.part AND x.parent_code=s.code AND x.deleted_at IS NULL)`,
-        ).filter((s) => s.achieved_bp > s.claimed),
+        ).filter((s) => s.achieved_bp > s.claimed && byStages.has(s.part)),
     measuredPaise = measured.reduce(
       (n, e) => n + priced(e.quantity_milli, e.rate_paise),
       0,

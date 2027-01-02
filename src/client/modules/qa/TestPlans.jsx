@@ -14,7 +14,7 @@ import { DeskSection } from "../../platform/workdesk/DeskParts";
 import { EntryForm, milli, whole } from "./testParts";
 import { Reason } from "./testForms";
 export const materialWord = (m, t) =>
-  t(m === cubeMaterial ? "Concrete cubes" : (examplePlans.find((p) => p.material === m)?.title ?? m));
+  t(m === cubeMaterial ? "Concrete cubes" : m === "SERVICES" ? "Services to be covered" : (examplePlans.find((p) => p.material === m)?.title ?? m));
 export const often = (l, unit, t) =>
   [
     t(frequencies[l.frequency]),

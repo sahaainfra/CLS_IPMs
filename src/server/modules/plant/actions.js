@@ -1,6 +1,7 @@
 import { savePlan } from "./maintenance.js";
 import { saveRules, calculateBill, checkBill, datedRates } from "./rent.js";
 import { taxBook } from "../mdm/tax.js";
+import { needsWork, workOf } from "./works.js";
 import { randomUUID } from "node:crypto";
 import { can } from "../../platform/authz/index.js";
 import { defineEvent, emit } from "../../platform/events/index.js";
@@ -213,7 +214,15 @@ export function writeAction(deps, a, s, kind, b, action, key) {
   }
   if (action === "submit") {
     validate(s, old);
-    if (kind === "hire-bill") checkBill(s, old);
+    if (kind === "hire-bill") {
+      checkBill(s, old);
+      // The books take the cost by the work where the machine worked.
+      field(
+        !needsWork(s, old),
+        "wbsCode",
+        "Name the work (WBS) for the shifts that name none",
+      );
+    }
     const flow = workflow(deps);
     if (old.instance) flow.transition(a, old.instance, "resubmit", {}, key);
     else
@@ -245,6 +254,10 @@ export function writeAction(deps, a, s, kind, b, action, key) {
     Object.assign(r, {
       amount_paise: calculation.totalPaise,
       rate_paise: calculation.ratePaise,
+      wbs_code:
+        b.wbsCode === undefined && old
+          ? old.wbs_code
+          : workOf(s, p, b.wbsCode),
     });
   if (!old) {
     const series = fleetPage(kind).series;

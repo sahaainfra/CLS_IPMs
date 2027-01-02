@@ -4,8 +4,9 @@
 // was released. The pour card and the plant read the same points, so an opened point
 // holds the pour from that moment on.
 import {
-  cardKinds,
+  noRequestKinds,
   cardView,
+  coveringTest,
   holdDecide,
   holdStates,
   itpView,
@@ -40,10 +41,10 @@ const pouredWith = (g, id) =>
   )?.reference;
 const canWaive = (p) =>
   p.state === "PLANNED" &&
-  !cardKinds.includes(p.kind) &&
+  !noRequestKinds.includes(p.kind) &&
   !(p.point_type === "HOLD" && neverWaived.includes(p.kind));
 const canReopen = (p) =>
-  ["DONE", "WAIVED"].includes(p.state) && !cardKinds.includes(p.kind);
+  ["DONE", "WAIVED"].includes(p.state) && !noRequestKinds.includes(p.kind);
 const view = (g, p, requests = new Map()) => {
   const r = requests.get(p.request_id),
     decides = can(g.actor, holdDecide, { projectId: p.project_id });
@@ -88,7 +89,11 @@ export function waivePoint(deps, r) {
     422,
     "This hold point can never be waived",
   );
-  check(!cardKinds.includes(row.kind), 422, "The pour card answers this step");
+  check(
+    !noRequestKinds.includes(row.kind),
+    422,
+    row.kind === coveringTest ? "The test answers this step" : "The pour card answers this step",
+  );
   check(row.state === "PLANNED", 409, "Only a point that nobody asked for can be waived");
   return atomic(deps.db, () => {
     g.s.save(

@@ -45,10 +45,20 @@ import {
   vouchersView,
 } from "../../../shared/finBooks.js";
 import {
+  payrollPlantFlag,
+  payrollPlantPath,
+} from "../../../shared/finPayrollPlant.js";
+import {
   cashView,
   paymentsFlag,
   paymentsPath,
 } from "../../../shared/payments.js";
+import {
+  protocolFlag,
+  protocolPath,
+  protocolView,
+} from "../../../shared/finProtocol.js";
+import { bcaFlag, bcaPath, bcaView } from "../../../shared/budgetActual.js";
 const Master = lazy(() => import("./MasterPage"));
 const WbsMapping = lazy(() => import("./WbsMapping"));
 const [accounts] = financePages;
@@ -94,6 +104,14 @@ export const finPages = [
     Page,
   })),
   {
+    path: payrollPlantPath,
+    label: "Payroll and plant in the books",
+    permission: ledgerView,
+    flag: payrollPlantFlag,
+    icon: "folder",
+    Page: lazy(() => import("./payrollPlant/PayrollPlant")),
+  },
+  {
     path: booksPath,
     label: "Books of account",
     permission: ledgerView,
@@ -134,6 +152,14 @@ export const finPages = [
     Page: lazy(() => import("./Payments")),
   },
   {
+    path: bcaPath,
+    label: "Budget and actual",
+    permission: bcaView,
+    flag: bcaFlag,
+    icon: "folder",
+    Page: lazy(() => import("./budget/BudgetActual")),
+  },
+  {
     path: postingsPath,
     label: "Postings",
     permission: postingsView,
@@ -172,5 +198,13 @@ export const finPages = [
     flag: settingsFlag,
     icon: "settings",
     Page: lazy(() => import("./AccountSettings")),
+  },
+  {
+    path: protocolPath,
+    label: "Accounts protocol",
+    permission: protocolView,
+    flag: protocolFlag,
+    icon: "settings",
+    Page: lazy(() => import("./Protocol")),
   },
 ];

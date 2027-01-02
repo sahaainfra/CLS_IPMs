@@ -1,4 +1,5 @@
 import "./documents.js";
+import "./close.js";
 import { withFinance as withMasters } from "./changes.js";
 import { mount } from "./routes.js";
 import { payableFiles, payableResolvers } from "./apFlow.js";
@@ -6,10 +7,15 @@ import { mountPayables } from "./apRoutes.js";
 import { centreResolvers } from "./centres/transfers.js";
 import { mountCentres } from "./centres/routes.js";
 import { mountBooks } from "./books/routes.js";
+import { mountBudgetActual } from "./budgetRoutes.js";
+import { releaseResolvers } from "./budgetAlerts.js";
 import { voucherFiles, voucherResolvers } from "./books/vouchers.js";
 import { exceptionResolver } from "./cashLimit.js";
 import { paymentResolver } from "./paymentRuns.js";
+import { mountPayrollPlant } from "./payrollPlant.js";
 import { mountPayments } from "./paymentRoutes.js";
+import { withStandIns } from "./protocol.js";
+import { mountProtocol } from "./protocolRoutes.js";
 import { exceptionType, runType } from "../../../shared/payments.js";
 // The papers of Accounts beside the change request of its masters.
 export const withFinance = (input) => {
@@ -17,14 +23,15 @@ export const withFinance = (input) => {
   return {
     ...deps,
     fileResolvers: { ...deps.fileResolvers, ...payableFiles(deps), ...voucherFiles(deps) },
-    workflowResolvers: {
+    workflowResolvers: withStandIns(deps, {
       ...deps.workflowResolvers,
       ...payableResolvers(deps),
       ...centreResolvers(deps),
       ...voucherResolvers(deps),
+      ...releaseResolvers(deps),
       [runType]: paymentResolver(deps),
       [exceptionType]: exceptionResolver(deps),
-    },
+    }),
   };
 };
 export const fin = {
@@ -65,6 +72,15 @@ export const fin = {
     "fin_cheque_books",
     "fin_pay_critical",
     "fin_cash_entries",
+    "fin_concrete_charges",
+    "fin_payroll_shares",
+    "fin_protocol_limits",
+    "fin_sod_acceptances",
+    "fin_accrual_runs",
+    "fin_accruals",
+    "fin_spreads",
+    "fin_budget_alerts",
+    "fin_budget_releases",
   ],
   mount(api, deps) {
     mount(api, deps);
@@ -72,5 +88,8 @@ export const fin = {
     mountCentres(api, deps);
     mountBooks(api, deps);
     mountPayments(api, deps);
+    mountPayrollPlant(api, deps);
+    mountProtocol(api, deps);
+    mountBudgetActual(api, deps);
   },
 };

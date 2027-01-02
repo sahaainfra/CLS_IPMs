@@ -44,22 +44,29 @@ import qa from "./text/qa.json" with { type: "json" };
 import qaRfi from "./text/qaRfi.json" with { type: "json" };
 import qaTests from "./text/qaTests.json" with { type: "json" };
 import qaChecklists from "./text/qaChecklists.json" with { type: "json" };
+import qaContract from "./text/qaContract.json" with { type: "json" };
 import qaInspect from "./text/qaInspect.json" with { type: "json" };
 import qaPour from "./text/qaPour.json" with { type: "json" };
+import qaAdditions from "./text/qaAdditions.json" with { type: "json" };
 import qaPortal from "./text/qaPortal.json" with { type: "json" };
 import qaNcr from "./text/qaNcr.json" with { type: "json" };
 import hse from "./text/hse.json" with { type: "json" };
 import hseWorkers from "./text/hseWorkers.json" with { type: "json" };
 import hsePpe from "./text/hsePpe.json" with { type: "json" };
 import hseChecks from "./text/hseChecks.json" with { type: "json" };
+import hsePenalties from "./text/hsePenalties.json" with { type: "json" };
 import finAccounts from "./text/finAccounts.json" with { type: "json" };
 import finCentres from "./text/finCentres.json" with { type: "json" };
+import finPayrollPlant from "./text/finPayrollPlant.json" with { type: "json" };
 import finBooks from "./text/finBooks.json" with { type: "json" };
+import finBudget from "./text/finBudget.json" with { type: "json" };
 import finPostings from "./text/finPostings.json" with { type: "json" };
 import finTrace from "./text/finTrace.json" with { type: "json" };
 import payables from "./text/payables.json" with { type: "json" };
 import finParties from "./text/finParties.json" with { type: "json" };
+import approvalAlerts from "./text/approvalAlerts.json" with { type: "json" };
 import payments from "./text/payments.json" with { type: "json" };
+import finProtocol from "./text/finProtocol.json" with { type: "json" };
 import bimMenu from "./text/bimMenu.json" with { type: "json" };
 import workflow from "./text/workflow.json" with { type: "json" };
 import updates from "./text/updates.json" with { type: "json" };
@@ -126,25 +133,32 @@ export const texts = new Map(
     ...bill,
     ...finAccounts,
     ...finCentres,
+    ...finPayrollPlant,
     ...finBooks,
+    ...finBudget,
     ...finPostings,
     ...finTrace,
     ...payables,
     ...finParties,
     ...payments,
+    ...finProtocol,
+    ...approvalAlerts,
     ...bimMenu,
     ...qa,
     ...qaRfi,
     ...qaTests,
     ...qaChecklists,
+    ...qaContract,
     ...qaInspect,
     ...qaPour,
+    ...qaAdditions,
     ...qaPortal,
     ...qaNcr,
     ...hse,
     ...hseWorkers,
     ...hsePpe,
     ...hseChecks,
+    ...hsePenalties,
   })),
 );
 const glossary = new Map(terms.map((term) => [term.id, term]));

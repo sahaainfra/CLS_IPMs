@@ -576,6 +576,8 @@ const plain = ({ type }, v) =>
 export const partnerResolver = (deps) => ({
   chain: partnerChange,
   withdrawReturned: true,
+  // Who changes where money goes gives the code of the own authenticator.
+  stepUp: (d) => !!JSON.parse(d.context).bank,
   submitContext: (a, _project, id) => ({
     bank: !!store(deps, a).find(table, id)?.bank,
   }),

@@ -9,13 +9,14 @@ import {
   Scale,
   TrendingUp,
 } from "lucide-react";
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import {
   contractTermsPath,
   termsPath,
   termStates,
   termsType,
 } from "../../../shared/billTerms";
+import { typesPath } from "../../../shared/billTypes";
 import { fullDate } from "../../../shared/longDate";
 import { say } from "../../../shared/words/say";
 import { useServerData } from "../../platform/shell/useNavigation";
@@ -28,6 +29,7 @@ import TermForm from "./TermForm";
 import { Lines, noneOf } from "./termParts";
 // The billing terms of a client contract: every value with where it comes from
 // and since which version, the clauses with their controls, and the versions.
+const TypeCard = lazy(() => import("./TypeCard"));
 const home = "/bill/home",
   tabs = { "": "Terms", clauses: "Clauses", versions: "Versions", approval: "Approval" },
   icons = {
@@ -141,6 +143,11 @@ export default function Terms({ actor, route, go, scope, hasPath }) {
                   ? () => go(contractTermsPath, "All", "", d.projectId, { q: "termChecks" })
                   : null
               } />
+              {hasPath(typesPath) && (
+                <Suspense fallback={null}>
+                  <TypeCard {...{ actor, go }} contractId={d.contractId} projectId={d.projectId} />
+                </Suspense>
+              )}
             </>
           )}
           {tab === "clauses" && (

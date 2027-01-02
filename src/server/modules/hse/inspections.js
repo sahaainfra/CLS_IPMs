@@ -23,7 +23,7 @@ import { atomic, instant, offset, store, today } from "../updates/store.js";
 import { listAt, listNow, schedulesOf } from "./checklistSettings.js";
 import { equipment, liftingMachines, scaffolds, scaffoldView } from "./checks.js";
 import { option } from "./options.js";
-import { ruleOf } from "./permitTypes.js";
+import { rulesIn } from "./penaltyRules.js";
 import { dateWords, firmName, hseProjects, hseRecord, hseScope, indiaDay, linkPhotos, momentOf, nearSite } from "./service.js";
 import { observationRow, raise } from "./violations.js";
 const inspections = "hse_inspections";
@@ -124,6 +124,7 @@ function factsOf(g, shows) {
 // The parties at the work with their orders and the parts of the work they have, the
 // rules of the penalty schedule, and how often each party broke each rule within the
 // days of the option. A phone keeps it for an entry without signal.
+const ruleWords = (r) => ({ code: r.code, words: r.words, te: r.words_te, unit: r.unit });
 function partiesOf(g) {
   const orders = g.s.all(
       `SELECT o.id,o.reference,o.subcontractor_id,f.partner_id,c.name,
@@ -133,14 +134,15 @@ function partiesOf(g) {
       g.s.c,
       g.projectId,
     ),
-    rules = isEnabled(g.deps.db, penaltyFlag, g.deps.config.mode, g.actor.companyId)
-      ? g.s
-          .all(
-            "SELECT DISTINCT code FROM hse_penalty_rules WHERE company_id=? AND (project_id=? OR project_id IS NULL) AND state='ACTIVE' AND deleted_at IS NULL ORDER BY code",
-            g.s.c,
-            g.projectId,
-          )
-          .map((x) => ruleOf(g, x.code))
+    priced = isEnabled(g.deps.db, penaltyFlag, g.deps.config.mode, g.actor.companyId),
+    rules = priced ? rulesIn(g) : [],
+    // What the table of an order says itself: other words of a rule, or one of its own.
+    tables = priced
+      ? g.s.all(
+          "SELECT work_order_id,code,words,words_te,unit FROM hse_penalty_rules WHERE company_id=? AND project_id=? AND work_order_id IS NOT NULL AND state='ACTIVE' AND deleted_at IS NULL ORDER BY code",
+          g.s.c,
+          g.projectId,
+        )
       : [],
     { days } = option(g, "warning_stages"),
     broken = g.s.all(
@@ -159,8 +161,13 @@ function partiesOf(g) {
       // { "R-01": 2 }: twice already, so the next one is the third.
       broken: Object.fromEntries(broken.filter((x) => x.partner === o.partner_id).map((x) => [x.rule, x.n])),
       subcontractorId: o.subcontractor_id,
+      rules: tables.filter((x) => x.work_order_id === o.id).map(ruleWords),
     })),
-    rules: rules.map((r) => ({ code: r.code, words: r.words, unit: r.unit })),
+    rules: rules.map(ruleWords),
+    // Who may be named with a broken rule.
+    workers: g.s
+      .all("SELECT id,code,name,subcontractor_id FROM hse_workers WHERE company_id=? AND project_id=? AND state='ACTIVE' AND subcontractor_id IS NOT NULL AND deleted_at IS NULL ORDER BY code LIMIT 2000", g.s.c, g.projectId)
+      .map((w) => ({ id: w.id, code: w.code, name: w.name, subcontractorId: w.subcontractor_id })),
     // The places of the work: those of the running orders.
     places: g.s.all(
       `SELECT DISTINCT w.code,w.name FROM proj_wbs w JOIN ctr_work_order_items i ON i.wbs_code=w.code AND i.project_id=w.project_id AND i.company_id=w.company_id AND i.deleted_at IS NULL

@@ -23,7 +23,7 @@ import { fillDeductions, lateMilestones } from "./deductions.js";
 import { postMoney, tell } from "./events.js";
 import { openStep } from "./followups.js";
 import { contractRules } from "./options.js";
-import { enterWithheld } from "./registers.js";
+import { enterRefund, enterWithheld } from "./withheld.js";
 import {
   billScope,
   clientPaper,
@@ -36,6 +36,7 @@ import {
   textOf,
   whole,
 } from "./service.js";
+import { typeOf, typeOfKind } from "./types/index.js";
 const table = "bill_certifications",
   bills = "bill_bills",
   order = ["NOT_SENT", "SUBMITTED", "CHECKED", "RECOMMENDED", "CERTIFIED", "PAID"],
@@ -267,16 +268,7 @@ function accept(deps, x, row) {
       kind: escalation ? "ESCALATION" : undefined,
       lines: itemsOf(g, bill.id)
         .filter((i) => !i.held && i.certified_paise)
-        .map((i) =>
-          i.stage_id
-            ? { kind: "STAGE", stageId: i.stage_id, claimedBp: i.certified_bp }
-            : {
-                kind: i.item_kind === "MILESTONE" ? "MILESTONE" : "RA",
-                boqLineId: i.boq_line_id,
-                certifiedMilli: i.certified_milli,
-                amountPaise: i.certified_paise,
-              },
-        ),
+        .map((i) => (typeOfKind(i.item_kind) ?? typeOf("BOQ")).ledgerLine(i)),
       deductions: Object.entries(ledgerKinds)
         .map(([kind, name]) => ({
           kind: name,
@@ -294,6 +286,8 @@ function accept(deps, x, row) {
     if (kept.size)
       for (const m of lateMilestones(g, bill.period_to).filter((m) => kept.has(m.id)))
         enterWithheld(g, contract, bill, m, on, "withheld-" + row.id + "-" + m.code);
+    for (const l of lines.filter((l) => l.kind === "WITHHELD_REFUND"))
+      enterRefund(g, terms, bill, l.sourceId, on);
   }
   // What the client took nothing of, such as a line that is paid on testing, can
   // be claimed again with the same measurement.
@@ -328,12 +322,13 @@ function accept(deps, x, row) {
       party: terms.client,
       taxSplit: {
         ...Object.fromEntries(
-          [...new Set(lines.map((l) => l.kind))].map((kind) => [
+          [...new Set(lines.map((l) => l.kind).filter((k) => k !== "WITHHELD_REFUND"))].map((kind) => [
             kind.toLowerCase(),
             of(kind),
           ]),
         ),
-        receivable: row.net_paise,
+        // Refunded milestone money is a posting of its own (enterRefund).
+        receivable: row.net_paise - of("WITHHELD_REFUND"),
         // What the client's own net differs from ours. Accounts sees it.
         difference: row.net_paise - row.worked_net_paise,
       },

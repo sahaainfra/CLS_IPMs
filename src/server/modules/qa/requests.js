@@ -5,7 +5,7 @@
 //   saveDraft     what a person entered and has not sent. It has no number.
 // The inspection and its decision are in inspections.js and inspect.js.
 import {
-  cardKinds,
+  noRequestKinds,
   clearedStates,
   purposes,
   raiseFromDesk,
@@ -37,7 +37,9 @@ import { randomUUID } from "node:crypto";
 import { tell } from "./events.js";
 import { elementsAt, freeElements, linesAt, partOf, standing } from "./coverage.js";
 import { earlierHolds, inspectionPurposes, points, pointsAt } from "./itps.js";
+import { rulesOf } from "./contractRules.js";
 import { checklistFor } from "./lineSettings.js";
+import { methodStop } from "./methodStatements.js";
 import { optionOf } from "./options.js";
 import { qaPaper, sendForApproval, waitingWith } from "./papers.js";
 import {
@@ -97,7 +99,7 @@ export function workOf(g, b) {
   if (before || b.pointId) {
     point = g.s.find(points, before?.point_id ?? String(b.pointId));
     check(
-      point?.project_id === g.projectId && !cardKinds.includes(point.kind),
+      point?.project_id === g.projectId && !noRequestKinds.includes(point.kind),
       422,
       "Choose a planned point of this project",
     );
@@ -141,7 +143,7 @@ export function workOf(g, b) {
 // steps that is free, and that no earlier hold point stops, is the next one there.
 function nextWithout(g, place, asked, b, { choices }) {
   if (b.purpose || choices.some((c) => c.canChoose)) return null;
-  const steps = pointsAt(g, place).filter((p) => !p.purpose && !cardKinds.includes(p.kind)),
+  const steps = pointsAt(g, place).filter((p) => !p.purpose && !noRequestKinds.includes(p.kind)),
     lines = linesAt(g, steps.map((p) => p.id));
   return (
     steps.find((p) => {
@@ -361,6 +363,9 @@ export function raiseRequest(deps, { actor, body: b }, key) {
     const x = workOf(g, b),
       { point, before, item, asked } = x;
     check(point, 422, noPoint(b, x));
+    // Work that goes on after a rejection started with its method statement.
+    const stop = before ? null : methodStop(g, point);
+    check(!stop, 422, stop);
     const elements = elementsFor(g, x);
     mustBeFree(g, x, elements);
     const [hold] = earlierHolds(g, point, elements),
@@ -396,7 +401,11 @@ export function raiseRequest(deps, { actor, body: b }, key) {
       reference = nextNumber(g, "RFI", key),
       at = instant(deps),
       list = checklistFor(g, point),
-      witness = !!point.consultant && option(g, "consultant_witness"),
+      // The client signs where the ITP says so, and at every hold point where the
+      // contract wants its signature before the work goes on.
+      witness =
+        option(g, "consultant_witness") &&
+        (!!point.consultant || (point.point_type === "HOLD" && rulesOf(g).preActivity.needed)),
       refs = attachDrawingRefs({
         deps,
         actor,

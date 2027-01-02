@@ -10,11 +10,13 @@ import {
   testTabs,
   testsPath,
 } from "../../../shared/qaTests";
+import { externalPath } from "../../../shared/qaContract";
 import { useServerData } from "../../platform/shell/useNavigation";
 import { ApiState } from "../../platform/workdesk/ApiState";
 import { DeskSection, DeskTabs } from "../../platform/workdesk/DeskParts";
 import { PageHeader, Toolbar, usePhone } from "../../platform/workdesk/PageHeader";
 import { quantity, shortDay } from "../site/deskParts";
+import { ScanCube } from "./cubeScan";
 import { LotDetail, LotWord } from "./LotDetail";
 import { TestDetail } from "./TestDetail";
 import { Laboratory } from "./Laboratory";
@@ -103,7 +105,7 @@ const Rows = ({ rows, id, phone, open, t }) =>
       )
     );
   });
-function Tracker({ project, version, id, phone, open, detail, t }) {
+function Tracker({ project, version, id, phone, open, found, detail, t }) {
   const [filter, set] = useState({ kind: "", state: "", due: "", material: "", q: "", offset: 0 }),
     change = (more) => set({ ...filter, offset: 0, ...more }),
     { data, error } = useServerData(true, "qa/test-tracker", "", { projectId: project, ...filter }, String(version), true);
@@ -135,6 +137,11 @@ function Tracker({ project, version, id, phone, open, detail, t }) {
           </button>
         ))}
       </div>
+      {data.canScan && (
+        <div className="siteButtons">
+          <ScanCube found={found} t={t} />
+        </div>
+      )}
       <Toolbar
         t={t}
         active={!!(filter.kind || filter.state || filter.material)}
@@ -411,6 +418,12 @@ export default function QaTests({ actor, go, route, scope, hasPath }) {
     refresh = () => bump((n) => n + 1),
     move = (next, item = "") => go(testsPath, "All", item, scope, { tab: next }),
     open = (item) => move(tab, item),
+    // The cube that was just scanned: its result opens at once.
+    [scan, keep] = useState(null),
+    found = (x) => {
+      keep(x);
+      go(testsPath, "All", x.test, x.projectId, { tab: "tracker" });
+    },
     page = useServerData(
       !!id,
       kind === "lot" ? "qa/lots/" + id : `qa/tests/${kind}/${id}`,
@@ -431,10 +444,16 @@ export default function QaTests({ actor, go, route, scope, hasPath }) {
       ) : kind === "lot" ? (
         <LotDetail key={id} {...props} openTest={(x) => open(x)} />
       ) : (
-        <TestDetail key={id} {...props} openLot={(x) => move("lots", "lot_" + x)} />
+        <TestDetail
+          key={id}
+          {...props}
+          scan={scan?.testId === id ? scan : null}
+          openLot={(x) => move("lots", "lot_" + x)}
+          openSample={hasPath(externalPath) ? (x) => go(externalPath, "All", x, scope) : null}
+        />
       )),
     lone = phone && id,
-    list = { actor, project, version, id: route.id, phone, open, refresh, t, detail: !phone && detail };
+    list = { actor, project, version, id: route.id, phone, open, found, refresh, t, detail: !phone && detail };
   return (
     <div className="sitePage qaTests">
       <PageHeader

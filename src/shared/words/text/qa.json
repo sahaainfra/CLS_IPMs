@@ -261,5 +261,7 @@
   "{grade} needs no pour card": {"en": "{grade} needs no pour card", "te": "{grade} కి పోర్ కార్డ్ అక్కర్లేదు", "hi": "{grade} को पोर कार्ड नहीं चाहिए", "state": "new"},
   "Only the cost of a subcontractor is charged back": {"en": "Only the cost of a subcontractor is charged back", "te": "సబ్‌కాంట్రాక్టర్ ఖర్చు మాత్రమే తిరిగి వసూలు చేస్తారు", "hi": "सिर्फ सबकॉन्ट्रैक्टर का खर्च वापस वसूला जाता है", "state": "new"},
   "Send this NCR for its closure": {"en": "Send this NCR for its closure", "te": "ఈ NCRని క్లోజింగ్‌కు పంపండి", "hi": "इस NCR को क्लोज़िंग के लिए भेजें", "state": "new"},
-  "The Quality Engineer has not checked this card yet": {"en": "The Quality Engineer has not checked this card yet", "te": "క్వాలిటీ ఇంజనీర్ ఈ కార్డును ఇంకా చెక్ చేయలేదు", "hi": "क्वालिटी इंजीनियर ने यह कार्ड अभी चेक नहीं किया है", "state": "new"}
+  "The Quality Engineer has not checked this card yet": {"en": "The Quality Engineer has not checked this card yet", "te": "క్వాలిటీ ఇంజనీర్ ఈ కార్డును ఇంకా చెక్ చేయలేదు", "hi": "क्वालिटी इंजीनियर ने यह कार्ड अभी चेक नहीं किया है", "state": "new"},
+  "Work that may stay as it is": {"en": "Work that may stay as it is", "te": "మార్చకుండా వదిలేయగల పని", "hi": "जैसा है वैसा रह सकने वाला काम", "state": "new"},
+  "With your signature the work stays as it is, for the reason above": {"en": "With your signature the work stays as it is, for the reason above", "te": "మీ సంతకంతో, పైన చెప్పిన కారణంతో పని అలాగే ఉంటుంది", "hi": "आपके हस्ताक्षर से, ऊपर दिए कारण से, काम जैसा है वैसा रहेगा", "state": "new"}
 }

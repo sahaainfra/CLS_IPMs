@@ -2,6 +2,7 @@ import "../../../shared/words/billTerms.js";
 import "./bill.css";
 import "./terms.css";
 import { registerRules } from "../../../shared/billTerms";
+import { priceCycles, priceValues } from "../../../shared/billPrice";
 import { checkLevels } from "../../../shared/billOptions";
 import { fullDate } from "../../../shared/longDate";
 import { cash } from "../../../shared/rupees";
@@ -44,7 +45,19 @@ export function lines(kind, value, t) {
     case "BANDS":
       return value.map((r) => r.material + " " + band(r));
     case "COMPONENTS":
-      return value.map((r) => r.name + " " + percent(r.bp));
+      return value.map((r) => [r.name + " " + percent(r.bp), r.index].filter(Boolean).join(" · "));
+    case "PRICE_CYCLE":
+      return [t(priceCycles[value])];
+    case "PRICE_VALUE":
+      return [t(priceValues[value])];
+    case "PARTS":
+      return value.map((r) => r.part);
+    case "NORMS":
+      return value.map((r) => r.code + ": " + r.material + " " + (r.milli ? r.milli / 1000 : t("none")));
+    case "STOCK_MATERIALS":
+      return value.map((r) => r.material + ": " + r.name);
+    case "ITEMS":
+      return value.map((r) => r.name);
     case "PART_MONEY":
       return value.map((r) => r.part + ": " + cash(r.paise));
     case "CHAIN": {

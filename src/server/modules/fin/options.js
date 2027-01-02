@@ -117,6 +117,12 @@ export const accountsOption = {
       422,
       "Live opens when the connection of the portal is set up",
     );
+    check(
+      v.overBp === undefined ||
+        (0 < v.watchBp && v.watchBp < v.warnBp && v.warnBp < v.overBp),
+      422,
+      "Each level is above the one before",
+    );
     s.save(
       "fin_options",
       {
@@ -140,14 +146,18 @@ const wholeCompany = (s, a) =>
   projectsOf(s).every((p) => can(a, right, { projectId: p.code }));
 // The value in force, for every service of Accounts: the project or the GST
 // registration first, then the company, then the first value.
-export function optionValue(s, key, { projectId, gstin } = {}) {
+export function optionValue(s, key, place = {}) {
+  return savedOption(s, key, place) ?? optionOf.get(key).standard;
+}
+/** The value that an approved request saved, or null while nobody changed it. */
+export function savedOption(s, key, { projectId, gstin } = {}) {
   const option = optionOf.get(key);
   check(option && !option.from, 422, "Choose an option");
   const [level] = option.levels,
     place = level === "PROJECT" ? projectId : level && gstin,
     row =
       (place && savedRow(s, key, level, place)) || savedRow(s, key, null, null);
-  return row ? JSON.parse(row.value) : option.standard;
+  return row ? JSON.parse(row.value) : null;
 }
 // Client billing keeps two options of this list. They are read, never copied.
 function readElsewhere(s, option) {

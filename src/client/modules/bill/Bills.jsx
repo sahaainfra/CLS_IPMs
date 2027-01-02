@@ -1,5 +1,6 @@
 // The bills to the client: the list of a project, one bill with its parts, its gates, its
 // approval and its papers, and the lines of the checklist that a contract follows.
+import { pricePath } from "../../../shared/billPrice";
 import { useEffect, useState } from "react";
 import { CheckCheck, FileClock, Files, History, ListChecks, Paperclip, Plus, ReceiptIndianRupee, Settings2, ShieldAlert } from "lucide-react";
 import { billKinds, billsPath, billStates, clientSteps, holdSources } from "../../../shared/bill";
@@ -14,10 +15,10 @@ import { PhoneActionBar } from "../../platform/workdesk/PhoneActionBar";
 import { Facts, shortDay } from "../site/deskParts";
 import { EntryForm, FilePick, useSend } from "../qa/testParts";
 import { money } from "./bookParts";
+import { Deductions, Expected } from "./deductionParts";
 import {
   BillState,
   CheckRows,
-  Deductions,
   Held,
   MissingLines,
   Papers,
@@ -246,6 +247,11 @@ function Bill({ actor, id, go, t }) {
           {t("Change the lines")}
         </button>
       ),
+      d.statementLink && (
+        <button key="statement" type="button" onClick={() => go(pricePath, "All", d.id, d.projectId)}>
+          {t("Open the statement")}
+        </button>
+      ),
       d.can.send && (
         <button key="client" type="button" className="primary" onClick={() => open("send")}>
           {t("Send to the client")}
@@ -341,6 +347,7 @@ function Bill({ actor, id, go, t }) {
           </section>
         )}
         {(d.deductions.length > 0 || d.grossPaise > 0) && <Deductions view={d} t={t} />}
+        <Expected rows={d.expected} t={t} />
         {d.papers.length > 0 && (
           <section className="siteCard">
             <DeskSection title={t("Papers of the bill")} icon={Paperclip} count={d.papers.length}>

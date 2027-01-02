@@ -36,6 +36,8 @@ function reportPaper(doc) {
         .filter(Boolean)
         .join(" · "),
       more: [
+        // Further tables of a report that has several, one under the other.
+        ...(doc.sections ?? []).map((s) => ({ ...s, follows: true })),
         doc.gstRows?.length && {
           title: doc.title + " · " + t("With GST"),
           columns: doc.columns,

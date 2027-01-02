@@ -417,6 +417,31 @@ const papers = [
       ["400003", "Cr", 1000],
     ],
   ],
+  // ERP-135
+  [
+    "bill.post.client_deduction",
+    () => ({ amountPaise: 1000000, party: "CL-LDL", docType: "BILL_CLIENT_DEDUCTION", taxSplit: { penalty: 1000000 } }),
+    [
+      ["560015", "Dr", 1000000],
+      ["140001", "Cr", 1000000],
+    ],
+  ],
+  [
+    "bill.post.advance_received",
+    () => ({ projectId: road, amountPaise: 5000, party: "CL-NHAI", docType: "BILL_ADVANCE" }),
+    [
+      ["150002", "Dr", 5000],
+      ["240001", "Cr", 5000],
+    ],
+  ],
+  [
+    "bill.post.withheld_refund",
+    () => ({ projectId: road, amountPaise: 88, party: "CL-NHAI", docType: "BILL_WITHHELD" }),
+    [
+      ["140001", "Dr", 88],
+      ["140005", "Cr", 88],
+    ],
+  ],
   [
     "proj.milestone.released",
     () => ({ projectId: road, amountPaise: 77, party: "CL-NHAI" }),
@@ -1115,10 +1140,10 @@ test("the coverage names each event with its rule, and an event nobody registere
     assert.equal(find("site.post.hindrance_claim").state, "MEMO");
     assert.equal(find("pay.contractor.approved").state, "NOT_COVERED");
     assert.deepEqual(
-      [find("pay.post.employer_share").state, find("pay.post.employer_share").act],
+      [find("rmc.month.closed").state, find("rmc.month.closed").act],
       [
         "AWAITED",
-        "Payroll approves the month with the employer share of each person",
+        "Accounts names the accounts that the power, the staff and the machines of the plant are taken from",
       ],
     );
     defineEvent("test.money.moved", { module: "test", money: true });

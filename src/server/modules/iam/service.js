@@ -63,6 +63,7 @@ export function service({ db, config, key, clock = Date.now, deliver }) {
       "ff.plant.p1709",
       "ff.plant.p1710",
       "ff.fin.p2319",
+      "ff.fin.p2357",
     ].filter((key) => isEnabled(db, key, config.mode, actor.companyId)),
   });
   const crypto = box(key);

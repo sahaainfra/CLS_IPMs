@@ -26,6 +26,8 @@ import { workflow } from "../../platform/workflow/service.js";
 import { qualityBudget } from "./budget.js";
 import { equipmentIn, listEquipment } from "./labEquipment.js";
 import { isOptional, lineOf, lotRoutes, lotWord } from "./lots.js";
+import { labelsOn, scanNeeded } from "./cubeLabels.js";
+import { laboratoriesOf } from "./contractRules.js";
 import { optionOf } from "./options.js";
 import { waitingWith } from "./papers.js";
 import { pointsOf } from "./pourCards.js";
@@ -185,6 +187,8 @@ export function getTracker(deps, { actor, query: q }) {
       .map((r) => shape(r, b.day, held)),
     materials: b.all(" SELECT DISTINCT material FROM x ORDER BY 1").map((r) => r.material),
     canEnter: projects.some((p) => may({ actor, projectId: p.code }, testEnter)),
+    // Cubes with QR labels are found with the camera.
+    canScan: projects.some((p) => may({ actor, projectId: p.code }, testEnter) && labelsOn({ deps, s: b.s, projectId: p.code })),
   };
 }
 // ---------- what needs a person ----------
@@ -262,8 +266,16 @@ export function testRow(g, t, lotState = null) {
     free = enters && t.paper === "NONE" && !missed && lot !== "REJECTED",
     late = missed || (stage === "SENT" && g.day > (t.last_on ?? t.due_on)),
     acts = t.paper === "SENT" ? canAct(g, kinds[kind].type, t.id) : [];
+  // The package for an outside laboratory that holds this test (ERP-109).
+  const sample =
+    g.s.one(
+      `SELECT x.id,x.reference FROM qa_external_tests e JOIN qa_external_samples x ON x.id=e.external_id WHERE e.company_id=? AND ${kind === "cube" ? "e.cube_test_id" : "e.test_id"}=? AND e.deleted_at IS NULL AND x.deleted_at IS NULL`,
+      g.s.c,
+      t.id,
+    ) ?? null;
   return {
     id: kind + "_" + t.id,
+    sample: sample && { ...sample },
     recordId: t.id,
     version: t.version,
     reference: numberOf(g, kind, t),
@@ -304,12 +316,13 @@ export function testRow(g, t, lotState = null) {
     with:
       t.paper === "SENT" ? waitingWith(g, kinds[kind].type, t.id) : [],
     canSample: free && kind === "material" && stage === "PLANNED",
-    canSend: free && stage === (kind === "cube" ? "PLANNED" : "SAMPLED"),
+    canSend: free && !sample && stage === (kind === "cube" ? "PLANNED" : "SAMPLED"),
     canEnter:
       free &&
       (kind === "cube"
         ? ["PLANNED", "SENT"].includes(stage) && t.due_on <= g.day
         : stage === "SENT" || (stage === "SAMPLED" && t.place === "SITE")),
+    mustScan: kind === "cube" && scanNeeded(g, t),
     canReport: enters && !!t.laboratory_id && ["SENT", "TESTED", "CHECKED"].includes(stage),
     canApprove: acts.includes("approve"),
     canReturn: acts.includes("return"),
@@ -357,10 +370,7 @@ function elementOf(g, cardId) {
 }
 const choices = (g) => ({
   machines: equipmentIn(g),
-  laboratories: g.s.all(
-    "SELECT id,name FROM mdm_catalog WHERE company_id=? AND page='partners' AND state='APPROVED' AND deleted_at IS NULL AND (instr(lower(name),'test')>0 OR instr(lower(name),'laborator')>0) ORDER BY name",
-    g.s.c,
-  ),
+  laboratories: laboratoriesOf(g),
 });
 function testPage(g, kind, row) {
   const base = {

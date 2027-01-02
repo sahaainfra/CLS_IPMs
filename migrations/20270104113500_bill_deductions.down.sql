@@ -1,0 +1,12 @@
+DELETE FROM wf_definitions WHERE id IN ('BILL_ADVANCE:1','BILL_DEDUCTION:1');
+ALTER TABLE bill_withheld DROP COLUMN asked_ref;
+ALTER TABLE bill_withheld DROP COLUMN asked_on;
+DROP INDEX IF EXISTS bill_client_deductions_penalty_key;
+DROP INDEX IF EXISTS bill_client_deductions_penalty_id_idx;
+DROP INDEX IF EXISTS bill_client_deductions_extension_id_idx;
+ALTER TABLE bill_client_deductions DROP COLUMN hindrance_json;
+ALTER TABLE bill_client_deductions DROP COLUMN extension_id;
+ALTER TABLE bill_client_deductions DROP COLUMN order_no;
+ALTER TABLE bill_client_deductions DROP COLUMN levied_by;
+ALTER TABLE bill_client_deductions DROP COLUMN penalty_id;
+DROP TABLE IF EXISTS bill_advance_receipts;

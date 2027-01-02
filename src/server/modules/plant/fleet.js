@@ -1,3 +1,4 @@
+import { needsWork, worksOf } from "./works.js";
 import { datedRates } from "./rent.js";
 import { fleetPage } from "../../../shared/fleet.js";
 import { can } from "../../platform/authz/index.js";
@@ -49,8 +50,11 @@ export function actionRow(r, s) {
         ? "Daily rate"
         : rent?.basis || terms.basis
     ] = money(r.rate_paise);
-  if (r.kind === "hire-bill")
+  if (r.kind === "hire-bill") {
     facts["Hire days"] = rent?.days ?? countDays(r.day, r.through_on);
+    const works = new Set([...(rent?.certified ?? []).map((c) => c.wbs), r.wbs_code]);
+    facts["Work (WBS)"] = [...works].filter(Boolean).join(", ") || "—";
+  }
   if (r.kind === "owning-cost") {
     facts.Owning = money(r.owning_paise);
     facts.Operating = money(r.operating_paise);
@@ -83,6 +87,8 @@ export function actionRow(r, s) {
     note: r.note,
     facts,
     rent,
+    // Approved without its work: the maker of hire bills names it once.
+    needsWork: r.kind === "hire-bill" && r.state === "APPROVED" && needsWork(s, r),
     meta: [
       facts["Hire basis"],
       facts["Rate history"],
@@ -103,6 +109,7 @@ export function actionRow(r, s) {
           through: r.through_on,
           note: r.note,
           agreementId: r.agreement_id,
+          wbsCode: r.wbs_code,
           machineClass: item?.code,
           meter: mapping?.meter,
           rate: r.rate_paise / 100,
@@ -259,6 +266,7 @@ export function fleetData(deps, a, s, p, key, q) {
               code: m.code,
               machineType: m.machineType,
             })),
+          works: key === "hire-bill" ? worksOf(s, projectId) : [],
           agreements:
             key === "hire-bill"
               ? approved

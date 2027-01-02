@@ -69,6 +69,7 @@ export function schedule(g, p = projectData(g)) {
         const linked = links.find((l) => l.code === "S-" + row.code);
         return {
           ...row,
+          planOnly: part.basis === "BOQ",
           id: r?.id,
           version: r?.version,
           milestoneId: r?.milestone_id,

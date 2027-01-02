@@ -5,6 +5,8 @@ import { planPoints } from "../src/server/modules/qa/itps.js";
 import { raiseRequest } from "../src/server/modules/qa/requests.js";
 import { saveAnswers, startInspection } from "../src/server/modules/qa/inspections.js";
 import { decide } from "../src/server/modules/qa/inspect.js";
+import { openNcr } from "../src/server/modules/qa/ncrs.js";
+import { decideNcr, planRepair } from "../src/server/modules/qa/ncrWork.js";
 import { everySize, noOverflow, bigEnough, noCutText } from "./cls-page-helpers";
 import { designD } from "./design-measures";
 import { signIn } from "./frame-review.js";
@@ -49,6 +51,16 @@ usePersonalServer(
           photoIds: [1, 2, 3].map((n) => d.photo("rajesh.v", bridge, name + "-QC-" + n, "2026-12-18 10:20")),
         }, { id }, name + "-decide");
       }
+    // And one structural element of each width that may stay as it is.
+    for (const w of widths) {
+      const name = `Pier P9, as it is ${w}`,
+        { id, version: v } = d.call(openNcr, "rajesh.v", {
+          projectId: bridge, kind: "WORKMANSHIP", severity: "MAJOR", defect: "The pier is 12 mm out of plumb", location: name,
+          wbsCode: old.wbs_code, photoIds: [d.photo("rajesh.v", bridge, name, "2026-12-18 10:20")],
+        }, undefined, name);
+      d.call(planRepair, "murali.d", { version: v, disposition: "USE_AS_IS", structural: true, reason: "The designer checked it, within the limit" }, { id }, name + "-plan");
+      d.call(decideNcr, "venkat.s", { action: "approve" }, { id }, name + "-agree");
+    }
   },
   () => clock,
   (m) => {
@@ -197,6 +209,18 @@ everySize(
     await button(toast, "Send back").click();
     await expect(root.locator('[data-signature="WITNESSED"]')).toContainText("Spacing at the corner");
     expect([mine("refuse").state, point(mine("refuse").point_id)]).toEqual(["REJECTED", "REQUESTED"]);
+    // A concession: the reason and the photo, and only the signature.
+    const stays = () => data.prepare("SELECT * FROM qa_ncrs WHERE location=?").get(`Pier P9, as it is ${w}`);
+    await page.goBack();
+    await root.locator(`[data-concession="${stays().reference}"]`).click();
+    await expect(root.locator("[data-conceded]")).toContainText("The designer checked it, within the limit");
+    await review(page, w, "consultant-concession");
+    await act("Sign").click();
+    await expect(root.locator("[data-conceded]")).toContainText("Sanjay M");
+    await expect(root.locator("[data-sign]")).toHaveCount(0);
+    expect([stays().status, stays().consultant_state]).toEqual(["CONCESSION_APPROVED", "SIGNED"]);
+    await page.goBack();
+    await root.locator(`[data-rfi="${mine("refuse").reference}"]`).click();
     for (const l of ["te", "hi"]) {
       await language(page, l);
       await page.reload();

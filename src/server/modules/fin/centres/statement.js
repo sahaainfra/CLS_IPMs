@@ -271,20 +271,54 @@ function machineResult(s, m, days, list) {
     open: sheets.length - counted.length,
   };
 }
+const ownMachines = (s, projects) => {
+  const seen = new Set(projects.map((p) => p.code));
+  return s
+    .all(
+      `SELECT m.id,m.code,m.name,m.site_tag,m.project_id FROM plant_machines m WHERE m.company_id=? AND m.hired=0 AND m.deleted_at IS NULL
+       AND (EXISTS(SELECT 1 FROM plant_actions a WHERE a.machine_id=m.id AND a.kind='owning-cost' AND a.deleted_at IS NULL)) ORDER BY m.project_id,m.code`,
+      s.c,
+    )
+    .filter((m) => seen.has(m.project_id));
+};
+const machineLine = (s, m, days, lines, A) => ({
+  id: centreCodes.machine(m.code),
+  kind: "MACHINE",
+  name: m.name + " " + m.site_tag,
+  code: m.code,
+  project: m.project_id,
+  ...machineResult(
+    s,
+    m,
+    days,
+    lines.filter(
+      (l) =>
+        l.centre === centreCodes.machine(m.code) &&
+        l.account === A.machineRecovery,
+    ),
+  ),
+});
+/** The own machines of some projects with what each earned and cost. */
+export function machineResults(s, projects, days) {
+  const list = ownMachines(s, projects),
+    A = centreAccounts(s),
+    lines = booked(
+      s,
+      "profit_centre",
+      list.map((m) => centreCodes.machine(m.code)),
+      days,
+    );
+  return list
+    .map((m) => ({ machineId: m.id, ...machineLine(s, m, days, lines, A) }))
+    .filter((m) => m.costPaise || m.revenuePaise || m.open);
+}
 export function profitCentres(deps, a, q = {}) {
   const g = centreScope(deps, a),
     { s } = g,
     projects = chosenProjects(g, q.projectId),
     days = period(deps, q),
     A = centreAccounts(s),
-    seen = new Set(projects.map((p) => p.code)),
-    machines = s
-      .all(
-        `SELECT m.id,m.code,m.name,m.site_tag,m.project_id FROM plant_machines m WHERE m.company_id=? AND m.hired=0 AND m.deleted_at IS NULL
-         AND (EXISTS(SELECT 1 FROM plant_actions a WHERE a.machine_id=m.id AND a.kind='owning-cost' AND a.deleted_at IS NULL)) ORDER BY m.project_id,m.code`,
-        s.c,
-      )
-      .filter((m) => seen.has(m.project_id)),
+    machines = ownMachines(s, projects),
     office = g.office && (!q.projectId || q.projectId === "all"),
     lines = booked(
       s,
@@ -306,21 +340,7 @@ export function profitCentres(deps, a, q = {}) {
       ...projectResult(of(p.code), A.share),
     })),
     machines: machines
-      .map((m) => ({
-        id: centreCodes.machine(m.code),
-        kind: "MACHINE",
-        name: m.name + " " + m.site_tag,
-        code: m.code,
-        project: m.project_id,
-        ...machineResult(
-          s,
-          m,
-          days,
-          of(centreCodes.machine(m.code)).filter(
-            (l) => l.account === A.machineRecovery,
-          ),
-        ),
-      }))
+      .map((m) => machineLine(s, m, days, lines, A))
       .filter((m) => m.costPaise || m.revenuePaise || m.open),
     machineOption: projects.some(
       (p) => optionValue(s, machineOption, { projectId: p.code }).on,

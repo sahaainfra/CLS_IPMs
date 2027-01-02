@@ -111,6 +111,11 @@ export const figureLabels = {
   gst_tds: "GST TDS",
   cess: "Labour cess",
   withheld: "Milestone money withheld",
+  advance_interest: "Interest on the advance",
+  penalty: "Penalties and recoveries",
+  quality: "Cost of poor quality",
+  testing: "Testing charges",
+  services: "Water and electricity",
   difference: "Difference to the client's own net",
   invoiced: "Value of the receipt that was billed",
   price: "Price difference and GST that is no credit",
@@ -120,6 +125,14 @@ export const figureLabels = {
   settled: "Settled by the payment",
   recovered: "Taken back from an advance",
   bank: "Out of our bank",
+  diesel: "Diesel of our store that the owner bears",
+  provision: "Set aside for gratuity, leave and bonus",
+  pf: "Employer PF",
+  esi: "Employer ESI",
+  other: "Other employer cost",
+  gratuity: "Gratuity",
+  leave: "Leave",
+  bonus: "Bonus",
 };
 /** The lines of a rule. A rule without lines is a debit and a credit of the
  * whole amount.

@@ -160,6 +160,10 @@ export const chains = {
   QA_CUBE_TEST: [{"code": "QCE", "role": "QCE", "label": "Quality Engineer check", "when": {"field": "missed", "equals": false}, "reason": "A missed test is closed by the Quality Manager"}, {"code": "QCMGR", "role": "QCMGR", "label": "Quality Manager"}],
   QA_MATERIAL_TEST: [{"code": "QCE", "role": "QCE", "label": "Quality Engineer check", "when": {"field": "missed", "equals": false}, "reason": "A missed test is closed by the Quality Manager"}, {"code": "QCMGR", "role": "QCMGR", "label": "Quality Manager"}],
   QA_CHECKLIST_CHANGE: [{"code": "QCMGR", "role": "QCMGR", "label": "Quality Manager", "when": {"field": "byManager", "equals": false}, "reason": "The Quality Manager asked for it"}, {"code": "PD", "role": "PD", "label": "Project Director", "when": {"field": "companyWide", "equals": true}, "reason": "Only for this project"}],
+  // ERP-109
+  QA_CONTRACT_RULES: [{"code": "QCMGR", "role": "QCMGR", "label": "Quality Manager", "when": {"field": "byManager", "equals": false}, "reason": "The Quality Manager asked for it"}, {"code": "PM", "role": "PM", "label": "Project Manager", "when": {"field": "byLead", "equals": false}, "reason": "The Project Manager asked for it"}],
+  QA_METHOD_STATEMENT: [{"code": "QCMGR", "role": "QCMGR", "label": "Quality Manager", "when": {"field": "byManager", "equals": false}, "reason": "The Quality Manager wrote it"}, {"code": "PM", "role": "PM", "label": "Project Manager", "when": {"field": "byManager", "equals": true}, "reason": "The Quality Manager decides"}],
+  QA_EXTERNAL_SAMPLE: [{"code": "QCE", "role": "QCE", "label": "Quality Engineer check"}, {"code": "QCMGR", "role": "QCMGR", "label": "Quality Manager"}],
   // Safety, provisional until ERP-127. The rows of wf_definitions decide.
   HSE_PLAN: [{"code": "HSEMGR", "role": "HSEMGR", "label": "Safety Manager"}, {"code": "PM", "role": "PM", "label": "Project Manager"}],
   HSE_HIRA: [{"code": "HSEMGR", "role": "HSEMGR", "label": "Safety Manager"}, {"code": "PM", "role": "PM", "label": "Project Manager", "when": {"field": "extreme", "equals": true}, "reason": "The risk that stays is not extreme"}],
@@ -168,17 +172,23 @@ export const chains = {
   HSE_PERMIT_EXTENSION: [{"code": "HSEE", "role": "HSEE", "label": "Safety Engineer issues"}, {"code": "CM", "role": "CM", "label": "Construction Manager authorises", "when": {"field": "highRisk", "equals": true}, "reason": "Not a permit of high risk"}],
   HSE_PENALTY: [{"code": "HSEMGR", "role": "HSEMGR", "label": "Safety Manager"}, {"code": "PM", "role": "PM", "label": "Project Manager"}, {"code": "PD", "role": "PD", "label": "Project Director", "when": {"field": "amount", "min": 10000000}, "reason": "Below ₹1 lakh"}],
   HSE_CLIENT_PENALTY: [{"code": "PM", "role": "PM", "label": "Project Manager"}],
+  HSE_PENALTY_RULES: [{"code": "PM", "role": "PM", "label": "Project Manager", "when": {"field": "companyWide", "equals": false}, "reason": "For every project"}, {"code": "PD", "role": "PD", "label": "Project Director"}],
+  HSE_WORKER_REMOVAL: [{"code": "PM", "role": "PM", "label": "Project Manager", "when": {"field": "makerIsPm", "equals": false}, "reason": "The Project Manager made the record"}, {"code": "PD", "role": "PD", "label": "Project Director", "when": {"field": "makerIsPm", "equals": true}, "reason": "Not needed"}],
+  HSE_ARRANGEMENT: [{"code": "PM", "role": "PM", "label": "Project Manager"}],
   HSE_INCIDENT_CLOSURE: [{"code": "HSEMGR", "role": "HSEMGR", "label": "Safety Manager"}, {"code": "PM", "role": "PM", "label": "Project Manager"}, {"code": "PD", "role": "PD", "label": "Project Director", "when": {"field": "serious", "equals": true}, "reason": "No lost-time injury or fatality"}],
   HSE_CHECKLIST_CHANGE: [{"code": "HSEMGR", "role": "HSEMGR", "label": "Safety Manager"}, {"code": "PD", "role": "PD", "label": "Project Director", "when": {"field": "companyWide", "equals": true}, "reason": "Only for this project"}],
   SITE_QUANTITIES: [{"code": "QS", "role": "QS", "label": "Quantity Surveyor check", "when": {"field": "makerRole", "except": "QS"}, "reason": "maker is the Quantity Surveyor"}, {"code": "PM", "role": "PM", "label": "Project Manager"}],
   SITE_WORK_ITEM: [{"code": "REVIEWER", "role": "CM,PM,SE,SUPERVISOR,PD,DIR,PLAN,SK", "label": "Reviewer check"}],
   // Client billing, provisional until Step 24. The rows of wf_definitions decide.
+  BILL_ADVANCE: [{"code":"ACCMGR","role":"ACCMGR","label":"Accounts Manager"}],
   BILL_CERTIFICATION: [{"code":"BILLMGR","role":"BILLMGR","label":"Billing and Commercial Manager"},{"code":"PM","role":"PM","label":"Project Manager"}],
   BILL_CHECKLIST: [{"code":"PM","role":"PM","label":"Project Manager"}],
+  BILL_DEDUCTION: [{"code":"PM","role":"PM","label":"Project Manager"}],
   BILL_MB: [{"code":"SE","role":"SE","label":"Site Engineer"},{"code":"BILLMGR","role":"BILLMGR","label":"Billing and Commercial Manager"}],
   BILL_OVERRIDE: [{"code":"PD","role":"PD","label":"Project Director"}],
   BILL_RECEIPT: [{"code":"ACCMGR","role":"ACCMGR","label":"Accounts Manager"}],
   BILL_TERMS: [{"code":"PM","role":"PM","label":"Project Manager","when":{"field":"makerIsPm","equals":false},"reason":"The Project Manager made the change"},{"code":"PD","role":"PD","label":"Project Director","when":{"any":[{"field":"billed","equals":true},{"field":"makerIsPm","equals":true}]},"reason":"No bill follows these terms yet"}],
+  BILL_TYPE_CHANGE: [{"code":"PM","role":"PM","label":"Project Manager","when":{"field":"makerRole","except":"PM"},"reason":"The Project Manager made the change"},{"code":"PD","role":"PD","label":"Project Director"}],
   CLIENT_BILL: [{"code":"BILLMGR","role":"BILLMGR","label":"Billing and Commercial Manager"},{"code":"PM","role":"PM","label":"Project Manager"},{"code":"PD","role":"PD","label":"Project Director","when":{"any":[{"field":"final","equals":true},{"field":"override","equals":true}]},"reason":"Not a final bill and no gate override"}],
   // Supplier bills. The rows of wf_definitions decide.
   // A manual voucher of Accounts. The limit of the CFO is an option.
@@ -189,7 +199,17 @@ export const chains = {
   FIN_CENTRE_TRANSFER: [{"code": "ACCMGR", "role": "ACCMGR", "label": "Accounts Manager", "when": {"field": "makerRole", "except": "ACCMGR"}, "reason": "The Accounts Manager made the paper"}, {"code": "CFO", "role": "CFO", "label": "CFO"}],
   // Payment runs and the exceptions of the cash limit. The bands are dated master data.
   FIN_PAYMENT: [{"code": "ACCMGR", "role": "ACCMGR", "label": "Accounts Manager", "when": {"field": "makerRole", "except": "ACCMGR"}, "reason": "The Accounts Manager made the run"}, {"code": "CFO", "role": "CFO", "label": "CFO", "when": {"any": [{"field": "cfo", "equals": true}, {"field": "makerRole", "equals": "ACCMGR"}]}, "reason": "Below the band of the CFO"}, {"code": "DIR", "role": "DIR", "label": "Director", "when": {"field": "director", "equals": true}, "reason": "Below the band of a Director"}],
+  // A budget line above its budget, with the reason of the Project Manager.
+  FIN_BUDGET_RELEASE: [{"code": "PD", "role": "PD", "label": "Project Director"}],
   FIN_CASH_EXCEPTION: [{"code": "CFO", "role": "CFO", "label": "CFO"}],
+  // Money papers whose pages come with later prompts of Accounts (ERP-189).
+  FIN_IMPREST: [{"code": "PM", "role": "PM", "label": "Project Manager"}, {"code": "ACCMGR", "role": "ACCMGR", "label": "Accounts Manager"}],
+  FIN_CLIENT_CREDIT: [{"code": "ACCMGR", "role": "ACCMGR", "label": "Accounts Manager"}, {"code": "CFO", "role": "CFO", "label": "CFO", "when": {"field": "cfo", "equals": true}, "reason": "Below the limit of the CFO"}],
+  FIN_WRITE_OFF: [{"code": "CFO", "role": "CFO", "label": "CFO"}, {"code": "DIR", "role": "DIR", "label": "Director"}],
+  FIN_REVENUE: [{"code": "ACCMGR", "role": "ACCMGR", "label": "Accounts Manager"}, {"code": "CFO", "role": "CFO", "label": "CFO"}],
+  FIN_PERIOD_CLOSE: [{"code": "CFO", "role": "CFO", "label": "CFO"}],
+  FIN_PERIOD_REOPEN: [{"code": "CFO", "role": "CFO", "label": "CFO"}, {"code": "DIR", "role": "DIR", "label": "Director"}],
+  FIN_BANK_LETTER: [{"code": "CFO", "role": "CFO", "label": "CFO"}],
   STANDARD_PROJECT_NO_MONEY: [pm, noMoney, pd],
   // Tenders and rate schedules. The rows of wf_definitions decide.
   ...matrix10,

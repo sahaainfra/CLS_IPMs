@@ -33,9 +33,13 @@ export const ownTerms = (g, contractId) =>
     g.s.c,
     contractId,
   );
+// "Interest free" and no word at all mean the same.
+const chargesInterest = (text) =>
+  !!text && text !== absent && !/free|^(no|none|nil)\b/i.test(text);
 export function billTerms(g, contract) {
   const terms = JSON.parse(contract.terms || "{}"),
     own = ownTerms(g, contract.id),
+    more = JSON.parse(own?.more_json ?? "{}"),
     valuePaise = g.projects[0].value_paise,
     get = (name) => clause(terms, name),
     // The rate of one deduction that the client makes from a bill.
@@ -60,6 +64,11 @@ export function billTerms(g, contract) {
     securityLimitPaise: share(contract.security_limit_bp) ?? paise(deposit?.Amount),
     recovery: recoveryRule(contract.recovery_band),
     securedBp: points(get("Secured advance")?.Percent),
+    // The stock items that the contract lists for it, and the rate of the interest that it
+    // charges on the mobilisation advance (ERP-135). Both stand in the billing terms.
+    securedItems: (more.securedItems ?? []).map((i) => i.itemId),
+    advanceInterest: !!contract.advance_bp && chargesInterest(contract.advance_interest),
+    advanceInterestBp: more.advanceInterestBp ?? null,
     minimumPaise: paise(get("Minimum interim bill")?.Amount),
     gstBp: contract.gst_bp,
     tdsBp: taken("Income tax TDS"),
@@ -68,6 +77,18 @@ export function billTerms(g, contract) {
     paymentDays: contract.payment_days,
     deviationBp: contract.deviation_bp,
     priceVariation: get("Price escalation")?.Applies === "Yes",
+    // The formula of the price variation beyond what Step 11 holds (ERP-136).
+    price: {
+      components: more.priceComponents ?? [],
+      cycle: more.priceCycle ?? null,
+      value: more.priceValue ?? null,
+      parts: more.priceParts ?? [],
+    },
+    // What an item of the BOQ takes of a material by the contract, and which stock items are
+    // that material (ERP-136).
+    norms: more.consumptionNorms ?? [],
+    normItems: more.consumptionItems ?? [],
+    consumptionRule: more.consumptionRule ?? null,
     consumption: (Array.isArray(materials) ? materials : [])
       .map((r) => ({
         material: r.item,
@@ -79,7 +100,7 @@ export function billTerms(g, contract) {
     termsId: own?.id ?? null,
     // The minimum of a bill of one part; the other bills follow minimumPaise.
     partMinimum: Object.fromEntries(
-      (JSON.parse(own?.more_json ?? "{}").partMinimum ?? []).map((r) => [r.partId, r.paise]),
+      (more.partMinimum ?? []).map((r) => [r.partId, r.paise]),
     ),
     stagePartClaim: own?.stage_part_claim == null ? null : !!own.stage_part_claim,
     checkShare: own?.check_share_json ? JSON.parse(own.check_share_json) : null,

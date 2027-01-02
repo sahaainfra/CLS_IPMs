@@ -5,6 +5,8 @@ import {
   billFlag,
   billPrepare,
   billsPath,
+  deductionFlag,
+  deductionsPath,
   homeView,
   measureFlag,
   measurePath,
@@ -12,11 +14,14 @@ import {
   settingsEdit,
   settingsFlag,
   settingsPath,
+  variationFlag,
 } from "../../../shared/bill.js";
 import { checkPath } from "../../../shared/billBook.js";
 import { billNewPath, billSheetPath } from "../../../shared/billRa.js";
 import { homeFlag, homePath, qsFlag, qsPath, qsView } from "../../../shared/billHome.js";
+import { consumptionPath, pricePath } from "../../../shared/billPrice.js";
 import { termsFlag, termsPath } from "../../../shared/billTermPaths.js";
+import { typesFlag, typesPath } from "../../../shared/billTypes.js";
 /** @type {{path:string,label:string,permission:string,flag:string,icon:string,Page:any}[]} */
 export const billPages = [
   // ERP-130
@@ -97,7 +102,31 @@ export const billPages = [
     Page: lazy(() => import("./BillChecklist")),
   },
   // ERP-135
+  {
+    path: deductionsPath,
+    label: "Deductions and advances",
+    permission: homeView,
+    flag: deductionFlag,
+    icon: "files",
+    Page: lazy(() => import("./Deductions")),
+  },
   // ERP-136
+  {
+    path: pricePath,
+    label: "Price variation and consumption",
+    permission: homeView,
+    flag: variationFlag,
+    icon: "files",
+    Page: lazy(() => import("./PriceVariation")),
+  },
+  {
+    path: consumptionPath,
+    label: "Material consumption",
+    permission: homeView,
+    flag: variationFlag,
+    icon: "files",
+    Page: lazy(() => import("./Consumption")),
+  },
   // ERP-137
   // ERP-138
   // ERP-139
@@ -107,4 +136,13 @@ export const billPages = [
   // ERP-143
   // ERP-144
   // ERP-145
+  // ERP-146
+  {
+    path: typesPath,
+    label: "Billing type",
+    permission: homeView,
+    flag: typesFlag,
+    icon: "files",
+    Page: lazy(() => import("./Types")),
+  },
 ];

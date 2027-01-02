@@ -1,0 +1,43 @@
+/* Price variation and consumption (ERP-136). Cards, tables and rows come from the bill (ra.css)
+   and the deductions; sizes from src/client/platform/layout.css. */
+.pvPage .siteView[aria-pressed="true"] {
+  background: var(--brand-desk-section);
+}
+/* On a tablet the value of the work and the share of the subcontractors stand on the
+   statement itself, right below the list. */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .cbTable[data-register="statements"] tr > :is(:nth-child(3), :nth-last-child(2):nth-child(6)) {
+    display: none;
+  }
+}
+.pvPage .pvWaits {
+  display: grid;
+  gap: 4px;
+  padding-inline-start: 12px;
+  list-style: none;
+}
+.pvWaits li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 8px;
+}
+.pvBeyond {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--edge);
+}
+.pvBeyond h4 {
+  margin: 0;
+}
+.pvBehind {
+  margin-top: 8px;
+}
+.pvBehind > summary {
+  display: flex;
+  align-items: center;
+  min-height: max(var(--small-control), var(--touch));
+  cursor: pointer;
+  font-weight: 600;
+}

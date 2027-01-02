@@ -11,6 +11,7 @@ import { projectSession } from "./two-projects-fixture";
 import { usePersonalServer } from "./personal-fixture";
 import { designD } from "./design-measures";
 import { inTelugu } from "./fin-review";
+import { people } from "./payments-fixture";
 const clock = Date.parse("2026-12-18T12:30:00Z"),
   waiting = "PCR-0009";
 let code,
@@ -28,6 +29,10 @@ usePersonalServer(
     code = m.code ?? code;
   },
 );
+// A change of a bank account asks each approver for the one-time code.
+const authenticators = people(() => code),
+  kept = new Map(),
+  time = { now: () => now, pass: (ms) => (now += ms) };
 // The two phone sizes work on one server: each has its own partner.
 const partners = {
   360: ["SKA", "DEMOS0360A"],
@@ -45,7 +50,12 @@ everySize(
       last4 = account.slice(-4),
       open = async (who, path) => {
         now += 300000;
-        await projectSession(page, who, () => code);
+        // Who has an authenticator would be asked for it at the next sign-in.
+        if (kept.has(who)) {
+          await page.goto("about:blank");
+          await page.context().clearCookies();
+          await page.context().addCookies(kept.get(who));
+        } else await projectSession(page, who, () => code);
         await page.goto("/#" + path);
         await page.reload();
       },
@@ -183,11 +193,16 @@ everySize(
       (await hidden("partner-changes/" + second + "/number")).status(),
     ).toBe(403);
     // Accounts compares the name and approves, then the Finance Head.
-    const answer = async () => {
+    const answer = async (who) => {
+      const given = await authenticators.code(page, who, time);
+      kept.set(who, await page.context().cookies());
       await root
         .locator(".protocol")
         .getByRole("button", { name: "Approve", exact: true })
         .click();
+      await dialog.getByLabel("Authenticator code").fill(given);
+      await dialog.getByRole("button", { name: "Approve", exact: true }).click();
+      await expect(dialog).toHaveCount(0);
     };
     await open(
       "lakshmi.v",
@@ -196,13 +211,13 @@ everySize(
     await root.getByLabel("Name that the bank has").fill("demo firm " + w);
     await root.getByRole("button", { name: "Compare the names" }).click();
     await expect(root).toContainText("Name matches");
-    await answer();
+    await answer("lakshmi.v");
     await expect(root.locator(".protocol")).toContainText("Finance Head");
     await open(
       "suresh.b",
       "/admin/partners/changes?project=LVR-A&id=" + second,
     );
-    await answer();
+    await answer("suresh.b");
     await expect(root.locator(".noteWho")).toContainText("Approved");
     await page.goto("/#" + record(partner, "bank"));
     await expect(root).toContainText(

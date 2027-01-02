@@ -8,7 +8,18 @@ import { can } from "../authz/index.js";
 import { validProject } from "../../../shared/numbering.js";
 const definitions = new Map(),
   listeners = new Map(),
-  finalActs = new Map();
+  finalActs = new Map(),
+  followers = new Set();
+/** Tells `fn` of every final act, in its transaction: the paper with its cycle and
+ * time, the word of the act, the person, and the row of ntf_approval_alerts. A paper
+ * that was rejected is told too; it has no such row. */
+export function onFinalAct(fn) {
+  followers.add(fn);
+  return () => followers.delete(fn);
+}
+const tell = (deps, actor, d, act, alertId = null) => {
+  for (const fn of followers) fn(deps, actor, { paper: d, act, alertId });
+};
 export function defineEvent(name, { module, fields = [], money = false }) {
   check(
     /^[a-z][a-z0-9_]*\.[a-z][a-z0-9_]*\.[a-z][a-z0-9_]*$/.test(name) &&
@@ -135,7 +146,7 @@ function alert(deps, actor, d, act, module) {
       .get(actor.companyId, d.id, d.cycle)
   )
     return;
-  insert(deps, actor, "ntf_approval_alerts", {
+  const id = insert(deps, actor, "ntf_approval_alerts", {
     instance_id: d.id,
     doc_type: d.doc_type,
     doc_id: d.doc_id,
@@ -147,6 +158,7 @@ function alert(deps, actor, d, act, module) {
     approved_at: d.updated_at,
     approved_by: actor.userId,
   });
+  tell(deps, actor, d, act, id);
 }
 export function registerFinalAct(docType, eventName) {
   check(known(eventName) && valid(docType), 422, "Unknown final act");
@@ -172,7 +184,7 @@ export function registerFinalAct(docType, eventName) {
     alert(
       deps,
       actor,
-      { ...d, updated_at: new Date().toISOString() },
+      { ...d, updated_at: new Date((deps.clock ?? Date.now)()).toISOString() },
       eventName,
       definitions.get(eventName).module,
     );
@@ -209,6 +221,7 @@ export function dispatch(deps, actor, message, payload, instance) {
     }
     notify(deps, actor, final, payload, instance);
   }
+  if (instance?.status === "REJECTED") tell(deps, actor, instance, "REJECTED");
   if (
     (!instance && name !== "core.revision.approved") ||
     listeners.get(name)?.size

@@ -3,7 +3,7 @@
 // rows serves the page, its totals, Excel and PDF.
 import { createHash } from "node:crypto";
 import {
-  cardKinds,
+  noRequestKinds,
   clearedStates,
   dateBases,
   pointTypes,
@@ -20,6 +20,9 @@ import { fullDate, longDateTime } from "../../../shared/longDate.js";
 import { can } from "../../platform/authz/index.js";
 import { ownReport } from "../core/ownedReports.js";
 import { reportPaper } from "../core/reportPaper.js";
+import { auditReport, elementReport } from "../../../shared/qaAdditions.js";
+import { auditSheet } from "./audits.js";
+import { elementPaper, elementSheet } from "./elementFile.js";
 import { check } from "../eng/validators.js";
 import { dayOf, textOf } from "../engg/service.js";
 import { pageOf } from "../inv/requisitions.js";
@@ -31,7 +34,7 @@ import { requestRow, zone } from "./requests.js";
 import { elementsOf, midnight, qaProjects } from "./service.js";
 const json = JSON.stringify,
   done = json(clearedStates),
-  cards = json(cardKinds);
+  cards = json(noRequestKinds);
 // ---------- the filters ----------
 const basisSql = {
   ISSUED: "r.issued_at",
@@ -505,10 +508,17 @@ export function registerSheet(deps, actor, query = {}) {
     digest: createHash("sha256").update(json(result)).digest("hex"),
   };
 }
-ownReport("qa", (deps, actor, key, query) => registerSheet(deps, actor, query));
-// ERP-113 adds the other reports of Quality under the same path.
+// The other reports of Quality with one record each: the key of the log, and its sheet.
+const sheets = { "qa-element-file": elementSheet, "qa-audit": auditSheet };
+ownReport("qa", (deps, actor, key, query) => (sheets[key] ?? registerSheet)(deps, actor, query));
+// ERP-113 adds the rest under the same path.
 export function getReport(deps, { actor, params, query: q = {} }) {
   check(can(actor, reportView), 403, "Quality access denied");
+  if (params?.key === elementReport) return elementPaper(deps, actor, q.id, q);
+  if (params?.key === auditReport) {
+    check(q.format === "pdf", 422, "The audit report is a PDF");
+    return reportPaper(deps, actor, auditSheet(deps, actor, q), { format: "pdf", view: q.view, id: q.id });
+  }
   check(params?.key === "rfi-register", 404, "Unknown report");
   if (!q.format) return registerData(deps, actor, q);
   check(["xlsx", "pdf"].includes(q.format), 422, "Choose Excel or PDF");

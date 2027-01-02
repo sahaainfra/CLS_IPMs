@@ -255,9 +255,14 @@ test("seed refusal, audit and repeatability", (t) => {
     23 + // ERP-104: the sixteen decisions of the inspection requests, one of them signed by the client, and two more photos of lines that were not OK
     19 + // ERP-105: eighteen loads of pile cap P7, and the slump that was asked for
     21 + // ERP-107: the cost of NCR-0019 in three lines with its draft debit note, and the photos of two repairs
+    16 + // ERP-146: BTC-0001 with its number, its letter, its approvals and the terms of Lakeview that it changed
     51 + // ERP-110: two locks, two added lines with their approvals and versions, two changes that wait, and their numbers
+    234 + // ERP-111: the labels of eleven cube sets, the curing days of slab 13, the weather of two pours, and the audits of November with their photos
     72 + // ERP-133: five checks of the client with their sheets, seven entries of the measurement book, and the approvals of two stage records
-    94 + // ERP-108: six cube sets with their results, checks and approvals, two sent to a laboratory, and three machines
+    53 + // ERP-122: the penalty schedule in two papers, a warning letter, two penalties with their steps and debit notes, and the answer of Krishna Piling
+    92 + // ERP-108: six cube sets with their results, checks and approvals, and three machines
+    150 + // ERP-109: the contract rules of two projects, three method statements, two cube sets, four samples for the laboratory with their steps, photos and report, and four witnesses
+    18 + // The labels of the two cube sets of ERP-109 (ERP-111): twelve labels, six of them scanned with a result
     43 + // ERP-121: six inspection types, three own lines with their approval and one that waits, and eleven inspections with two photos
     650 + // ERP-119: 141 more workers with their induction and medical check, 189 cards at the gate, two refused with their booking, the induction of two sites, a time, a topic, two refreshers and twelve labour papers with their steps
     771 + // ERP-115: people of Safety, permits with their steps, observations, incidents, findings, HIRA, JSA, talks and inspections, their approvals, news and numbers
@@ -280,6 +285,7 @@ test("seed refusal, audit and repeatability", (t) => {
       // The planner is told of a target on a day off until that day has passed.
       db.prepare("SELECT count(*) n FROM core_audit WHERE entity='ui_work_items' AND record_id LIKE 'day-off:%'").get().n +
     74 + // The work desk (ERP-092): two older items with ten steps and two photos, seven photos that belong to their items, six columns, a sheet of nine quantities with its approval, and three numbers
+    10 + // The code of the approver on five changes of a bank account (ERP-189), two approvals each
     10 + // Site work approvals (ERP-098): four work items that were sent to their reviewer, three of them closed, and the final alert of each of the three
     6 + // The hindrance register (ERP-096): the work of three hindrances, the step of the Project Manager on the one of the client, and the closing of two in two saves
     151 + // Twelve site work items with 26 steps, five photos and three drawings, three hindrances with their approvals, their numbers, counters and series
@@ -344,6 +350,8 @@ test("seed refusal, audit and repeatability", (t) => {
       19 + // ERP-160: the links between the papers of the demo: orders with receipts, measurements, client bills, certificates, receipts, hire bills
       5 + // ERP-133 with ERP-160: five more entries of the measurement book in client bills, each with its link
       1 + // ERP-163: the CFO approves how the head office cost is shared
+      8 + // ERP-182: three alerts of budget lines, and who is told of them
+      28 + // ERP-136: ten indices entered and checked, two price variation statements, and the two bills with their lines that they fill again
       66 + // ERP-159: every posted issue slip waits in the posting queue
       numberSeries.length +
       flags.length + 1 + 2 + // IT and Super Admin users

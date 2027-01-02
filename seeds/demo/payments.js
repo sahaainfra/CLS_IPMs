@@ -1,7 +1,5 @@
 import { readFileSync } from "node:fs";
 import { loadConfig } from "../../src/server/platform/config/index.js";
-import { digest } from "../../src/server/platform/auth/crypto.js";
-import { workflow } from "../../src/server/platform/workflow/service.js";
 import { files } from "../../src/server/modules/core/files/service.js";
 import { withBudget } from "../../src/server/modules/bud/service.js";
 import { withCtr } from "../../src/server/modules/ctr/index.js";
@@ -28,6 +26,7 @@ import { atomic, store } from "../../src/server/modules/updates/store.js";
 import { changeType } from "../../src/shared/finance.js";
 import { billEntity } from "../../src/shared/payables.js";
 import { caseKind, limitKind, runType } from "../../src/shared/payments.js";
+import { approveInDemo } from "./approve.js";
 // Payments of the demo on 18 Dec 2026, through the services. The limits stand
 // in the master by a change request. The account numbers are invented. Bills of
 // the head office without an order carry the story, because the demo has no
@@ -80,22 +79,10 @@ export function seedPayments(db, config = loadConfig(process.env)) {
       lakshmi = person("lakshmi.v"),
       suresh = person("suresh.b"),
       ravi = person("ravi.s"),
-      ramya = person("ramya.k"),
-      flow = workflow(deps);
+      ramya = person("ramya.k");
     let n = 0;
-    // The code of the approval is given by the seed itself, in a session of its
-    // own. Nobody can use that session.
-    function approve(who, docType, docId, code = false) {
-      const { taskId } = flow.protocol(who, { docType, docId }),
-        session = code ? "demo-seed" : undefined;
-      if (code)
-        store(deps, who).save("wf_factor_checks", {
-          task_id: taskId,
-          session_ref: digest(session),
-          passed: 1,
-        });
-      flow.transition(who, taskId, "act", { action: "approve", comment: "Checked" }, "demo-payments-" + ++n, session);
-    }
+    const approve = (who, docType, docId) =>
+      approveInDemo(deps, who, { docType, docId }, "Checked", "demo-payments-" + ++n);
     const change = createChange(
       deps,
       naveen,
@@ -203,7 +190,7 @@ export function seedPayments(db, config = loadConfig(process.env)) {
       );
     submitRun(deps, naveen, first.id, "demo-PRP-1-send");
     at = "2026-12-18T06:10:00Z";
-    approve(lakshmi, runType, first.id, true);
+    approve(lakshmi, runType, first.id);
     at = "2026-12-18T06:15:00Z";
     const paid = releaseRun(deps, suresh, first.id);
     clearLine(deps, naveen, paid.lines[0].id, { reference: "DEMOUTR0000118", day: "2026-12-18" });
@@ -228,7 +215,7 @@ export function seedPayments(db, config = loadConfig(process.env)) {
     });
     submitRun(deps, naveen, run.id, "demo-PRP-2-send");
     at = "2026-12-18T06:25:00Z";
-    approve(lakshmi, runType, run.id, true);
+    approve(lakshmi, runType, run.id);
     // The cement came in after the proposal.
     at = "2026-12-18T06:28:00Z";
     bill("GCA", "GCA/FR/41", "2026-11-25", "Freight of cement, November", 4218500, "2026-12-10");

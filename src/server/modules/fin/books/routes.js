@@ -17,6 +17,7 @@ import {
   readVoucher,
   submitVoucher,
   voucherChoices,
+  voucherParties,
   wrongVoucher,
 } from "./vouchers.js";
 // The routes of the books. The third column is the right of the route. A route
@@ -59,6 +60,12 @@ export const bookRoutes = [
     "/fin/vouchers/choices",
     vouchersCreate,
     (d, a, r) => voucherChoices(d, a, r.query),
+  ],
+  [
+    "get",
+    "/fin/vouchers/parties/:line",
+    vouchersCreate,
+    (d, a, r) => voucherParties(d, a, r.params.line),
   ],
   [
     "get",
