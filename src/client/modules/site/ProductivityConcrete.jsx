@@ -7,7 +7,7 @@ import { useServerData } from "../../platform/shell/useNavigation";
 import { DeskSection } from "../../platform/workdesk/DeskParts";
 import { usePhone } from "../../platform/workdesk/PageHeader";
 import { ItemWait } from "./DeskItem";
-import { amount, Facts, quantity, shortDay } from "./deskParts";
+import { amount, quantity, shortDay } from "./deskParts";
 import { Period } from "./productivityParts";
 const notes = (r, t) =>
   [
@@ -53,6 +53,7 @@ export function ConcreteSupply({ t, project, tell }) {
               <label>
                 {t("Place")}
                 <select
+                  aria-label={t("Place")}
                   value={place}
                   onChange={(e) => {
                     pick(e.target.value);
@@ -68,16 +69,21 @@ export function ConcreteSupply({ t, project, tell }) {
                 </select>
               </label>
             </div>
-            <Facts
-              rows={[
-                [t("Approved"), quantity(data.total.demandMilli, "m³")],
-                [t("Received"), quantity(data.total.receivedMilli, "m³")],
-                [t("On the way"), quantity(data.total.onWayMilli, "m³")],
-                [t("To come"), quantity(data.total.toComeMilli, "m³")],
-                [t("Sent back"), quantity(data.total.backMilli, "m³")],
-                [t("Not approved"), quantity(data.total.notApprovedMilli, "m³")],
-              ]}
-            />
+            <dl className="measureFigures outputTotals">
+              {[
+                ["Approved", data.total.demandMilli],
+                ["Received", data.total.receivedMilli],
+                ["On the way", data.total.onWayMilli],
+                ["To come", data.total.toComeMilli],
+                ["Sent back", data.total.backMilli],
+                ["Not approved", data.total.notApprovedMilli],
+              ].map(([label, milli]) => (
+                <div key={label} data-total={label}>
+                  <dt>{t(label)}</dt>
+                  <dd>{quantity(milli, "m³")}</dd>
+                </div>
+              ))}
+            </dl>
             {!data.rows.length ? (
               <p className="siteNote" role="status">
                 {t("No concrete request in this time")}

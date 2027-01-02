@@ -119,6 +119,7 @@ everySize(
     await part("concrete").click();
     const raft = root.locator('[data-request="CRQ-0002"]');
     await expect(raft).toContainText("172.000");
+    await expect(root.locator('[data-total="Approved"]')).toContainText("186.000 m³");
     await review(page, w, "concrete");
     await root.getByLabel("Place", { exact: true }).selectOption("Raft · Block A");
     await expect(root.locator("[data-request]")).toHaveCount(1);

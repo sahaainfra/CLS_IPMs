@@ -92,3 +92,9 @@
   max-width: 340px;
   padding: 8px 6px 4px;
 }
+.frame .outputTotals {
+  margin: 4px 0 8px;
+  padding: 8px 6px;
+  border-radius: 8px;
+  background: var(--brand-desk-record);
+}

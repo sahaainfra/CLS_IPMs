@@ -354,7 +354,9 @@ function Cards({ data, by, t, several, open }) {
             <span className="measureEnd">
               <Share r={r} limit={data.limits[r.projectId]} />
               {r.unit && <small>{quantity(r.doneMilli, r.unit)}</small>}
-              {data.money && r.costPaise !== null && <small>{rupees(r.costPaise)}</small>}
+              {data.money && r.costPaise !== null && (<small>
+                  {t("Gap")} {rupees(r.costPaise)}
+                </small>)}
               <Trend points={r.trend} t={t} />
             </span>
           </>
