@@ -165,7 +165,8 @@ everySize(
     await review(page, w, "audit");
     if (act) {
       await page.goto("/#/qa/audits?project=" + lake);
-      await press("new").catch(() => page.locator('.pageHeader [data-act="new"]').click());
+      await expect(bar.locator('[data-act="new"]').first()).toBeVisible();
+      await press("new");
       await expect(dialog.getByLabel("Day of the audit")).toHaveValue("2026-12-18");
       await review(page, w, "audit-new", { full: false, root: null });
       await button(dialog, "Start").click();
