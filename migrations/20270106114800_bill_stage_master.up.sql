@@ -41,4 +41,4 @@ CREATE UNIQUE INDEX IF NOT EXISTS bill_stage_changes_open_key ON bill_stage_chan
 INSERT INTO wf_definitions(id,chain,revision,steps,active,created_at,created_by,updated_at,updated_by) VALUES
 ('BILL_STAGE_CHANGE:1','BILL_STAGE_CHANGE',1,'[{"code":"PM","role":"PM","label":"Project Manager","when":{"field":"makerRole","except":"PM"},"reason":"The Project Manager made the change"},{"code":"PD","role":"PD","label":"Project Director"}]',1,'2027-01-06','migration','2027-01-06','migration') ON CONFLICT(id) DO UPDATE SET active=1;
 INSERT INTO ui_navigation_entries(id,group_name,group_order,label,permission,icon,flag,menu,position,created_at,updated_at,created_by,updated_by) VALUES
-('/bill/stages/master','Client billing',10,'Stage master','bill.home.view','erp.group.commercial','ff.bill.p2228',1,35,'2027-01-06','2027-01-06','migration','migration') ON CONFLICT DO NOTHING;
+('/bill/stages/master','Client billing',10,'Stage master','bill.home.view','erp.group.commercial','ff.bill.p2228',1,34,'2027-01-06','2027-01-06','migration','migration') ON CONFLICT DO NOTHING;
