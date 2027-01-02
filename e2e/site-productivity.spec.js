@@ -159,7 +159,7 @@ everySize(
     const tile = root.locator("[data-productivity-tile]");
     await expect(tile.locator("li").first()).toContainText("78.00 %");
     await page.goto("/#/my-day?project=LVR-A");
-    await expect(page.locator("main")).toContainText("Productivity below the norm");
+    await expect(page.getByText("Productivity below the norm").first()).toBeVisible();
     // ---------- Telugu and Hindi ----------
     for (const language of ["te", "hi"]) {
       await page.goto(path);

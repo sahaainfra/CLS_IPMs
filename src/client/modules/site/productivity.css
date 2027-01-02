@@ -104,3 +104,12 @@
   border-radius: 8px;
   background: var(--brand-desk-record);
 }
+/* On a phone the work has the whole line, and its hours stand under it. */
+@media (max-width: 560px) {
+  .outputPart {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .outputPart > select {
+    grid-column: 1 / -1;
+  }
+}
