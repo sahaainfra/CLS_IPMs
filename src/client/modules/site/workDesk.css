@@ -312,6 +312,8 @@
     min-height: 30dvh;
     overflow-y: auto;
     scroll-padding-block: var(--section-gap);
+    /* A row of figures scrolls by itself, and without this its line would shrink. */
+    grid-auto-rows: max-content;
   }
   .frame .sitePage > .phoneAction:not(:empty) {
     position: static;

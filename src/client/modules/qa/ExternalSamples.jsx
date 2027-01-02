@@ -21,7 +21,7 @@ const counters = [
   ["AWAY", "sent", "Sent"],
   ["OVERDUE", "overdue", "Report overdue"],
   ["REPORTS", "reports", "Reports to check"],
-  ["", "short", "Short against the contract share"],
+  ["", "short", "Short of the share"],
 ];
 const percent = (bp) => (bp === null ? "—" : (bp / 100).toFixed(2) + " %");
 function SampleLine({ x, open, current, t }) {
@@ -38,9 +38,7 @@ function SampleLine({ x, open, current, t }) {
           </small>
           {(x.told.length > 0 || x.alert === "NO_FILE" || x.passed === false) && (
             <small>
-              {[x.alert === "NO_FILE" && t("Report without its file"), x.passed === false && t("Failed"), x.told.length > 0 && t("With") + " " + x.told.join(", ")]
-                .filter(Boolean)
-                .join(" · ")}
+              {[x.alert === "NO_FILE" && t("Report without its file"), x.passed === false && t("Failed"), x.told.length > 0 && t("With") + " " + x.told.join(", ")].filter(Boolean).join(" · ")}
             </small>
           )}
         </span>
@@ -123,9 +121,7 @@ function Witness({ project, version, refresh, actor, t }) {
                     <b>
                       {t(r.whatWord)} · {r.by.map((k) => t(clientLevels[k])).join(" / ")} {shareWords(r.shareBp)}
                     </b>
-                    <small>
-                      {[r.projectId, r.wbsCode, r.mandatory && t("Nothing is released without this witness"), r.note].filter(Boolean).join(" · ")}
-                    </small>
+                    <small>{[r.projectId, r.wbsCode, r.mandatory && t("Nothing is released without this witness"), r.note].filter(Boolean).join(" · ")}</small>
                     <span className="contractSum">
                       {r.seen} {t("of")} {r.total} = {percent(r.seenBp)}
                       {r.noNotice > 0 && ` · ${t("No notice")} ${r.noNotice}`}
@@ -231,7 +227,7 @@ function SampleDetail({ d, actor, phone, refresh, leave, t }) {
       ["APPROVED", "Approve", d.canApprove],
       ["send", "Send", d.canSend],
       ["report", "Enter the report", d.canReport],
-      ["arrive", "Arrived at the laboratory", d.canArrive],
+      ["arrive", "Has arrived", d.canArrive],
       ["file", "Upload report", d.canFile],
       ["RETURN", "Send back", d.canReturn],
       ["CANCEL", "Open the package again", d.canCancel],
@@ -401,91 +397,81 @@ export default function ExternalSamples({ actor, go, route, scope, hasPath }) {
         detail
       ) : (
         <>
-          <ContractTabs path={externalPath} {...{ go, scope, hasPath, t }} />
-          {!data ? (
-            <Wait error={error} t={t} />
-          ) : (
-            <>
-              <div className="stats qaCounts" role="group" aria-label={t("Samples")}>
-                {counters.map(([stage, key, label]) => (
-                  <button
-                    key={key}
-                    type="button"
-                    data-count={key}
-                    data-tone={data.counts[key] && key !== "sent" && key !== "reports" ? "bad" : undefined}
-                    aria-pressed={stage ? filter.stage === stage : undefined}
-                    onClick={() =>
-                      stage
-                        ? change({ stage: filter.stage === stage ? "" : stage })
-                        : document.querySelector("[data-share]")?.scrollIntoView({ block: "center" })
-                    }
-                  >
-                    <span>{t(label)}</span>
-                    <strong>{data.counts[key]}</strong>
-                  </button>
-                ))}
-              </div>
-              <Toolbar
-                t={t}
-                active={!!filter.stage}
-                search={
-                  <input
-                    type="search"
-                    placeholder={t("Search samples")}
-                    aria-label={t("Search samples")}
-                    value={filter.q}
-                    onChange={(e) => change({ q: e.target.value })}
-                  />
-                }
-                tabs={
-                  <DeskTabs label={t("Status")}>
-                    {[
-                      ["", "All"],
-                      ["AWAY", "On the way"],
-                      ["REPORTS", "Reports to check"],
-                      ["DONE", "Approved"],
-                    ].map(([k, label]) => (
-                      <button key={k} type="button" aria-pressed={filter.stage === k} onClick={() => change({ stage: k })}>
-                        {t(label)}
-                      </button>
-                    ))}
-                  </DeskTabs>
-                }
-              />
-              <div className={"siteSplit" + (!phone && detail ? "" : " siteLone")}>
-                <div className="siteList">
-                  <section className="siteCard">
-                    <DeskSection title={t("Samples")} icon={Check} count={data.total}>
-                      {data.rows.length ? (
-                        <ul className="siteRows">
-                          {data.rows.map((x) => (
-                            <SampleLine key={x.id} x={x} open={open} current={!phone && x.id === id} t={t} />
-                          ))}
-                        </ul>
-                      ) : (
-                        <p className="siteNote" role="status">
-                          {t("No samples here")}
-                        </p>
-                      )}
-                    </DeskSection>
-                  </section>
-                  {(data.offset > 0 || data.total > data.offset + data.limit) && (
-                    <div className="siteActs">
-                      <button type="button" disabled={!data.offset} onClick={() => set({ ...filter, offset: data.offset - data.limit })}>
-                        {t("Previous")}
-                      </button>
-                      <button type="button" disabled={data.offset + data.limit >= data.total} onClick={() => set({ ...filter, offset: data.offset + data.limit })}>
-                        {t("Next")}
-                      </button>
-                    </div>
-                  )}
-                  <Share rows={data.share} t={t} />
-                  <Witness {...{ project, version, refresh, actor, t }} />
+          <div className="siteScroll siteList">
+            <ContractTabs path={externalPath} {...{ go, scope, hasPath, t }} />
+            {!data ? (
+              <Wait error={error} t={t} />
+            ) : (
+              <>
+                <div className="stats qaCounts" role="group" aria-label={t("Samples")}>
+                  {counters.map(([stage, key, label]) => (
+                    <button
+                      key={key}
+                      type="button"
+                      data-count={key}
+                      data-tone={data.counts[key] && key !== "sent" && key !== "reports" ? "bad" : undefined}
+                      aria-pressed={stage ? filter.stage === stage : undefined}
+                      onClick={() => (stage ? change({ stage: filter.stage === stage ? "" : stage }) : document.querySelector("[data-share]")?.scrollIntoView({ block: "center" }))}
+                    >
+                      <span>{t(label)}</span>
+                      <strong>{data.counts[key]}</strong>
+                    </button>
+                  ))}
                 </div>
-                {!phone && detail}
-              </div>
-            </>
-          )}
+                <Toolbar
+                  t={t}
+                  active={!!filter.stage}
+                  search={<input type="search" placeholder={t("Search samples")} aria-label={t("Search samples")} value={filter.q} onChange={(e) => change({ q: e.target.value })} />}
+                  tabs={
+                    <DeskTabs label={t("Status")}>
+                      {[
+                        ["", "All"],
+                        ["AWAY", "On the way"],
+                        ["REPORTS", "Reports to check"],
+                        ["DONE", "Approved"],
+                      ].map(([k, label]) => (
+                        <button key={k} type="button" aria-pressed={filter.stage === k} onClick={() => change({ stage: k })}>
+                          {t(label)}
+                        </button>
+                      ))}
+                    </DeskTabs>
+                  }
+                />
+                <div className={"siteSplit" + (!phone && detail ? "" : " siteLone")}>
+                  <div className="siteList">
+                    <section className="siteCard">
+                      <DeskSection title={t("Samples")} icon={Check} count={data.total}>
+                        {data.rows.length ? (
+                          <ul className="siteRows">
+                            {data.rows.map((x) => (
+                              <SampleLine key={x.id} x={x} open={open} current={!phone && x.id === id} t={t} />
+                            ))}
+                          </ul>
+                        ) : (
+                          <p className="siteNote" role="status">
+                            {t("No samples here")}
+                          </p>
+                        )}
+                      </DeskSection>
+                    </section>
+                    {(data.offset > 0 || data.total > data.offset + data.limit) && (
+                      <div className="siteActs">
+                        <button type="button" disabled={!data.offset} onClick={() => set({ ...filter, offset: data.offset - data.limit })}>
+                          {t("Previous")}
+                        </button>
+                        <button type="button" disabled={data.offset + data.limit >= data.total} onClick={() => set({ ...filter, offset: data.offset + data.limit })}>
+                          {t("Next")}
+                        </button>
+                      </div>
+                    )}
+                    <Share rows={data.share} t={t} />
+                    <Witness {...{ project, version, refresh, actor, t }} />
+                  </div>
+                  {!phone && detail}
+                </div>
+              </>
+            )}
+          </div>
           {phone && button && <PhoneActionBar t={t}>{button}</PhoneActionBar>}
         </>
       )}
