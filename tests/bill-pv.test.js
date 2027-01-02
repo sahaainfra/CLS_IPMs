@@ -238,6 +238,13 @@ test("the next statement follows the cycle and the numbers of the contract, for 
     // A bill of work is never value of two quarters, and escalation is no value of itself.
     assert.deepEqual(statements("pavan.r", lake).next, { from: "2027-01-01", to: "2027-03-31" });
   }));
+test("terms without a cycle have no next statement", () =>
+  inside(() => {
+    terms(bridge, { priceCycle: null });
+    const p = statements("mounika.s", bridge);
+    assert.deepEqual([p.next, p.can.make], [null, false]);
+    fails(() => saveStatement(deps, ask("mounika.s", { projectId: bridge })), 422, "The terms have no formula with its indices");
+  }));
 // ---------- the material ----------
 const checks = (who = "pavan.r") => getConsumption(deps, ask(who, { projectId: lake })).projects[0];
 test("MCC-03: steel is 37.440 t above its limit, cement is within", () => {

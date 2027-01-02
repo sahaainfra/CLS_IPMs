@@ -202,6 +202,8 @@ export function saveStatement(deps, r) {
     rules = contractRules(g),
     formula = formulaOf(rules);
   check(formula, 409, "The contract has no price variation");
+  // Without "every month" or "every quarter" nobody knows the next period.
+  check(b.billId || formula.cycle, 422, "The terms have no formula with its indices");
   const old = b.billId ? own(g, bills, b.billId) : null;
   if (old) {
     check(old.bill_kind_detail === "ESCALATION", 422, "Choose a price variation bill");
@@ -328,7 +330,7 @@ export function listStatements(deps, { actor, query: q = {} }) {
         names = [...new Set((formula?.components ?? []).map((c) => c.index).filter(Boolean))],
         enter = may(g, billPrepare),
         pass = may(g, billCheck),
-        next = formula && nextPeriod(g, formula);
+        next = formula?.cycle ? nextPeriod(g, formula) : null;
       return {
         projectId: g.projectId,
         projectName: g.projects[0].name,
@@ -350,7 +352,7 @@ export function listStatements(deps, { actor, query: q = {} }) {
           )
           .map((b) => statementView(g, b)),
         next,
-        can: { enter: enter && !!formula, make: enter && !!formula && next.from <= g.day },
+        can: { enter: enter && !!formula, make: enter && !!next && next.from <= g.day },
       };
     }),
   };
