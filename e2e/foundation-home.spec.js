@@ -22,8 +22,9 @@ everySize("Personal home", async (page, w) => {
   await page.goto("/#/home");
   const tiles = page.locator(".homeStats");
   await expect(tiles.locator("strong")).toHaveText([
-    "5",
-    "2",
+    // With SDN-0005 of ERP-122, which waits for more than two days with the Project Manager.
+    "6",
+    "3",
     "0",
     // The orders and receipts of the running month.
     /^₹\d/,
@@ -52,8 +53,9 @@ everySize("Personal home", async (page, w) => {
     await page.locator(".homeList .phone").click();
     await page.locator(".stats button").nth(1).click();
   } else await tiles.locator("button").nth(1).click();
-  await expect(page.locator(".workRow")).toHaveCount(1);
-  await expect(page.locator(".workRow")).toContainText("Cost alert");
+  await expect(page.locator(".workRow")).toHaveCount(2);
+  await expect(page.locator(".workRow").first()).toContainText("Cost alert");
+  await expect(page.locator(".workRow").last()).toContainText("SDN-0005");
   await expect(page.getByRole("button", { name: /WO-0005 · NH44-B/ })).toBeVisible();
   await check("work");
   await page
@@ -62,7 +64,7 @@ everySize("Personal home", async (page, w) => {
     .locator("button")
     .first()
     .click();
-  await expect(page.locator(".workRow")).toHaveCount(3);
+  await expect(page.locator(".workRow")).toHaveCount(4);
   await page.goto("/#/home?project=LVR-A");
   await expect(tiles.locator("strong")).toHaveText(["3", "0", "0", /^₹\d/]);
   await expect(page.locator(".workRow")).toHaveCount(3);
