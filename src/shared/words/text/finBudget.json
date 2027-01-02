@@ -24,7 +24,6 @@
   "Run the accruals": {"en": "Run the accruals", "te": "అక్రూవల్స్ తయారు చేయండి", "hi": "एक्रुअल बनाएं", "state": "new"},
   "Not run yet": {"en": "Not run yet", "te": "ఇంకా తయారు చేయలేదు", "hi": "अभी नहीं बनाए", "state": "new"},
   "Confirmed by {name}, {date}": {"en": "Confirmed by {name}, {date}", "te": "ఖాయం చేసినవారు: {name}, {date}", "hi": "पक्का किया: {name}, {date}", "state": "new"},
-  "To confirm": {"en": "To confirm", "te": "ఖాయం చేయాలి", "hi": "पक्का करना है", "state": "new"},
   "Accrued": {"en": "Accrued", "te": "అక్రూవల్ మొత్తం", "hi": "एक्रुअल की रकम", "state": "new"},
   "Written by this run": {"en": "Written by this run", "te": "ఈ నెల అక్రూవల్‌తో రాసినది", "hi": "इस महीने के एक्रुअल से लिखा", "state": "new"},
   "The entry counts on {last} and is taken back on {first}. A receipt and a measurement are in the books already, until their bill comes.": {"en": "The entry counts on {last} and is taken back on {first}. A receipt and a measurement are in the books already, until their bill comes.", "te": "ఎంట్రీ {last} తేదీకి లెక్కలోకి వస్తుంది, {first} తేదీన వెనక్కి వెళ్తుంది. రసీదు, కొలత ఇప్పటికే పుస్తకాల్లో ఉన్నాయి, బిల్లు వచ్చే వరకు.", "hi": "एंट्री {last} को गिनी जाती है और {first} को वापस ली जाती है। रसीद और माप बिल आने तक पहले से बही में हैं।", "state": "new"},

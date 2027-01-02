@@ -996,5 +996,6 @@
   "{name} approved this.": {"en": "{name} approved this.", "term": "name_approved_this", "state": "new"},
   "{name} sent this back.": {"en": "{name} sent this back.", "term": "name_sent_this_back", "state": "new"},
   "₹": {"en": "₹", "term": "rupee", "state": "new"},
-  "{n} of {total}": {"en": "{n} of {total}", "te": "{total} లో {n}", "hi": "{total} में से {n}", "state": "new"}
+  "{n} of {total}": {"en": "{n} of {total}", "te": "{total} లో {n}", "hi": "{total} में से {n}", "state": "new"},
+  "To confirm": {"en": "To confirm", "te": "ఖాయం చేయాలి", "hi": "पक्का करना है", "state": "new"}
 }
