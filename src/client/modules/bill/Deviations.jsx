@@ -7,9 +7,9 @@ import { useServerData } from "../../platform/shell/useNavigation";
 import { DeskSection } from "../../platform/workdesk/DeskParts";
 import { PageHeader, usePhone } from "../../platform/workdesk/PageHeader";
 import { EntryForm, useSend } from "../qa/testParts";
-import { Facts, shortDay } from "../site/deskParts";
+import { shortDay } from "../site/deskParts";
 import { milliOf, money, much, plain } from "./bookParts";
-import { AnswerForm, FileLink, ItemWord, PaperFlow, SendForm, VariationTabs, Wait } from "./deviationParts";
+import { AnswerForm, FileLink, Known, ItemWord, PaperFlow, SendForm, VariationTabs, Wait } from "./deviationParts";
 import { percent } from "./raParts";
 import { variationText } from "./deviationWords";
 const statements = "bill/deviation-statements",
@@ -69,7 +69,7 @@ const LimitBar = ({ i, t }) =>
       data-tone={limitTones[i.word]}
       aria-label={`${percent(i.usedBp)} ${t("of the limit")}`}
     >
-      <i style={{ width: Math.min(i.usedBp, 12500) / 125 + "%" }} />
+      <span className="varFill" style={{ width: Math.min(i.usedBp, 12500) / 125 + "%" }} />
     </span>
   );
 const against = (i, t) =>
@@ -126,7 +126,7 @@ function Items({ p, open, t }) {
     };
   return (
     <section className="siteCard" data-limit-project={p.projectId}>
-      <DeskSection title={t("Items against the limit")} icon={Gauge} summary={p.name} count={p.counts.near + p.counts.beyond || null}>
+      <DeskSection title={phone ? p.name : t("Items against the limit")} icon={Gauge} summary={phone ? undefined : p.name} count={p.counts.near + p.counts.beyond || null}>
         <p className="siteNote">
           {p.limitBp === null ? t("No limit in the contract") : t("Deviation limit") + " " + percent(p.limitBp)} · {t("Near the limit")} {p.counts.near} ·{" "}
           {t("Beyond the limit")} {p.counts.beyond}
@@ -242,7 +242,7 @@ function Statement({ d, asked, actor, open, refresh, t }) {
           </h3>
           <ItemWord x={d} t={t} />
         </div>
-        <Facts
+        <Known
           rows={[
             [t("Contract"), much(d.contractMilli, d.unit)],
             [t("Executed"), much(d.executedMilli, d.unit)],

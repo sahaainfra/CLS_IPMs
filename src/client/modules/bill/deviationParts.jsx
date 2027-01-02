@@ -6,7 +6,7 @@ import { ApiState } from "../../platform/workdesk/ApiState";
 import { ApprovalProtocol } from "../../platform/workdesk/ApprovalProtocol";
 import { DeskTabs } from "../../platform/workdesk/DeskParts";
 import { EntryForm, FilePick } from "../qa/testParts";
-import { shortDay } from "../site/deskParts";
+import { Facts, shortDay } from "../site/deskParts";
 import { uploadPaper } from "./raParts";
 import "./deviations.css";
 export const Wait = ({ error, t }) => (error ? <ApiState error={error} t={t} /> : <p role="status">{t("Loading")}</p>);
@@ -37,6 +37,8 @@ export const PaperFlow = ({ x, actor, refresh, t }) =>
   x.sent || x.answer ? (
     <ApprovalProtocol key={x.docType + x.state} docType={x.docType} docId={x.id} language={actor.language} onChange={refresh} summary={x.reference} />
   ) : null;
+// The facts that are known: a line without an answer is left out.
+export const Known = ({ rows }) => <Facts rows={rows.map(([label, value]) => [label, value || null])} />;
 export const FileLink = ({ file, t }) =>
   file ? (
     <a className="siteView" href={file.url} target="_blank" rel="noreferrer">

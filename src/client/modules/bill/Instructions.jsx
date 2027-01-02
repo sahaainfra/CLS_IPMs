@@ -11,9 +11,9 @@ import { PhoneActionBar } from "../../platform/workdesk/PhoneActionBar";
 import { RecordThread } from "../../platform/workdesk/RecordThread";
 import { Overlay } from "../../platform/shell/ShellParts";
 import { EntryForm, FilePick } from "../qa/testParts";
-import { Facts, shortDay, SiteQueue, useEntry } from "../site/deskParts";
+import { shortDay, SiteQueue, useEntry } from "../site/deskParts";
 import { fullDate } from "../../../shared/longDate";
-import { FileLink, Pages, VariationTabs, Wait } from "./deviationParts";
+import { FileLink, Known, Pages, VariationTabs, Wait } from "./deviationParts";
 import { variationText } from "./deviationWords";
 const api = "bill/instructions",
   // Nobody is paid for it. It can be chosen, so that the person reads why.
@@ -205,7 +205,7 @@ function One({ x, data, actor, decide, go, t }) {
             <h3>{x.description}</h3>
             <Word x={x} t={t} />
           </div>
-          <Facts
+          <Known
             rows={[
               [t("Given by"), [x.givenBy, x.level, x.firm].filter(Boolean).join(", ")],
               [t("How"), source(x, t)],
@@ -248,6 +248,8 @@ function RecordForm({ actor, projects, names, today, close, done, t }) {
     [files, change] = useState([]),
     [drawings, pick] = useState({ refs: [], removed: [] }),
     { busy, save, error } = useEntry(actor, t),
+    // Without the document the server refuses it. The phone says so at once, also without signal.
+    [refused, refuse] = useState(false),
     made = useRef(crypto.randomUUID());
   return (
     <Overlay title={t("Record instruction")} close={close} t={t}>
@@ -255,6 +257,8 @@ function RecordForm({ actor, projects, names, today, close, done, t }) {
         className="siteForm qaForm qaWide"
         onSubmit={(e) => {
           e.preventDefault();
+          refuse(channel === spoken || !files.length);
+          if (channel === spoken || !files.length) return;
           const v = Object.fromEntries(new FormData(e.currentTarget));
           save(
             {
@@ -339,7 +343,7 @@ function RecordForm({ actor, projects, names, today, close, done, t }) {
         </label>
         <LeadsTo t={t} />
         <FilePick {...{ actor, files, change, t }} projectId={project} label="Document, or a photo of the page" many={false} />
-        {error}
+        {refused ? <p role="alert">{t(inWriting)}</p> : error}
         <div className="siteActs">
           <button type="button" onClick={close}>
             {t("Close")}

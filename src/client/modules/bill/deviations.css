@@ -14,15 +14,17 @@
   background: var(--edge);
   overflow: hidden;
 }
-.varBar > i {
+.varBar > .varFill {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
   display: block;
-  height: 100%;
   background: var(--good);
 }
-.varBar[data-tone="warn"] > i {
+.varBar[data-tone="warn"] > .varFill {
   background: var(--caution);
 }
-.varBar[data-tone="bad"] > i {
+.varBar[data-tone="bad"] > .varFill {
   background: var(--error);
 }
 /* The marks of 80 % and of 100 %; the bar ends at 125 %. */
@@ -83,4 +85,25 @@
 }
 .varPage .siteState[data-tone="warn"] {
   color: var(--caution);
+}
+/* On a tablet the unit goes under its figure, so that every column stays. */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .rfiTable.varTable tr > :is(th, td):nth-child(n) {
+    display: table-cell;
+    padding-inline: 5px;
+  }
+  .rfiTable.varTable .bookNumber {
+    white-space: normal;
+  }
+  .varTable .siteState {
+    white-space: normal;
+  }
+}
+/* On a phone the state goes under the name of the item. */
+@media (max-width: 767px) {
+  .varPage .siteHead {
+    display: grid;
+    justify-items: start;
+    gap: 6px;
+  }
 }
