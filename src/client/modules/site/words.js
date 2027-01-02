@@ -6,7 +6,8 @@ import siteDpr from "../../../shared/words/text/siteDpr.json" with { type: "json
 import siteRequests from "../../../shared/words/text/siteRequests.json" with { type: "json" };
 import siteHindrance from "../../../shared/words/text/siteHindrance.json" with { type: "json" };
 import siteApprovals from "../../../shared/words/text/siteApprovals.json" with { type: "json" };
-const sentence = sentences({ ...site, ...siteMeasure, ...siteDpr, ...siteRequests, ...siteHindrance, ...siteApprovals });
+import siteProductivity from "../../../shared/words/text/siteProductivity.json" with { type: "json" };
+const sentence = sentences({ ...site, ...siteMeasure, ...siteDpr, ...siteRequests, ...siteHindrance, ...siteApprovals, ...siteProductivity });
 // The first step of a requisition is another word than the invoice that is raised.
 const meanings = { Raised: "Raised|request" };
 export const siteText = (lang) => {

@@ -32,7 +32,7 @@ export const gapWords = {
   NORM_UNIT: "The rate analysis does not give the labour in days",
 };
 export const normSources = {
-  ESTIMATE: "From the estimate",
+  ESTIMATE: "Named in the estimate",
   CHOSEN: "Chosen for this work",
 };
 const same = {

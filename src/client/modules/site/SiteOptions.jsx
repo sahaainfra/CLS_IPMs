@@ -1,4 +1,5 @@
 import {
+  ChartColumn,
   ClipboardList,
   ListChecks,
   Ruler,
@@ -25,6 +26,7 @@ const own = {
     MEASURE: Ruler,
     HINDRANCE: TriangleAlert,
     REPORT: ClipboardList,
+    OUTPUT: ChartColumn,
     OFFLINE: Smartphone,
   },
 };

@@ -22,6 +22,8 @@ import { AssignWork } from "./DeskAction";
 import { DeskItem, ItemWait, useItem } from "./DeskItem";
 import { ItemState, shortDay, SiteQueue } from "./deskParts";
 import RequestsTab from "./RequestsTab";
+import { productivityPath } from "../../../shared/siteProductivity";
+import { ProductivityTile } from "./productivityParts";
 import { siteText } from "./words";
 export function DeskRow({ row, open, current, t }) {
   return (
@@ -307,6 +309,9 @@ export default function WorkDesk({
             </section>
             {beside}
           </div>
+          {hasPath(productivityPath) && start !== "requests" && (
+            <ProductivityTile {...{ t, project, go }} />
+          )}
         </>
       )}
       {assigning && (

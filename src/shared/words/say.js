@@ -38,6 +38,7 @@ import siteMeasure from "./text/siteMeasure.json" with { type: "json" };
 import siteDpr from "./text/siteDpr.json" with { type: "json" };
 import siteRequests from "./text/siteRequests.json" with { type: "json" };
 import siteHindrance from "./text/siteHindrance.json" with { type: "json" };
+import siteProductivity from "./text/siteProductivity.json" with { type: "json" };
 import siteApprovals from "./text/siteApprovals.json" with { type: "json" };
 import bill from "./text/bill.json" with { type: "json" };
 import qa from "./text/qa.json" with { type: "json" };
@@ -122,6 +123,7 @@ export const texts = new Map(
     ...siteDpr,
     ...siteRequests,
     ...siteHindrance,
+    ...siteProductivity,
     ...siteApprovals,
     ...bill,
     ...finAccounts,

@@ -1,0 +1,94 @@
+/* Productivity against the norms. Cards, rows, forms and tables come from
+   siteOptions.css, workDesk.css and measure.css. */
+.outputPeriod {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gap, 8px);
+}
+.outputPeriod > .deskTabs {
+  flex: 0 1 auto;
+}
+.outputDates {
+  flex: 1 1 280px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  max-width: 420px;
+}
+.frame.frame .outputDates input {
+  width: 100%;
+  margin: 0;
+  box-sizing: border-box;
+}
+.outputTable :is(.num) {
+  white-space: nowrap;
+}
+.outputTable thead .num {
+  white-space: normal;
+}
+.outputTable th small,
+.outputTable td small {
+  display: block;
+  color: var(--muted);
+  font-weight: 400;
+}
+.frame.frame .outputTable .outputOpen {
+  padding: 0;
+  text-align: start;
+  white-space: normal;
+}
+.outputTrend {
+  display: block;
+}
+.outputTrend rect {
+  fill: var(--brand-desk-action);
+}
+.outputTrend .hit {
+  fill: transparent;
+}
+.outputTrend line {
+  stroke: var(--ink);
+  stroke-width: 1;
+  stroke-dasharray: 3 2;
+  vector-effect: non-scaling-stroke;
+}
+.outputDays {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+}
+.outputDays [data-tone="bad"],
+.outputGap.outputGap {
+  color: var(--error);
+}
+.frame .outputFocus {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  margin: 4px 6px;
+}
+.outputSplit:empty {
+  display: none;
+}
+.outputNorms > li > :first-child {
+  flex: 1 1 260px;
+}
+.outputNorms small {
+  display: block;
+}
+.outputChoose {
+  flex: 1 1 260px;
+  max-width: 460px;
+}
+.outputPart {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 88px auto;
+  align-items: center;
+  gap: 6px;
+}
+.outputPlace {
+  max-width: 340px;
+  padding: 8px 6px 4px;
+}
