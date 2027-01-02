@@ -19,7 +19,7 @@ import { pageOf } from "../inv/requisitions.js";
 import { may, nameOf } from "../site/service.js";
 import { offset, store } from "../updates/store.js";
 import { optionOf } from "./options.js";
-import { cardPage, cards, isExempt } from "./pourCards.js";
+import { cardPage, cards, isExempt, permitLine } from "./pourCards.js";
 import { loadRow, loadsOf, requestOf, waitsForRequest } from "./pourLoads.js";
 import { refusedCost } from "./pourPlant.js";
 import { indiaDay, qaProjects, qaRecord, qaScope } from "./service.js";
@@ -99,6 +99,7 @@ export function getCard(deps, r) {
   return {
     ...page,
     docType: cardType,
+    permitLine: permitLine(g, row),
     wbsName: wbs?.name ?? null,
     raisedBy: nameOf(g.s, row.created_by),
     request,

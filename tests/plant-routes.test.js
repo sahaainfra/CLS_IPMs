@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { db, login as signIn, startAt } from "./helpers/catchup.js";
+import { liftPermit } from "./helpers/liftPermit.js";
 import { operations, formKind, forms } from "../src/shared/plantPages.js";
 startAt("2027-01-02T06:00:00Z");
 // Reuse real signed-in sessions across cases to respect the login rate limit.
@@ -88,6 +89,7 @@ test("Create, replay, edit, submit and approve all forms with the shared project
   await login("anitha.r");
   db.exec("SAVEPOINT entryTest");
   try {
+    liftPermit(db, projectId, machineId, "2026-12-26");
     for (const [kind, extra] of Object.entries({
       equipment: { tag: "TC-901", ownership: "Hired" },
       requisitions: { through: "2026-12-29" },
@@ -678,6 +680,7 @@ test("Meter evidence, attendance and independent certification lock the log and 
   };
   db.exec("SAVEPOINT shift");
   try {
+    liftPermit(db, projectId, machineId, "2026-12-28");
     const path = "plant/entries/logs";
     for (const changes of [
       { closing: "4619" },

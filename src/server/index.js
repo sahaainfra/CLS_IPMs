@@ -13,6 +13,7 @@ import {scheduledInv} from "./modules/inv/reminders.js";
 import {scheduledTests} from "./modules/qa/lots.js";
 import { scheduledNotices } from "./modules/qa/witness.js";
 import {scheduledSafety} from "./modules/hse/inspections.js";
+import {scheduledPermits} from "./modules/hse/permitBoard.js";
 import { escalate } from "./modules/qa/inspect.js";
 import {scheduledCalendar} from "./modules/core/holidaySources.js";
 import {scheduledTakeBack} from "./modules/fin/books/vouchers.js";
@@ -55,6 +56,7 @@ try {
     ["Tests that are due by days failed", () => scheduledTests({db,config})],
     ["Notices of tests to the client failed", () => scheduledNotices({db,config})],
     ["Safety equipment that is over failed", () => scheduledSafety({db,config})],
+    ["Permits that end soon failed", () => scheduledPermits({db,config})],
     ["Requests that wait too long failed", () => escalate({db,config})],
     ["Calendar update failed", () => scheduledCalendar({db,config})],
     ["Monthly charge of own machines failed", () => scheduledCharges({db,config})],

@@ -40,6 +40,8 @@ export function writeActual(g, item, b, key) {
     deps.db.exec("ROLLBACK TO site_actual");
     deps.db.exec("RELEASE site_actual");
     if (![409, 422].includes(e.status)) throw e;
+    // A refusal of a hard gate stays in its log.
+    e.logged?.();
     return skipped(e.message);
   }
 }

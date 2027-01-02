@@ -4,8 +4,9 @@ import workers from "../../../shared/words/text/hseWorkers.json" with { type: "j
 import ppe from "../../../shared/words/text/hsePpe.json" with { type: "json" };
 import checks from "../../../shared/words/text/hseChecks.json" with { type: "json" };
 import risk from "../../../shared/words/text/hseRisk.json" with { type: "json" };
+import permits from "../../../shared/words/text/hsePermits.json" with { type: "json" };
 import { qaText } from "../qa/words.js";
-const sentence = sentences({ ...hse, ...workers, ...ppe, ...checks, ...risk });
+const sentence = sentences({ ...hse, ...workers, ...ppe, ...checks, ...risk, ...permits });
 // A worker who may enter is another word than a quantity that may be taken.
 // A critical danger is another word than a critical activity of the plan.
 const meanings = { Allowed: "Allowed|gate", Critical: "Critical|severity" };

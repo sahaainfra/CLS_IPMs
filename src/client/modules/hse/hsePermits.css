@@ -1,0 +1,244 @@
+/* The permits to work (ERP-118): the request, the permit, the board. Cards, rows and forms
+   come from Site work and Quality, lines one by one from hseChecks.css; sizes from
+   src/client/platform/layout.css. */
+.permitTwo {
+  display: grid;
+  gap: var(--card-gap);
+  grid-template-columns: minmax(0, 1fr);
+}
+.frame .content .permitBar {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 10px;
+  color: var(--ink);
+  background: var(--desk-section, var(--surface));
+  border: 1px solid var(--edge);
+}
+.frame .content .permitBar[data-tone] {
+  --bar: var(--brand-desk-action);
+  color: var(--bar);
+  border-color: color-mix(in srgb, var(--bar) 30%, var(--edge));
+  background: color-mix(in srgb, var(--bar) 9%, var(--surface));
+}
+.frame .content .permitBar[data-tone="good"] {
+  --bar: var(--good);
+}
+.frame .content .permitBar:is([data-tone="bad"], [data-tone="warn"]) {
+  --bar: var(--error);
+}
+.permitSteps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.permitSteps > li {
+  padding: 4px 12px;
+  border: 1px solid var(--edge);
+  border-radius: 999px;
+  color: var(--muted);
+  background: var(--surface);
+  font-size: var(--detail-size);
+  font-weight: 650;
+}
+.permitSteps > li[data-done] {
+  color: var(--good);
+  border-color: color-mix(in srgb, var(--good) 35%, var(--edge));
+  background: color-mix(in srgb, var(--good) 9%, var(--surface));
+}
+.permitSteps > li[aria-current] {
+  color: var(--surface);
+  background: var(--ink);
+  border-color: var(--ink);
+}
+.frame .content .permitActs {
+  padding: 0;
+}
+.permitThing {
+  display: block;
+}
+.permitThing > small {
+  display: block;
+}
+.frame .content .permitThing[data-tone="bad"] {
+  color: var(--error);
+}
+.permitPhotos {
+  display: grid;
+  gap: 6px;
+  padding: 8px 6px;
+}
+.permitPhotos > b {
+  font-size: var(--detail-size);
+}
+.permitPhotos > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.permitPhotos a {
+  display: inline-grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+}
+.permitPhotos img {
+  display: block;
+  width: 84px;
+  height: 64px;
+  object-fit: cover;
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+}
+.frame .content .permitProtocol > li > span:last-child,
+.frame .content .hsePermits [data-gate] > span:last-child {
+  flex: none;
+  color: var(--muted);
+  font-size: var(--detail-size);
+  text-align: end;
+}
+/* ---------- the request ---------- */
+.permitForm .siteForm {
+  padding: 8px 6px;
+}
+.frame .content .permitPick {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 8px 6px;
+}
+.permitPick + .permitPick {
+  border-top: 1px solid var(--edge);
+}
+.permitPick > span:nth-of-type(1) {
+  display: grid;
+  flex: 1;
+  gap: 1px;
+  min-width: 0;
+}
+.frame .content .permitPick b {
+  color: var(--ink);
+  font-weight: 650;
+}
+.frame .content .permitPick small {
+  color: var(--muted);
+  font-size: var(--detail-size);
+}
+.frame .content .permitPick[data-bad] small {
+  color: var(--error);
+}
+.frame .content .permitPick > .siteState {
+  flex: none;
+  max-width: 48%;
+  white-space: normal;
+}
+.frame.frame .permitPick > input {
+  flex: none;
+  margin: 0;
+}
+.permitGas > label {
+  min-width: 0;
+}
+.permitEnd {
+  padding: 8px 6px;
+}
+/* ---------- the board ---------- */
+.permitColumns {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: minmax(0, 1fr);
+  padding: 8px 6px;
+}
+.permitColumns > div {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  min-width: 0;
+}
+.frame .content .permitColumns h3 {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  margin: 0;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--edge);
+  color: var(--muted);
+  font-size: var(--detail-size);
+  font-weight: 700;
+}
+.frame .content .permitColumns p {
+  margin: 0;
+  color: var(--muted);
+}
+.frame.frame .content .permitCard {
+  display: grid;
+  gap: 2px;
+  justify-items: start;
+  width: 100%;
+  height: auto;
+  margin: 0;
+  padding: 8px 10px;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  font-weight: 400;
+  text-align: start;
+  white-space: normal;
+}
+.frame.frame .content .permitCard[data-tone] {
+  border-color: color-mix(in srgb, var(--error) 40%, var(--edge));
+  background: color-mix(in srgb, var(--error) 7%, var(--surface));
+}
+.permitCard small {
+  color: var(--muted);
+  font-size: var(--detail-size);
+}
+.frame .content .permitHeld,
+.frame .content .permitHold {
+  border-color: color-mix(in srgb, var(--error) 45%, var(--edge));
+}
+.permitHeld .hseRow > span:first-child {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+.permitHeld small {
+  color: var(--muted);
+  font-size: var(--detail-size);
+}
+.frame .content .permitHeld small.siteGap {
+  color: var(--error);
+  font-weight: 650;
+}
+.frame.frame .permitButtons > button {
+  margin: 0;
+}
+.frame.frame .hsePermits .riskNeedTools > input[type="date"] {
+  flex: none;
+  width: auto;
+  margin: 0;
+}
+@media (min-width: 768px) {
+  .permitColumns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1000px) {
+  .permitTwo {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+  }
+  .permitColumns {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+@media (max-width: 699px) {
+  .frame .content .permitHeld .hseRow {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}

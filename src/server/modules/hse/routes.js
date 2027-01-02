@@ -10,6 +10,8 @@ import { routes as inspections } from "./inspections.js";
 import { routes as labour } from "./labourDocuments.js";
 import { routes as settings } from "./options.js";
 import { routes as gate } from "./permitGate.js";
+import { routes as permitBoard } from "./permitBoard.js";
+import { routes as permitWork } from "./permitWork.js";
 import { routes as permits } from "./permits.js";
 import { routes as types } from "./permitTypes.js";
 import { routes as jsa } from "./jsa.js";
@@ -33,6 +35,8 @@ export const hseRoutes = [
   ...induction,
   ...talks,
   ...labour,
+  ...permitBoard,
+  ...permitWork,
   ...permits,
   ...gate,
   ...checks,

@@ -2,6 +2,7 @@
 // the pour, the concrete at the plant, the loads during the pour and what comes after.
 import { useEffect, useState } from "react";
 import { CalendarCheck, ClipboardCheck, Factory, FileText, History, ListChecks, Lock, Plus, Truck } from "lucide-react";
+import { permitCodes } from "../../../shared/hse";
 import { cardsPath, requestStates } from "../../../shared/qa";
 import { fullDate } from "../../../shared/longDate";
 import { useServerData } from "../../platform/shell/useNavigation";
@@ -418,6 +419,15 @@ function Before({ d, actor, go, hasPath, t }) {
               {l.photo && <small>{t("Photo needed")}</small>}
             </li>
           ))}
+          {d.permitLine && (
+            // The server fills this line from the permits; nobody ticks it.
+            <li data-permits={d.permitLine.pass ? "ACTIVE" : "MISSING"} data-done={d.permitLine.pass || undefined}>
+              <Tick state={d.permitLine.pass ? "DONE" : "PLANNED"} name={t("Permits for the pour (work at height, excavation) active")} t={t} />
+              <small className={d.permitLine.pass ? undefined : "siteGap"}>
+                <Lock size={12} aria-hidden="true" /> {d.permitLine.pass ? d.permitLine.permits.map((p) => p.reference).join(", ") : t("No active permit") + ": " + d.permitLine.needed.filter((code) => !d.permitLine.permits.some((p) => p.type === code)).map((code) => t(permitCodes[code])).join(", ")}
+              </small>
+            </li>
+          )}
         </ul>
       </DeskSection>
     </section>

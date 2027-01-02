@@ -26,6 +26,7 @@ import {
   wbsOf,
   wholeOf,
 } from "../site/service.js";
+import { pourGate, stopPour } from "../hse/permitGate.js";
 import { atomic, instant } from "../updates/store.js";
 import { randomUUID } from "node:crypto";
 import { tell } from "./events.js";
@@ -300,6 +301,16 @@ export function checkCard(deps, r, key) {
 }
 // The pouring permission of the Project Manager. At this moment every request is
 // read again.
+// The permits of the pour (work at height, excavation) are a line that the server fills: until
+// the pour begins it speaks of the planned time, or of now when that is over.
+const pourTime = (g, row) => {
+  const now = instant(g.deps);
+  return row.planned_at > now ? row.planned_at : now;
+};
+export const permitLine = (g, row) => {
+  const { pass, needed, permits, words } = pourGate(g, row, row.poured_from ?? pourTime(g, row));
+  return needed.length ? { pass, needed, permits, words } : null;
+};
 export function releaseCard(deps, r, key) {
   const { row, ...g } = mine(deps, r, cardRelease);
   onlineOnly(r.body);
@@ -324,6 +335,7 @@ export function startPour(deps, r) {
   clear(g, row);
   const at = momentOf(r.body?.at, "Check the time of the pour");
   check(at >= row.released_at && at <= instant(deps), 422, "Check the time of the pour");
+  stopPour(g, row, at);
   return atomic(deps.db, () => {
     g.s.save(cards, { state: "POURING", poured_from: at }, row);
     return page(g, row.id);
@@ -461,6 +473,8 @@ export const cardResolver = (deps) =>
     link: (x) => "/qa/pour-cards?id=" + x.doc_id + "&project=" + x.project_id,
     before(g, row, { step, action }) {
       if (action !== "approve") return;
+      // The pouring permission waits for the permits too, also from My approvals.
+      if (step !== "QCE") stopPour(g, row, pourTime(g, row));
       if (step === "QCE")
         check(
           checksFor(row).every((x) => JSON.parse(row.checks_json).includes(x)) &&

@@ -5,8 +5,10 @@
 import { randomUUID } from "node:crypto";
 import {
   extensionType,
+  observationCreate,
   gasLimits,
   permitAuthorise,
+  permitCodes,
   permitCreate,
   permitFlag,
   permitIssue,
@@ -19,6 +21,7 @@ import {
   permitWaiting,
   requestFromDesk,
 } from "../../../shared/hse.js";
+import { doneStates } from "../../../shared/site.js";
 import { attachDrawingRefs, shownRefs } from "../engg/drawingRefs.js";
 import { listOf, textOf } from "../engg/service.js";
 import { check } from "../eng/validators.js";
@@ -37,15 +40,16 @@ import {
 import { openItem } from "../site/workItems.js";
 import { atomic, instant } from "../updates/store.js";
 import { linesFor, permitAnswers } from "./checklistSettings.js";
-import { machineFaults, machinesOf, scaffoldFaults } from "./checks.js";
+import { liftingMachines, machineFaults, machinesOf, scaffoldFaults } from "./checks.js";
 import { tell } from "./events.js";
 import { option } from "./options.js";
 import { isHighRisk, typeOf } from "./permitTypes.js";
-import { jsaFor } from "./jsa.js";
+import { crewOfWork, jsaFor } from "./jsa.js";
 import { hiraOf, permitNeeds } from "./needs.js";
 import {
   budgetLineOf,
   firmName,
+  hseProjects,
   hseRecord,
   hseScope,
   indiaDay,
@@ -60,7 +64,10 @@ import {
   placeKey,
   refuse,
 } from "./service.js";
+import { endWarning } from "./permitBoard.js";
+import { permitPage } from "./permitPage.js";
 import { ppeMissing } from "./ppeKits.js";
+import { raise } from "./violations.js";
 import { workerFaults, workersOf } from "./workers.js";
 export const permits = "hse_permits",
   extensions = "hse_permit_extensions";
@@ -69,7 +76,7 @@ const crew = "hse_permit_workers",
   hour = 60 * minute;
 const live = "'REQUESTED','ISSUED','APPROVED','SUSPENDED'";
 // ---------- what stops a permit ----------
-const crewOf = (g, id, state = "NAMED") =>
+export const crewOf = (g, id, state = "NAMED") =>
   g.s.all(
     "SELECT w.*,p.id row_id,p.reason FROM hse_permit_workers p JOIN hse_workers w ON w.id=p.worker_id WHERE p.company_id=? AND p.permit_id=? AND p.state=? AND p.deleted_at IS NULL ORDER BY w.code",
     g.s.c,
@@ -145,9 +152,10 @@ export function permitFaults(g, p, type, { deciding = false } = {}) {
   return out;
 }
 // ---------- asking for a permit ----------
-function workOf(g, b) {
+export function workOf(g, b, { placed = true } = {}) {
   const { item } = b.workItemId ? openItem(g.deps, g.actor, b.workItemId) : {};
   check(!item || item.project_id === g.projectId, 404, "Record not found");
+  check(!item || !doneStates.includes(item.state), 422, "This work is finished");
   check(
     !item || (may(g, requestFromDesk) && option(g, "permit_from_desk")),
     422,
@@ -159,19 +167,33 @@ function workOf(g, b) {
     item,
     activity,
     wbs: wbsOf(g, b.wbsCode ?? item?.wbs_code ?? activity?.wbs_code),
-    location: textOf(b.location ?? item?.location, "Name the place", { needed: true }),
+    location: textOf(b.location ?? item?.location, "Name the place", { needed: placed }),
     ...partyOf(g, {
       workOrderId: b.workOrderId ?? order?.id,
       subcontractorId: b.subcontractorId,
     }),
   };
 }
-export function requestPermit(deps, { actor, body: b }, key) {
+// The drawings of the work item that are still in use; the newest ones of the work are
+// attached by themselves.
+export const itemRefs = (g, item) =>
+  shownRefs({ deps: g.deps, actor: g.actor, projectId: g.projectId, refs: JSON.parse(item?.drawing_refs_json ?? "[]") }).filter(
+    (x) => x.statusWord === "In use",
+  );
+const liftsOf = (g, item) => {
+  const ids = JSON.parse(item?.machine_ids_json ?? "[]");
+  return ids.length ? liftingMachines(g).filter((m) => ids.includes(m.id)).map((m) => m.id) : [];
+};
+// What the person does not send comes from the work: the type, the workers, the machines
+// and the drawings. againOf: the refused permit that is asked for again.
+export function requestPermit(deps, { actor, body: b }, key, againOf = null) {
   const g = hseScope(deps, actor, b?.projectId, permitCreate, permitFlag),
-    type = typeOf(g, b.type),
+    found = workOf(g, b),
+    of = { item: found.item, workItemId: found.item?.id, activityId: found.activity?.id, wbsCode: found.wbs },
+    type = typeOf(g, b.type ?? permitNeeds(g, of).types[0]),
     late = offlineFacts(g, b.offline),
     made = late.made_at ?? instant(deps),
-    { item, activity, wbs, location, order, firm } = workOf(g, b),
+    { item, activity, wbs, location, order, firm } = found,
     from = momentOf(b.from, "Check the times of the permit"),
     to = momentOf(b.to, "Check the times of the permit"),
     hours = option(g, "permit_notice_hours"),
@@ -211,7 +233,7 @@ export function requestPermit(deps, { actor, body: b }, key) {
     urgent_reason: short ? urgent : null,
     supervisor_id: supervisor.userId,
     issuer_id: issuer?.userId ?? null,
-    machine_ids_json: JSON.stringify(machinesOf(g, b.machineIds)),
+    machine_ids_json: JSON.stringify(machinesOf(g, b.machineIds ?? liftsOf(g, item))),
     scaffold_tags_json: JSON.stringify([
       ...new Set(listOf(b.scaffoldTags, "Check the scaffolds", 20).map(String)),
     ]),
@@ -224,7 +246,13 @@ export function requestPermit(deps, { actor, body: b }, key) {
   const [stop] = permitFaults(g, row, type),
     said = { type: type.code, workItemId: item?.id, location };
   if (stop) refuse(g, "REQUEST", { ...said, reason: stop });
-  const asked = workersOf(g, b.workerIds),
+  const asked = workersOf(
+      g,
+      b.workerIds ??
+        crewOfWork(g, { item, activityId: activity?.id, firm, asked: true })
+          .people.filter((p) => p.picked)
+          .map((p) => p.row.id),
+    ),
     faults = workerFaults(g, asked, type, indiaDay(to));
   check(
     !firm || asked.every((w) => w.subcontractor_id === firm.id),
@@ -244,7 +272,7 @@ export function requestPermit(deps, { actor, body: b }, key) {
         actor,
         projectId: g.projectId,
         work: { wbsCode: wbs, activityId: activity?.id, locationId: location },
-        refs: b.drawingRefs,
+        refs: b.drawingRefs ?? itemRefs(g, item).map(({ drawingId, revisionId }) => ({ drawingId, revisionId })),
         removed: b.removedDrawings,
         source: { module: "hse", docType: permitType, docId: id, docNo: reference, fresh: true },
       });
@@ -257,6 +285,7 @@ export function requestPermit(deps, { actor, body: b }, key) {
         drawing_refs_json: JSON.stringify(refs),
         lines_json: JSON.stringify(linesFor(g, type)),
         photo_ids_json: JSON.stringify(photos),
+        again_of: againOf,
         ...(late.entered_offline && { raised_offline: 1, made_at: late.made_at }),
       },
       null,
@@ -286,27 +315,40 @@ export function requestPermit(deps, { actor, body: b }, key) {
     return permitPage(g, saved);
   });
 }
-// The filled form, with nothing saved: what the work gives, and what is missing.
-export function permitDraft(deps, { actor, query: q }) {
-  const g = hseScope(deps, actor, q?.projectId, permitCreate, permitFlag),
-    x = workOf(g, q),
-    work = { workItemId: x.item?.id, activityId: x.activity?.id, wbsCode: x.wbs },
-    needs = permitNeeds(g, { ...work, item: x.item });
-  return {
-    projectId: g.projectId,
-    title: x.item?.title ?? null,
-    location: x.location,
-    wbsCode: x.wbs,
-    activityId: x.activity?.id ?? null,
-    workOrder: x.order?.reference ?? null,
-    party: firmName(g, x.firm?.id),
-    types: needs.types,
-    why: needs.why,
-    hira: needs.hira,
-    jsa: jsaFor(g, work)?.reference ?? null,
-    noticeHours: option(g, "permit_notice_hours"),
-  };
+// A refused permit is asked for again: the same work with new times, and every check anew.
+export function submitPermit(deps, r, key) {
+  const { row, ...g } = mine(deps, r, permitCreate),
+    b = r.body ?? {};
+  check(row.state === "REFUSED", 409, "Only a refused permit is asked for again");
+  check([row.supervisor_id, row.created_by].includes(g.actor.userId), 403, "The supervisor of the permit asks for it again");
+  check(!againOf(g, row.id), 409, "This permit is asked for again already");
+  return requestPermit(
+    deps,
+    {
+      actor: r.actor,
+      body: {
+        projectId: g.projectId,
+        type: row.type_code,
+        title: row.title,
+        location: row.location,
+        workItemId: row.work_item_id ?? undefined,
+        activityId: row.activity_id ?? undefined,
+        wbsCode: row.wbs_code ?? undefined,
+        workOrderId: row.work_order_id ?? undefined,
+        subcontractorId: row.subcontractor_id ?? undefined,
+        issuerId: row.issuer_id ?? undefined,
+        machineIds: JSON.parse(row.machine_ids_json),
+        scaffoldTags: JSON.parse(row.scaffold_tags_json),
+        workerIds: [...crewOf(g, row.id), ...crewOf(g, row.id, "REFUSED")].map((w) => w.id),
+        ...b,
+      },
+    },
+    key,
+    row.id,
+  );
 }
+export const againOf = (g, id) =>
+  g.s.one("SELECT id,reference FROM hse_permits WHERE company_id=? AND again_of=? AND deleted_at IS NULL", g.s.c, id) ?? null;
 // ---------- the decision ----------
 const mine = (deps, { actor, params }, right) =>
   hseRecord(deps, actor, permits, params?.id, right, permitFlag);
@@ -433,7 +475,11 @@ export function issuePermit(deps, r, key) {
       issued_by: g.actor.userId,
       issued_at: instant(deps),
     };
-  check(lines.every((l) => typeof answers[l.key] === "boolean"), 422, "Answer every line of the checklist first");
+  check(
+    lines.every((l) => typeof answers[l.key] === "boolean" || (answers[l.key] === "NA" && !l.stop)),
+    422,
+    "Answer every line of the checklist first",
+  );
   const no = lines.find((l) => l.stop && !answers[l.key]);
   if (no)
     refuse(g, "DECISION", {
@@ -479,8 +525,29 @@ export function refusePermit(deps, r, key) {
     "Safety access denied",
   );
   check(reason.length >= 10, 422, "Give the reason in 10 letters or more");
+  const seen = r.body.observation;
+  check(!seen || may(g, observationCreate), 403, "Safety access denied");
   return atomic(deps.db, () => {
     act(g, permitType, row.id, { action: "reject", comment: reason }, key);
+    // What was not in place at the place of work, as an observation in the same step.
+    if (seen)
+      raise(
+        g,
+        {
+          kind: "UNSAFE_CONDITION",
+          severity: seen.severity ?? "HIGH",
+          finding: reason,
+          location: row.location,
+          wbsCode: row.wbs_code ?? undefined,
+          workOrderId: row.work_order_id ?? undefined,
+          subcontractorId: row.subcontractor_id ?? undefined,
+          permitId: row.id,
+          photoIds: seen.photoIds,
+          place: seen.place,
+        },
+        {},
+        key ? key + "-obs" : "obs-" + row.id,
+      );
     return page(g, row.id);
   });
 }
@@ -535,6 +602,8 @@ export function resumePermit(deps, r) {
   check(!type.gas_test || b.gasTest, 422, "Enter the gas test");
   const next = {
     state: "APPROVED",
+    // The time in between was not under this permit.
+    stops_json: JSON.stringify([...JSON.parse(row.stops_json), { from: row.suspended_at, to: instant(deps) }]),
     suspended_at: null,
     suspended_by: null,
     suspended_reason: null,
@@ -630,6 +699,7 @@ export function handBack(deps, r) {
       },
       row,
     );
+    endWarning(g, row);
     linkPhotos(g, permits, row.id, photos);
     return page(g, row.id);
   });
@@ -693,44 +763,6 @@ export function permitRow(g, row) {
     refusedReason: row.refused_reason,
   };
 }
-export const permitPage = (g, row) => ({
-  ...permitRow(g, row),
-  wbsCode: row.wbs_code,
-  activityId: row.activity_id,
-  workOrderId: row.work_order_id,
-  jsaId: row.jsa_id,
-  urgentReason: row.urgent_reason,
-  lines: JSON.parse(row.lines_json),
-  answers: JSON.parse(row.answers_json),
-  lineValues: JSON.parse(row.line_values_json),
-  gasTests: JSON.parse(row.gas_tests_json),
-  isolations: JSON.parse(row.isolations_json),
-  photoIds: JSON.parse(row.photo_ids_json),
-  issuePhotoIds: JSON.parse(row.issue_photo_ids_json),
-  closePhotoIds: JSON.parse(row.close_photo_ids_json),
-  machineIds: JSON.parse(row.machine_ids_json),
-  scaffoldTags: JSON.parse(row.scaffold_tags_json),
-  requestedBy: nameOf(g.s, row.created_by),
-  requestedAt: row.created_at,
-  issuedBy: nameOf(g.s, row.issued_by),
-  issuedAt: row.issued_at,
-  authorisedBy: nameOf(g.s, row.authorised_by),
-  authorisedAt: row.authorised_at,
-  suspendedReason: row.suspended_reason,
-  handbackDueAt: row.handback_due_at,
-  handedBackAt: row.handed_back_at,
-  closedAt: row.closed_at,
-  extensions: row.extensions,
-  raisedOffline: !!row.raised_offline,
-  workers: crewOf(g, row.id).map((w) => ({ id: w.id, code: w.code, trade: w.trade })),
-  refusedWorkers: crewOf(g, row.id, "REFUSED").map((w) => ({ id: w.id, code: w.code, reason: w.reason })),
-  drawings: shownRefs({
-    deps: g.deps,
-    actor: g.actor,
-    projectId: g.projectId,
-    refs: JSON.parse(row.drawing_refs_json),
-  }),
-});
 export function getPermit(deps, r) {
   const { row, ...g } = mine(deps, r, permitView);
   return permitPage(g, row);
@@ -750,21 +782,32 @@ export function checkPermit(deps, r) {
   };
 }
 export function listPermits(deps, { actor, query: q }) {
-  const g = hseScope(deps, actor, q?.projectId, permitView, permitFlag),
+  const projects = hseProjects(deps, actor, q?.projectId, permitView, permitFlag),
     { size, skip } = pageOf(q),
     state = q.state || null,
-    at = instant(deps);
+    type = q.type || null,
+    search = "%" + String(q.search ?? "").slice(0, 80).replace(/[\\%_]/g, "\\$&") + "%",
+    at = instant(deps),
+    scopes = new Map(projects.map((p) => [p.code, hseScope(deps, actor, p.code, permitView, permitFlag)])),
+    { s } = scopes.get(projects[0].code);
   check(
     !state || Object.hasOwn(permitStates, state) || Object.hasOwn(permitTimes, state) || state === "WAITING",
     422,
     "Choose a state",
   );
-  const rows = g.s.all(
-    `SELECT *,count(*) OVER() total FROM hse_permits WHERE company_id=? AND project_id=? AND deleted_at IS NULL
+  check(!type || Object.hasOwn(permitCodes, type), 422, "Choose the permit type");
+  const rows = s.all(
+    `SELECT *,count(*) OVER() total FROM hse_permits WHERE company_id=? AND project_id IN (SELECT value FROM json_each(?)) AND deleted_at IS NULL
+       AND (? IS NULL OR type_code=?) AND (reference LIKE ? ESCAPE '\\' OR title LIKE ? ESCAPE '\\' OR location LIKE ? ESCAPE '\\')
        AND (? IS NULL OR CASE WHEN state IN ('REQUESTED','ISSUED') AND ?='WAITING' THEN 'WAITING' WHEN state<>'APPROVED' OR ?='APPROVED' THEN state WHEN valid_from>? THEN 'SCHEDULED' WHEN valid_to>? THEN 'ACTIVE' ELSE 'EXPIRED' END=?)
      ORDER BY valid_from DESC,id LIMIT ? OFFSET ?`,
-    g.s.c,
-    g.projectId,
+    s.c,
+    JSON.stringify(projects.map((p) => p.code)),
+    type,
+    type,
+    search,
+    search,
+    search,
     state,
     state,
     state,
@@ -774,7 +817,12 @@ export function listPermits(deps, { actor, query: q }) {
     size,
     skip,
   );
-  return { rows: rows.map((r) => permitRow(g, r)), total: rows[0]?.total ?? 0, size };
+  return {
+    rows: rows.map((r) => permitRow(scopes.get(r.project_id), r)),
+    total: rows[0]?.total ?? 0,
+    size,
+    projects: projects.map((p) => ({ ...p, canAsk: may(scopes.get(p.code), permitCreate) })),
+  };
 }
 // ---------- the papers ----------
 const scopeOf = (deps, actor, projectId) => hseScope(deps, actor, projectId, permitView, permitFlag);
@@ -895,9 +943,9 @@ export const extensionResolver = (deps) =>
 export const routes = [
   ["get", "/hse/permits", permitView, listPermits],
   ["post", "/hse/permits", permitCreate, requestPermit, 201],
-  ["get", "/hse/permits/draft", permitCreate, permitDraft],
   ["get", "/hse/permits/:id", permitView, getPermit],
   ["get", "/hse/permits/:id/check", permitView, checkPermit],
+  ["post", "/hse/permits/:id/submit", permitCreate, submitPermit, 201],
   ["post", "/hse/permits/:id/issue", permitIssue, issuePermit],
   ["post", "/hse/permits/:id/authorise", permitAuthorise, authorisePermit],
   ["post", "/hse/permits/:id/refuse", permitView, refusePermit],
