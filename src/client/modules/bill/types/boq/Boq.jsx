@@ -9,7 +9,7 @@ import { DeskSection, DeskTabs } from "../../../../platform/workdesk/DeskParts";
 import { PageHeader, usePhone } from "../../../../platform/workdesk/PageHeader";
 import { money, much } from "../../bookParts";
 import { Wait } from "../../deviationParts";
-import { percent } from "../../raParts";
+import { percent } from "../../deductionParts";
 import { ItemCard } from "./ItemCard";
 import { boqText } from "./words";
 import "./boq.css";

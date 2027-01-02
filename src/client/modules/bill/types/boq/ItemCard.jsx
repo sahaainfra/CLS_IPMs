@@ -12,7 +12,7 @@ import { shortDay } from "../../../site/deskParts";
 import { useSend } from "../../../qa/testParts";
 import { money, much } from "../../bookParts";
 import { Known, Wait } from "../../deviationParts";
-import { percent } from "../../raParts";
+import { percent } from "../../deductionParts";
 import { DoneBar, ItemState } from "./Boq";
 // name, quantity and money of every step from the contract to the payment.
 const steps = (d) => [
