@@ -15,11 +15,21 @@ function valueWords(code, value, lang, t) {
   if (value === null || value === undefined) return t("Not set");
   const { type } = gstRules[code];
   if (type === "SHARE")
-    return say(lang, "{n} %", { n: (Number(value) / 100).toLocaleString("en-IN", { maximumFractionDigits: 2 }) });
-  if (type === "DAYS") return say(lang, "{n} days", { n: value, count: Number(value) });
+    return say(lang, "{n} %", {
+      n: (Number(value) / 100).toLocaleString("en-IN", {
+        maximumFractionDigits: 2,
+      }),
+    });
+  if (type === "DAYS")
+    return say(lang, "{n} days", { n: value, count: Number(value) });
   if (type === "SWITCH") return t(value === "ON" ? "On" : "Off");
   if (type === "HEADS")
-    return value ? value.split(",").map((h) => t(expenseHeads[h.trim()]?.label ?? h)).join(", ") : t("None");
+    return value
+      ? value
+          .split(",")
+          .map((h) => t(expenseHeads[h.trim()]?.label ?? h))
+          .join(", ")
+      : t("None");
   return value.replaceAll(">", " → ");
 }
 export function Rules({ tools, frame }) {
@@ -32,7 +42,9 @@ export function Rules({ tools, frame }) {
     null,
     <>
       <p className="accNote">
-        {t("Every value has its first day and is demo data until the tax adviser confirms it. Confirm with tax adviser.")}
+        {t(
+          "Every value has its first day and is demo data until the tax adviser confirms it. Confirm with tax adviser.",
+        )}
       </p>
       {told && (
         <p className="accNote" role="status">
@@ -40,21 +52,37 @@ export function Rules({ tools, frame }) {
         </p>
       )}
       <section className="accCard">
-        <DeskSection title={t("Rules of GST")} icon={Scale} count={d.rules.length}>
+        <DeskSection
+          title={t("Rules of GST")}
+          icon={Scale}
+          count={d.rules.length}
+        >
           <ul className="accLevels gstRules">
             {d.rules.map((r) => (
               <li key={r.code} data-rule={r.code}>
                 <span>
                   <b>{t(gstRules[r.code].label)}</b>
                   <small>
-                    {r.from ? say(lang, "From {date}", { date: fullDate(r.from) }) : t("Not set")}
+                    {r.from
+                      ? say(lang, "From {date}", { date: fullDate(r.from) })
+                      : t("Not set")}
                     {r.history.length > 1 &&
-                      " · " + say(lang, "{n} earlier values", { n: r.history.length - 1, count: r.history.length - 1 })}
+                      " · " +
+                        say(lang, "{n} earlier values", {
+                          n: r.history.length - 1,
+                          count: r.history.length - 1,
+                        })}
                   </small>
-                  <span className="gstValue">{valueWords(r.code, r.value, lang, t)}</span>
+                  <span className="gstValue">
+                    {valueWords(r.code, r.value, lang, t)}
+                  </span>
                   {d.canPropose && (
                     <span className="prunActs">
-                      <button type="button" className="prunSmall" onClick={() => change(r)}>
+                      <button
+                        type="button"
+                        className="prunSmall"
+                        onClick={() => change(r)}
+                      >
                         {t("Propose a change")}
                       </button>
                     </span>
@@ -66,11 +94,16 @@ export function Rules({ tools, frame }) {
               <span>
                 <b>{t("Expense heads without credit, section 17(5)")}</b>
                 <span className="gstValue">
-                  {d.blocked.map((h) => t(expenseHeads[h].label)).join(", ") || t("None")}
+                  {d.blocked.map((h) => t(expenseHeads[h].label)).join(", ") ||
+                    t("None")}
                 </span>
                 {hasPath(settingsPath) && (
                   <span className="prunActs">
-                    <button type="button" className="prunSmall" onClick={() => go(settingsPath, "All", "", scope)}>
+                    <button
+                      type="button"
+                      className="prunSmall"
+                      onClick={() => go(settingsPath, "All", "", scope)}
+                    >
                       {t("Open Accounts settings")}
                     </button>
                   </span>
@@ -82,7 +115,9 @@ export function Rules({ tools, frame }) {
                 <b>{t("Output GST on debit notes to subcontractors")}</b>
                 <small>{t("A setting of Subcontracts")}</small>
                 <span className="gstValue">
-                  {d.recoveries.length ? t("On") + ": " + d.recoveries.join(", ") : t("Off")}
+                  {d.recoveries.length
+                    ? t("On") + ": " + d.recoveries.join(", ")
+                    : t("Off")}
                 </span>
               </span>
             </li>
@@ -144,7 +179,11 @@ function Change({ r, d, t, close, done }) {
           <legend>{t("Expense heads")}</legend>
           {d.heads.map((h) => (
             <label key={h} className="payCheck">
-              <input type="checkbox" name={"head" + h} defaultChecked={r.value?.split(",").includes(h)} />
+              <input
+                type="checkbox"
+                name={"head" + h}
+                defaultChecked={r.value?.split(",").includes(h)}
+              />
               <span>{t(expenseHeads[h].label)}</span>
             </label>
           ))}
@@ -165,8 +204,16 @@ function Change({ r, d, t, close, done }) {
             required
             {...(type === "ORDER"
               ? { maxLength: 200 }
-              : { type: "number", inputMode: "decimal", min: type === "DAY" ? 1 : 0, step: share ? "0.01" : "1", max: type === "DAY" ? 28 : undefined })}
-            defaultValue={r.value === null ? "" : share ? Number(r.value) / 100 : r.value}
+              : {
+                  type: "number",
+                  inputMode: "decimal",
+                  min: type === "DAY" ? 1 : 0,
+                  step: share ? "0.01" : "1",
+                  max: type === "DAY" ? 28 : undefined,
+                })}
+            defaultValue={
+              r.value === null ? "" : share ? Number(r.value) / 100 : r.value
+            }
           />
         </label>
       )}

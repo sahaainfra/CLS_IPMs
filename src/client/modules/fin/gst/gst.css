@@ -92,7 +92,14 @@
 .gstLines dt {
   color: var(--muted);
 }
+.gstLines dt > small {
+  display: block;
+  color: var(--muted);
+  font-weight: 400;
+}
 .gstLines dd {
+  flex: none;
+  max-width: 70%;
   margin: 0;
   text-align: end;
   overflow-wrap: anywhere;
@@ -105,6 +112,13 @@
 .gstCredits > li > .postMoney {
   flex: none;
   white-space: nowrap;
+}
+/* The amount over its word, both at the end of the row. */
+.frame .content :is(.gstCredits, .gstChallans) .payEnd {
+  display: grid;
+  flex: none;
+  justify-items: end;
+  gap: 3px;
 }
 .gstAsk {
   display: flex;
@@ -138,6 +152,17 @@
   border: 1px solid var(--edge);
   border-radius: 8px;
 }
+@media (min-width: 700px) and (max-width: 1023px) {
+  .frame .content .gstTiles {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .gstTiles > div:nth-child(3n + 1) {
+    border-inline-start: 0;
+  }
+  .gstTiles > div:nth-child(n + 4) {
+    border-top: 1px solid var(--edge);
+  }
+}
 @media (max-width: 699px) {
   .frame .content .gstTiles {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -152,10 +177,16 @@
     font-size: 15px;
   }
   .frame.frame .content .gstBar > select {
-    flex: 1 1 130px;
+    flex: 1 1 110px;
     min-width: 0;
   }
-  .gstAdvice {
+  .frame.frame .content .gstBar > select:first-child {
     flex-basis: 100%;
+  }
+  .gstSearch {
+    flex: 2 1 150px;
+  }
+  .gstAdvice {
+    flex: 1 1 130px;
   }
 }

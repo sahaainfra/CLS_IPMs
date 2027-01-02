@@ -18,6 +18,7 @@ import {
   billType,
   directType,
   expenseHeads,
+  itcWords,
   noteType,
 } from "../../../../shared/payables.js";
 import { can } from "../../../platform/authz/index.js";
@@ -550,7 +551,10 @@ export function itcLines(deps, a, q = {}) {
   for (const l of blockedLines(s, r, month))
     rows.push({
       word: "BLOCKED",
-      why: l.itc_reason,
+      // The reason of a head is its name. What a person wrote stays as it was written.
+      ...(l.expense_head && l.itc_reason?.endsWith(expenseHeads[l.expense_head].label)
+        ? { why: itcWords.BLOCKED, head: expenseHeads[l.expense_head].label }
+        : { why: l.itc_reason }),
       id: l.id,
       type: l.kind === "DIRECT" ? directType : billType,
       no: l.number,

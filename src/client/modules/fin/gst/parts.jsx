@@ -37,9 +37,11 @@ export const Tiles = ({ rows, t }) => (
     ))}
   </dl>
 );
-/** Rows of a ledger by the three heads of the tax. A phone shows the total. */
+/** Rows of a ledger by the three heads of the tax. A tablet has the heads under the
+ * word, a phone shows the total. */
 export function HeadTable({ rows, labels, strong, caption, t }) {
-  const wide = !usePhone(699);
+  const wide = !usePhone(899),
+    phone = usePhone(699);
   return wide ? (
     <div className="accTable gstTable">
       <table aria-label={caption}>
@@ -56,7 +58,11 @@ export function HeadTable({ rows, labels, strong, caption, t }) {
         </thead>
         <tbody>
           {rows.map((r) => (
-            <tr key={r.key} data-line={r.key} className={strong.includes(r.key) ? "gstSum" : undefined}>
+            <tr
+              key={r.key}
+              data-line={r.key}
+              className={strong.includes(r.key) ? "gstSum" : undefined}
+            >
               <th scope="row">{t(labels[r.key])}</th>
               {heads.map((h) => (
                 <td key={h} className="num postMoney">
@@ -72,8 +78,19 @@ export function HeadTable({ rows, labels, strong, caption, t }) {
   ) : (
     <dl className="gstLines">
       {rows.map((r) => (
-        <div key={r.key} data-line={r.key} className={strong.includes(r.key) ? "gstSum" : undefined}>
-          <dt>{t(labels[r.key])}</dt>
+        <div
+          key={r.key}
+          data-line={r.key}
+          className={strong.includes(r.key) ? "gstSum" : undefined}
+        >
+          <dt>
+            {t(labels[r.key])}
+            {!phone && r.total !== null && (
+              <small>
+                {heads.map((h) => taxHeads[h] + " " + money(r[h])).join(" · ")}
+              </small>
+            )}
+          </dt>
           <dd className="postMoney">{money(r.total)}</dd>
         </div>
       ))}
@@ -88,4 +105,7 @@ export const dueWords = (due, day, lang) =>
       ? say(lang, "Due today")
       : due.daysLeft > 0
         ? say(lang, "{n} days left", { n: due.daysLeft, count: due.daysLeft })
-        : say(lang, "Late by {n} days", { n: -due.daysLeft, count: -due.daysLeft });
+        : say(lang, "Late by {n} days", {
+            n: -due.daysLeft,
+            count: -due.daysLeft,
+          });

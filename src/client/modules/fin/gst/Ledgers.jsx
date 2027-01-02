@@ -36,9 +36,15 @@ export function ReverseCharge({ tools, frame }) {
         ]}
       />
       <section className="accCard">
-        <DeskSection title={t("Reverse charge")} icon={Truck} count={d.rows.length}>
+        <DeskSection
+          title={t("Reverse charge")}
+          icon={Truck}
+          count={d.rows.length}
+        >
           {!d.rows.length ? (
-            <p className="accNote">{t("No bill under reverse charge in this month")}</p>
+            <p className="accNote">
+              {t("No bill under reverse charge in this month")}
+            </p>
           ) : wide ? (
             <div className="accTable gstTable">
               <table>
@@ -62,7 +68,9 @@ export function ReverseCharge({ tools, frame }) {
                       <td>
                         {r.partner}
                         <small>
-                          {[r.head && t(r.head), !r.registered && t("No GSTIN")].filter(Boolean).join(" · ")}
+                          {[r.head && t(r.head), !r.registered && t("No GSTIN")]
+                            .filter(Boolean)
+                            .join(" · ")}
                         </small>
                       </td>
                       <td>{r.selfInvoice ?? "—"}</td>
@@ -81,7 +89,12 @@ export function ReverseCharge({ tools, frame }) {
                   <span>
                     <b>{r.invoiceNo}</b>
                     <small>
-                      {[r.partner, r.head && t(r.head), r.selfInvoice && t("Our own invoice") + " " + r.selfInvoice]
+                      {[
+                        r.partner,
+                        r.head && t(r.head),
+                        r.selfInvoice &&
+                          t("Our own invoice") + " " + r.selfInvoice,
+                      ]
                         .filter(Boolean)
                         .join(" · ")}
                     </small>
@@ -93,16 +106,24 @@ export function ReverseCharge({ tools, frame }) {
           )}
           <p className="accNote">
             {d.heads?.length
-              ? say(lang, "Heads under reverse charge: {heads}", { heads: d.heads.map(t).join(", ") })
+              ? say(lang, "Heads under reverse charge: {heads}", {
+                  heads: d.heads.map(t).join(", "),
+                })
               : t("No expense head is set for reverse charge")}
           </p>
         </DeskSection>
       </section>
       {d.charged.length > 0 && (
         <section className="accCard">
-          <DeskSection title={t("The supplier charged the GST")} icon={ReceiptText} count={d.charged.length}>
+          <DeskSection
+            title={t("The supplier charged the GST")}
+            icon={ReceiptText}
+            count={d.charged.length}
+          >
             <p className="accNote">
-              {t("These bills stand under a head of reverse charge, but the supplier charged the GST. Check them with the tax adviser.")}
+              {t(
+                "These bills stand under a head of reverse charge, but the supplier charged the GST. Check them with the tax adviser.",
+              )}
             </p>
             <ul className="accLevels gstCredits">
               {d.charged.map((r) => (
@@ -153,17 +174,23 @@ export function Ledgers({ tools, frame }) {
       true,
     );
   if (!d) return frame(null, <Wait {...{ error, t }} />);
-  const keep = (r) => ["opening", "claimed", "used", "deposited", "closing"].includes(r.key) || r.total;
+  const keep = (r) =>
+    ["opening", "claimed", "used", "deposited", "closing"].includes(r.key) ||
+    r.total;
   return frame(
     d,
     <>
       <p className="accNote">
-        {t("Our books' mirror of the portal. Compare it with the ledgers on the GST portal.")}{" "}
+        {t(
+          "Our books' mirror of the portal. Compare it with the ledgers on the GST portal.",
+        )}{" "}
         <State tone={d.books.equal ? "good" : "bad"}>
           {d.books.equal
             ? t("Equal to the books")
             : say(lang, "The books differ by {amount}", {
-                amount: money(Math.abs(d.books.booksPaise - d.books.creditPaise)),
+                amount: money(
+                  Math.abs(d.books.booksPaise - d.books.creditPaise),
+                ),
               })}
         </State>
       </p>
@@ -190,7 +217,11 @@ export function Ledgers({ tools, frame }) {
         </DeskSection>
       </section>
       <section className="accCard">
-        <DeskSection title={t("GST cut by clients (GSTR-7)")} icon={ReceiptText} count={d.clientTds.length}>
+        <DeskSection
+          title={t("GST cut by clients (GSTR-7)")}
+          icon={ReceiptText}
+          count={d.clientTds.length}
+        >
           {d.clientTds.length ? (
             <ul className="accLevels gstCredits">
               {d.clientTds.map((c) => (
@@ -205,7 +236,11 @@ export function Ledgers({ tools, frame }) {
                     </small>
                     {d.can.accept && !d.confirmed && c.waitingPaise > 0 && (
                       <span className="prunActs">
-                        <button type="button" className="prunSmall" onClick={() => accept(c)}>
+                        <button
+                          type="button"
+                          className="prunSmall"
+                          onClick={() => accept(c)}
+                        >
                           {t("It reached the cash ledger")}
                         </button>
                       </span>
@@ -213,7 +248,9 @@ export function Ledgers({ tools, frame }) {
                   </span>
                   <span className="payEnd">
                     <b className="postMoney">{money(c.waitingPaise)}</b>
-                    <State tone={c.waitingPaise ? "wait" : "good"}>{t(c.waitingPaise ? "Waiting" : "Done")}</State>
+                    <State tone={c.waitingPaise ? "wait" : "good"}>
+                      {t(c.waitingPaise ? "Waiting" : "Done")}
+                    </State>
                   </span>
                 </li>
               ))}
@@ -224,7 +261,11 @@ export function Ledgers({ tools, frame }) {
         </DeskSection>
       </section>
       <section className="accCard">
-        <DeskSection title={t("Months")} icon={BookOpen} count={d.months.length}>
+        <DeskSection
+          title={t("Months")}
+          icon={BookOpen}
+          count={d.months.length}
+        >
           {wide ? (
             <div className="accTable gstTable">
               <table>
@@ -247,7 +288,9 @@ export function Ledgers({ tools, frame }) {
                       <td className="num postMoney">{money(m.creditPaise)}</td>
                       <td className="num postMoney">{money(m.cashPaise)}</td>
                       <td>
-                        <State tone={m.confirmed ? "good" : "wait"}>{t(m.confirmed ? "Confirmed" : "Open")}</State>
+                        <State tone={m.confirmed ? "good" : "wait"}>
+                          {t(m.confirmed ? "Confirmed" : "Open")}
+                        </State>
                       </td>
                     </tr>
                   ))}
@@ -261,11 +304,15 @@ export function Ledgers({ tools, frame }) {
                   <span>
                     <b>{monthWord(m.month, lang)}</b>
                     <small>{t("Output") + " " + money(m.outputPaise)}</small>
-                    <small>{t("Credit left") + " " + money(m.creditPaise)}</small>
+                    <small>
+                      {t("Credit left") + " " + money(m.creditPaise)}
+                    </small>
                   </span>
                   <span className="payEnd">
                     <b className="postMoney">{money(m.cashPaise)}</b>
-                    <State tone={m.confirmed ? "good" : "wait"}>{t(m.confirmed ? "Confirmed" : "Open")}</State>
+                    <State tone={m.confirmed ? "good" : "wait"}>
+                      {t(m.confirmed ? "Confirmed" : "Open")}
+                    </State>
                   </span>
                 </li>
               ))}
@@ -309,11 +356,19 @@ function Accept({ d, c, lang, t, close, done }) {
         )
       }
     >
-      <p className="accNote">{say(lang, "Waiting: {amount}", { amount: money(c.waitingPaise) })}</p>
+      <p className="accNote">
+        {say(lang, "Waiting: {amount}", { amount: money(c.waitingPaise) })}
+      </p>
       {heads.map((h) => (
         <label key={h}>
           {taxHeads[h] + " (₹)"}
-          <input type="number" name={h} inputMode="decimal" min="0" step="0.01" />
+          <input
+            type="number"
+            name={h}
+            inputMode="decimal"
+            min="0"
+            step="0.01"
+          />
         </label>
       ))}
     </FormSheet>

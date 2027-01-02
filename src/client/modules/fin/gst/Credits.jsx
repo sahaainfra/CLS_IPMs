@@ -1,6 +1,12 @@
 import { ListChecks, ReceiptText, Search } from "lucide-react";
 import { useDeferredValue, useState } from "react";
-import { creditType, heads, itcTone, itcWordsOf, taxHeads } from "../../../../shared/gstLedgers";
+import {
+  creditType,
+  heads,
+  itcTone,
+  itcWordsOf,
+  taxHeads,
+} from "../../../../shared/gstLedgers";
 import { say } from "../../../../shared/words/say";
 import { Overlay } from "../../../platform/shell/ShellParts";
 import { useServerData } from "../../../platform/shell/useNavigation";
@@ -12,6 +18,7 @@ import { monthWord } from "../centres/parts";
 import { FormSheet, paise, Reason, Wait } from "../Payments";
 import { fullDate } from "../words";
 import { money, State, Tiles } from "./parts";
+const whyOf = (r, t) => [r.why, r.head].filter(Boolean).map(t).join(": ");
 // The input tax credit of a month, paper by paper, with its word.
 export function Credits({ tools, frame }) {
   const { lang, t, gstin, month } = tools,
@@ -26,7 +33,13 @@ export function Credits({ tools, frame }) {
       true,
       "fin/gst/itc",
       "",
-      { month, page, ...(gstin && { gstin }), ...(word && { word }), ...(wanted && { search: wanted }) },
+      {
+        month,
+        page,
+        ...(gstin && { gstin }),
+        ...(word && { word }),
+        ...(wanted && { search: wanted }),
+      },
       String(version),
       true,
     ),
@@ -41,10 +54,18 @@ export function Credits({ tools, frame }) {
     r.totalPaise > 0 &&
     !d.asked.some((m) => m.sourceId === r.id) && (
       <span className="prunActs">
-        <button type="button" className="prunSmall" onClick={() => open({ kind: "statement", r })}>
+        <button
+          type="button"
+          className="prunSmall"
+          onClick={() => open({ kind: "statement", r })}
+        >
           {t("It is in GSTR-2B")}
         </button>
-        <button type="button" className="prunSmall" onClick={() => open({ kind: "override", r })}>
+        <button
+          type="button"
+          className="prunSmall"
+          onClick={() => open({ kind: "override", r })}
+        >
           {t("Claim with a reason")}
         </button>
       </span>
@@ -55,26 +76,39 @@ export function Credits({ tools, frame }) {
       <Tiles
         t={t}
         rows={Object.keys(itcWordsOf)
-          .filter((w) => d.words[w] || ["ELIGIBLE", "HELD", "BLOCKED"].includes(w))
+          .filter(
+            (w) => d.words[w] || ["ELIGIBLE", "HELD", "BLOCKED"].includes(w),
+          )
           .map((w) => [
             itcWordsOf[w],
             money(d.words[w]?.totalPaise ?? 0),
             d.words[w] ? itcTone[w] : "",
-            say(lang, "{n} invoices", { n: d.words[w]?.count ?? 0, count: d.words[w]?.count ?? 0 }),
+            say(lang, "{n} invoices", {
+              n: d.words[w]?.count ?? 0,
+              count: d.words[w]?.count ?? 0,
+            }),
           ])}
       />
       {d.unpaid.reversed + d.unpaid.reclaimed > 0 && (
         <div className="accCard gstAsk" role="status">
           <p>
-            {say(lang, "Not paid in {days} days: {n} invoices give their credit back. Paid after that: {m} are claimed again.", {
-              days: d.unpaid.days,
-              n: d.unpaid.reversed,
-              m: d.unpaid.reclaimed,
-              count: d.unpaid.reversed,
-            })}
+            {say(
+              lang,
+              "Not paid in {days} days: {n} invoices give their credit back. Paid after that: {m} are claimed again.",
+              {
+                days: d.unpaid.days,
+                n: d.unpaid.reversed,
+                m: d.unpaid.reclaimed,
+                count: d.unpaid.reversed,
+              },
+            )}
           </p>
           {d.can.edit && (
-            <button type="button" className="prunSmall" onClick={() => open({ kind: "unpaid" })}>
+            <button
+              type="button"
+              className="prunSmall"
+              onClick={() => open({ kind: "unpaid" })}
+            >
               {t("Enter them")}
             </button>
           )}
@@ -110,7 +144,11 @@ export function Credits({ tools, frame }) {
           ))}
         </select>
         {d.can.common && (
-          <button type="button" className="prunSmall" onClick={() => open({ kind: "common" })}>
+          <button
+            type="button"
+            className="prunSmall"
+            onClick={() => open({ kind: "common" })}
+          >
             {t("Common credit")}
           </button>
         )}
@@ -137,9 +175,15 @@ export function Credits({ tools, frame }) {
                 </thead>
                 <tbody>
                   {d.rows.map((r, i) => (
-                    <tr key={r.id + r.word + i} data-invoice={r.invoiceNo} data-word={r.word}>
+                    <tr
+                      key={r.id + r.word + i}
+                      data-invoice={r.invoiceNo}
+                      data-word={r.word}
+                    >
                       <td>
-                        <State tone={itcTone[r.word]}>{t(itcWordsOf[r.word])}</State>
+                        <State tone={itcTone[r.word]}>
+                          {t(itcWordsOf[r.word])}
+                        </State>
                       </td>
                       <th scope="row">
                         {r.invoiceNo}
@@ -147,7 +191,7 @@ export function Credits({ tools, frame }) {
                       </th>
                       <td>
                         {r.partner ?? "—"}
-                        {r.why && <small>{t(r.why)}</small>}
+                        {r.why && <small>{whyOf(r, t)}</small>}
                         {acts(r)}
                       </td>
                       {heads.map((h) => (
@@ -164,15 +208,25 @@ export function Credits({ tools, frame }) {
           ) : (
             <ul className="accLevels gstCredits">
               {d.rows.map((r, i) => (
-                <li key={r.id + r.word + i} data-invoice={r.invoiceNo} data-word={r.word}>
+                <li
+                  key={r.id + r.word + i}
+                  data-invoice={r.invoiceNo}
+                  data-word={r.word}
+                >
                   <span>
                     <b>{r.invoiceNo}</b>
-                    <small>{[r.partner, fullDate(r.day), r.why && t(r.why)].filter(Boolean).join(" · ")}</small>
+                    <small>
+                      {[r.partner, fullDate(r.day), whyOf(r, t)]
+                        .filter(Boolean)
+                        .join(" · ")}
+                    </small>
                     {acts(r)}
                   </span>
                   <span className="payEnd">
                     <b className="postMoney">{money(r.totalPaise)}</b>
-                    <State tone={itcTone[r.word]}>{t(itcWordsOf[r.word])}</State>
+                    <State tone={itcTone[r.word]}>
+                      {t(itcWordsOf[r.word])}
+                    </State>
                   </span>
                 </li>
               ))}
@@ -180,11 +234,21 @@ export function Credits({ tools, frame }) {
           )}
           {d.pages > 1 && (
             <div className="gstPages">
-              <button type="button" className="prunSmall" disabled={d.page === 1} onClick={() => turn(d.page - 1)}>
+              <button
+                type="button"
+                className="prunSmall"
+                disabled={d.page === 1}
+                onClick={() => turn(d.page - 1)}
+              >
                 {t("Previous")}
               </button>
               <span>{d.page + " / " + d.pages}</span>
-              <button type="button" className="prunSmall" disabled={d.page === d.pages} onClick={() => turn(d.page + 1)}>
+              <button
+                type="button"
+                className="prunSmall"
+                disabled={d.page === d.pages}
+                onClick={() => turn(d.page + 1)}
+              >
                 {t("Next")}
               </button>
             </div>
@@ -193,22 +257,43 @@ export function Credits({ tools, frame }) {
       </section>
       {d.asked.length > 0 && (
         <section className="accCard">
-          <DeskSection title={t("Exceptions that wait for approval")} icon={ReceiptText} count={d.asked.length}>
+          <DeskSection
+            title={t("Exceptions that wait for approval")}
+            icon={ReceiptText}
+            count={d.asked.length}
+          >
             <ul className="accLevels gstCredits">
               {d.asked.map((m) => (
                 <li key={m.id} data-asked={m.number}>
                   <span>
                     <b>{m.invoiceNo}</b>
-                    <small>{[m.number, m.partner, monthWord(m.month, lang), m.reason].join(" · ")}</small>
+                    <small>
+                      {[
+                        m.number,
+                        m.partner,
+                        monthWord(m.month, lang),
+                        m.reason,
+                      ].join(" · ")}
+                    </small>
                     <span className="prunActs">
-                      <button type="button" className="prunSmall" onClick={() => open({ kind: "asked", m })}>
+                      <button
+                        type="button"
+                        className="prunSmall"
+                        onClick={() => open({ kind: "asked", m })}
+                      >
                         {t("Open")}
                       </button>
                     </span>
                   </span>
                   <span className="payEnd">
                     <b className="postMoney">{money(m.totalPaise)}</b>
-                    <State tone="wait">{t(m.state === "RETURNED" ? "Sent back" : "Waiting for approval")}</State>
+                    <State tone="wait">
+                      {t(
+                        m.state === "RETURNED"
+                          ? "Sent back"
+                          : "Waiting for approval",
+                      )}
+                    </State>
                   </span>
                 </li>
               ))}
@@ -216,7 +301,9 @@ export function Credits({ tools, frame }) {
           </DeskSection>
         </section>
       )}
-      {sheet && <Sheet {...{ sheet, d, lang, t, done }} close={() => open(null)} />}
+      {sheet && (
+        <Sheet {...{ sheet, d, lang, t, done }} close={() => open(null)} />
+      )}
     </>,
   );
 }
@@ -241,7 +328,12 @@ function Sheet({ sheet: { kind, r, m }, d, lang, t, close, done }) {
               </div>
             ))}
           </dl>
-          <ApprovalProtocol docType={creditType} docId={m.id} language={lang} onChange={done} />
+          <ApprovalProtocol
+            docType={creditType}
+            docId={m.id}
+            language={lang}
+            onChange={done}
+          />
         </div>
       </Overlay>
     );
@@ -252,10 +344,14 @@ function Sheet({ sheet: { kind, r, m }, d, lang, t, close, done }) {
         heading={r.invoiceNo}
         help="Say it only when you saw this invoice in the GSTR-2B of the month. Its credit counts from this month and its GST can be paid to the supplier."
         label="It is in GSTR-2B"
-        run={() => send("itc/statement", "POST", { ...at, papers: [r.id] }, done)}
+        run={() =>
+          send("itc/statement", "POST", { ...at, papers: [r.id] }, done)
+        }
       >
         <p className="accNote">
-          {[r.partner, money(r.totalPaise), monthWord(d.month, lang)].join(" · ")}
+          {[r.partner, money(r.totalPaise), monthWord(d.month, lang)].join(
+            " · ",
+          )}
         </p>
       </FormSheet>
     );
@@ -266,10 +362,19 @@ function Sheet({ sheet: { kind, r, m }, d, lang, t, close, done }) {
         heading={r.invoiceNo}
         help="The credit is claimed although it is not in GSTR-2B. The Accounts Manager and the CFO approve it. Confirm with the tax adviser."
         label="Send for approval"
-        run={(f) => send("itc/override", "POST", { ...at, paper: r.id, reason: f.reason }, done)}
+        run={(f) =>
+          send(
+            "itc/override",
+            "POST",
+            { ...at, paper: r.id, reason: f.reason },
+            done,
+          )
+        }
       >
         <p className="accNote">
-          {[r.partner, money(r.totalPaise), monthWord(d.month, lang)].join(" · ")}
+          {[r.partner, money(r.totalPaise), monthWord(d.month, lang)].join(
+            " · ",
+          )}
         </p>
         <Reason t={t} />
       </FormSheet>
@@ -297,16 +402,36 @@ function Sheet({ sheet: { kind, r, m }, d, lang, t, close, done }) {
       >
         <label>
           {t("Exempt supplies of the month (₹)")}
-          <input type="number" name="exempt" inputMode="decimal" min="0" step="0.01" required />
+          <input
+            type="number"
+            name="exempt"
+            inputMode="decimal"
+            min="0"
+            step="0.01"
+            required
+          />
         </label>
         <label>
           {t("Turnover of the month (₹)")}
-          <input type="number" name="turnover" inputMode="decimal" min="0" step="0.01" required />
+          <input
+            type="number"
+            name="turnover"
+            inputMode="decimal"
+            min="0"
+            step="0.01"
+            required
+          />
         </label>
         {heads.map((h) => (
           <label key={h}>
             {say(lang, "Common credit, {head} (₹)", { head: taxHeads[h] })}
-            <input type="number" name={h} inputMode="decimal" min="0" step="0.01" />
+            <input
+              type="number"
+              name={h}
+              inputMode="decimal"
+              min="0"
+              step="0.01"
+            />
           </label>
         ))}
       </FormSheet>

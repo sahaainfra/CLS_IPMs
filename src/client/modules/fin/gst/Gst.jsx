@@ -29,7 +29,8 @@ export default function Gst(props) {
     t = gstText(lang),
     tab = gstTabs.some(([q]) => q === route.q) ? route.q : "",
     // An approval opens the page with "GSTIN.month".
-    [, asked = "", month0 = ""] = /^(\w{15})\.(\d{4}-\d{2})$/.exec(route.id ?? "") ?? [],
+    [, asked = "", month0 = ""] =
+      /^(\w{15})\.(\d{4}-\d{2})$/.exec(route.id ?? "") ?? [],
     [gstin, chooseGstin] = useState(asked),
     [month, chooseMonth] = useState(month0 || priorMonth),
     tools = { actor, go, scope, hasPath, lang, t, gstin, month },
@@ -73,11 +74,14 @@ export default function Gst(props) {
               value={month}
               onChange={(e) => chooseMonth(e.target.value)}
             >
-              {[...new Set([month, ...months()])].sort().reverse().map((m) => (
-                <option key={m} value={m}>
-                  {monthWord(m, lang)}
-                </option>
-              ))}
+              {[...new Set([month, ...months()])]
+                .sort()
+                .reverse()
+                .map((m) => (
+                  <option key={m} value={m}>
+                    {monthWord(m, lang)}
+                  </option>
+                ))}
             </select>
             <small className="gstAdvice">{t("Confirm with tax adviser")}</small>
           </div>
@@ -85,7 +89,13 @@ export default function Gst(props) {
         {children}
       </div>
     ),
-    Body = { "": Working, itc: Credits, rcm: ReverseCharge, ledgers: Ledgers, rules: Rules }[tab];
+    Body = {
+      "": Working,
+      itc: Credits,
+      rcm: ReverseCharge,
+      ledgers: Ledgers,
+      rules: Rules,
+    }[tab];
   return <Body key={tab} {...{ tools, frame }} />;
 }
 const rowLabels = {
@@ -115,7 +125,9 @@ function Working({ tools, frame }) {
   const x = d.tiles,
     due = dueWords(d.due, d.day, lang),
     sum = (key) =>
-      d.all.some((r) => r[key] == null) ? null : d.all.reduce((n, r) => n + r[key], 0),
+      d.all.some((r) => r[key] == null)
+        ? null
+        : d.all.reduce((n, r) => n + r[key], 0),
     done = () => {
       open(null);
       refresh((n) => n + 1);
@@ -136,7 +148,10 @@ function Working({ tools, frame }) {
             money(x.heldPaise),
             x.heldPaise ? "wait" : "",
             x.heldCount > 2
-              ? say(lang, "{n} invoices", { n: x.heldCount, count: x.heldCount })
+              ? say(lang, "{n} invoices", {
+                  n: x.heldCount,
+                  count: x.heldCount,
+                })
               : x.heldPapers.join(", "),
           ],
           [
@@ -170,9 +185,13 @@ function Working({ tools, frame }) {
       )}
       {d.unplacedPaise > 0 && (
         <p className="accNote gstWarn" role="status">
-          {say(lang, "GST of {amount} is in the books without a GST registration", {
-            amount: money(d.unplacedPaise),
-          })}
+          {say(
+            lang,
+            "GST of {amount} is in the books without a GST registration",
+            {
+              amount: money(d.unplacedPaise),
+            },
+          )}
         </p>
       )}
       {!phone && (
@@ -187,21 +206,31 @@ function Working({ tools, frame }) {
               />
               {d.payment.interestPaise > 0 && (
                 <p className="accNote">
-                  {t("Interest on late payment") + ": " + money(d.payment.interestPaise)}
+                  {t("Interest on late payment") +
+                    ": " +
+                    money(d.payment.interestPaise)}
                 </p>
               )}
               <p className="accNote">
                 {d.confirmed
-                  ? say(lang, "Confirmed by {name} on {date}. What is entered later goes to the next month.", {
-                      name: d.confirmed.by,
-                      date: fullDate(d.confirmed.on),
-                    })
+                  ? say(
+                      lang,
+                      "Confirmed by {name} on {date}. What is entered later goes to the next month.",
+                      {
+                        name: d.confirmed.by,
+                        date: fullDate(d.confirmed.on),
+                      },
+                    )
                   : t("Not confirmed. The figures follow the books.")}
               </p>
             </DeskSection>
           </section>
           {d.rates.length > 0 && <Rates {...{ d, lang, t }} />}
-          <Challans {...{ d, lang, t }} pay={(c) => open({ kind: "paid", c })} cancel={(c) => open({ kind: "cancel", c })} />
+          <Challans
+            {...{ d, lang, t }}
+            pay={(c) => open({ kind: "paid", c })}
+            cancel={(c) => open({ kind: "cancel", c })}
+          />
         </>
       )}
       <section className="accCard">
@@ -214,7 +243,12 @@ function Working({ tools, frame }) {
                   <small>{r.gstin}</small>
                   <small>
                     {[
-                      t("Output") + " " + money(r.outputPaise) + (r.outputPapers.length ? " (" + r.outputPapers.join(", ") + ")" : ""),
+                      t("Output") +
+                        " " +
+                        money(r.outputPaise) +
+                        (r.outputPapers.length
+                          ? " (" + r.outputPapers.join(", ") + ")"
+                          : ""),
                       t("ITC") + " " + money(r.eligiblePaise),
                     ].join(" · ")}
                   </small>
@@ -233,53 +267,92 @@ function Working({ tools, frame }) {
           </ul>
         </DeskSection>
       </section>
-      {sheet?.kind === "confirm" && <Confirm {...{ d, lang, t, done }} close={() => open(null)} />}
-      {sheet?.kind === "challan" && <Prepare {...{ d, lang, t, done }} close={() => open(null)} />}
-      {sheet?.kind === "paid" && <Paid {...{ d, lang, t, done }} c={sheet.c} close={() => open(null)} />}
-      {sheet?.kind === "cancel" && <Cancel {...{ lang, t, done }} c={sheet.c} close={() => open(null)} />}
+      {sheet?.kind === "confirm" && (
+        <Confirm {...{ d, lang, t, done }} close={() => open(null)} />
+      )}
+      {sheet?.kind === "challan" && (
+        <Prepare {...{ d, lang, t, done }} close={() => open(null)} />
+      )}
+      {sheet?.kind === "paid" && (
+        <Paid {...{ d, lang, t, done }} c={sheet.c} close={() => open(null)} />
+      )}
+      {sheet?.kind === "cancel" && (
+        <Cancel {...{ lang, t, done }} c={sheet.c} close={() => open(null)} />
+      )}
     </>,
     !phone && d.can.confirm ? (
-      <button type="button" className="primary" onClick={() => open({ kind: "confirm" })}>
+      <button
+        type="button"
+        className="primary"
+        onClick={() => open({ kind: "confirm" })}
+      >
         {t("Confirm the month")}
       </button>
     ) : !phone && d.can.challan ? (
-      <button type="button" className="primary" onClick={() => open({ kind: "challan" })}>
+      <button
+        type="button"
+        className="primary"
+        onClick={() => open({ kind: "challan" })}
+      >
         {t("Challan")}
       </button>
     ) : null,
   );
 }
 const rateWord = (bp, lang, t) =>
-  bp == null ? t("Rate not given by the paper") : say(lang, "{n} %", { n: (bp / 100).toLocaleString("en-IN", { maximumFractionDigits: 2 }) });
+  bp == null
+    ? t("Rate not given by the paper")
+    : say(lang, "{n} %", {
+        n: (bp / 100).toLocaleString("en-IN", { maximumFractionDigits: 2 }),
+      });
 function Rates({ d, lang, t }) {
+  const wide = !usePhone(899),
+    papers = (r) =>
+      r.papers.join(", ") +
+      (r.count > r.papers.length ? " +" + (r.count - r.papers.length) : "");
   return (
     <section className="accCard">
-      <DeskSection title={t("Output by rate")} icon={Percent} count={d.rates.length}>
-        <div className="accTable gstTable">
-          <table>
-            <thead>
-              <tr>
-                <th>{t("Rate")}</th>
-                <th>{t("Papers")}</th>
-                <th className="num">{t("Taxable value")}</th>
-                <th className="num">{t("GST")}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {d.rates.map((r) => (
-                <tr key={String(r.rateBp)}>
-                  <th scope="row">{rateWord(r.rateBp, lang, t)}</th>
-                  <td>
-                    {r.papers.join(", ")}
-                    {r.count > r.papers.length && " +" + (r.count - r.papers.length)}
-                  </td>
-                  <td className="num postMoney">{money(r.taxablePaise)}</td>
-                  <td className="num postMoney">{money(r.totalPaise)}</td>
+      <DeskSection
+        title={t("Output by rate")}
+        icon={Percent}
+        count={d.rates.length}
+      >
+        {wide ? (
+          <div className="accTable gstTable">
+            <table>
+              <thead>
+                <tr>
+                  <th>{t("Rate")}</th>
+                  <th>{t("Papers")}</th>
+                  <th className="num">{t("Taxable value")}</th>
+                  <th className="num">{t("GST")}</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody>
+                {d.rates.map((r) => (
+                  <tr key={String(r.rateBp)}>
+                    <th scope="row">{rateWord(r.rateBp, lang, t)}</th>
+                    <td>{papers(r)}</td>
+                    <td className="num postMoney">{money(r.taxablePaise)}</td>
+                    <td className="num postMoney">{money(r.totalPaise)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <dl className="gstLines">
+            {d.rates.map((r) => (
+              <div key={String(r.rateBp)}>
+                <dt>
+                  {rateWord(r.rateBp, lang, t)}
+                  <small>{papers(r)}</small>
+                </dt>
+                <dd className="postMoney">{money(r.totalPaise)}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
       </DeskSection>
     </section>
   );
@@ -287,7 +360,11 @@ function Rates({ d, lang, t }) {
 function Challans({ d, lang, t, pay, cancel }) {
   return (
     <section className="accCard">
-      <DeskSection title={t("Challans")} icon={ReceiptText} count={d.challans.length}>
+      <DeskSection
+        title={t("Challans")}
+        icon={ReceiptText}
+        count={d.challans.length}
+      >
         {d.challans.length ? (
           <ul className="accLevels gstChallans">
             {d.challans.map((c) => (
@@ -299,9 +376,14 @@ function Challans({ d, lang, t, pay, cancel }) {
                       c.cpin && "CPIN " + c.cpin,
                       c.cin && "CIN " + c.cin,
                       c.paidOn
-                        ? say(lang, "Paid on {date}", { date: fullDate(c.paidOn) })
-                        : say(lang, "To pay on {date}", { date: fullDate(c.payOn) }),
-                      c.interestPaise > 0 && t("Interest") + " " + money(c.interestPaise),
+                        ? say(lang, "Paid on {date}", {
+                            date: fullDate(c.paidOn),
+                          })
+                        : say(lang, "To pay on {date}", {
+                            date: fullDate(c.payOn),
+                          }),
+                      c.interestPaise > 0 &&
+                        t("Interest") + " " + money(c.interestPaise),
                       c.maker,
                     ]
                       .filter(Boolean)
@@ -310,12 +392,20 @@ function Challans({ d, lang, t, pay, cancel }) {
                   {c.state === "PREPARED" && (
                     <span className="prunActs">
                       {d.can.pay && !c.mine && (
-                        <button type="button" className="prunSmall" onClick={() => pay(c)}>
+                        <button
+                          type="button"
+                          className="prunSmall"
+                          onClick={() => pay(c)}
+                        >
                           {t("Record the payment")}
                         </button>
                       )}
                       {c.mine && (
-                        <button type="button" className="prunSmall" onClick={() => cancel(c)}>
+                        <button
+                          type="button"
+                          className="prunSmall"
+                          onClick={() => cancel(c)}
+                        >
                           {t("Cancel the challan")}
                         </button>
                       )}
@@ -324,14 +414,20 @@ function Challans({ d, lang, t, pay, cancel }) {
                 </span>
                 <span className="payEnd">
                   <b className="postMoney">{money(c.totalPaise)}</b>
-                  <State tone={challanTones[c.state]}>{t(challanStates[c.state])}</State>
+                  <State tone={challanTones[c.state]}>
+                    {t(challanStates[c.state])}
+                  </State>
                 </span>
               </li>
             ))}
           </ul>
         ) : (
           <p className="accNote">
-            {t(d.confirmed ? "No challan yet" : "A challan is made after the month is confirmed")}
+            {t(
+              d.confirmed
+                ? "No challan yet"
+                : "A challan is made after the month is confirmed",
+            )}
           </p>
         )}
       </DeskSection>
@@ -346,7 +442,14 @@ function Confirm({ d, lang, t, close, done }) {
       help="The figures stay as they are now and the credit pays the output in the books. Nothing is sent to the GST portal."
       label="Confirm"
       {...{ close, t, busy, error }}
-      run={() => send("confirm", "POST", { gstin: d.gstin, month: d.month, cashPaise: d.tiles.cashPaise }, done)}
+      run={() =>
+        send(
+          "confirm",
+          "POST",
+          { gstin: d.gstin, month: d.month, cashPaise: d.tiles.cashPaise },
+          done,
+        )
+      }
     >
       <dl className="gstLines">
         {[
@@ -367,7 +470,13 @@ function Confirm({ d, lang, t, close, done }) {
 const Cpin = ({ t, must = false }) => (
   <label>
     {t("CPIN of the portal (14 digits)")}
-    <input name="cpin" inputMode="numeric" pattern="\d{14}" maxLength={14} required={must} />
+    <input
+      name="cpin"
+      inputMode="numeric"
+      pattern="\d{14}"
+      maxLength={14}
+      required={must}
+    />
   </label>
 );
 function Prepare({ d, lang, t, close, done }) {
@@ -379,15 +488,28 @@ function Prepare({ d, lang, t, close, done }) {
       label="Save the challan"
       {...{ close, t, busy, error }}
       run={(f) =>
-        send("challans", "POST", { gstin: d.gstin, month: d.month, payOn: f.payOn, cpin: f.cpin }, done)
+        send(
+          "challans",
+          "POST",
+          { gstin: d.gstin, month: d.month, payOn: f.payOn, cpin: f.cpin },
+          done,
+        )
       }
     >
       <p className="accNote">
-        {say(lang, "Left to pay today: {amount}", { amount: money(d.payment.leftPaise) })}
+        {say(lang, "Left to pay today: {amount}", {
+          amount: money(d.payment.leftPaise),
+        })}
       </p>
       <label>
         {t("Day of payment")}
-        <input type="date" name="payOn" required min={d.day} defaultValue={d.day} />
+        <input
+          type="date"
+          name="payOn"
+          required
+          min={d.day}
+          defaultValue={d.day}
+        />
       </label>
       <Cpin t={t} />
     </FormSheet>
@@ -405,7 +527,13 @@ function Paid({ d, c, t, close, done }) {
         send(
           c.id + "/paid",
           "POST",
-          { version: c.version, cin: f.cin, cpin: f.cpin, paidOn: f.paidOn, bankAccountId: f.bank },
+          {
+            version: c.version,
+            cin: f.cin,
+            cpin: f.cpin,
+            paidOn: f.paidOn,
+            bankAccountId: f.bank,
+          },
           done,
         )
       }
@@ -414,11 +542,23 @@ function Paid({ d, c, t, close, done }) {
       {!c.cpin && <Cpin t={t} must />}
       <label>
         {t("CIN of the bank")}
-        <input name="cin" required minLength={17} maxLength={18} autoCapitalize="characters" />
+        <input
+          name="cin"
+          required
+          minLength={17}
+          maxLength={18}
+          autoCapitalize="characters"
+        />
       </label>
       <label>
         {t("Paid on")}
-        <input type="date" name="paidOn" required max={d.day} defaultValue={d.day} />
+        <input
+          type="date"
+          name="paidOn"
+          required
+          max={d.day}
+          defaultValue={d.day}
+        />
       </label>
       <label>
         {t("Our bank account")}
