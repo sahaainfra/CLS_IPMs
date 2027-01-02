@@ -469,11 +469,14 @@ test("a retired model takes no version and no release", async () => {
 test("the requirements sheet: standard lines, own words, a line more and the mark of a reading", async () => {
   const planner = await as("anitha.r"),
     path = "bim/requirements?projectId=" + lake,
+    // The reading of the sample files has marked the lines of the demo (ERP-463).
+    saved = () => one("SELECT count(*) n,sum(version) v FROM bim_requirements"),
+    rows = saved(),
     before = await planner(path);
   assert.deepEqual(before.lines.map((l) => l.words), requirementLines.map((l) => l.words));
   assert.equal(before.lines.length, 11);
   // Reading saves nothing.
-  assert.equal(one("SELECT count(*) n FROM bim_requirements").n, 0);
+  assert.deepEqual(saved(), rows);
   assert.equal((await (await as("kiran.j"))(path)).canEdit, false);
   await (await as("kiran.j"))(path, "PUT", { lines: [{ words: "x" }] }, 403);
   const line = before.lines.find((l) => l.code === "STEEL"),

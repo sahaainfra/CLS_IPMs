@@ -95,6 +95,19 @@ export const releasedOf = (g, modelId) =>
     g.s.c,
     modelId,
   ) ?? null;
+// The reading of a file (reading.js): what waits or runs, and what came out of it.
+export const openJob = (s, versionId) =>
+  s.one(
+    "SELECT * FROM bim_jobs WHERE company_id=? AND version_id=? AND state IN ('WAITING','RUNNING') AND deleted_at IS NULL",
+    s.c,
+    versionId,
+  );
+export const reportRow = (s, versionId) =>
+  s.one(
+    "SELECT * FROM bim_version_reports WHERE company_id=? AND version_id=? AND deleted_at IS NULL",
+    s.c,
+    versionId,
+  );
 export const personName = (s, id) =>
   id
     ? (s.one("SELECT name FROM iam_users WHERE company_id=? AND id=?", s.c, id)

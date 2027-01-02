@@ -137,6 +137,10 @@ function putSheet(deps, r) {
     return sheet(g);
   });
 }
+export const notNeeded = (g) =>
+  savedLines(g)
+    .filter((l) => l.state === "NOT_NEEDED")
+    .map((l) => l.code);
 // For the reading of a file (ERP-463): it marks a line by its code. What a
 // person called not needed stays so.
 export function markRequirement(g, version, code, state, note = null) {

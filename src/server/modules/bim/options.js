@@ -66,6 +66,13 @@ const getSettings = (deps, r) => settings(settingsScope(deps, r.actor));
 const accepted = {
   SWITCH: (v) => typeof v === "boolean",
   MB: (v) => Number.isSafeInteger(v) && v >= 1 && v <= 2000,
+  MEMORY: (v) => Number.isSafeInteger(v) && v >= 512 && v <= 16384,
+  MINUTES: (v) => Number.isSafeInteger(v) && v >= 1 && v <= 240,
+  NAMES: (v) =>
+    Array.isArray(v) &&
+    v.length <= 40 &&
+    new Set(v).size === v.length &&
+    v.every((x) => typeof x === "string" && x === x.trim() && x.length > 0 && x.length <= 80),
   PROJECTS: (v, s) => {
     const known = projectsOf(s).map((p) => p.code);
     return (

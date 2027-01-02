@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 import { workflow } from "../../src/server/platform/workflow/service.js";
 import { withBim } from "../../src/server/modules/bim/index.js";
+import { readHere } from "../../src/server/modules/bim/reading.js";
 import { addVersion, createModel } from "../../src/server/modules/bim/models.js";
 import { putSettings } from "../../src/server/modules/bim/options.js";
 import { sendVersion } from "../../src/server/modules/bim/release.js";
@@ -147,6 +148,27 @@ export function seedBimRows(db, config) {
       "services",
       "One soil pipe in 4 parts",
     );
+    return changes() - before;
+  });
+}
+// ERP-463: the sample files are read, as the server reads a new file. Here they are
+// small, so it is done at once. The main model comes last: the sheet speaks of it then.
+export function seedBimReading(db, config) {
+  if (!config.demo || !["development", "test"].includes(config.mode))
+    throw Error("Demo seeding disabled");
+  const deps = withBim({ db, config, clock: () => Date.parse("2026-12-18T11:10:00+05:30") }),
+    s = store(deps, { companyId: "CLS", userId: "seed" }),
+    changes = () => s.one("SELECT total_changes() n").n,
+    before = changes(),
+    open = s.all(
+      `SELECT v.id FROM bim_model_versions v JOIN bim_models m ON m.id=v.model_id
+       WHERE v.company_id=? AND m.project_id=? AND v.file_name LIKE 'staff-block-%.ifc' AND v.sent=0 AND v.deleted_at IS NULL
+         AND NOT EXISTS (SELECT 1 FROM bim_jobs j WHERE j.version_id=v.id) ORDER BY m.title LIKE '%structure and walls%',m.title,v.version_no`,
+      s.c,
+      lake,
+    );
+  return atomic(db, () => {
+    for (const { id } of open) readHere(deps, s.person("CLS:anitha.r"), id);
     return changes() - before;
   });
 }

@@ -456,7 +456,7 @@ import {seedEnggRows} from "./engg.js";
 import {seedBdRows} from "./bd.js";
 import {seedBillRows} from "./bill.js";
 import {seedShutRows} from "./shut.js";
-import {seedBimRows} from "./bim.js";
+import {seedBimRows,seedBimReading} from "./bim.js";
 import {seedQaRows} from "./qa.js";
 import { seedQaTestRows } from "./qaTests.js";
 import {seedHseRows} from "./hse.js";
@@ -504,6 +504,7 @@ export const moduleRows = [
   seedBillRows,
   seedShutRows,
   seedBimRows,
+  seedBimReading,
   seedQaRows,
   // After Quality: a row waits for the hold points of its place.
   seedSiteMeasureRows,
