@@ -125,6 +125,9 @@ export const figureLabels = {
   settled: "Settled by the payment",
   recovered: "Taken back from an advance",
   bank: "Out of our bank",
+  banked: "Into our bank",
+  kept_back: "Kept by the client",
+  client: "Settled by the client",
 };
 /** The lines of a rule. A rule without lines is a debit and a credit of the
  * whole amount.

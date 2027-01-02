@@ -180,7 +180,7 @@ The API checks the IAM flag on sign-in and on authenticated IAM requests. Root a
 | ff.fin.p2324 | Subcontractor bills in Accounts | OFF | ON | ON | ON | OFF | OFF |
 | ff.fin.p2325 | Payment runs by priority with approval and release, and the limits on cash (ERP-166) | OFF | ON | ON | ON | OFF | OFF |
 | ff.fin.p2326 | MSME payment tracking | OFF | ON | ON | ON | OFF | OFF |
-| ff.fin.p2327 | Accounts, the step of ERP-168 | OFF | ON | ON | ON | OFF | OFF |
+| ff.fin.p2327 | Receivables from client billing: pipeline, ageing, receipts and short payments (ERP-168) | OFF | ON | ON | ON | OFF | OFF |
 | ff.fin.p2328 | Retention and security deposits | OFF | ON | ON | ON | OFF | OFF |
 | ff.fin.p2329 | Advances and their recovery | OFF | ON | ON | ON | OFF | OFF |
 | ff.fin.p2330 | Guarantees and earnest money | OFF | ON | ON | ON | OFF | OFF |

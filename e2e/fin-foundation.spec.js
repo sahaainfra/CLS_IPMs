@@ -206,6 +206,7 @@ everySize(
       "/finance/journals",
       "/finance/payables",
       "/finance/payment-runs",
+      "/finance/client-receivables",
       "/finance/postings",
       "/finance/cost-centres",
       "/finance/profit-centres",

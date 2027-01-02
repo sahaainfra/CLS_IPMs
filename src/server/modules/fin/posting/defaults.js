@@ -483,6 +483,17 @@ export const defaultRules = [
     `DR ${bank} amount`,
     "CR 240001 amount party",
   ),
+  // ERP-168: the money of the client, and what its advice took off besides
+  rule(
+    "bill.post.receipt_memo",
+    "Receipt from the client",
+    `DR ${bank} banked BANK`,
+    "DR 160008 tds party",
+    "DR 160009 gst_tds party",
+    "DR 560016 cess",
+    "DR 140005 kept_back party",
+    `CR ${client} client party`,
+  ),
   rule(
     "bill.post.retention_release",
     "Retention released by the client",

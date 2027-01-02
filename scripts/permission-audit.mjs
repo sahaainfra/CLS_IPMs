@@ -1,4 +1,5 @@
 import { centreRoutes } from "../src/server/modules/fin/centres/routes.js";
+import { receivableRoutes } from "../src/server/modules/fin/arRoutes.js";
 import {planRoutes} from "../src/server/modules/plan/index.js";
 import {budgetRoutes} from "../src/server/modules/bud/index.js";
 import {projectRoutes} from "../src/server/modules/proj/routes.js";
@@ -147,6 +148,7 @@ const moduleRoutes=[
   centreRoutes,
   bookRoutes,
   paymentRoutes,
+  receivableRoutes,
   paymentFiles,
   procRoutes,
   invRoutes,

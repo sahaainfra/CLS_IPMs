@@ -97,12 +97,32 @@ for (const [event, label] of [
     side: kind === "CREDIT" ? "DR" : "CR",
   });
 }
-const memo = "Accounts enters the receipt from the bank";
+// The receipt of a client (ERP-168): the money on our bank account, and what its advice took
+// off beyond the certificate. The taxes are ours to claim, the cess is a cost, and anything
+// else stays with the client as money withheld until it is settled.
 definePostingEvent("bill.post.receipt_memo", {
   module,
   step,
-  label: "Receipt told by the client",
-  memo,
+  label: "Receipt from the client",
+  read({ s, row }) {
+    const r = s.find("bill_receipts", row.doc_id),
+      advice = JSON.parse(r.advice_deductions_json),
+      of = (...codes) => advice.filter((d) => codes.includes(d.code ?? "OTHER")).reduce((n, d) => n + d.amountPaise, 0),
+      bank =
+        r.bank_account_id &&
+        s.one("SELECT a.code FROM fin_bank_accounts b JOIN fin_accounts a ON a.id=b.account_id WHERE b.company_id=? AND b.id=?", s.c, r.bank_account_id);
+    return {
+      common: { partner: partnerOf(s, row.party), reference: r.bank_ref },
+      parts: [
+        { figure: "banked", amountPaise: r.amount_paise, accounts: { BANK: bank?.code ?? null } },
+        { figure: "tds", amountPaise: of("TDS") },
+        { figure: "gst_tds", amountPaise: of("GST_TDS") },
+        { figure: "cess", amountPaise: of("CESS") },
+        { figure: "kept_back", amountPaise: of("OTHER") },
+        { figure: "client", amountPaise: r.amount_paise + advice.reduce((n, d) => n + d.amountPaise, 0) },
+      ],
+    };
+  },
 });
 definePostingEvent("bill.post.wip_memo", {
   module,
@@ -128,6 +148,14 @@ for (const [name, label, act] of [
   ],
 ])
   awaitPostingEvent(name, { module, step, label, act });
+definePostingCheck({
+  module,
+  label: "Receipts from clients",
+  sql: `SELECT id,reference no,project_id project,amount_paise amount FROM bill_receipts WHERE company_id=?1 AND source='ERP' AND state='APPROVED' AND received_on BETWEEN ?2 AND ?3 AND deleted_at IS NULL`,
+  events: ["bill.post.receipt_memo"],
+  figures: ["banked"],
+  side: "DR",
+});
 // A certification of before the ERP stands in the opening figures of its project.
 definePostingCheck({
   module,

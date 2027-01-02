@@ -1,4 +1,5 @@
 import "./documents.js";
+import "../../../shared/words/receivables.js";
 import { withFinance as withMasters } from "./changes.js";
 import { mount } from "./routes.js";
 import { payableFiles, payableResolvers } from "./apFlow.js";
@@ -10,6 +11,7 @@ import { voucherFiles, voucherResolvers } from "./books/vouchers.js";
 import { exceptionResolver } from "./cashLimit.js";
 import { paymentResolver } from "./paymentRuns.js";
 import { mountPayments } from "./paymentRoutes.js";
+import { mountReceivables } from "./arRoutes.js";
 import { exceptionType, runType } from "../../../shared/payments.js";
 // The papers of Accounts beside the change request of its masters.
 export const withFinance = (input) => {
@@ -72,5 +74,6 @@ export const fin = {
     mountCentres(api, deps);
     mountBooks(api, deps);
     mountPayments(api, deps);
+    mountReceivables(api, deps);
   },
 };
