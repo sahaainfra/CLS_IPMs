@@ -5,7 +5,7 @@ import { store } from "../updates/store.js";
 import { rateGate } from "./rates.js";
 // Our own rate of an item, central, for a state or for a city, apart from every
 // authority's book. ERP-364 adds how a rate is made and listed; its approval is here.
-export const ownRateResolver = (deps) =>
+export const ownRatePaper = (deps) =>
   companyPaper(deps, {
     type: ownRateType,
     table: "ra_own_rates",

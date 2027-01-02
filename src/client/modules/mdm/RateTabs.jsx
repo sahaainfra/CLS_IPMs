@@ -2,6 +2,7 @@ import { DeskTabs } from "../../platform/workdesk/DeskParts";
 import { usePhone } from "../../platform/workdesk/PageHeader";
 import { indexPath, bookPath } from "../../../shared/rateSchedules";
 import { importPath } from "../../../shared/sorImport";
+import { leadPath } from "../../../shared/basicRates";
 import {
   analysisPath,
   libraryPath,
@@ -14,6 +15,7 @@ const homes = {
   [bookPath]: schedulePath,
   [indexPath]: schedulePath,
   [importPath]: schedulePath,
+  [leadPath]: libraryPath,
 };
 // The row of the rate pages: a bar under the heading on a wide screen, a button
 // in the heading of a list on a phone.
@@ -37,7 +39,7 @@ export function useRateTabs({ route, scope, go, hasPath, t }) {
     ),
     inHeading =
       phone &&
-      ([libraryPath, analysisPath, recordPath, bookPath, indexPath, importPath].includes(
+      ([libraryPath, analysisPath, recordPath, bookPath, indexPath, importPath, leadPath].includes(
         route.path,
       ) ||
         (route.path === schedulePath && !route.id && hasPath(bookPath)));

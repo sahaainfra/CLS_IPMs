@@ -1,0 +1,210 @@
+/* Sizes come from src/client/platform/layout.css. Rows are those of the schedules. */
+.placeSwitch {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 32rem;
+  font-weight: 650;
+  color: var(--brand-desk-heading);
+}
+.frame .placeSwitch > select {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+.basicFigures {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+}
+.basicFigures > div {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+  padding: 8px 12px;
+  background: var(--paper);
+}
+.basicFigures dt {
+  color: var(--muted);
+  font-size: var(--detail-size);
+}
+.basicFigures dd {
+  margin: 0;
+  color: var(--brand-desk-heading);
+  font-size: var(--section-size);
+  font-weight: 700;
+}
+.sorPage .sorTable small,
+.sorSheet .sorFound small {
+  display: block;
+  color: var(--muted);
+  font-size: var(--detail-size);
+  font-weight: 400;
+}
+.sorSheet .sorFound .num small {
+  display: inline;
+}
+.basicColumns {
+  display: grid;
+  align-items: start;
+  gap: 10px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.basicLift {
+  padding: 4px 12px 8px;
+}
+.frame .basicLift p {
+  margin: 0 0 6px;
+}
+.basicLift p small {
+  display: block;
+  color: var(--muted);
+}
+.basicFloors {
+  margin: 0;
+}
+.basicFloors > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  border-block-start: 1px solid var(--edge);
+  padding: 6px 2px;
+}
+.basicFloors dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
+}
+/* A short name starts at the edge like a long one. */
+.frame.frame :is(.basicTable, .leadTable, .basicLines, .basicLift) .sorCode {
+  justify-content: flex-start;
+}
+.sorPage .basicAsk {
+  padding: 4px 12px 8px;
+}
+.sorWorking li[data-used] {
+  border-radius: 8px;
+  padding-inline: 8px;
+  background: var(--brand-desk-record);
+  color: var(--brand-desk-heading);
+}
+.basicQuotes {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  margin: 0;
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+.basicQuote,
+.basicSlab {
+  display: grid;
+  align-items: end;
+  gap: 8px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.basicQuote > :is(.basicChoose, input:nth-of-type(1)),
+.basicSlab > .sorPick {
+  grid-column: 1/-1;
+}
+.noteForm .basicChoose {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.noteForm .basicChoose > input {
+  flex: none;
+  width: auto;
+  margin: 0;
+}
+.basicPicked {
+  margin-inline-start: 8px;
+  color: var(--brand-desk-heading);
+}
+.frame .basicMoves h3 {
+  margin: 4px 0;
+  color: var(--brand-desk-heading);
+  font-size: var(--body-size);
+}
+.sorSheet .basicLines {
+  max-height: none;
+}
+@media (max-width: 1023px) {
+  /* Three lines of two: the name and our rate, the level and its state, the book and
+     the difference. Each line shares its width as its own words need it. */
+  .sorPage .sorTable.basicTable tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 10px;
+  }
+  .sorPage .sorTable.basicTable :is(th, .basicLevel, .basicBook) {
+    flex: 1 1 56%;
+    min-width: 0;
+  }
+  .frame.frame .content .basicTable td.basicBook.num {
+    text-align: left;
+  }
+  .sorPage .sorTable.basicTable .basicLevel {
+    flex-basis: 40%;
+  }
+  .sorPage .sorTable.basicTable :is(.basicLevel, .basicBook) {
+    color: var(--muted);
+  }
+  .sorPage .sorTable.basicTable .basicState {
+    order: 1;
+    flex: none;
+    white-space: nowrap;
+  }
+  .sorPage .sorTable.basicTable .basicBook {
+    order: 2;
+  }
+  .sorPage .sorTable.basicTable .basicDiff {
+    order: 3;
+    white-space: nowrap;
+  }
+  .sorPage .sorTable.basicTable .basicBook small {
+    display: inline;
+    margin-inline-start: 5px;
+  }
+  .sorPage .sorTable.basicTable .basicBook::before {
+    content: attr(data-label) " ";
+  }
+  .sorPage .basicTable .basicDay {
+    display: none;
+  }
+  .sorPage .leadTable :is(.leadKm, .leadIn, .leadExtra) {
+    grid-column: 1/-1;
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    color: var(--muted);
+  }
+  .sorPage .leadTable :is(.leadKm, .leadIn, .leadExtra)::before {
+    content: attr(data-label);
+  }
+}
+@media (min-width: 640px) {
+  .basicQuote {
+    align-items: center;
+    grid-template-columns: auto minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1.1fr);
+  }
+  .basicQuote > :is(.basicChoose, input:nth-of-type(1)) {
+    grid-column: auto;
+  }
+  .basicSlab {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  }
+}
+@media (min-width: 1024px) {
+  .basicColumns {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  }
+  .basicTable :is(.sorRate, .basicBook, .basicDiff, .basicDay) {
+    white-space: nowrap;
+  }
+}

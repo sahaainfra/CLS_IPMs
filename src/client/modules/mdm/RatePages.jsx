@@ -1,4 +1,6 @@
 import { bookPath } from "../../../shared/rateSchedules";
+import { leadPath } from "../../../shared/basicRates";
+import { PlaceSwitch, projectRates } from "./placeParts";
 import { useRateTabs } from "./RateTabs";
 import { Plus } from "lucide-react";
 import {
@@ -28,6 +30,22 @@ import "../est/pages.css";
 import "./rates.css";
 const Library = lazy(() => import("./MasterPage"));
 const SorLibrary = lazy(() => import("./SorLibrary"));
+const PlaceRates = lazy(() => import("./PlaceRates"));
+// The switch from the rates of the projects to those of a place.
+function LibraryPlace({ go, scope, t }) {
+  const { data } = useServerData(true, "mdm/resource-rates", "", {
+    level: "CENTRAL",
+  });
+  return (
+    <PlaceSwitch
+      t={t}
+      first={[projectRates, ["CENTRAL||", "Central"]]}
+      places={data?.places ?? []}
+      value=""
+      choose={(key) => key && go(libraryPath, "All", "", scope, { category: key })}
+    />
+  );
+}
 const steps = ["Draft", "In approval", "Released"];
 function display(r, t) {
   return {
@@ -388,8 +406,28 @@ export default function RatePages(props) {
     return (
       <SorLibrary {...props} t={t} rateTools={rateTools} rateBar={rateBar} />
     );
+  // With a place the basic rates of that place, without one the rates of the projects.
+  if (
+    route.path === libraryPath &&
+    hasPath(leadPath) &&
+    (route.listParams.category || route.tab === "sheet")
+  )
+    return <PlaceRates {...props} rateTools={rateTools} rateBar={rateBar} />;
   return route.path === libraryPath ? (
-    <Library {...props} rateTools={rateTools} rateBar={rateBar} />
+    <Library
+      {...props}
+      rateTools={rateTools}
+      rateBar={
+        hasPath(leadPath) && !route.id && !route.tab ? (
+          <>
+            {rateBar}
+            <LibraryPlace {...{ go, scope, t }} />
+          </>
+        ) : (
+          rateBar
+        )
+      }
+    />
   ) : (
     <section className="estPages estRecords stack raPages">
       <Content {...props} rateTools={rateTools} rateBar={rateBar} t={t} />

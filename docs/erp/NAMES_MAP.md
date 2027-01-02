@@ -865,6 +865,15 @@ Shuttering: use `src/server/modules/shut/`. `take` and `put` in `stock.js` are t
 
 Schedules of rates stay in Item Master: `ra_sor_books` (one row is one edition) and `ra_sor_items`. A schedule of the whole company has `company_wide=1` and is made by `src/server/modules/mdm/books.js`; the books of one project keep `schedules.js` and the type `MDM_SOR`. `authority_id` holds the `id` of `ra_sor_authorities`, `discipline` a code of `ra_disciplines`, `book_kind` a code of `bookKinds` in `src/shared/rateSchedules.js`. Read both masters through `mdm/masters.js`. A row without a company is the start list. `releasedProfile(s, code)` in `mdm/ohpProfiles.js` gives the percentages of a costing. No percentage is written in the program.
 
+### Basic rates by place, lead and lift (ERP-363)
+
+| Path | Flag | Right |
+| --- | --- | --- |
+| /admin/rate-library (with a place) | ff.mdm.p0652 | mdm.analyse.view |
+| /admin/rate-library/lead-lift | ff.mdm.p0652 | mdm.analyse.view |
+
+`mdm/basicRates.js`: `ratesAt(s, place, day)` and `rateAt(s, place, code, day)` give the rates in force at a city, a state or everywhere, the nearest level first; `placeRates(s, day)` gives them as the rate library does, so that `lookup` of `est/sources.js` reads project, city, state, central in one go. `mdm/basicSheets.js` writes and releases a sheet, `mdm/leadLift.js` works out lead and lift, `mdm/basicImpact.js` tells what new rates move. Papers: `OWN_RATE` for an own rate, a sheet and a lead or lift (`mdm/releases.js`).
+
 ### Library of the schedules of rates (ERP-361)
 
 | Page | Gate | Permission |

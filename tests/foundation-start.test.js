@@ -126,6 +126,7 @@ test("all implemented gates match environment policy and pilots stay off", (t) =
       {flag:"ff.bd.p0801"},{flag:"ff.bd.p0802"},{flag:"ff.bd.p0803"},{flag:"ff.bd.p0850"},
       {flag:"ff.mdm.p0650"},
       {flag:"ff.mdm.p0651"},
+      {flag:"ff.mdm.p0652"},
       {flag:"ff.bd.p0852"},
       {flag:"ff.bd.p0801"},{flag:"ff.bd.p0802"},{flag:"ff.bd.p0803"},{flag:"ff.bd.p0850"},{flag:"ff.shut.p0519"},
       {flag:"ff.bim.p3101"},
@@ -201,6 +202,7 @@ test("seed refusal, audit and repeatability", (t) => {
   }
   assert.equal(
     db.prepare("SELECT count(*) n FROM core_audit").get().n,
+    115 + // The book of basic rates, the basic rates of three cities and a state, lead and lift, with their approvals and alerts (ERP-363)
     78 + // Four daily measurement sheets with their rows, photos, numbers and seven decisions, and four rows that wait for their inspection (ERP-095, ERP-103)
     59 + // The chapters and headings of the schedules, correction slip 3 with its approvals and alert, and the cost index of the older year
     19 + // WOP-0002 amendment, revision snapshots, budget checks and workflow decisions

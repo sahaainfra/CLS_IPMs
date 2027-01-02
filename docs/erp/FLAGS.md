@@ -166,6 +166,7 @@ The API checks the IAM flag on sign-in and on authenticated IAM requests. Root a
 | ff.bd.p0850 | Rate setup: authorities, disciplines, options and approvals of tenders and rate schedules | OFF | ON | ON | ON | OFF | OFF |
 | ff.mdm.p0650 | Library of the schedules of rates: books by year, correction slips, cost index and the rate as on a date | OFF | ON | ON | ON | OFF | OFF |
 | ff.mdm.p0651 | Import of a schedule of rates from Excel: columns, preview, comparison with the last edition and the draft | OFF | ON | ON | ON | OFF | OFF |
+| ff.mdm.p0652 | Basic rates by place, lead and lift | OFF | ON | ON | ON | OFF | OFF |
 | ff.bd.p0852 | Overheads and contractor's profit: profiles, versions and release | OFF | ON | ON | ON | OFF | OFF |
 | ff.bim.p3101 | BIM models: list, record, versions, model requirements, BIM settings | OFF | ON | ON | ON | OFF | OFF |
 | ff.fin.p2302 | Posting rules | OFF | ON | ON | ON | OFF | OFF |

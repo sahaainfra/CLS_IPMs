@@ -49,6 +49,11 @@ export const rateKinds = {
   NOT_PRICED: "Heading without a rate",
   AS_PER_ANALYSIS: "As per its analysis",
 };
+// What can bring the rate of an older year forward; a tender chooses one.
+export const escalations = {
+  COST_INDEX: "Cost index of the authority",
+  PRICE_INDEX: "Price index",
+};
 export const slipActions = { ADD: "Add", CHANGE: "Change", DELETE: "Delete" };
 // The units of the schedules and of the estimates that mean the same.
 const sameUnits = [
