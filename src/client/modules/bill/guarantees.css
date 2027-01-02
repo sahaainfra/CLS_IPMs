@@ -12,6 +12,12 @@
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 0 10px;
 }
+/* On a tablet the column is narrow: the amount stands under its words. */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .cgWhen li:has(b) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 .cgWhen b {
   font-weight: 600;
   font-variant-numeric: tabular-nums;
