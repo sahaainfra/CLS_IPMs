@@ -209,7 +209,10 @@ function Ageing({ go, hasPath, scope, t }) {
             rows={d.rows.filter((r) => r.openPaise)}
             keyOf={(r) => r.client.code}
             columns={[["Client", client], ...bands.map(([k, label]) => [label, (r) => (r.bands[k] ? money(r.bands[k]) : "—"), true]), ["Total", (r) => <b>{money(r.openPaise)}</b>, true]]}
-            phoneRow={(r) => <PhoneLine title={client(r)} small={bands.filter(([k]) => r.bands[k]).map(([k, label]) => t(label) + " " + money(r.bands[k]))} amount={money(r.openPaise)} />}
+            phoneRow={(r) => (
+              // The name of a client is long: it has the line to itself.
+              <PhoneLine title={client(r)} small={[<b key="total">{t("Total") + " " + money(r.openPaise)}</b>, ...bands.filter(([k]) => r.bands[k]).map(([k, label]) => t(label) + " " + money(r.bands[k]))]} amount={null} />
+            )}
             t={t}
           />
         </DeskSection>
