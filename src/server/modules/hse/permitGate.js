@@ -14,6 +14,7 @@ import { dayOf } from "../engg/service.js";
 import { check } from "../eng/validators.js";
 import { may } from "../site/service.js";
 import { instant, store, today } from "../updates/store.js";
+import { stopAt, stopWords } from "./incidentStops.js";
 import { permitNeeds } from "./needs.js";
 import { craneCover, pourWork, signed, spansOf, typeWords } from "./permitDays.js";
 import { isGated } from "./permitTypes.js";
@@ -36,7 +37,9 @@ const running = (p, at) => spansOf(p, at, new Date(Date.parse(at) + 1000).toISOS
 export function permitGate(g, work, at = instant(g.deps)) {
   const { types, hira } = permitNeeds(g, work),
     needed = work.needed ?? types.filter(isGated),
-    active = needed.length
+    // After a lost-time injury no permit opens the place.
+    stop = needed.length ? stopAt(g, placeKey(work.location ?? "")) : null,
+    active = needed.length && !stop
       ? g.s
           .all(
             `SELECT * FROM hse_permits WHERE company_id=? AND project_id=? AND ${signed} AND valid_from<=? AND valid_to>? AND deleted_at IS NULL
@@ -51,7 +54,7 @@ export function permitGate(g, work, at = instant(g.deps)) {
           )
           .filter((p) => running(p, at))
       : [];
-  return answer(needed, active, { hira });
+  return answer(needed, active, { hira, ...(stop && { words: stopWords(stop) }) });
 }
 export const workOfItem = (item) => ({
   item,

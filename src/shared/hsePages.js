@@ -36,7 +36,8 @@ export const hsePages = {
   "/hse/penalty-schedule": true,
   "/hse/client-penalties": true,
   // ERP-123
-  "/hse/incidents": false,
+  "/hse/incident-report": true,
+  "/hse/incidents": true,
   // ERP-124
   "/hse/portal": false,
   "/hse/client-inspections": false,

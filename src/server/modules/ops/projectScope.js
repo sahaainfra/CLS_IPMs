@@ -125,6 +125,7 @@ export const scope = {
   hse_permits: project(),
   hse_permit_workers: project(),
   hse_permit_extensions: project(),
+  hse_man_hours: project(),
   hse_gate_log: project(),
   hse_scaffolds: project(),
   hse_equipment: project(),

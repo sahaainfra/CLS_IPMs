@@ -59,6 +59,7 @@ import hseChecks from "./text/hseChecks.json" with { type: "json" };
 import hsePenalties from "./text/hsePenalties.json" with { type: "json" };
 import hseRisk from "./text/hseRisk.json" with { type: "json" };
 import hsePermits from "./text/hsePermits.json" with { type: "json" };
+import hseIncidents from "./text/hseIncidents.json" with { type: "json" };
 import finAccounts from "./text/finAccounts.json" with { type: "json" };
 import finCentres from "./text/finCentres.json" with { type: "json" };
 import finAssets from "./text/finAssets.json" with { type: "json" };
@@ -169,6 +170,7 @@ export const texts = new Map(
     ...hsePenalties,
     ...hseRisk,
     ...hsePermits,
+    ...hseIncidents,
   })),
 );
 const glossary = new Map(terms.map((term) => [term.id, term]));

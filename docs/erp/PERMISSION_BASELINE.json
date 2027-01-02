@@ -463,7 +463,7 @@
   "hse.penalty.approve": ["PM", "PD"],
   "hse.client_penalty.record": ["HSEMGR"],
   "hse.incident.view": ["SUPERVISOR", "SE", "HSEE", "HSEMGR", "CM", "PM", "PD", "DIR"],
-  "hse.incident.create": ["SUPERVISOR", "SE", "HSEE", "HSEMGR", "CM", "PM"],
+  "hse.incident.create": ["SUPERVISOR", "SE", "HSEE", "HSEMGR", "CM", "PM", "FOREMAN", "QCE", "QCMGR", "LABTECH", "SK", "PLANTOP", "PLANTMGR"],
   "hse.incident.investigate": ["HSEE"],
   "hse.contract.view": ["HSEE", "HSEMGR", "CM", "PM", "PD"],
   "hse.contract.edit": ["HSEMGR"],
@@ -529,5 +529,6 @@
   "fin.asset.create": ["ACCMGR", "ACC"],
   "fin.asset.confirm": ["CFO", "ACCMGR"],
   "fin.asset.verify": ["ACCMGR", "ACC", "SACC"],
-  "bd.competitor.view": ["TDREX", "TDRMGR", "COMMGR", "DIR", "MD"]
+  "bd.competitor.view": ["TDREX", "TDRMGR", "COMMGR", "DIR", "MD"],
+  "hse.incident.lift": ["HSEMGR"]
 }

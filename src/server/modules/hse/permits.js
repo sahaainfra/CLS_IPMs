@@ -64,6 +64,7 @@ import {
   placeKey,
   refuse,
 } from "./service.js";
+import { stopAt, stopWords } from "./incidentStops.js";
 import { endWarning } from "./permitBoard.js";
 import { permitPage } from "./permitPage.js";
 import { ppeMissing } from "./ppeKits.js";
@@ -87,7 +88,10 @@ export const crewOf = (g, id, state = "NAMED") =>
 // permit; issuing adds the gas test and the isolation. No option passes a row here.
 export function permitFaults(g, p, type, { deciding = false } = {}) {
   const at = instant(g.deps),
-    out = [];
+    out = [],
+    // After a lost-time injury nothing goes on here until the Safety Manager says so.
+    stop = stopAt(g, p.location_key);
+  if (stop) out.push(stopWords(stop));
   const conflicts = JSON.parse(type.conflicts_json);
   if (conflicts.length) {
     const other = g.s.one(

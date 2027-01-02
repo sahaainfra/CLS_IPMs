@@ -20,7 +20,7 @@ import { listScaffolds } from "../src/server/modules/hse/checks.js";
 import { inspectScaffold } from "../src/server/modules/hse/inspections.js";
 import { scaffoldRows } from "../seeds/demo/hseChecks.js";
 import { closeFinding, decidePassOn, listClientPenalties, listInspections, recordInspection, replyFinding, saveClause } from "../src/server/modules/hse/client.js";
-import { addAction, classify, decideClosure, finishAction, investigate, reportIncident, sendClosure } from "../src/server/modules/hse/incidents.js";
+import { addAction, classify, decideClosure, finishAction, investigate, liftStop, reportIncident, sendClosure } from "../src/server/modules/hse/incidents.js";
 import { optionOf, putSettings } from "../src/server/modules/hse/options.js";
 import { gateLog, getGate } from "../src/server/modules/hse/permitGate.js";
 import { addGasTest, authorisePermit, checkPermit, closePermit, decideExtension, extendPermit, getPermit, handBack, issuePermit, listPermits, refusePermit, requestPermit, resumePermit, suspendPermit } from "../src/server/modules/hse/permits.js";
@@ -381,6 +381,9 @@ test("suspended at once, and at work again only after fresh checks; more time go
     fails(again, 409, "Investigate INC-0064 first");
     call(classify, "anil.r", { version: inc.version }, { id: inc.id });
     call(investigate, "anil.r", { version: inc.version + 1, cause: "Rail taken off and not put back", costPaise: 450000, wbsCode: lake + ".04.002" }, { id: inc.id });
+    // The cause is known: now the Safety Manager lifts the stop, and nobody else (ERP-123).
+    fails(again, 409, "Work stands still here after INC-0064. The Safety Manager lifts the stop");
+    call(liftStop, "naveen.t", { version: inc.version + 2, note: "Rail back in place, seen at the edge" }, { id: inc.id });
     assert.equal(again().stateWord, "Active");
     // The closure: every action done, then three people, and the cost once.
     const x = call(addAction, "anil.r", { words: "Rail check at each shift", ownerId: "CLS:raju.b", dueOn: "2026-12-18" }, { id: inc.id });
@@ -651,7 +654,8 @@ test("My day and My work say what Safety needs of each person", () => {
 });
 
 test("the routes answer 403 without the right, also without a project, and only for the own project", async () => {
-  const no = await as("naresh.p"), kiran = await as("kiran.j");
+  // Naresh P of the stores reports an incident too (ERP-123); Lakshmi V of Accounts holds no right of Safety.
+  const no = await as("lakshmi.v"), kiran = await as("kiran.j");
   for (const [method, path] of hseRoutes.filter(([m, p]) => m === "get" && !p.includes(":"))) {
     await no(path.slice(1), method.toUpperCase(), undefined, 403);
     await no(path.slice(1) + "?projectId=" + lake, method.toUpperCase(), undefined, 403);
@@ -693,7 +697,7 @@ test("the safety budget and the penalties of December, as in the story", () => {
     const budget = withBudget(deps),
       [a, b] = [lake, bridge].map((p) => safetyBudget(budgetScope(budget, actor("mahesh.r"), p))),
       money = (x) => [x.budgetPaise, x.committedPaise, x.actualPaise, x.balancePaise, x.usedBp, x.word];
-    assert.deepEqual(money(a), [550000000, 383000000, 345000000, 167000000, 6964, "Within budget"]);
+    assert.deepEqual(money(a), [550000000, 383045000, 345045000, 166955000, 6964, "Within budget"]);
     assert.deepEqual(money(b), [500000000, 410000000, 362000000, 90000000, 8200, "Within budget"]);
     const nets = b.heads.find((h) => h.head === "HSE-EQP");
     assert.deepEqual([nets.usedBp, nets.word], [9577, "Close to budget"]);
@@ -705,7 +709,7 @@ test("the sign-off chain, the menu and the migration", () => {
   assert.deepEqual(all("SELECT generated_by_role,approved_by_role,authorised_by_role FROM core_signoff_chains WHERE report_key='safety'"), [["HSEE", "HSEMGR", "PM"]]);
   assert.deepEqual(
     all("SELECT label FROM ui_navigation_entries WHERE group_name='Safety' ORDER BY position").flat(),
-    ["Safety dashboard", "Safety portal", "Safety plan", "Hazards and risks (HIRA)", "Job safety analysis (JSA)", "Permits needed", "Permits to work", "Request a permit", "Permit board", "Permits waiting for me", "Workers and training", "Worker gate", "Safety induction", "Toolbox talks", "Labour documents", "Issue PPE", "PPE register", "Safety inspections", "Safety observations", "Scaffolds", "Safety equipment", "Safety checklists", "Violations and penalties", "Penalty schedule", "Client penalties", "Incidents", "Contract and client inspections", "Welfare and drills", "Safety rounds and display", "Subcontractor safety score", "Safety approvals", "Safety reports", "Safety options"],
+    ["Safety dashboard", "Safety portal", "Safety plan", "Hazards and risks (HIRA)", "Job safety analysis (JSA)", "Permits needed", "Permits to work", "Request a permit", "Permit board", "Permits waiting for me", "Workers and training", "Worker gate", "Safety induction", "Toolbox talks", "Labour documents", "Issue PPE", "PPE register", "Safety inspections", "Safety observations", "Scaffolds", "Safety equipment", "Safety checklists", "Violations and penalties", "Report an incident", "Penalty schedule", "Client penalties", "Incidents", "Contract and client inspections", "Welfare and drills", "Safety rounds and display", "Subcontractor safety score", "Safety approvals", "Safety reports", "Safety options"],
   );
   const folder = mkdtempSync(join(tmpdir(), "hse-"));
   try {

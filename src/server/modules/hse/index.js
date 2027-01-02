@@ -8,6 +8,7 @@ import {
   contractView,
   extensionType,
   incidentCreate,
+  incidentFlag,
   incidentInvestigate,
   incidentType,
   incidentView,
@@ -88,7 +89,11 @@ export function withHse(deps) {
   out.fileResolvers = {
     ...deps.fileResolvers,
     [permits]: photoRule(out, permits, permitView, [permitCreate, permitIssue]),
-    [incidents]: photoRule(out, incidents, incidentView, [incidentCreate, incidentInvestigate]),
+    // Who reported an incident adds its photos, also without the right to read incidents.
+    [incidents](actor, id) {
+      const own = deps.db.prepare("SELECT created_by FROM hse_incidents WHERE id=? AND company_id=?").get(id, actor.companyId)?.created_by === actor.userId;
+      return paperRule(out, incidents, { view: own ? incidentCreate : incidentView, edit: own ? incidentCreate : incidentInvestigate, flag: incidentFlag, kinds: ["PHOTO", "VOICE", "PAPER"] })(actor, id);
+    },
     [talks]: photoRule(out, talks, workerView, [talkCreate]),
     [certificates]: paperRule(out, certificates, { view: workerView, edit: workerEdit, flag: workerFlag, kinds: ["CERTIFICATE"] }),
     [contents]: paperRule(out, contents, { view: workerView, edit: workerEdit, flag: workerFlag, kinds: ["VIDEO"] }),
@@ -150,6 +155,8 @@ export const hse = {
     "ppe_recoveries",
     "incidents",
     "incident_actions",
+    "statutory_rules",
+    "man_hours",
     "permits",
     "permit_workers",
     "permit_extensions",

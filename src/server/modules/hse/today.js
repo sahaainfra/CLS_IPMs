@@ -8,6 +8,7 @@ import {
   checkView,
   incidentFlag,
   incidentInvestigate,
+  incidentView,
   observationClose,
   observationCreate,
   permitCodes,
@@ -384,6 +385,22 @@ export function workRows(deps, actor, projectId) {
         due: x.due,
         stage: "Plan",
         link: x.link,
+      });
+  // What an incident asks of this person, until it is done.
+  if (has(incidentView, incidentFlag))
+    for (const x of g.s.all(
+      "SELECT a.id,a.words,a.due_on,i.reference,i.id incident FROM hse_incident_actions a JOIN hse_incidents i ON i.id=a.incident_id WHERE a.company_id=? AND a.project_id=? AND a.owner_id=? AND a.done_at IS NULL AND a.deleted_at IS NULL ORDER BY a.due_on LIMIT 50",
+      g.s.c,
+      projectId,
+      actor.userId,
+    ))
+      add("/hse/incidents", incidentView, {
+        id: x.id,
+        title: x.reference + " · " + x.words,
+        word: x.due_on < g.day ? "Overdue" : "Action after an incident",
+        due: x.due_on,
+        stage: "Doing",
+        link: link("/hse/incidents", x.incident, projectId),
       });
   if (has(incidentInvestigate, incidentFlag))
     for (const x of g.s.all(
