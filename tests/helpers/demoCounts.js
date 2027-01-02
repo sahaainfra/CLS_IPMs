@@ -31,6 +31,7 @@ export const waitsForManager = sum([
   ],
   [1, "ERP-115: the penalty of the client CSP-0001"],
   [1, "ERP-182: the steel line LVR-A.04.002 is at its full budget"],
+  [1, "ERP-111: the weather warning of the pour PC-0052"],
 ]);
 // tests/demo-two-projects.test.js: the numbers given to papers, table core_number_issues.
 export const issuedNumbers = sum([
