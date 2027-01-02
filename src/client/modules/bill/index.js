@@ -20,6 +20,7 @@ import {
   trackerPath,
 } from "../../../shared/bill.js";
 import { certFlag, certNewPath, certsPath, receiptsPath } from "../../../shared/billCert.js";
+import { invoiceFlag, invoicesPath, invoiceView } from "../../../shared/billInvoice.js";
 import { checkPath } from "../../../shared/billBook.js";
 import { guaranteesPath } from "../../../shared/billGuarantees.js";
 import { billNewPath, billSheetPath } from "../../../shared/billRa.js";
@@ -193,6 +194,14 @@ export const billPages = [
     Page: lazy(() => import("./Receipts")),
   },
   // ERP-139
+  {
+    path: invoicesPath,
+    label: "Tax invoices",
+    permission: invoiceView,
+    flag: invoiceFlag,
+    icon: "files",
+    Page: lazy(() => import("./TaxInvoices")),
+  },
   // ERP-140
   {
     path: guaranteesPath,

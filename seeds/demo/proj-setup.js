@@ -413,12 +413,14 @@ export function seedProjSetupRows(db, config = loadConfig(process.env)) {
       if (rows(s, "proj_contracts", code).length) continue;
       const ctx = (page = "project", login = "sravani.t") =>
         access(deps, person(login), page, code);
-      for (const [key, name, kind] of i
+      for (const [key, name, kind, gstin] of i
         ? [
             [
               "CL-NHAI",
               "National Highways Authority of India, PIU Kurnool",
               "Customer",
+              // Invented, as every GSTIN of the demo. The tax invoice asks for it (ERP-139).
+              "37DEMOC0041A1Z1",
             ],
             [
               "PMC-KNL",
@@ -427,7 +429,7 @@ export function seedProjSetupRows(db, config = loadConfig(process.env)) {
             ],
           ]
         : [
-            ["CL-LDL", "Lakeview Developers LLP", "Customer"],
+            ["CL-LDL", "Lakeview Developers LLP", "Customer", "36DEMOC0040A1Z1"],
             ["PMC-SP", "Spectrum Consultants (PMC)", "Consultant"],
           ]) {
         if (
@@ -444,7 +446,7 @@ export function seedProjSetupRows(db, config = loadConfig(process.env)) {
           deps,
           maker,
           "partners",
-          { projectId: code, fields: { code: key, name, kind, city: place } },
+          { projectId: code, fields: { code: key, name, kind, city: place, ...(gstin && { gstin }) } },
           "create",
           id,
         );

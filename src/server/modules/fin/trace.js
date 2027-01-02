@@ -116,9 +116,10 @@ export function walk(s, root, forward) {
   }
   return found;
 }
-/** The steps of a chain that some module fills today. */
+/** The steps of a chain that some module fills today. A paper that stands aside hands no
+ * money on. */
 const filled = (chain) =>
-  new Set([...documents.values()].map((d) => d.steps?.[chain]).filter(Boolean));
+  new Set([...documents.values()].filter((d) => !d.aside).map((d) => d.steps?.[chain]).filter(Boolean));
 /**
  * What of each step is done and what is open. `papers` and `links` are those of
  * one chain; `at` is the place of the paper that was asked for. Open is what the
@@ -131,13 +132,13 @@ export function stepsOf({ steps, papers, links, at, built }) {
     open = new Map();
   for (const p of papers) {
     const i = place(p);
-    if (i < at || p.state !== "DONE") continue;
+    if (i < at || p.state !== "DONE" || p.spec?.aside) continue;
     const target =
       steps.find((step, j) => j > i && built.has(step)) ??
       (steps[i + 1] !== "BANK" ? steps[i + 1] : undefined);
     if (!target) continue;
     const taken = links.filter(
-        (l) => l.from === p.key && place(of.get(l.to) ?? { step: "" }) > i,
+        (l) => l.from === p.key && place(of.get(l.to) ?? { step: "" }) > i && !of.get(l.to).spec?.aside,
       ),
       known =
         p.visible &&

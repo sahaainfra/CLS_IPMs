@@ -84,7 +84,6 @@ export const series = {
   BILL_MB: { prefix: "CMB", createPermission: makes },
   BILL_CERT: { prefix: "CERT", createPermission: makes },
   BILL_RCPT: { prefix: "RCPT", createPermission: makes },
-  BILL_CDN: { prefix: "CDN", createPermission: makes },
   BILL_CLI: { prefix: "CLI", createPermission: makes },
   BILL_WHD: { prefix: "WHD", createPermission: makes },
   BILL_CLD: { prefix: "CLD", createPermission: makes },

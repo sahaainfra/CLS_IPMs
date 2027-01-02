@@ -353,6 +353,8 @@ test("seed refusal, audit and repeatability", (t) => {
       6 + // workflow, demo versions, reasons, register and line snapshots
       19 + // ERP-160: the links between the papers of the demo: orders with receipts, measurements, client bills, certificates, receipts, hire bills
       6 + // ERP-138: the panel that RA-17 put off, and the letter about the short payment of SPS-13 with its number
+      6 + // ERP-139: the two tax invoices from before the ERP with the counts of their two registrations, and the GSTIN of the two clients in the partner master
+      2 + // ERP-139 with ERP-160: each of the two invoices has its link to the certificate
       5 + // ERP-133 with ERP-160: five more entries of the measurement book in client bills, each with its link
       1 + // ERP-163: the CFO approves how the head office cost is shared
       8 + // ERP-182: three alerts of budget lines, and who is told of them

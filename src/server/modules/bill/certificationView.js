@@ -14,6 +14,7 @@ import { cutsOf, disputeClause, readDispute } from "./disputes.js";
 import { fillDeductions } from "./deductions.js";
 import { contractRules } from "./options.js";
 import { billProjects, billScope, may, recordScope } from "./service.js";
+import { invoiceLink } from "./taxInvoicePages.js";
 import { chainOf, timeline } from "./tracker.js";
 const page = 50,
   stages = ["CHECKED", "RECOMMENDED", "CERTIFIED"];
@@ -99,6 +100,7 @@ export function getCertification(deps, r) {
     cuts: cutsOf(row),
     dispute: dispute ? readDispute(g, dispute) : null,
     clause: mine ? disputeClause(g, bill.contract_id) : null,
+    invoice: invoiceLink(g, bill),
     docType: certificationType,
     can: {
       submit: row.stage === "CERTIFIED" && ["RECORDED", "RETURNED"].includes(row.state) && may(g, certificationRecord),

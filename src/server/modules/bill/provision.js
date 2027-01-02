@@ -376,6 +376,7 @@ export function recordSignedTerms(deps, r) {
     certifying_chain_json: JSON.stringify(b.certifyingChain ?? []),
     registers_rule: b.registersRule ?? null,
     stage_part_claim: b.stagePartClaim == null ? null : Number(b.stagePartClaim),
+    sac_code: b.sacCode ?? null,
     labour_documents: b.labourDocuments == null ? null : Number(b.labourDocuments),
     // What Step 11 has no field for, checked as the form of the terms checks it.
     more_json: asColumns(

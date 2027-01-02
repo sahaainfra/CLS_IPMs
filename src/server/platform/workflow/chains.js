@@ -190,6 +190,7 @@ export const chains = {
   BILL_MB: [{"code":"SE","role":"SE","label":"Site Engineer"},{"code":"BILLMGR","role":"BILLMGR","label":"Billing and Commercial Manager"}],
   BILL_OVERRIDE: [{"code":"PD","role":"PD","label":"Project Director"}],
   BILL_RECEIPT: [{"code":"ACCMGR","role":"ACCMGR","label":"Accounts Manager"}],
+  BILL_TAX_INVOICE: [{"code":"ACCMGR","role":"ACCMGR","label":"Accounts Manager"}],
   BILL_TERMS: [{"code":"PM","role":"PM","label":"Project Manager","when":{"field":"makerIsPm","equals":false},"reason":"The Project Manager made the change"},{"code":"PD","role":"PD","label":"Project Director","when":{"any":[{"field":"billed","equals":true},{"field":"makerIsPm","equals":true}]},"reason":"No bill follows these terms yet"}],
   BILL_VARIATION: [{"code":"BILLMGR","role":"BILLMGR","label":"Billing and Commercial Manager"},{"code":"PM","role":"PM","label":"Project Manager"}],
   BILL_VARIATION_ANSWER: [{"code":"BILLMGR","role":"BILLMGR","label":"Billing and Commercial Manager"},{"code":"PM","role":"PM","label":"Project Manager"},{"code":"PD","role":"PD","label":"Project Director","when":{"field":"scope","equals":true},"reason":"The contract does not change"}],

@@ -24,6 +24,7 @@ import { checklist, missingOf, withOwners } from "./checklist.js";
 import { expectedOn } from "./clientDeductions.js";
 import { notesOf } from "./deductionPages.js";
 import { contractRules } from "./options.js";
+import { invoiceLink } from "./taxInvoicePages.js";
 import { carriedOf } from "./carried.js";
 import { receivedOn } from "./receiptPages.js";
 import { timeline } from "./tracker.js";
@@ -191,6 +192,7 @@ export function getBill(deps, r) {
     timeline: row.submitted_on ? timeline(g, row, contractRules(g).terms) : [],
     carried: carriedOf(g, row.id).map(({ raw: _, ...x }) => x),
     receipts: receivedOn(g, row.id),
+    invoice: invoiceLink(g, row),
     papers: papersShown(g, row.id),
     requests: requests(g, row.id),
     revisions: history,

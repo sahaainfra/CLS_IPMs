@@ -24,6 +24,8 @@ const events = {
   "dispute.decided": ["projectId", "docId", "docNo", "billId", "amountPaise"],
   "receipt.approved": ["projectId", "docId", "docNo", "amountPaise", "on"],
   "client_bill.paid": ["projectId", "docId", "docNo", "on"],
+  // ERP-139
+  "invoice.approved": ["projectId", "docId", "docNo", "kind", "billId", "on"],
   "payment.short": ["projectId", "docId", "docNo", "receiptId", "shortPaise", "on"],
   "gate.held": ["projectId", "docId", "docNo", "gate", "sourceNo", "amountPaise"],
   "gate.released": ["projectId", "docId", "docNo", "gate", "sourceNo", "amountPaise"],
@@ -47,6 +49,8 @@ for (const name of [
   "guarantee_charges",
 ])
   defineEvent("bill.post." + name, { module: "bill", money: true });
+// The tax invoice posts under its own name (ERP-139).
+defineEvent("bill.invoice.issued", { module: "bill", money: true });
 export const tell = (g, name, payload) =>
   emit(g.deps, g.actor, "bill." + name, { projectId: g.projectId, ...payload });
 export const postMoney = (g, name, { party, costCode = "CLIENT", ...doc }) =>

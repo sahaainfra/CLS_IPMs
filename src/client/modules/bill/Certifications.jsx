@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { BadgeCheck, FileText, FilePlus2, HandCoins, ListChecks, Route, Scale } from "lucide-react";
 import { billsPath, clientDeductionKinds, clientSteps, deductionKinds, differenceReasons, trackerPath } from "../../../shared/bill";
 import { certificateStates, certNewPath, certsPath, deductionReasons, disputeStates, matchWords } from "../../../shared/billCert";
+import { invoicesPath } from "../../../shared/billInvoice";
 import { fullDate } from "../../../shared/longDate";
 import { useServerData } from "../../platform/shell/useNavigation";
 import { ApprovalProtocol } from "../../platform/workdesk/ApprovalProtocol";
@@ -366,6 +367,11 @@ function One({ actor, go, id, scope, t }) {
               <button type="button" className="siteView" onClick={() => go(billsPath, "All", d.billId, d.projectId)}>
                 {t("Open the bill")}
               </button>
+              {d.invoice && (
+                <button type="button" className="siteView" onClick={() => go(invoicesPath, "All", d.invoice.id, d.projectId)}>
+                  {t("Tax invoice")} {d.invoice.reference}
+                </button>
+              )}
               {phone ? buttons.slice(2) : buttons}
             </div>
           </DeskSection>

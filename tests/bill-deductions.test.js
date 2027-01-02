@@ -204,12 +204,13 @@ test("each tax line is off when its switch is off for the contract", () => {
 test("GST is split by the two registrations, and an odd paisa goes to CGST", () =>
   inside(() => {
     const gst = (d) => d.lines.find((l) => l.kind === "GST");
-    // The demo has no GSTIN of the client: one amount, and the reason.
+    const client = one("SELECT * FROM mdm_catalog WHERE page='partners' AND code='CL-LDL'"),
+      register = (gstin) => db.prepare("UPDATE mdm_catalog SET details=json_set(details,'$.gstin',?) WHERE id=?").run(gstin, client.id);
+    // Without the GSTIN of the client: one amount, and the reason.
+    register("");
     const bare = fill(lake, 105);
     assert.equal(gst(bare).split, undefined);
     assert.ok(bare.notes.some((n) => n.kind === "GST"));
-    const client = one("SELECT * FROM mdm_catalog WHERE page='partners' AND code='CL-LDL'"),
-      register = (gstin) => db.prepare("UPDATE mdm_catalog SET details=json_set(details,'$.gstin',?) WHERE id=?").run(gstin, client.id);
     register("36AAACL1234M1Z5");
     assert.deepEqual(gst(fill(lake, 105)), { ...gst(bare), split: { cgstPaise: 10, sgstPaise: 9 } });
     register("29AAACL1234M1Z5");
@@ -480,6 +481,7 @@ test("every route answers from the server, and 403 to a person without the right
 test("an empty draft has no lines and does not leave; only a draft says what is missing", () =>
   inside(() => {
     const sps = billOf("NH44-B/SPS-16");
+    db.prepare("UPDATE mdm_catalog SET details=json_set(details,'$.gstin','') WHERE page='partners' AND code='CL-LDL'").run();
     assert.deepEqual(working("mounika.s", "NH44-B/SPS-16").lines, []);
     fails(() => submitBill(deps, ask("mounika.s", {}, sps.id), key()), 422);
     const draft = working("pavan.r", "LVR-A/RA-19");

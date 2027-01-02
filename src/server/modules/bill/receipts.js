@@ -18,6 +18,7 @@ import { sum } from "./calc.js";
 import { postMoney, tell } from "./events.js";
 import { openStep } from "./followups.js";
 import { closeRelease } from "./securityRequests.js";
+import { invoiceAt } from "./taxInvoices.js";
 import {
   billScope,
   clientPaper,
@@ -179,6 +180,20 @@ const approvedOn = (g, billId) =>
     g.s.c,
     billId,
   ).n;
+function settle(g, bill, on) {
+  if (bill.client_state === "PAID" || approvedOn(g, bill.id) < bill.certified_net_paise) return;
+  g.s.save("bill_bills", { client_state: "PAID", paid_on: on }, bill);
+  openStep(g, bill, "PAID", { doneOn: on });
+  tell(g, "client_bill.paid", { docId: bill.id, docNo: bill.reference, on });
+}
+// A credit or debit note of the tax invoice that changes what the client owes (ERP-139).
+export function changeNet(g, bill, paise, on) {
+  const netPaise = bill.certified_net_paise + paise;
+  check(whole(bill.certified_net_paise) && whole(netPaise), 409, "Only a certified bill gets this note");
+  // A paid bill is open again when more is owed now.
+  g.s.save("bill_bills", { certified_net_paise: netPaise, ...(bill.client_state === "PAID" && approvedOn(g, bill.id) < netPaise && { client_state: "CERTIFIED", paid_on: null }) }, bill);
+  settle(g, g.s.find("bill_bills", bill.id), on);
+}
 function approve(deps, x, row) {
   const g = billScope(deps, x.actor, x.projectId, homeView, flag);
   g.s.save(table, { state: "APPROVED" }, row);
@@ -199,15 +214,8 @@ function approve(deps, x, row) {
     );
     // Another receipt of the same bill may still wait for approval, so only what
     // Accounts approved makes a bill paid.
-    if (approvedOn(g, bill.id) >= bill.certified_net_paise) {
-      g.s.save(
-        "bill_bills",
-        { client_state: "PAID", paid_on: row.received_on },
-        bill,
-      );
-      openStep(g, bill, "PAID", { doneOn: row.received_on });
-      tell(g, "client_bill.paid", { docId: bill.id, docNo: bill.reference, on: row.received_on });
-    }
+    settle(g, bill, row.received_on);
+    invoiceAt(g, "PAYMENT", bill.id);
   }
   // What is still short of a bill after this money, for who follows it up (ERP-140, ERP-141).
   const open = new Map(openBills(g).map((b) => [b.id, b]));

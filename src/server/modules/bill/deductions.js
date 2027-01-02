@@ -153,23 +153,37 @@ function refunds(g, on) {
       reason: refundInTime(w.rule) ? "The work is complete in time" : "The refund is asked from the client",
     }));
 }
+// The registration of the client, from the partner master.
+export function clientGstin(g, client) {
+  const party = partnerOf(g.s, client);
+  return party?.code
+    ? JSON.parse(
+        g.s.one(
+          "SELECT details FROM mdm_catalog WHERE company_id=? AND page='partners' AND code=? AND deleted_at IS NULL",
+          g.s.c,
+          party.code,
+        )?.details ?? "{}",
+      ).gstin?.trim() || null
+    : null;
+}
+export const splitOf = (taxPaise, sameState) =>
+  sameState ? { cgstPaise: Math.ceil(taxPaise / 2), sgstPaise: Math.floor(taxPaise / 2) } : { igstPaise: taxPaise };
 // The two registrations say the kind of tax: the first two digits are the state.
 function gstSplit(g, client, on, taxPaise) {
-  const party = partnerOf(g.s, client),
-    theirs = party?.code
-      ? JSON.parse(
-          g.s.one(
-            "SELECT details FROM mdm_catalog WHERE company_id=? AND page='partners' AND code=? AND deleted_at IS NULL",
-            g.s.c,
-            party.code,
-          )?.details ?? "{}",
-        ).gstin?.trim()
-      : null,
+  const theirs = clientGstin(g, client),
     ours = registrationOf(g.s, g.projectId, on)?.gstin;
-  if (!theirs || !ours) return null;
-  return theirs.slice(0, 2) === ours.slice(0, 2)
-    ? { cgstPaise: Math.ceil(taxPaise / 2), sgstPaise: Math.floor(taxPaise / 2) }
-    : { igstPaise: taxPaise };
+  return theirs && ours ? splitOf(taxPaise, theirs.slice(0, 2) === ours.slice(0, 2)) : null;
+}
+// GST on the secured advance only where the option says so (ERP-139, off at first): what is
+// paid adds to the taxable value, and what goes back takes it off again.
+export function taxSecured(g, { terms, opt }, lines, grossPaise, on) {
+  const gst = lines.find((l) => l.kind === "GST"),
+    secured = ["SECURED_PAID", "SECURED_RECOVERED"].reduce((n, k) => n + lines.filter((l) => l.kind === k).reduce((m, l) => m + l.sign * l.amountPaise, 0), 0);
+  if (!gst || !secured || !opt("secured_advance_taxable")) return lines;
+  const basePaise = Math.max(0, grossPaise + secured),
+    amountPaise = shareOf(basePaise, gst.bp),
+    split = gstSplit(g, terms.client, on, amountPaise);
+  return lines.map((l) => (l === gst ? { ...gst, basePaise, amountPaise, ...(split && { split }) } : l));
 }
 // The advance that is still with us and the days that it carries interest in this bill:
 // since the bill before, or since the instalment came. What bills on their way take back
@@ -312,5 +326,6 @@ export function fillDeductions(
     rate(kind, -1, terms[term], opt(option));
     if (terms[term] && !opt(option)) note(kind, "Switched off for this contract");
   }
-  return { lines, notes, netPaise: net(grossPaise, lines) };
+  const taxed = taxSecured(g, { terms, opt }, lines, grossPaise, on);
+  return { lines: taxed, notes, netPaise: net(grossPaise, taxed) };
 }

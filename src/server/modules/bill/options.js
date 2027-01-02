@@ -68,7 +68,7 @@ function pick(option, rows, projectId, terms) {
 export function optionsOf(g, terms) {
   const all = savedValues(g.s);
   return (name) => {
-    const option = register.get("bill.opt." + name);
+    const option = register.get("bill.opt." + name) ?? register.get("bill.tax." + name);
     check(option, 422, "Choose an option");
     return pick(option, all.get(option.key) ?? [], g.projectId, terms).value;
   };

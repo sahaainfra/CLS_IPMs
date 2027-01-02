@@ -228,6 +228,7 @@ export function seedBillRows(db, config) {
           ["Steel", "ITM-00125"],
           ["Cement", "CEM-00019"],
         ],
+        sacCode: "9954",
         sourceNote: "Demo contract LDL/CIV/2024/11, invented terms",
       }),
     );
@@ -248,6 +249,7 @@ export function seedBillRows(db, config) {
           priceCycle: "MONTHLY",
           priceValue: "CLAIMED",
         },
+        sacCode: "9954",
         sourceNote: "Demo contract NHAI/PIU-KNL/NH44/BR/2025/03, invented terms",
       }),
     );

@@ -35,6 +35,10 @@ import { routes as disputes } from "./disputes.js";
 import { routes as receiptPages } from "./receiptPages.js";
 import { routes as reminders } from "./reminders.js";
 import { routes as tracker } from "./tracker.js";
+// ERP-139
+import { routes as eInvoice } from "./eInvoice.js";
+import { routes as invoicePages } from "./taxInvoicePages.js";
+import { routes as invoices } from "./taxInvoices.js";
 import { routes as terms } from "./termTemplates.js";
 import { routes as withheld } from "./withheld.js";
 export const billRoutes = [
@@ -65,6 +69,9 @@ export const billRoutes = [
   ...guarantees,
   ...securityRequests,
   ...moneyWithClient,
+  ...invoicePages,
+  ...invoices,
+  ...eInvoice,
   ...comparison,
   ...dashboard,
   ...qs,

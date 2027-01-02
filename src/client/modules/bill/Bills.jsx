@@ -31,6 +31,7 @@ import {
 import { certText as raText } from "./certWords";
 import { Carried, Letter, Timeline, useAskClient } from "./certParts";
 import { certNewPath } from "../../../shared/billCert";
+import { invoicesPath } from "../../../shared/billInvoice";
 import { RecordThread } from "../../platform/workdesk/RecordThread";
 const Wait = ({ error, t }) => (error ? <ApiState error={error} t={t} /> : <p role="status">{t("Loading")}</p>),
   period = (b) => shortDay(b.periodFrom) + " – " + shortDay(b.periodTo);
@@ -374,6 +375,13 @@ function Bill({ actor, id, go, t }) {
         {(d.deductions.length > 0 || d.grossPaise > 0) && <Deductions view={d} t={t} />}
         <Expected rows={d.expected} t={t} />
         <Carried {...{ actor, refresh, t }} rows={d.carried} projectId={d.projectId} can={d.can.clear} />
+        {d.invoice && (
+          <div className="siteButtons" data-tax-invoice={d.invoice.state}>
+            <button type="button" className="siteView" onClick={() => go(invoicesPath, "All", d.invoice.id, d.projectId)}>
+              {t("Tax invoice")} {d.invoice.reference}
+            </button>
+          </div>
+        )}
         {d.receipts.length > 0 && (
           <section className="siteCard" data-received={d.receipts.length}>
             <DeskSection title={t("Money received")} icon={IndianRupee} count={d.receipts.length}>

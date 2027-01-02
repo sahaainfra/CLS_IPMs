@@ -28,10 +28,11 @@ import { itemsOf } from "./bills.js";
 import { net, priced, shareOf, sum } from "./calc.js";
 import { carriedBilled, carry, ncrOf } from "./carried.js";
 import { compareDeductions, enterNew, matchPenalties, netEffect, settlePenalties, taken } from "./clientMatch.js";
-import { fillDeductions, lateMilestones } from "./deductions.js";
+import { fillDeductions, lateMilestones, taxSecured } from "./deductions.js";
 import { postMoney, tell } from "./events.js";
 import { openStep } from "./followups.js";
 import { contractRules } from "./options.js";
+import { invoiceAt } from "./taxInvoices.js";
 import { enterRefund, enterWithheld } from "./withheld.js";
 import {
   billScope,
@@ -124,7 +125,8 @@ const difference = (l) => ({
 export function workOut(g, bill, b) {
   const lines = certifiedLines(g, bill, b.items),
     certified = sum(lines, "paise"),
-    worked = fillDeductions(g, contractRules(g), {
+    rules = contractRules(g),
+    worked = fillDeductions(g, rules, {
       id: bill.id,
       grossPaise: certified,
       kind: bill.bill_kind_detail,
@@ -133,7 +135,7 @@ export function workOut(g, bill, b) {
     }),
     // Secured advance is agreed with the bill, not with its lines.
     secured = JSON.parse(bill.deductions_json).filter((l) => l.kind === "SECURED_PAID"),
-    deductions = certified ? [...worked.lines, ...secured] : [],
+    deductions = certified ? taxSecured(g, rules, [...worked.lines, ...secured], certified, bill.period_to) : [],
     workedNetPaise = certified ? net(certified, deductions) : 0,
     cuts = compareDeductions(deductions, b.deductions),
     penalties = matchPenalties(g, bill, b.clientDeductions),
@@ -413,6 +415,7 @@ function accept(deps, x, row) {
         difference: row.net_paise + taken(JSON.parse(row.penalties_json)) - row.worked_net_paise,
       },
     });
+  invoiceAt(g, "CERTIFICATION", bill.id);
 }
 export function certificationResolver(deps) {
   const paper = certificatePaper(deps);
