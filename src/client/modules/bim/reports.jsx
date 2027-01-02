@@ -19,7 +19,7 @@ const paper = (key, title, project, user, columns, rows, filters = "") =>
     approved: false,
     columns,
     rows,
-    totals: null,
+    totals: {},
   });
 // The whole list, not only the page that is open.
 export function ModelDownloads({ actor, scope, query, t }) {
