@@ -178,10 +178,10 @@ function Ageing({ go, hasPath, scope, t }) {
     { data: d, error } = useServerData(true, "fin/ar/ageing", "", { scope, by }, "", true);
   if (!d) return <Wait error={error} t={t} />;
   const bands = [...(by === "due" ? [["notDue", "Not due"]] : []), ...arBands.map(([k, , label]) => [k, label])],
-    client = (r) =>
+    client = (r, word = r.client.name) =>
       hasPath("/finance/parties") ? (
         <button type="button" className="rfiOpen" aria-label={t("Statement of the client") + " " + r.client.name} onClick={() => go(r.link, "All", "", scope)}>
-          {r.client.name}
+          {word}
         </button>
       ) : (
         r.client.name
@@ -208,10 +208,10 @@ function Ageing({ go, hasPath, scope, t }) {
             empty="Every certified bill is paid in full"
             rows={d.rows.filter((r) => r.openPaise)}
             keyOf={(r) => r.client.code}
-            columns={[["Client", client], ...bands.map(([k, label]) => [label, (r) => (r.bands[k] ? money(r.bands[k]) : "—"), true]), ["Total", (r) => <b>{money(r.openPaise)}</b>, true]]}
+            columns={[["Client", (r) => client(r)], ...bands.map(([k, label]) => [label, (r) => (r.bands[k] ? money(r.bands[k]) : "—"), true]), ["Total", (r) => <b>{money(r.openPaise)}</b>, true]]}
             phoneRow={(r) => (
-              // The name of a client is long: it has the line to itself.
-              <PhoneLine title={client(r)} small={[<b key="total">{t("Total") + " " + money(r.openPaise)}</b>, ...bands.filter(([k]) => r.bands[k]).map(([k, label]) => t(label) + " " + money(r.bands[k]))]} amount={null} />
+              // The name of a client is long: on a phone the button has a short word of its own.
+              <PhoneLine title={r.client.name} small={[...bands.filter(([k]) => r.bands[k]).map(([k, label]) => t(label) + " " + money(r.bands[k])), hasPath("/finance/parties") && client(r, t("Statement of the client"))]} amount={money(r.openPaise)} />
             )}
             t={t}
           />
