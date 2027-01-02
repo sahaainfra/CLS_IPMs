@@ -999,3 +999,13 @@ The prompts say vendor invoices of 22.06 and `ap.js` of part 23.03. Here: `fin/a
 | /finance/journals | ff.fin.p2320 | fin.journal.view; to enter a voucher fin.journal.create |
 
 The prompts say `gl.js`. Here: `fin/journals.js` writes every journal, and `fin/books/` reads them: `books.js` (day book, registers; `registerSalesPapers` for the tax invoices), `ledger.js` (`accountLines`, cash book, bank book), `trial.js`. `vouchers.js` keeps the manual voucher (`fin_vouchers`) and writes its journal with the last approval. `typeOfVoucher` and `controlAccounts` in `src/shared/finBooks.js` say what a voucher is and which accounts only a module writes.
+
+Pages of the tenders (ERP-359), flag `ff.bd.p0802`:
+
+| Path | Right |
+| --- | --- |
+| /bd/tender-dashboard, /bd/tenders, /bd/tender, /bd/tender-calendar | bd.tender.view |
+| /bd/tender/new | bd.tender.create |
+| /bd/bid-decisions, /bd/bid-decision | bd.bid_decision.view |
+
+`src/server/modules/bd/tenderDesk.js` counts for them: `tenderDashboard`, `chipSql` and `registerExtras` of the register, `readinessOf` (what is missing before the bid), `tenderCalendar`, `decisionList`, `tenderOptions`. The cards of a tender stand once, in `src/client/modules/bd/TenderRecord.jsx`, and both record pages use them.
