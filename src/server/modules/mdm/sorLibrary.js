@@ -495,6 +495,8 @@ export function pick(deps, a, q = {}) {
   const fit = editions(s).filter(
     (e) =>
       released.includes(e.state) &&
+      // Basic rates price a resource, never an item of a tender.
+      e.book_kind !== "BASIC_RATES" &&
       (!q.discipline || e.discipline === q.discipline) &&
       (!q.authority || e.authority_id === q.authority) &&
       (!q.state ||

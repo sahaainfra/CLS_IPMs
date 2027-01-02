@@ -258,6 +258,7 @@ test("the demo books and profiles are the ones of the story", () => {
       ["APRB-SSR-RB", "2025-26", "DRAFT", 52],
       ["APRB-SSR-RB", "2024-25", "APPROVED", 52],
       ["CPWD-DSR-CIV", "2023", "APPROVED", 64],
+      ["CPWD-BASIC", "2023", "APPROVED", 9],
       ["CPWD-DSR-CIV", "2021", "SUPERSEDED", 64],
       ["CPWD-DSR-EM", "2023", "APPROVED", 28],
       ["CPWD-HORT", "2023", "APPROVED", 14],
@@ -362,7 +363,7 @@ test("the settings page: 9 authorities, 4 disciplines, every option on, and the 
     data.authorities
       .find((x) => x.code === "CPWD")
       .books.map((b) => b.code + " " + b.year),
-    ["CPWD-DSR-CIV 2023", "CPWD-DSR-EM 2023", "CPWD-HORT 2023"],
+    ["CPWD-BASIC 2023", "CPWD-DSR-CIV 2023", "CPWD-DSR-EM 2023", "CPWD-HORT 2023"],
   );
   for (const who of ["lakshmi.k", "kiran.j", "naveen.r"]) {
     await (
