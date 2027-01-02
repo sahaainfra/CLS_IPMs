@@ -6,12 +6,19 @@ import { projectSession } from "./two-projects-fixture";
 // The tax invoices on every size, on 18 Dec 2026 at 10:40: RA-17 with its certificate and the
 // split of the GST, and SPS-15 from the acceptance of the client to the number.
 const clock = Date.parse("2026-12-18T05:10:00Z");
-let code, data;
+// The Accounts Manager signs in with a code: a new one is given a minute later.
+let code,
+  data,
+  now = clock;
+const signIn = (page, who) => {
+  now += 61000;
+  return projectSession(page, who, () => code);
+};
 usePersonalServer(
   ({ db }) => {
     data = db;
   },
-  () => clock,
+  () => now,
   (m) => {
     code = m.code ?? code;
   },
@@ -44,7 +51,7 @@ everySize(
     const root = page.locator(".sitePage"),
       row = (no) => root.locator(`[data-register="invoices"] [data-row="${no}"]`);
     await page.clock.setFixedTime(clock);
-    await projectSession(page, "lakshmi.v", () => code);
+    await signIn(page, "lakshmi.v");
     await page.goto("/#/bill/tax-invoices");
     await expect(row("TI/26-27/0041")).toContainText("₹4,05,30,000.00");
     await expect(row("TI/26-27/0041")).toContainText("LVR-A/RA-17");
@@ -84,7 +91,7 @@ test("SPS-15 is certified, its invoice is drafted, and the Accounts Manager give
     bar = w < 768 ? page.locator(".phoneAction") : root,
     bill = one("SELECT * FROM bill_bills WHERE reference='NH44-B/SPS-15' AND deleted_at IS NULL");
   await page.clock.setFixedTime(clock);
-  await projectSession(page, "mounika.s", () => code);
+  await signIn(page, "mounika.s");
   await page.goto("/#/bill/certification-new?project=NH44-B&id=" + bill.id);
   await root.locator("input[type=file]:not([capture])").setInputFiles(pdf);
   await root.getByLabel("Signed by").fill("Deepak R, PIU Kurnool");
@@ -93,26 +100,26 @@ test("SPS-15 is certified, its invoice is drafted, and the Accounts Manager give
   await expect(root.locator("[data-certification]")).toHaveAttribute("data-state", "SUBMITTED");
   const c = one("SELECT id FROM bill_certifications WHERE bill_id=? AND stage='CERTIFIED'", bill.id),
     here = "/#/bill/certifications?project=NH44-B&id=" + c.id;
-  await projectSession(page, "harish.n", () => code);
+  await signIn(page, "harish.n");
   await page.goto(here);
   await button(bar, "Pass it on").click();
   await page.getByRole("dialog").getByLabel("Note for the Project Manager").fill("P6 waits for the cores of NCR-0020");
   await button(page.getByRole("dialog"), "Pass it on").click();
   await expect(button(bar, "Pass it on")).toHaveCount(0);
-  await projectSession(page, "venkat.s", () => code);
+  await signIn(page, "venkat.s");
   await page.goto(here);
   await button(bar, "Accept").click();
   await expect(root.locator("[data-certification]")).toHaveAttribute("data-state", "ACCEPTED");
   // The draft is there: nobody typed a figure. Accounts sends it.
   const invoice = one("SELECT * FROM bill_tax_invoices WHERE bill_id=?", bill.id);
   expect([invoice.state, invoice.reference, invoice.taxable_paise]).toEqual(["DRAFT", null, 2064000000]);
-  await projectSession(page, "naveen.k", () => code);
+  await signIn(page, "naveen.k");
   await page.goto("/#/bill/tax-invoices?project=NH44-B&id=" + invoice.id);
   await expect(root.locator("[data-invoice]")).toContainText("No number before the approval");
   await review(page, w, "draft");
   await button(bar, "Send for approval").click();
   await expect(root.locator("[data-invoice]")).toHaveAttribute("data-state", "SUBMITTED");
-  await projectSession(page, "lakshmi.v", () => code);
+  await signIn(page, "lakshmi.v");
   await page.goto("/#/bill/tax-invoices?project=NH44-B&id=" + invoice.id);
   await review(page, w, "approval");
   await button(root, "Approve").click();
