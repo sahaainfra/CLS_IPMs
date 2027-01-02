@@ -690,7 +690,8 @@ export function Decision({ d, t, paper, open }) {
     </Card>
   );
 }
-export function Deposits({ d, t, date, money, paper, open }) {
+/** @param {any} props */
+export function Deposits({ d, t, date, money, paper, deposit = null, open }) {
   return (
     <Card
       name="deposits"
@@ -721,7 +722,7 @@ export function Deposits({ d, t, date, money, paper, open }) {
                 t("Refund due from {date}", { date: date(x.refundDueOn) }),
               waits(x, t),
             ]}
-            open={() => paper(x)}
+            open={() => (deposit ?? paper)(x)}
           >
             <StateWord state={x.state} t={t} />
           </Line>

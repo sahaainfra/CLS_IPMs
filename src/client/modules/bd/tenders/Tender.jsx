@@ -11,6 +11,7 @@ import {
   tenderPath,
   tendersPath,
 } from "../../../../shared/tenders";
+import { depositPath } from "../../../../shared/tenderMoney";
 import { useServerData } from "../../../platform/shell/useNavigation";
 import { DeskTabs } from "../../../platform/workdesk/DeskParts";
 import { PageHeader } from "../../../platform/workdesk/PageHeader";
@@ -247,6 +248,7 @@ export default function Tender({ actor, route, go, scope, hasPath }) {
           <Part
             {...{ tab, d, show }}
             {...words}
+            deposit={hasPath(depositPath) ? (x) => go(depositPath, "All", x.id, scope) : null}
             refresh={() => refresh((n) => n + 1)}
             paper={(p) => go("/work/approvals", "All", p.id, d.filedUnder, { q: p.type })}
             evaluation={hasPath(decisionPath) ? (p) => go(decisionPath, "All", p.id, scope) : null}

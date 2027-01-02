@@ -22,6 +22,7 @@ import { disciplines, states } from "../mdm/masters.js";
 import { instant, offset, today } from "../updates/store.js";
 import { bdScope, openTender, tenderFilter } from "./access.js";
 import { adviceOf } from "./decisions.js";
+import { heldSql } from "./papers.js";
 import { ended, noBid, pages, sees } from "./tenderRead.js";
 // The pages of the tenders: the dashboard, the chips and columns of the register, the
 // list of the go and no-go, the calendar, and what the form of a new tender offers.
@@ -188,7 +189,7 @@ export function tenderDashboard(deps, a) {
     deposits = sees(deps, a, "bd.emd.view")
       ? s.one(
           `SELECT coalesce(sum(d.amount_paise),0) AS paise,count(DISTINCT d.tender_id) AS tenders FROM tdr_emd d JOIN tdr_tenders t ON t.id=d.tender_id
-           WHERE d.company_id=? AND d.deleted_at IS NULL AND t.deleted_at IS NULL AND d.kind='EMD' AND d.state='APPROVED' AND d.issued_on IS NOT NULL AND coalesce(d.outcome,'HELD')='HELD' AND ${out.sql}`,
+           WHERE d.company_id=? AND d.deleted_at IS NULL AND t.deleted_at IS NULL AND ${heldSql} AND ${out.sql}`,
           s.c,
           ...out.args,
         )

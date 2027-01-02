@@ -528,5 +528,6 @@
   "fin.asset.view": ["CFO", "ACCMGR", "ACC", "DIR", "SACC"],
   "fin.asset.create": ["ACCMGR", "ACC"],
   "fin.asset.confirm": ["CFO", "ACCMGR"],
-  "fin.asset.verify": ["ACCMGR", "ACC", "SACC"]
+  "fin.asset.verify": ["ACCMGR", "ACC", "SACC"],
+  "bd.competitor.view": ["TDREX", "TDRMGR", "COMMGR", "DIR", "MD"]
 }

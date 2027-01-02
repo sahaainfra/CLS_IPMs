@@ -7,13 +7,9 @@ import { useServerData } from "../../../platform/shell/useNavigation";
 import { PageHeader } from "../../../platform/workdesk/PageHeader";
 import { Card, None } from "../tenderParts";
 import { useDesk, Wait } from "./desk";
+import { paise } from "./parts";
 // A new tender from its NIT, in five short parts. The server checks every field and the
 // order of the dates; the number of the tender comes with the save.
-const paise = (text) => {
-  const clean = String(text ?? "").replace(/[₹,\s]/g, "");
-  if (!clean) return null;
-  return /^\d{1,13}(\.\d{1,2})?$/.test(clean) ? Math.round(Number(clean) * 100) : NaN;
-};
 function Money({ name, label, initial = null, t, english }) {
   const [text, type] = useState(initial === null ? "" : String(initial / 100)),
     value = paise(text);

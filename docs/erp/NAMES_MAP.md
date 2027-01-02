@@ -1110,3 +1110,15 @@ Pages of the tenders (ERP-359), flag `ff.bd.p0802`:
 | /finance/assets | ff.fin.p2338 | fin.asset.view by project; the tax blocks and the check against the books only for a person who sees every project |
 
 The code is in `fin/assets/`: `masters.js` (the dated lives and rates, changed by `/fin/changes` with the kinds `ASSET_CLASS`, `TAX_BLOCK`, `TAX_OPENING`), `book.js` (`wearDue`, the wear by day and place), `tax.js` (`blockYear`, `taxYear`, for the computation and the deferred tax), `papers.js` (the papers and what their approval does), `months.js` (`confirmMonth`; `monthOpen` for the month close, ERP-185), `pages.js`. The prompt calls the older file `assets.js`.
+
+Pages of ERP-360, flag `ff.bd.p0803`:
+
+| Path | Right |
+| --- | --- |
+| /bd/credentials | bd.credential.view |
+| /bd/emd, /bd/emd/record | bd.emd.view |
+| /bd/submission | bd.submission.view |
+| /bd/bid-results, /bd/award, /bd/awards | bd.award.view |
+| /bd/competitors | bd.competitor.view |
+
+`src/server/modules/bd/deposits.js` has the register of the EMD and the fees, the ageing of the refunds and `settleDeposit`; `maskNumber` and `heldSql` stand in `papers.js`. `credentials.js` has the library and `endingCredentials`, the one list of credentials that end (My day, later ERP-366). `results.js` reads the bids, the openings, the competitors and the awards. The words and paths are in `src/shared/tenderMoney.js`. Reads of a deposit are under `/bd/emd`, its writes under `/bd/deposits` as since ERP-356.

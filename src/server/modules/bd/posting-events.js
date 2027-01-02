@@ -35,18 +35,20 @@ definePostingEvent("bd.post.bg_released", {
   label: "Bank guarantee of a tender returned",
   memo,
 });
+// What became of the money. The whole amount moves, so a rule needs no figures. Accounts
+// has a rule for a refund; the other two wait for the accounts that it chooses.
 for (const [name, label] of [
   ["emd_refunded", "Earnest money refunded"],
   ["emd_forfeited", "Earnest money forfeited"],
   ["emd_to_security", "Earnest money kept as security deposit"],
-  ["bid_cost", "Cost of a bid"],
 ])
-  awaitPostingEvent("bd.post." + name, {
-    module,
-    step,
-    label,
-    act: "Tendering enters it on the tender",
-  });
+  definePostingEvent("bd.post." + name, { module, step, label });
+awaitPostingEvent("bd.post.bid_cost", {
+  module,
+  step,
+  label: "Cost of a bid",
+  act: "Tendering enters it on the tender",
+});
 definePostingCheck({
   module,
   label: "Tender fees and earnest money paid",
