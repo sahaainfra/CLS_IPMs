@@ -3,6 +3,7 @@ import test from "node:test";
 import { actor, db, login } from "./helpers/catchup.js";
 import { all, inside, refuses as refused, row } from "./helpers/receipts.js";
 import { books, now, openBooks, run } from "./helpers/books.js";
+import { sessionFor } from "./helpers/code.js";
 import { seedMaterial } from "../seeds/demo/subMaterial.js";
 import { seedParties } from "../seeds/demo/parties.js";
 import {
@@ -172,16 +173,17 @@ test("a voucher gives a line its party: same account, its own approval, once", (
         ),
       pass = (who, id) => {
         const f = workflow(full),
-          { taskId } = f.protocol(actor(who), {
+          p = f.protocol(actor(who), {
             docType: voucherType,
             docId: id,
           });
         f.transition(
           actor(who),
-          taskId,
+          p.taskId,
           "act",
           { action: "approve", comment: "Checked" },
           key(),
+          sessionFor(full, actor(who), p),
         );
       };
     assert.deepEqual([line.canPlace, line.voucher], [true, null]);
