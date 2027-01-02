@@ -202,6 +202,7 @@ export const letterResolver = (deps) => {
     right: guaranteesView,
     flag: guaranteesFlag,
     waiting: "IN_APPROVAL",
+    withdrawReturned: true,
     link: (x) => `${guaranteesPath}?id=${store(deps, { companyId: x.company_id }).find(letterTable, x.doc_id).guarantee_id}`,
     approved: (g, l) => g.s.save(letterTable, { state: "APPROVED" }, l),
     returned: (g, l, remark) => g.s.save(letterTable, { state: "DRAFT", sent_back: remark ?? null }, l),

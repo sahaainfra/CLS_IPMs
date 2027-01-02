@@ -258,6 +258,7 @@ test("seed refusal, audit and repeatability", (t) => {
     21 + // ERP-107: the cost of NCR-0019 in three lines with its draft debit note, and the photos of two repairs
     16 + // ERP-146: BTC-0001 with its number, its letter, its approvals and the terms of Lakeview that it changed
     51 + // ERP-110: two locks, two added lines with their approvals and versions, two changes that wait, and their numbers
+    22 + // ERP-171: six guarantees and deposits of the demo with the numbers of their register
     234 + // ERP-111: the labels of eleven cube sets, the curing days of slab 13, the weather of two pours, and the audits of November with their photos
     72 + // ERP-133: five checks of the client with their sheets, seven entries of the measurement book, and the approvals of two stage records
     53 + // ERP-122: the penalty schedule in two papers, a warning letter, two penalties with their steps and debit notes, and the answer of Krishna Piling

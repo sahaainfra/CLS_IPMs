@@ -303,7 +303,7 @@ test("the chains of the page are those of the engine, with their names and the s
   }
   assert.deepEqual(
     x.documents.filter((d) => !d.inUse).map((d) => d.code),
-    ["FIN_IMPREST", "FIN_CLIENT_CREDIT", "FIN_WRITE_OFF", "FIN_REVENUE", "FIN_PERIOD_CLOSE", "FIN_PERIOD_REOPEN", "FIN_BANK_LETTER"],
+    ["FIN_IMPREST", "FIN_CLIENT_CREDIT", "FIN_WRITE_OFF", "FIN_REVENUE", "FIN_PERIOD_CLOSE", "FIN_PERIOD_REOPEN"],
   );
   assert.ok(x.documents.filter((d) => d.inUse).every((d) => d.codeAsked));
   assert.equal(one(x, "MDM_PARTNER_CHANGE").coolingDays, 7);
@@ -323,7 +323,7 @@ test("the routes answer 403 without the right, and a replay writes once", async 
     director = await login("ravi.s");
   await engineer("fin/protocol/definitions", "GET", undefined, 403);
   await engineer("fin/protocol/sod", "GET", undefined, 403);
-  assert.equal((await cfo("fin/protocol/definitions")).documents.length, 11);
+  assert.equal((await cfo("fin/protocol/definitions")).documents.length, 12); // ERP-171: margin money, commission and EMD
   const body = { userId: "CLS:lakshmi.v", pair: "PERIOD", reason: "The CFO approves every closing of a period" };
   await cfo("fin/protocol/sod/acceptances", "POST", body, 403);
   assert.ok((await cfo("fin/protocol/sod")).people.every((x) => !x.canAccept));

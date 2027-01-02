@@ -217,6 +217,7 @@ export const moneyResolver = (deps) => {
     right: guaranteesView,
     flag: guaranteesFlag,
     waiting: "IN_APPROVAL",
+    withdrawReturned: true,
     link: (x) => `${guaranteesPath}?id=${store(deps, { companyId: x.company_id }).find(moneyTable, x.doc_id).guarantee_id}`,
     approved,
     returned: (g, m, remark) => g.s.save(moneyTable, { state: "DRAFT", sent_back: remark ?? null }, m),
