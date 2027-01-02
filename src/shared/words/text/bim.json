@@ -162,7 +162,7 @@
   "Its surface is not closed": {"en": "Its surface is not closed", "te": "దీని ఉపరితలం పూర్తిగా మూసి లేదు", "hi": "इसकी सतह बंद नहीं है", "state": "new"},
   "This kind of shape is not read": {"en": "This kind of shape is not read", "te": "ఈ రకం ఆకారాన్ని ERP చదవదు", "hi": "इस तरह का आकार पढ़ा नहीं जाता", "state": "new"},
   "It has no shape": {"en": "It has no shape", "te": "దీనికి ఆకారం లేదు", "hi": "इसका कोई आकार नहीं है", "state": "new"},
-  "Choose a storey or a part to print this list": {"en": "Choose a storey or a part to print this list", "te": "ఈ లిస్ట్ ప్రింట్ చేయడానికి ఒక అంతస్తు లేదా భాగం ఎంచుకోండి", "hi": "यह सूची प्रिंट करने के लिए एक मंज़िल या हिस्सा चुनें", "state": "new"},
+  "Choose a storey or a part to print this list": {"en": "Choose a storey or a part to print this list", "te": "ఈ లిస్ట్ ప్రింట్ చేయడానికి ఒక అంతస్తు లేదా భాగం ఎంచుకోండి", "hi": "यह लिस्ट प्रिंट करने के लिए एक मंज़िल या हिस्सा चुनें", "state": "new"},
   "Copy all lines": {"en": "Copy all lines", "te": "అన్ని లైన్లు కాపీ చేయండి", "hi": "सभी लाइनें कॉपी करें", "state": "new"},
   "Copy for the designer": {"en": "Copy for the designer", "te": "డిజైనర్ కోసం కాపీ", "hi": "डिज़ाइनर के लिए कॉपी करें", "state": "new"},
   "This device does not allow copying": {"en": "This device does not allow copying", "te": "ఈ ఫోన్ లేదా కంప్యూటర్‌లో కాపీ చేయడం కుదరలేదు", "hi": "इस डिवाइस पर कॉपी नहीं हो सका", "state": "new"},
