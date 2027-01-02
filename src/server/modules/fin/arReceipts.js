@@ -19,11 +19,10 @@ export function headsOf(g, billId) {
   const c = certificateOf(g, billId);
   if (!c) return [];
   const heads = new Map(),
-    add = (key, label, paise) => heads.set(key, { key, label, paise: (heads.get(key)?.paise ?? 0) + paise }),
-    other = new Map(parse(c.deduction_differences_json).map((d) => [d.kind, d]));
+    add = (key, label, paise) => heads.set(key, { key, label, paise: (heads.get(key)?.paise ?? 0) + paise });
   for (const l of parse(c.deductions_json)) add(l.kind, deductionKinds[l.kind], l.sign * l.amountPaise);
   // The client took another figure than the contract says: its own stands on the certificate.
-  for (const d of other.values()) add(d.kind, deductionKinds[d.kind], d.sign * (d.clientPaise - d.workedPaise));
+  for (const d of parse(c.deduction_differences_json)) add(d.kind, deductionKinds[d.kind], d.sign * (d.clientPaise - d.workedPaise));
   for (const p of parse(c.penalties_json).filter((x) => x.amountPaise)) add("PENALTY:" + p.kind, clientDeductionKinds[p.kind], -p.amountPaise);
   const rest = c.net_paise - c.certified_paise - sum([...heads.values()], "paise");
   if (rest) add("DIFFERENCE", "Other difference on the certificate", rest);
@@ -50,7 +49,13 @@ export function receiptForm(deps, actor, q = {}) {
         projectName: g.projects[0].name,
         client: g.client.name,
         accounts: accountsFor(g).map(({ id, name }) => ({ id, name })),
-        bills: openBills(g).map((b) => ({ id: b.id, reference: b.reference, netPaise: b.netPaise, receivedPaise: b.receivedPaise, advicePaise: b.advicePaise, openPaise: b.openPaise, dueOn: b.dueOn, heads: headsOf(g, b.id) })),
+        bills: openBills(g).map((b) => {
+          const before = explained(g, b.id);
+          return {
+            ...{ id: b.id, reference: b.reference, netPaise: b.netPaise, receivedPaise: b.receivedPaise, advicePaise: b.advicePaise, openPaise: b.openPaise, dueOn: b.dueOn },
+            heads: headsOf(g, b.id).map((h) => ({ ...h, explainedPaise: before.get(h.key) ?? 0 })),
+          };
+        }),
       }))
       .filter((p) => p.bills.length),
   };

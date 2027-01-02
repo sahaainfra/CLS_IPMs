@@ -30,7 +30,7 @@ function Form({ actor, close, d, done, t }) {
     p = bill.project,
     cuts = bill.heads.filter((h) => h.cut),
     // The server works the same out again. This is what the person sees while typing.
-    more = cuts.reduce((n, h) => n + Math.max(0, paiseOf(advice[h.key]) + h.paise), 0) + paiseOf(advice.OTHER),
+    more = cuts.reduce((n, h) => n + Math.max(0, paiseOf(advice[h.key]) + h.paise - h.explainedPaise), 0) + paiseOf(advice.OTHER),
     left = bill.openPaise - paiseOf(amount) - more;
   return (
     <EntryForm

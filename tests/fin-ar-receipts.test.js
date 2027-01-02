@@ -117,6 +117,16 @@ test("SPS-13: the certificate head by head, and 12,40,000 short with no advice",
   assert.deepEqual([short.rows[0].followUp.reference, short.rows[0].followUp.state], ["RMD-0001", "DRAFT"]);
   assert.equal(short.totalPaise, shortPayments(scope(bridge)).reduce((n, x) => n + x.shortPaise, 0));
 });
+test("two differences of one kind on a certificate make one head, and the heads make the net", () =>
+  inside(() => {
+    const bill = billOf("NH44-B/SPS-14"),
+      cut = (workedPaise, clientPaise) => ({ kind: "RETENTION", sign: -1, workedPaise, clientPaise, reason: "DEDUCTION" });
+    db.prepare("UPDATE bill_certifications SET deduction_differences_json=?, net_paise=net_paise-300 WHERE bill_id=? AND stage='CERTIFIED'").run(JSON.stringify([cut(0, 100), cut(0, 200)]), bill.id);
+    const heads = headsOf(scope(bridge), bill.id);
+    assert.equal(heads.find((h) => h.key === "RETENTION").paise, -129000300);
+    assert.equal(heads.some((h) => h.key === "DIFFERENCE"), false);
+    assert.equal(heads.reduce((n, h) => n + h.paise, 0), bill.certified_net_paise - 300);
+  }));
 test("one receipt from the advice: what the advice explains, what stays short, one voucher, one row in the tracker", () =>
   inside(() => {
     const change = openBooks();
@@ -148,6 +158,9 @@ test("one receipt from the advice: what the advice explains, what stays short, o
       short = shortList(deps, who("naveen.k"), { scope: bridge }).rows.find((r) => r.reference === "NH44-B/SPS-14");
     assert.deepEqual([tracked.kind, tracked.amountPaise, short.openPaise, short.why], ["SHORT", 25200000, 25200000, "Reason not given"]);
     assert.equal(pipeline(deps, who("naveen.k"), { scope: bridge }).held.ADVICE, 10000000);
+    // The form knows what was explained already.
+    const again = receiptForm(deps, who("naveen.k"), { scope: bridge }).projects[0].bills.find((b) => b.id === sps14.id);
+    assert.deepEqual([again.openPaise, again.heads.find((h) => h.key === "CESS").explainedPaise], [25200000, 4200000]);
     // The same advice with the rest of the money explains nothing a second time.
     const rest = enter({ ...body, adviceFileId: paper(bridge), amountPaise: 25200000, bankRef: "UTR-169", bills: [{ billId: sps14.id, amountPaise: 25200000, heads }] });
     assert.deepEqual(rest.allocations.map((a) => [a.advicePaise, a.shortPaise]), [[0, 0]]);
