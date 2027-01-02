@@ -141,6 +141,16 @@ test("the routes: a right for each page, and no tender of another person", async
   for (const path of ["tender-reports/dashboard", "tender-calendar", "tender-options", "decisions", "tenders?chip=all&counts=1"]) await manager("bd/" + path);
   const site = await login("kiran.j");
   for (const path of ["tender-reports/dashboard", "tender-calendar", "tender-options", "decisions", "decisions/x", "tenders"]) await site("bd/" + path, "GET", undefined, 403);
+  const paper = {
+    reportKey: "bd-tenders",
+    projectId: "all",
+    period: "2026-12-18",
+    filters: {},
+    fileName: "bd-tenders-2026-12-18-all.xlsx",
+    rowCount: 1,
+  };
+  await manager("core/report-signoffs", "POST", paper);
+  await site("core/report-signoffs", "POST", paper, 403);
   // A person on some tenders reads no decision of another one.
   const mine = new Set(decisionRow(some)),
     other = decisionRow(kavitha).find((id) => !mine.has(id));

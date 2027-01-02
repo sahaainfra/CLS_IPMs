@@ -88,6 +88,11 @@ everySize(
     await open("/bd/tenders?status=all&sort=cost", "Tender register");
     await expect(root.locator("[data-tender]")).toHaveCount(9);
     await expect(row("TDR-0015")).toContainText("No bid");
+    for (const format of ["Excel", "PDF"]) {
+      const wait = page.waitForEvent("download");
+      await root.locator(".downloads").getByRole("button", { name: format }).click();
+      expect((await wait).suggestedFilename()).toBe("bd-tenders-2026-12-20-all." + (format === "PDF" ? "pdf" : "xlsx"));
+    }
     // One tender and its tabs.
     await row("TDR-0021").getByRole("button").click();
     await expect(page.locator("h1")).toHaveText("TDR-0021");
