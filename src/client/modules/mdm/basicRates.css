@@ -145,13 +145,20 @@
   .sorPage .sorTable.basicTable :is(th, .basicLevel, .basicBook) {
     flex: 1 1 56%;
     min-width: 0;
+  }
+  .frame.frame .content .basicTable td.basicBook.num {
     text-align: left;
+  }
+  .sorPage .sorTable.basicTable .basicLevel {
+    flex-basis: 40%;
   }
   .sorPage .sorTable.basicTable :is(.basicLevel, .basicBook) {
     color: var(--muted);
   }
   .sorPage .sorTable.basicTable .basicState {
     order: 1;
+    flex: none;
+    white-space: nowrap;
   }
   .sorPage .sorTable.basicTable .basicBook {
     order: 2;
