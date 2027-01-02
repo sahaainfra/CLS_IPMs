@@ -2,6 +2,7 @@ import { rateAnalyses, impact } from "./rates.js";
 import { editionScope, schedules, submitEdition } from "./schedules.js";
 import { anyBookItems } from "./sorLibrary.js";
 import { mountLibrary } from "./sorRoutes.js";
+import { mountImports } from "./sorImportRoutes.js";
 import { categoryList, history, label, labelSize } from "./categories.js";
 import { gstLookup, taxOverview, itemGst } from "./tax.js";
 import { summary, registerReport } from "./reports.js";
@@ -159,6 +160,7 @@ function mountPages(api, deps) {
 }
 
 export function mount(api, deps) {
+  mountImports(api, deps);
   mountLibrary(api, deps);
   mountPages(api, deps);
   mountPartners(api, deps);

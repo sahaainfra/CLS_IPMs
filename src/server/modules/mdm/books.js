@@ -67,25 +67,82 @@ export function saveBook(deps, a, b) {
     409,
     "An edition of this book is open",
   );
-  const note = (v) => {
-    check(!v || (valid(v) && v.length <= 200), 422, "Check the note");
-    return v?.trim() || null;
-  };
   return atomic(deps.db, () => {
     const project_id = filedUnder(s),
       id = s.save("ra_sor_books", {
         ...fields,
         project_id,
         company_wide: 1,
-        title: note(b.title),
-        base_place: note(b.base_place),
-        source_note: note(b.source_note),
+        ...notes(b),
         state: "DRAFT",
       });
     for (const c of chapters)
       s.save("ra_sor_chapters", { ...c, project_id, book_id: id });
     for (const line of lines)
       s.save("ra_sor_items", { ...line, project_id, book_id: id });
+    return { id };
+  });
+}
+const note = (v) => {
+    check(!v || (valid(v) && v.length <= 200), 422, "Check the note");
+    return v?.trim() || null;
+  },
+  notes = (b) => ({
+    title: note(b.title),
+    base_place: note(b.base_place),
+    source_note: note(b.source_note),
+    file_id: b.file_id ?? null,
+  });
+// The edition of this book and year that is still with its maker, or nothing.
+export const draftEdition = (s, code, year) =>
+  editions(s, code).find(
+    (x) => x.year_label === year && ["DRAFT", "RETURNED"].includes(x.state),
+  ) ?? null;
+// A corrected file takes the place of what stands in a draft, or in an edition that
+// came back: it stays one edition with one paper.
+export function replaceBook(deps, a, id, b) {
+  const s = rateRight(deps, a, rateEdit),
+    book = s.find("ra_sor_books", id);
+  check(book?.company_wide, 404, "Schedule unavailable");
+  check(
+    ["DRAFT", "RETURNED"].includes(book.state),
+    409,
+    "Only a draft can be changed",
+  );
+  const { fields, lines } = readEdition(s, b, { company: true }),
+    chapters = readChapters(b.chapters);
+  check(
+    ["authority_id", "discipline", "book_kind", "code", "year_label"].every(
+      (k) => fields[k] === book[k],
+    ),
+    422,
+    "The code belongs to another book",
+  );
+  return atomic(deps.db, () => {
+    s.save("ra_sor_books", { ...fields, ...notes(b) }, book);
+    for (const [table, list] of [
+      ["ra_sor_chapters", chapters],
+      ["ra_sor_items", lines],
+    ]) {
+      const old = new Map(
+        s
+          .all(`SELECT * FROM ${table} WHERE company_id=? AND book_id=?`, s.c, id)
+          .map((r) => [r.code, r]),
+      );
+      for (const line of list) {
+        s.save(
+          table,
+          old.has(line.code)
+            ? { ...line, deleted_at: null }
+            : { ...line, project_id: book.project_id, book_id: id },
+          old.get(line.code),
+        );
+        old.delete(line.code);
+      }
+      for (const gone of old.values())
+        if (!gone.deleted_at)
+          s.save(table, { deleted_at: new Date((deps.clock ?? Date.now)()).toISOString() }, gone);
+    }
     return { id };
   });
 }

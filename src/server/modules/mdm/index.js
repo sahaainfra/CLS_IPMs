@@ -9,6 +9,8 @@ export const mdm = {
     "ra_sor_chapters",
     "ra_sor_corrections",
     "ra_sor_correction_lines",
+    "ra_sor_imports",
+    "ra_sor_import_maps",
     "ra_sor_authorities",
     "ra_disciplines",
     "ra_cost_indexes",

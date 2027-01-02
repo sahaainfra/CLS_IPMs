@@ -125,6 +125,7 @@ test("all implemented gates match environment policy and pilots stay off", (t) =
       ...Array.from({ length: 44 }, (_, i) => ({ flag: "ff.fin.p" + (2316 + i) })),
       {flag:"ff.bd.p0801"},{flag:"ff.bd.p0802"},{flag:"ff.bd.p0803"},{flag:"ff.bd.p0850"},
       {flag:"ff.mdm.p0650"},
+      {flag:"ff.mdm.p0651"},
       {flag:"ff.bd.p0852"},
       {flag:"ff.bd.p0801"},{flag:"ff.bd.p0802"},{flag:"ff.bd.p0803"},{flag:"ff.bd.p0850"},{flag:"ff.shut.p0519"},
       {flag:"ff.bim.p3101"},

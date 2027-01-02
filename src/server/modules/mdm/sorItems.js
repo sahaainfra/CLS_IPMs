@@ -1,4 +1,5 @@
 import { rateKinds } from "../../../shared/rateSchedules.js";
+import { inputKinds } from "../../../shared/sorImport.js";
 import { check, valid } from "../eng/validators.js";
 // The items of a schedule of the company: their facts, checked, and their words.
 // The maker gives the words of the item alone; the server puts the words of its
@@ -29,6 +30,13 @@ function regions(v) {
     Object.fromEntries(list.map(([name, n]) => [name.trim(), n])),
   );
 }
+// Where an imported item stands in its file, and the inputs of an analysis of a data book.
+const fromFile = ({ source, inputs }) =>
+  (source == null || (valid(source.sheet) && Number.isSafeInteger(source.row) && source.row > 0)) &&
+  (inputs == null ||
+    (Array.isArray(inputs) &&
+      inputs.length <= 300 &&
+      inputs.every((x) => Object.hasOwn(inputKinds, x?.kind ?? "") && words(x.words, 4000) && words(x.unit, 40) && Number.isSafeInteger(x.quantityMilli) && x.quantityMilli >= 0 && part(x.ratePaise))));
 export function readItem(i) {
   const kind = i?.rateKind ?? "RATE",
     priced = kind === "RATE" && i?.deleted !== true;
@@ -52,7 +60,8 @@ export function readItem(i) {
       (!priced ||
         (i.rateLabour ?? 0) + (i.rateMaterial ?? 0) <= i.rate_paise) &&
       words(i.rateNote, 200) &&
-      words(i.dataBookRef, 200),
+      words(i.dataBookRef, 200) &&
+      fromFile(i),
     422,
     "Check the item description, level, unit and rate",
   );
@@ -72,6 +81,9 @@ export function readItem(i) {
     region_rates_json: kind === "NOT_PRICED" ? null : regions(i.regionRates),
     data_book_ref: i.dataBookRef?.trim() || null,
     is_deleted_in_edition: Number(i.deleted === true),
+    source_sheet: i.source?.sheet ?? null,
+    source_row: i.source?.row ?? null,
+    inputs_json: i.inputs?.length ? JSON.stringify(i.inputs) : null,
   };
 }
 // The heading of 5.1.3 is 5.1, or 5 where the book has no 5.1.

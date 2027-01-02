@@ -24,6 +24,14 @@ import { bookYear, demoNorms, profiles } from "./rate-schedules/profiles.js";
 import { withBd } from "../../src/server/modules/bd/index.js";
 import { withEst } from "../../src/server/modules/est/index.js";
 import { seedTenders } from "./tenders/story.js";
+import { applyImport, postImport } from "../../src/server/modules/mdm/sorImports.js";
+import { roadsFile } from "./rate-schedules/roadsFile.js";
+// An edition that came from Excel: the file goes through the import like any other.
+function importBook(deps, maker, { file: _, release: __, ...b }) {
+  const { name, bytes } = roadsFile(b.year_label),
+    { id } = postImport(deps, maker, { ...b, fileName: name }, bytes, "demo-" + name);
+  return applyImport(deps, maker, id);
+}
 // The people who join with tenders. Naveen R prepares tenders besides estimates.
 const people = [
   ["Prasad V", "ESTMGR"],
@@ -95,7 +103,7 @@ export function seedBdRows(db, config) {
       known.add(b.authority_id).add(b.discipline);
       if (editions(s, b.code).some((x) => x.year_label === b.year_label))
         continue;
-      const { id } = saveBook(at(day), maker, b);
+      const { id } = b.file ? importBook(at(day), maker, b) : saveBook(at(day), maker, b);
       if (!b.release) continue;
       submitBook(at(day), maker, id, "demo-" + id);
       approve(day, "SOR_EDITION", id, [
