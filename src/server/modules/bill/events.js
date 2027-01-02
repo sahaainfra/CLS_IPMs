@@ -9,7 +9,13 @@ const events = {
   "client_bill.revised": ["projectId", "docId", "docNo", "revision", "reason"],
   // One step of the client: checked, recommended or certified.
   "client_bill.step": ["projectId", "docId", "docNo", "step", "on"],
-  "certification.accepted": ["projectId", "docId", "docNo", "certifiedPaise"],
+  "certification.accepted": ["projectId", "docId", "docNo", "billId", "certifiedPaise", "on"],
+  // ERP-138. The docId of client_bill.paid and payment.short is the bill.
+  "certification.disputed": ["projectId", "docId", "docNo", "billId", "amountPaise"],
+  "dispute.decided": ["projectId", "docId", "docNo", "billId", "amountPaise"],
+  "receipt.approved": ["projectId", "docId", "docNo", "amountPaise", "on"],
+  "client_bill.paid": ["projectId", "docId", "docNo", "on"],
+  "payment.short": ["projectId", "docId", "docNo", "receiptId", "shortPaise", "on"],
   "gate.held": ["projectId", "docId", "docNo", "gate", "sourceNo", "amountPaise"],
   "gate.released": ["projectId", "docId", "docNo", "gate", "sourceNo", "amountPaise"],
 };

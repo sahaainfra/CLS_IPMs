@@ -69,6 +69,8 @@ export function billTerms(g, contract) {
     securedItems: (more.securedItems ?? []).map((i) => i.itemId),
     advanceInterest: !!contract.advance_bp && chargesInterest(contract.advance_interest),
     advanceInterestBp: more.advanceInterestBp ?? null,
+    lateInterestBp: more.lateInterestBp ?? null,
+    bankRateBp: more.bankRateBp ?? null,
     minimumPaise: paise(get("Minimum interim bill")?.Amount),
     gstBp: contract.gst_bp,
     tdsBp: taken("Income tax TDS"),

@@ -85,7 +85,7 @@ export function previewBill(deps, { actor, body: b = {} }) {
     views = items.map((i, n) => ({
       ...lineView(g, i),
       // What the page sends back to leave a line out.
-      ids: lines[n].entries?.map((e) => e.id) ?? [i.stage_id ?? i.milestone_id],
+      ids: lines[n].entries?.map((e) => e.id) ?? [i.stage_id ?? i.milestone_id ?? i.carried_id],
     }));
   return {
     projectId: g.projectId,

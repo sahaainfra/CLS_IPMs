@@ -80,7 +80,8 @@ const extensionsOf = (g) =>
 const penaltyStates = { OPEN: "Not decided yet", WAITING: "Pass on to the subcontractor, in approval", RECOVERED: "Passed on", OURS: "Accepted, our cost" };
 function view(g, r) {
   // A penalty that the client took back is not expected any more.
-  const state = r.penalty_state === "WAIVED" && r.state === "EXPECTED" ? "NOT_DEDUCTED" : r.state;
+  const state =
+    r.state !== "EXPECTED" ? r.state : r.certification_id ? "DEDUCTED" : r.penalty_state === "WAIVED" ? "NOT_DEDUCTED" : "EXPECTED";
   return {
     id: r.id,
     version: r.version,
@@ -258,6 +259,8 @@ export const clientDeductionResolver = (deps) => {
     link: (x) => `${deductionsPath}?project=${x.project_id}&id=${x.doc_id}&q=client`,
     approved(g, row) {
       if (row.decision === "DISPUTE") g.s.save(table, { state: "DISPUTED" }, row);
+      // The client took it already with a certificate (ERP-138).
+      else if (row.certification_id) g.s.save(table, { state: "DEDUCTED" }, row);
       if (row.decision !== "OUR_COST") return;
       postMoney(g, "client_deduction", {
         docType: "BILL_CLIENT_DEDUCTION",

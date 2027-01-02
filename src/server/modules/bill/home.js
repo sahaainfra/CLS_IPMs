@@ -5,6 +5,7 @@ import {
   billPrepare,
   billsPath,
   billSubmit,
+  certificationAccept,
   certificationFlag,
   certificationRecord,
   deductionDecide,
@@ -20,8 +21,9 @@ import { billPageBuilt } from "../../../shared/billPages.js";
 import { qsFlag, qsPath, qsView } from "../../../shared/billHome.js";
 import { registerMyDaySection } from "../ui/myDaySections.js";
 import { registerProfileSection } from "../updates/profile.js";
-import { store, today } from "../updates/store.js";
-import { dueSteps } from "./followups.js";
+import { offset, store, today } from "../updates/store.js";
+import { alertLevel, certNewPath, receiptsPath } from "../../../shared/billCert.js";
+import { daysAfter, dueSteps } from "./followups.js";
 import { openBills } from "./receipts.js";
 import { flagOn } from "./service.js";
 const words = {
@@ -30,6 +32,7 @@ const words = {
   CHECKED: "The client checks the measurements",
   RECOMMENDED: "Recommendation expected",
 };
+const alertWords = { 0: "Due today", 7: "7 days late", 15: "15 days late", 30: "30 days late" };
 // Until its page is built, a row opens the money page of the project (Step 11).
 export const link = (path, projectId, id) =>
   billPageBuilt(path)
@@ -87,29 +90,44 @@ export function billNeeds(deps, actor, projectId) {
   // Money came, and less than the client certified: somebody asks why.
   if (has(billCheck))
     for (const b of openBills(g).filter((x) => x.receivedPaise > 0))
-      need({ id: b.id, reference: b.reference }, "Short payment to explain", "", b.dueOn, trackerPath);
-  const steps = [billCheck, certificationRecord, receiptRecord].some(has)
+      need({ id: b.id, reference: b.reference }, "Short payment to explain", "", b.dueOn, receiptsPath);
+  const steps = [billCheck, certificationAccept, certificationRecord, receiptRecord].some(has)
     ? dueSteps(g)
     : [];
   for (const x of steps) {
     const late = x.dueOn < g.day,
-      row = { id: x.billId, reference: x.reference, submittedOn: x.submittedOn };
+      // The alert comes on the day and again after 7, 15 and 30 days: each time the row is
+      // new again in the bell.
+      level = x.dueOn <= g.day ? alertLevel(daysAfter(g.day, x.dueOn)) : null,
+      said = level === null ? "" : late && !level ? "" : alertWords[level],
+      row = {
+        id: x.billId,
+        reference: x.reference,
+        submittedOn: x.submittedOn,
+        ...(level !== null && { updated_at: offset(x.dueOn, level) + "T03:30:00.000Z" }),
+      };
     if (x.step === "CERTIFIED" && has(certificationRecord))
-      need(row, "Certification to record", "", x.dueOn, trackerPath);
-    if (x.step === "CERTIFIED" && late && has(billCheck))
-      need(row, "Certification overdue", "", x.dueOn, trackerPath);
-    if (x.step === "PAID" && (late || has(receiptRecord)))
+      need(row, "Certification to record", said, x.dueOn, certNewPath);
+    if (x.step === "CERTIFIED" && level !== null && (has(billCheck) || has(certificationAccept)))
+      need(row, late ? "Certification overdue" : "Certification expected", said, x.dueOn, trackerPath);
+    if (x.step === "PAID" && (level !== null || has(receiptRecord)))
       need(
         { ...row, submittedOn: x.certifiedOn },
         late ? "Payment overdue" : "Payment due",
-        "",
+        said,
         x.dueOn,
-        trackerPath,
+        receiptsPath,
       );
   }
+  // The letters that the ERP wrote: the Project Manager reads them, a person sends them.
+  if (has(certificationAccept) || has(billSubmit))
+    for (const r of list(
+      "SELECT r.id,r.reference,r.subject,r.state,r.updated_at FROM bill_reminders r WHERE r.company_id=? AND r.project_id=? AND r.state IN ('DRAFT','APPROVED') AND r.deleted_at IS NULL ORDER BY r.written_on LIMIT 50",
+    ))
+      need(r, r.state === "DRAFT" ? "Reminder to approve" : "Reminder to send", r.subject, null, trackerPath, "&q=letters");
   if (has(deductionDecide))
     for (const d of list(
-      "SELECT id,reference,description,updated_at FROM bill_client_deductions WHERE company_id=? AND project_id=? AND state='DEDUCTED' AND decision IS NULL AND deleted_at IS NULL ORDER BY updated_at LIMIT 50",
+      "SELECT id,reference,description,updated_at FROM bill_client_deductions WHERE company_id=? AND project_id=? AND certification_id IS NOT NULL AND penalty_id IS NULL AND state='EXPECTED' AND decision IS NULL AND deleted_at IS NULL ORDER BY updated_at LIMIT 50",
     ))
       need(d, "Client deduction to decide", d.description, null, deductionsPath, "&q=client");
   return needs;

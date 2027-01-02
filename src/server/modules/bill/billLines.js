@@ -7,6 +7,7 @@ import { bases as billingBases } from "../../../client/modules/proj/billingBasis
 import { check } from "../eng/validators.js";
 import { own, rows } from "../proj/provision.js";
 import { priced, shareOf, sum } from "./calc.js";
+import { carriedForward } from "./carried.js";
 import { eligibility, holdSourceOf } from "./gates.js";
 import { dayOf, listOf, textOf, whole } from "./service.js";
 // The states in which the lines of a bill are taken.
@@ -206,13 +207,13 @@ const stillOpen = (g, hold) =>
     ? null
     : hold;
 const keyOf = (line) =>
-  line.fields.stage_id ?? line.fields.milestone_id ?? line.fields.boq_line_id ?? "code:" + line.code;
+  line.fields.carried_id ?? line.fields.stage_id ?? line.fields.milestone_id ?? line.fields.boq_line_id ?? "code:" + line.code;
 // The approved entries of the book. One line for each item, rate and part; what a gate
 // holds stands in a line of its own, so the rest of the item is not held with it.
-function measuredLines(g, opt, entries, kept, at) {
+function measuredLines(g, opt, entries, kept, at, carried) {
   const each = entries.map((e) => {
     const extra = e.extra_item_id && g.s.find("bill_extra_items", e.extra_item_id),
-      line = { entries: [e], code: e.item_code, wbsCode: e.wbs_code, extra, fields: { boq_line_id: e.boq_line_id } };
+      line = { entries: [e], code: e.item_code, wbsCode: e.wbs_code, extra, deferred: carried.hold(e.id), fields: { boq_line_id: e.boq_line_id } };
     return { e, ...withGates(g, opt, line, kept) };
   });
   const groups = Map.groupBy(each, ({ e, hold }) =>
@@ -271,7 +272,7 @@ const leafStages = (g) => {
     parents = new Set(all.map((x) => x.parent_code).filter(Boolean));
   return { all, leaf: (x) => x.amount_paise > 0 && !parents.has(x.code) };
 };
-function stageLines(g, opt, claims, kept, exceptId) {
+function stageLines(g, opt, claims, kept, exceptId, carried) {
   const parts = partsOf(g),
     { leaf } = leafStages(g);
   check(!twice(claims.map((c) => c?.stageId)), 409, "This stage is in a bill already");
@@ -308,7 +309,7 @@ function stageLines(g, opt, claims, kept, exceptId) {
         code: stage.code,
         wbsCode: stage.wbs,
         hold: c.hold && readHold(c.hold),
-        deferred: c.deferred && { gate: "CLIENT_DEFERRED", ...c.deferred },
+        deferred: c.deferred ? { gate: "CLIENT_DEFERRED", ...c.deferred } : carried.hold(stage.id),
         fields: {
           item_kind: "STAGE",
           part_id: part?.id ?? null,
@@ -341,7 +342,7 @@ const paidMilestones = (g) =>
     g.s.c,
     g.projectId,
   );
-function milestoneLines(g, { opt, terms }, ids, kept, exceptId) {
+function milestoneLines(g, { opt, terms }, ids, kept, exceptId, carried) {
   const all = paidMilestones(g),
     owners = partsOf(g).filter((p) => p.basis === billingBases.MILESTONE);
   check(!twice(ids), 409, "This milestone is in a bill already");
@@ -359,6 +360,7 @@ function milestoneLines(g, { opt, terms }, ids, kept, exceptId) {
         milestone: m,
         code: m.code,
         wbsCode: null,
+        deferred: carried.hold(id),
         fields: {
           item_kind: "MILESTONE",
           part_id: owners.length === 1 ? owners[0].id : null,
@@ -368,6 +370,41 @@ function milestoneLines(g, { opt, terms }, ids, kept, exceptId) {
           previous_paise: before,
           amount_paise: whole - before,
           photo_ids_json: json(m.proof ? [m.proof] : []),
+        },
+      },
+      kept,
+    );
+  });
+}
+// What the client left of an earlier line and that no record above brings back (ERP-138):
+// the rest of a quantity, a rate, a line of a bill from before the ERP.
+function carriedLines(g, opt, rows, kept, at) {
+  return rows.map((r) => {
+    const before = earlierOf(g, { boqLineId: r.boq_line_id, code: r.item_code }, at);
+    return withGates(
+      g,
+      opt,
+      {
+        code: r.item_code,
+        wbsCode: null,
+        boqLineId: r.boq_line_id,
+        extra: r.extra_item_id && g.s.find("bill_extra_items", r.extra_item_id),
+        deferred: r.hold,
+        fields: {
+          item_kind: r.extra_item_id ? "EXTRA" : "BOQ",
+          part_id: r.part_id,
+          boq_line_id: r.boq_line_id,
+          extra_item_id: r.extra_item_id,
+          item_code: r.item_code,
+          description: r.description,
+          unit: r.unit,
+          rate_paise: r.left_milli ? r.rate_paise : null,
+          previous_milli: before.milli,
+          this_milli: r.left_milli,
+          cumulative_milli: before.milli + r.left_milli,
+          previous_paise: before.paise,
+          amount_paise: r.amount_paise,
+          carried_id: r.id,
         },
       },
       kept,
@@ -386,7 +423,7 @@ const openEntries = (g, to, exceptId) =>
   );
 // Everything up to the last day of the period that no bill has. `left` says what is not
 // taken and why, so that nothing is missed in silence.
-function collect(g, rules, b, { to, part, exceptId }) {
+function collect(g, rules, b, { to, part, exceptId, carried }) {
   const ways = partWays(g, exceptId),
     parts = partsOf(g),
     only = parts.length === 1 ? parts[0] : null,
@@ -434,7 +471,10 @@ function collect(g, rules, b, { to, part, exceptId }) {
     .filter((m) => milestoneTaken(g, m.id, exceptId) < (m.amount_paise ?? shareOf(rules.terms.valuePaise, m.share_bp)))
     .filter(() => !part || parts.find((p) => p.id === part.id)?.basis === billingBases.MILESTONE)
     .filter((m) => !off.has(m.id) || leave("Left out of this bill", { id: m.id, code: m.code, name: m.name, amountPaise: m.amount_paise }));
-  return { entries, claims, milestones: milestones.map((m) => m.id), left };
+  const again = carried.own.filter(
+    (r) => mine(r.part_id ?? only?.id ?? null) && (!off.has(r.id) || leave("Left out of this bill", { id: r.id, code: r.item_code, name: r.description, amountPaise: r.amount_paise })),
+  );
+  return { entries, claims, milestones: milestones.map((m) => m.id), again, left };
 }
 // The entries that a person chose by hand.
 const chosenEntries = (g, ids, to) => {
@@ -450,27 +490,37 @@ const chosenEntries = (g, ids, to) => {
     return e;
   });
 };
-export const chosenByHand = (b) => ["mbEntryIds", "stages", "milestoneIds"].some((k) => b[k] !== undefined);
+// A line that was carried forward, chosen by hand: a revision keeps the ones of its bill.
+const chosenCarried = (carried, ids) =>
+  listOf(ids ?? [], "Choose the lines", 200).map((id) => {
+    const row = carried.own.find((r) => r.id === id);
+    check(row, 409, "This line is in a bill already");
+    return row;
+  });
+export const chosenByHand = (b) => ["mbEntryIds", "stages", "milestoneIds", "carriedIds"].some((k) => b[k] !== undefined);
 // Every line of a bill, decided and priced, before anything is written.
 // b.mbEntryIds, b.stages, b.milestoneIds: what a person chose. Without them the server
 // takes everything that is eligible; b.leaveOut names what stays for a later bill and
 // b.claims a smaller share of a stage. kept: the holds that a person placed before.
 export function planLines(g, rules, b, { to, part = null, exceptId, kept = new Map() }) {
   const byHand = chosenByHand(b),
+    carried = carriedForward(g, exceptId),
     x = byHand
       ? {
           entries: chosenEntries(g, b.mbEntryIds, to),
           claims: listOf(b.stages, "Choose the stages", 200).map((c) => ({ stageId: c?.stageId, claimedBp: c?.claimedBp, hold: c?.hold })),
           milestones: listOf(b.milestoneIds, "Choose the milestones", 100),
+          again: chosenCarried(carried, b.carriedIds),
           left: [],
         }
-      : collect(g, rules, b, { to, part, exceptId }),
+      : collect(g, rules, b, { to, part, exceptId, carried }),
     ways = byHand ? partWays(g, exceptId) : null,
     at = { id: exceptId, to, reference: exceptId && g.s.find("bill_bills", exceptId)?.reference },
     lines = [
-      ...stageLines(g, rules.opt, x.claims, kept, exceptId),
-      ...measuredLines(g, rules.opt, x.entries, kept, at),
-      ...milestoneLines(g, rules, x.milestones, kept, exceptId),
+      ...stageLines(g, rules.opt, x.claims, kept, exceptId, carried),
+      ...measuredLines(g, rules.opt, x.entries, kept, at, carried),
+      ...milestoneLines(g, rules, x.milestones, kept, exceptId, carried),
+      ...carriedLines(g, rules.opt, x.again, kept, at),
     ];
   for (const { fields: f } of byHand ? lines : []) {
     check(!part || f.part_id === part.id, 422, "Choose the lines of this part");

@@ -1,4 +1,6 @@
 import {scheduledLetters} from "./modules/ctr/balanceLetters.js";
+import {scheduledReminders} from "./modules/bill/reminders.js";
+import {withBill} from "./modules/bill/index.js";
 import {scheduledFinance} from "./modules/ctr/financeAlerts.js";
 import {scheduledDebitNotes} from "./modules/ctr/debitNotes.js";
 import {withCtr} from "./modules/ctr/index.js";
@@ -60,6 +62,7 @@ try {
     ["Postings failed", () => scheduledPostings({db,config})],
     ["Check of the party ledgers failed", () => scheduledPartyCheck({db,config})],
     ["Balance letters of Accounts failed", () => scheduledPartyLetters({db,config})],
+    ["Reminders to the client failed", () => scheduledReminders(withBill({db,config}))],
   ];
   // The papers that were saved before the chain was kept take their links once.
   try {

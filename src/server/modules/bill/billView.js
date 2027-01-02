@@ -7,6 +7,7 @@ import {
   billPrepare,
   billSubmit,
   billType,
+  certificationRecord,
   homeView,
   measurePath,
   measureView,
@@ -22,6 +23,9 @@ import { checklist, missingOf, withOwners } from "./checklist.js";
 import { expectedOn } from "./clientDeductions.js";
 import { notesOf } from "./deductionPages.js";
 import { contractRules } from "./options.js";
+import { carriedOf } from "./carried.js";
+import { receivedOn } from "./receiptPages.js";
+import { timeline } from "./tracker.js";
 import { may, recordScope } from "./service.js";
 const parse = JSON.parse;
 const itemsOf = (g, billId) =>
@@ -178,6 +182,10 @@ export function getBill(deps, r) {
     missing: missingOf(lines).length,
     notes: notesOf(g, row),
     expected: expectedOn(g, row),
+    // The client's side (ERP-138): its steps, what it left out and what it paid.
+    timeline: row.submitted_on ? timeline(g, row, contractRules(g).terms) : [],
+    carried: carriedOf(g, row.id).map(({ raw: _, ...x }) => x),
+    receipts: receivedOn(g, row.id),
     papers: papersShown(g, row.id),
     requests: requests(g, row.id),
     revisions: history,
@@ -192,6 +200,8 @@ export function getBill(deps, r) {
     overrideType,
     entriesLink: may(g, measureView) ? measurePath : null,
     can: {
+      certify: row.state === "SUBMITTED" && row.client_state !== "CERTIFIED" && may(g, certificationRecord),
+      clear: may(g, billPrepare),
       change: draft && may(g, billPrepare),
       submit: draft && may(g, billPrepare),
       release: draft && may(g, billCheck),

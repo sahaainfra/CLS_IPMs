@@ -7,15 +7,15 @@ import {
   homeView,
   receiptRecord,
   receiptType,
-  trackerPath,
 } from "../../../shared/bill.js";
+import { adviceKinds, receiptsPath } from "../../../shared/billCert.js";
 import { check } from "../eng/validators.js";
 import { paperResolver, sendForApproval } from "../engg/papers.js";
 import { enterReceipt } from "../proj/billing.js";
 import { own } from "../proj/provision.js";
 import { atomic } from "../updates/store.js";
 import { sum } from "./calc.js";
-import { postMoney } from "./events.js";
+import { postMoney, tell } from "./events.js";
 import { openStep } from "./followups.js";
 import {
   billScope,
@@ -33,15 +33,16 @@ import {
 const table = "bill_receipts",
   parts = "bill_receipt_allocations";
 // What is still open on each certified bill: its net, less what Accounts
-// approved, less what the client's advices named. The oldest due date first.
+// approved, less what the client's advices named. The bill that was certified
+// first stands first.
 export const openBills = (g, exceptReceipt = "") =>
   g.s.all(
-    `SELECT b.id,b.reference,b.certified_net_paise AS netPaise,b.payment_due_on AS dueOn,b.ledger_bill_id AS ledgerId,b.bill_kind_detail AS kind,
-      b.certified_net_paise-coalesce(sum(a.amount_paise+a.advice_paise),0) AS openPaise,coalesce(sum(a.amount_paise),0) AS receivedPaise
+    `SELECT b.id,b.reference,b.certified_net_paise AS netPaise,b.payment_due_on AS dueOn,b.certified_on AS certifiedOn,b.ledger_bill_id AS ledgerId,b.bill_kind_detail AS kind,
+      b.certified_net_paise-coalesce(sum(a.amount_paise+a.advice_paise),0) AS openPaise,coalesce(sum(a.amount_paise),0) AS receivedPaise,coalesce(sum(a.advice_paise),0) AS advicePaise
      FROM bill_bills b LEFT JOIN (SELECT a.* FROM bill_receipt_allocations a JOIN bill_receipts r ON r.id=a.receipt_id
       WHERE a.deleted_at IS NULL AND r.deleted_at IS NULL AND r.state IN ('SUBMITTED','APPROVED') AND r.id<>?) a ON a.bill_id=b.id
      WHERE b.company_id=? AND b.project_id=? AND b.state='CERTIFIED' AND b.client_state<>'PAID' AND b.certified_net_paise IS NOT NULL AND b.deleted_at IS NULL
-     GROUP BY b.id HAVING openPaise>0 ORDER BY b.payment_due_on,b.reference`,
+     GROUP BY b.id HAVING openPaise>0 ORDER BY b.certified_on,b.reference`,
     exceptReceipt,
     g.s.c,
     g.projectId,
@@ -63,10 +64,14 @@ function allocate(g, b, amount, advicePaise) {
         422,
         "Check the amount for each bill",
       );
-      return { bill, amountPaise: a.amountPaise };
+      check(a.advicePaise == null || whole(a.advicePaise), 422, "Check the advice");
+      return { bill, amountPaise: a.amountPaise, advicePaise: a.advicePaise ?? null };
     });
     check(sum(rows) === amount, 422, "The amounts of the bills do not add up");
-    return rows.map((r, i) => ({ ...r, advicePaise: i ? 0 : advicePaise }));
+    // The advice says for which bill it took something off, or all of it is for the first.
+    const split = rows.some((r) => r.advicePaise !== null);
+    check(!split || sum(rows, "advicePaise") === advicePaise, 422, "Check the advice");
+    return rows.map((r, i) => ({ ...r, advicePaise: split ? (r.advicePaise ?? 0) : i ? 0 : advicePaise }));
   }
   let left = amount;
   const rows = [];
@@ -91,8 +96,14 @@ export function recordReceipt(deps, r, key) {
   check(whole(b.amountPaise, 1), 422, "Enter the amount");
   const advice = listOf(b.adviceDeductions, "Check the advice", 20).map((d) => {
       check(whole(d?.amountPaise, 1), 422, "Check the advice");
+      // The taxes keep their code for the returns (ERP-145, Step 23).
+      const code = Object.hasOwn(adviceKinds, d.kind ?? "") ? d.kind : "OTHER";
       return {
-        kind: textOf(d.kind, "Check the advice", { needed: true, most: 60 }),
+        code,
+        kind:
+          code === "OTHER"
+            ? textOf(d.words ?? (d.kind === "OTHER" ? null : d.kind), "Say what the advice names", { needed: true, most: 60 })
+            : adviceKinds[code],
         amountPaise: d.amountPaise,
       };
     }),
@@ -190,8 +201,16 @@ function approve(deps, x, row) {
         bill,
       );
       openStep(g, bill, "PAID", { doneOn: row.received_on });
+      tell(g, "client_bill.paid", { docId: bill.id, docNo: bill.reference, on: row.received_on });
     }
   }
+  // What is still short of a bill after this money, for who follows it up (ERP-140, ERP-141).
+  const open = new Map(openBills(g).map((b) => [b.id, b]));
+  for (const a of allocationsOf(g, row.id)) {
+    const b = open.get(a.bill_id);
+    if (b) tell(g, "payment.short", { docId: b.id, docNo: b.reference, receiptId: row.id, shortPaise: b.openPaise, on: row.received_on });
+  }
+  tell(g, "receipt.approved", { docId: row.id, docNo: row.reference, amountPaise: row.amount_paise, on: row.received_on });
   postMoney(g, "receipt_memo", {
     docType: "CLIENT_RECEIPT",
     docId: row.id,
@@ -212,7 +231,7 @@ export const receiptResolver = (deps) =>
     right: homeView,
     flag,
     waiting: "SUBMITTED",
-    link: (x) => trackerPath + "?receipt=" + x.doc_id,
+    link: (x) => `${receiptsPath}?project=${x.project_id}&id=${x.doc_id}`,
     approved: (g, row) => approve(deps, g, row),
     // A receipt that came back frees its bills; Accounts records it again.
     returned(g, row, remark) {

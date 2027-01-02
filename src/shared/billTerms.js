@@ -46,6 +46,8 @@ export const ownFields = [
   { key: "partMinimum", card: "CYCLE", label: "Minimum bill of each part", kind: "PART_MONEY" },
   { key: "stagePartClaim", card: "CYCLE", label: "Part claim of a stage", kind: "YESNO" },
   { key: "lateInterestBp", card: "CYCLE", label: "Interest on late payment, a year", kind: "PERCENT", most: 10000 },
+  // ERP-138: the figure of the day, for the statement under the MSMED Act
+  { key: "bankRateBp", card: "CYCLE", label: "Bank rate of the Reserve Bank, a year", kind: "PERCENT", most: 10000 },
   // ERP-135
   { key: "advanceInterestBp", card: "ADVANCES", label: "Interest on the mobilisation advance, a year", kind: "PERCENT", most: 10000 },
   { key: "securedItems", card: "ADVANCES", label: "Materials for the secured advance", kind: "ITEMS" },
