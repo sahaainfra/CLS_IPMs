@@ -634,7 +634,7 @@ function Close({ data: d, t, send, route, scope }) {
                 )}
                 {r.checks.lines.map((l, i) => (
                   <label key={i}>
-                    {l}
+                    {t(l)}
                     {!closed && r.state !== "Final" && (
                       <textarea
                         required
