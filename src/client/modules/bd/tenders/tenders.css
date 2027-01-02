@@ -17,10 +17,9 @@
   width: auto;
   margin: 0;
 }
-/* The nine tabs of a tender scroll sideways in their own row. */
-.tdrPage > .deskTabs {
-  max-width: 100%;
-  overflow-x: auto;
+/* The nine tabs of a tender scroll in their own row and do not widen the page. */
+.ratePage.tdrPage {
+  grid-template-columns: minmax(0, 1fr);
 }
 /* The language stands beside its buttons. */
 .frame.frame .tdrPage .downloads select {
@@ -71,11 +70,8 @@
   font-weight: 400;
 }
 .tdrRowName {
-  display: -webkit-box;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
+  display: block;
+  overflow-wrap: anywhere;
 }
 .frame.frame.frame .content .tdrRow > .tdrRowEnd {
   display: grid;
