@@ -57,7 +57,6 @@
   "To come m³": {"en": "To come m³", "te": "ఇంకా రావాల్సిన m³", "hi": "आना बाकी m³", "state": "new"},
   "Sent back m³": {"en": "Sent back m³", "te": "వెనక్కి పంపిన m³", "hi": "वापस भेजा m³", "state": "new"},
   "Productivity below the norm": {"en": "Productivity below the norm", "te": "నార్మ్ కంటే తక్కువ పని", "hi": "नॉर्म से कम काम", "state": "new"},
-  "Output": {"en": "Output", "te": "ఔట్‌పుట్", "hi": "आउटपुट", "state": "new"},
   "No labour entered for this work": {"en": "No labour entered for this work", "te": "ఈ పనికి లేబర్ రాయలేదు", "hi": "इस काम के लेबर नहीं लिखे हैं", "state": "new"},
   "The labour is not divided between the works": {"en": "The labour is not divided between the works", "te": "లేబర్‌ని పనుల వారీగా విడదీయలేదు", "hi": "लेबर कामों में बांटे नहीं गए", "state": "new"},
   "No norm": {"en": "No norm", "te": "నార్మ్ లేదు", "hi": "नॉर्म नहीं है", "state": "new"},

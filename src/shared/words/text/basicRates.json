@@ -32,7 +32,6 @@
   "The same resource in a book": {"en": "The same resource in a book", "te": "బుక్‌లో ఇదే ఐటమ్", "hi": "बुक में यही चीज़", "state": "new"},
   "What these rates move": {"en": "What these rates move", "te": "ఈ రేట్లతో ఏం మారుతుంది", "hi": "इन रेट से क्या बदलेगा", "state": "new"},
   "No own rate, open estimate or open tender uses them.": {"en": "No own rate, open estimate or open tender uses them.", "te": "మన రేట్లు, ఓపెన్ ఎస్టిమేట్లు, ఓపెన్ టెండర్లు వేటిలోనూ ఇవి లేవు.", "hi": "हमारे रेट, खुले एस्टिमेट या खुले टेंडर में ये नहीं हैं.", "state": "new"},
-  "Own rate": {"en": "Own rate", "te": "మన రేటు", "hi": "हमारा रेट", "state": "new"},
   "Open estimate": {"en": "Open estimate", "te": "ఓపెన్ ఎస్టిమేట్", "hi": "खुला एस्टिमेट", "state": "new"},
   "Open tender": {"en": "Open tender", "te": "ఓపెన్ టెండర్", "hi": "खुला टेंडर", "state": "new"},
   "Submission": {"en": "Submission", "te": "బిడ్ వేసే తేదీ", "hi": "बिड जमा करने की तारीख", "state": "new"},

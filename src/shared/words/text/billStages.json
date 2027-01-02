@@ -30,7 +30,6 @@
   "The schedule does not add up yet": {"en": "The schedule does not add up yet", "te": "షెడ్యూల్ ఇంకా 100 % కాలేదు", "hi": "शेड्यूल अभी 100 % नहीं बना", "state": "new"},
   "Every level adds up to 100.00 %": {"en": "Every level adds up to 100.00 %", "te": "ప్రతి స్థాయీ 100.00 % అయింది", "hi": "हर स्तर 100.00 % है", "state": "new"},
   "lines changed": {"en": "lines changed", "te": "లైన్లు మారాయి", "hi": "लाइनें बदलीं", "state": "new"},
-  "Letter of the client": {"en": "Letter of the client", "te": "క్లయింట్ లెటర్", "hi": "क्लाइंट का पत्र", "state": "new"},
   "Needed when the client pays by it differently. Not needed for a WBS code or the evidence.": {"en": "Needed when the client pays by it differently. Not needed for a WBS code or the evidence.", "te": "క్లయింట్ పేమెంట్ మారితే కావాలి. WBS కోడ్ లేదా రుజువు మారిస్తే అక్కర్లేదు.", "hi": "क्लाइंट का भुगतान बदले तो ज़रूरी है। WBS कोड या सबूत बदलने पर नहीं।", "state": "new"},
   "The Project Manager and the Project Director approve it. Then it is the next version.": {"en": "The Project Manager and the Project Director approve it. Then it is the next version.", "te": "ప్రాజెక్ట్ మేనేజర్, ప్రాజెక్ట్ డైరెక్టర్ అప్రూవ్ చేస్తారు. అప్పుడు అది తర్వాతి వెర్షన్.", "hi": "प्रोजेक्ट मैनेजर और प्रोजेक्ट डायरेक्टर मंज़ूर करते हैं। फिर यह अगला वर्शन है।", "state": "new"},
   "Changes of the schedule": {"en": "Changes of the schedule", "te": "షెడ్యూల్ మార్పులు", "hi": "शेड्यूल के बदलाव", "state": "new"},

@@ -4,7 +4,6 @@
   "No guarantee here": {"en": "No guarantee here", "te": "ఇక్కడ గ్యారంటీ ఏదీ లేదు", "hi": "यहाँ कोई गारंटी नहीं", "state": "new"},
   "Limits of the banks": {"en": "Limits of the banks", "te": "బ్యాంక్‌ల లిమిట్లు", "hi": "बैंकों की लिमिट", "state": "new"},
   "{bank} non-fund limit": {"en": "{bank} non-fund limit", "te": "{bank} నాన్-ఫండ్ లిమిట్", "hi": "{bank} नॉन-फ़ंड लिमिट", "state": "new"},
-  "Beyond the limit": {"en": "Beyond the limit", "te": "లిమిట్ దాటింది", "hi": "लिमिट से ऊपर", "state": "new"},
   "A performance guarantee as large as our largest, {amount}, does not fit": {"en": "A performance guarantee as large as our largest, {amount}, does not fit", "te": "మన అతి పెద్ద పర్ఫార్మెన్స్ గ్యారంటీ {amount} అంత కొత్తది ఇందులో పట్టదు", "hi": "हमारी सबसे बड़ी परफ़ॉर्मेंस गारंटी {amount} जितनी नई इसमें नहीं आएगी", "state": "new"},
   "{bank}: no limit is entered, used {amount}": {"en": "{bank}: no limit is entered, used {amount}", "te": "{bank}: లిమిట్ నమోదు కాలేదు, వాడినది {amount}", "hi": "{bank}: लिमिट दर्ज नहीं, इस्तेमाल {amount}", "state": "new"},
   "Guarantees without a bank: {amount}": {"en": "Guarantees without a bank: {amount}", "te": "బ్యాంక్ పేరు లేని గ్యారంటీలు: {amount}", "hi": "बिना बैंक नाम की गारंटी: {amount}", "state": "new"},
@@ -33,7 +32,6 @@
   "Enter a commission": {"en": "Enter a commission", "te": "కమిషన్ నమోదు చేయండి", "hi": "कमीशन दर्ज करें", "state": "new"},
   "Enter the refund": {"en": "Enter the refund", "te": "తిరిగి వచ్చిన డబ్బు నమోదు చేయండి", "hi": "वापस आया पैसा दर्ज करें", "state": "new"},
   "Record it as forfeited": {"en": "Record it as forfeited", "te": "జప్తు అయిందని నమోదు చేయండి", "hi": "ज़ब्त दर्ज करें", "state": "new"},
-  "Kept as security deposit": {"en": "Kept as security deposit", "te": "సెక్యూరిటీ డిపాజిట్‌గా ఉంచారు", "hi": "सिक्योरिटी डिपॉज़िट में रखा", "state": "new"},
   "Still with the client": {"en": "Still with the client", "te": "ఇంకా క్లయింట్ దగ్గర ఉన్నది", "hi": "अभी क्लाइंट के पास", "state": "new"},
   "Commission paid": {"en": "Commission paid", "te": "కట్టిన కమిషన్", "hi": "दिया गया कमीशन", "state": "new"},
   "Paid in advance, still to spread": {"en": "Paid in advance, still to spread", "te": "ముందే కట్టినది, ఇంకా నెలలకు పంచాలి", "hi": "पहले दिया, महीनों में बाँटना बाकी", "state": "new"},
@@ -90,7 +88,6 @@
   "This earnest money is settled already": {"en": "This earnest money is settled already", "te": "ఈ EMD లెక్క ఇప్పటికే ముగిసింది", "hi": "यह EMD पहले ही निपट चुका", "state": "new"},
   "Enter the amount, not more than is still with the client": {"en": "Enter the amount, not more than is still with the client", "te": "మొత్తం రాయండి, క్లయింట్ దగ్గర ఉన్నదానికి మించకూడదు", "hi": "रकम लिखें, क्लाइंट के पास जितना है उससे ज़्यादा नहीं", "state": "new"},
   "The client is not in the partner master, so no security deposit can be kept in its name": {"en": "The client is not in the partner master, so no security deposit can be kept in its name", "te": "క్లయింట్ పార్ట్‌నర్ మాస్టర్‌లో లేరు. వారి పేరుతో సెక్యూరిటీ డిపాజిట్ ఉంచలేం", "hi": "क्लाइंट पार्टनर मास्टर में नहीं है, उसके नाम सिक्योरिटी डिपॉज़िट नहीं रख सकते", "state": "new"},
-  "Choose our bank account": {"en": "Choose our bank account", "te": "మన బ్యాంక్ అకౌంట్ ఎంచుకోండి", "hi": "हमारा बैंक खाता चुनें", "state": "new"},
   "Enter the days that the commission covers": {"en": "Enter the days that the commission covers", "te": "కమిషన్ ఏ తేదీల మధ్యకో రాయండి", "hi": "कमीशन किन तारीखों का है, लिखें", "state": "new"},
   "Check the rate of the commission": {"en": "Check the rate of the commission", "te": "కమిషన్ రేటు సరిచూడండి", "hi": "कमीशन की दर जाँचें", "state": "new"},
   "Attach the advice of the bank or the letter": {"en": "Attach the advice of the bank or the letter", "te": "బ్యాంక్ అడ్వైస్, లెటర్ జత చేయండి", "hi": "बैंक की एडवाइस या पत्र लगाएँ", "state": "new"},
@@ -139,6 +136,5 @@
   "Expiring 90 days": {"en": "Expiring 90 days", "te": "90 రోజుల్లో ముగిసేవి", "hi": "90 दिन में खत्म", "state": "new"},
   "Payment in approval": {"en": "Payment in approval", "te": "పేమెంట్ అప్రూవల్‌లో ఉంది", "hi": "भुगतान मंज़ूरी में", "state": "new"},
   "May be reduced": {"en": "May be reduced", "te": "తగ్గించవచ్చు", "hi": "घटा सकते हैं", "state": "new"},
-  "Forfeited": {"en": "Forfeited", "te": "జప్తు అయింది", "hi": "ज़ब्त", "state": "new"},
   "Choose what the guarantee is for": {"en": "Choose what the guarantee is for", "te": "గ్యారంటీ దేనికో ఎంచుకోండి", "hi": "गारंटी किस लिए है, चुनें", "state": "new"}
 }

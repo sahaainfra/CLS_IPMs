@@ -1,7 +1,6 @@
 {
   "Pipeline of the money": {"en": "Pipeline of the money", "te": "డబ్బు ఎక్కడ ఉంది", "hi": "पैसा कहाँ है", "state": "new"},
   "Tax cut by clients": {"en": "Tax cut by clients", "te": "క్లయింట్‌లు కోసిన పన్ను", "hi": "क्लाइंटों ने काटा टैक्स", "state": "new"},
-  "Work done, not billed": {"en": "Work done, not billed", "te": "పని అయింది, బిల్ వేయలేదు", "hi": "काम हुआ, बिल नहीं बना", "state": "new"},
   "Billed, not certified": {"en": "Billed, not certified", "te": "బిల్ వేశాం, సర్టిఫై కాలేదు", "hi": "बिल बना, सर्टिफ़ाई नहीं हुआ", "state": "new"},
   "Short paid": {"en": "Short paid", "te": "తక్కువ వచ్చింది", "hi": "कम मिला", "state": "new"},
   "Held by the clients": {"en": "Held by the clients", "te": "క్లయింట్‌ల దగ్గర ఆగిన డబ్బు", "hi": "क्लाइंटों के पास रुका पैसा", "state": "new"},
@@ -13,7 +12,6 @@
   "No advice": {"en": "No advice", "te": "అడ్వైస్ రాలేదు", "hi": "एडवाइस नहीं आई", "state": "new"},
   "Other difference on the certificate": {"en": "Other difference on the certificate", "te": "సర్టిఫికేట్‌లో మరో తేడా", "hi": "सर्टिफ़िकेट में दूसरा अंतर", "state": "new"},
   "Certified gross": {"en": "Certified gross", "te": "సర్టిఫై అయిన మొత్తం", "hi": "सर्टिफ़ाई हुई कुल रकम", "state": "new"},
-  "Not due": {"en": "Not due", "te": "ఇంకా గడువు కాలేదు", "hi": "अभी देय नहीं", "state": "new"},
   "Count the days": {"en": "Count the days", "te": "రోజులు లెక్కించేది", "hi": "दिन गिनें", "state": "new"},
   "Ageing by client": {"en": "Ageing by client", "te": "క్లయింట్ వారీ వయసు", "hi": "क्लाइंट के हिसाब से उम्र", "state": "new"},
   "Days of sales open (DSO)": {"en": "Days of sales open (DSO)", "te": "వసూలుకు పట్టే రోజులు (DSO)", "hi": "वसूली के दिन (DSO)", "state": "new"},
@@ -30,7 +28,6 @@
   "Nothing stands here": {"en": "Nothing stands here", "te": "ఇక్కడ ఏమీ లేదు", "hi": "यहाँ कुछ नहीं है", "state": "new"},
   "Who follows it up": {"en": "Who follows it up", "te": "ఎవరు అడుగుతున్నారు", "hi": "कौन पीछा कर रहा है", "state": "new"},
   "Last letter": {"en": "Last letter", "te": "చివరి ఉత్తరం", "hi": "आखिरी पत्र", "state": "new"},
-  "No letter yet": {"en": "No letter yet", "te": "ఇంకా ఉత్తరం లేదు", "hi": "अभी कोई पत्र नहीं", "state": "new"},
   "No tax invoice before the payment": {"en": "No tax invoice before the payment", "te": "పేమెంట్ ముందు ట్యాక్స్ ఇన్వాయిస్ లేదు", "hi": "भुगतान से पहले टैक्स इनवॉइस नहीं", "state": "new"},
   "In a draft bill": {"en": "In a draft bill", "te": "డ్రాఫ్ట్ బిల్‌లో", "hi": "ड्राफ़्ट बिल में", "state": "new"},
   "Quarter of the year": {"en": "Quarter of the year", "te": "ఏడాది త్రైమాసికం", "hi": "साल की तिमाही", "state": "new"},

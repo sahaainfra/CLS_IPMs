@@ -17,7 +17,6 @@
   "Check the assembly points": {"en": "Check the assembly points", "te": "గుమిగూడే చోట్లు సరిచూడండి", "hi": "इकट्ठा होने की जगहें जांचें", "state": "new"},
   "Check the contacts": {"en": "Check the contacts", "te": "ఫోన్ చేయాల్సిన వారిని సరిచూడండి", "hi": "संपर्क जांचें", "state": "new"},
   "Check the depth": {"en": "Check the depth", "te": "లోతు సరిచూడండి", "hi": "गहराई जांचें", "state": "new"},
-  "Check the distance": {"en": "Check the distance", "te": "దూరం సరిచూడండి", "hi": "दूरी जांचें", "state": "new"},
   "Check the first aiders": {"en": "Check the first aiders", "te": "ఫస్ట్ ఎయిడ్ చేసేవారిని సరిచూడండి", "hi": "फ़र्स्ट एड देने वाले जांचें", "state": "new"},
   "Check the height": {"en": "Check the height", "te": "ఎత్తు సరిచూడండి", "hi": "ऊंचाई जांचें", "state": "new"},
   "Check the height or the depth": {"en": "Check the height or the depth", "te": "ఎత్తు, లోతు సరిచూడండి", "hi": "ऊंचाई या गहराई जांचें", "state": "new"},
