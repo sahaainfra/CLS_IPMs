@@ -2,7 +2,7 @@
 name: Joined part 1
 on:
   push:
-    branches: ['erp/integration-*']
+    branches: ['never-again']
 permissions:
   contents: write
 concurrency:
