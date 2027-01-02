@@ -92,7 +92,7 @@ everySize(
     await row("TPS-0012").click();
     await expect(sample("TPS-0012")).toContainText("S-4471");
     await expect(sample("TPS-0012")).toContainText("Sanjay M");
-    await expect(sample("TPS-0012").getByTitle("QR code of the sample")).toHaveCount(1);
+    await expect(sample("TPS-0012").locator("svg title", { hasText: "QR code of the sample" })).toHaveCount(1);
     await review(page, w, "sample");
 
     // ---------- the report of the steel, and its lot ----------
