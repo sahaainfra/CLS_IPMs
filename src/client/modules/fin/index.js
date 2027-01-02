@@ -68,6 +68,7 @@ import { bcaFlag, bcaPath, bcaView } from "../../../shared/budgetActual.js";
 import { retentionFlag, retentionPath, retentionView } from "../../../shared/finRetention.js";
 import { arFlag, arPath, arView } from "../../../shared/receivables.js";
 import { guaranteesFlag, guaranteesPath, guaranteesView } from "../../../shared/finGuarantees.js";
+import { gstFlag, gstPath, gstView } from "../../../shared/gstLedgers.js";
 const Master = lazy(() => import("./MasterPage"));
 const WbsMapping = lazy(() => import("./WbsMapping"));
 const [accounts] = financePages;
@@ -199,6 +200,14 @@ export const finPages = [
     flag: arFlag,
     icon: "folder",
     Page: lazy(() => import("./receivables/Receivables")),
+  },
+  {
+    path: gstPath,
+    label: "GST ledgers",
+    permission: gstView,
+    flag: gstFlag,
+    icon: "folder",
+    Page: lazy(() => import("./gst/Gst")),
   },
   {
     path: postingsPath,

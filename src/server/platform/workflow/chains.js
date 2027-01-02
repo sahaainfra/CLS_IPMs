@@ -209,6 +209,8 @@ export const chains = {
   // A budget line above its budget, with the reason of the Project Manager.
   FIN_BUDGET_RELEASE: [{"code": "PD", "role": "PD", "label": "Project Director"}],
   FIN_ASSET: [{"code": "ACCMGR", "role": "ACCMGR", "label": "Accounts Manager", "when": {"field": "makerRole", "except": "ACCMGR"}, "reason": "The Accounts Manager made the paper"}, {"code": "CFO", "role": "CFO", "label": "CFO"}],
+  // A GST credit that is claimed before it is in GSTR-2B (ERP-173).
+  FIN_GST_ITC: [{"code": "ACCMGR", "role": "ACCMGR", "label": "Accounts Manager", "when": {"field": "makerRole", "except": "ACCMGR"}, "reason": "The Accounts Manager made the paper"}, {"code": "CFO", "role": "CFO", "label": "CFO"}],
   FIN_CASH_EXCEPTION: [{"code": "CFO", "role": "CFO", "label": "CFO"}],
   // Money papers whose pages come with later prompts of Accounts (ERP-189).
   FIN_IMPREST: [{"code": "PM", "role": "PM", "label": "Project Manager"}, {"code": "ACCMGR", "role": "ACCMGR", "label": "Accounts Manager"}],

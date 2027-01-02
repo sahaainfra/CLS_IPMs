@@ -256,6 +256,7 @@ export const scope = {
      fin_protocol_limits fin_sod_acceptances
      bill_invoice_counters
      fin_guarantee_limits
+     fin_gst_rules
      mdm_banks mdm_currencies mdm_exchange_rates mdm_payment_terms mdm_tds_forms mdm_tds_sections
      mdm_partner_ids mdm_partner_banks mdm_partner_changes mdm_partner_groups
      inv_ageing_settings mdm_label_settings mis_defaults mis_periods

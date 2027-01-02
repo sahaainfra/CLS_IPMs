@@ -20,6 +20,8 @@ import { mountPayrollPlant } from "./payrollPlant.js";
 import { mountAssets } from "./assets/routes.js";
 import { assetResolvers } from "./assets/papers.js";
 import { mountPayments } from "./paymentRoutes.js";
+import { creditResolvers } from "./gst/moves.js";
+import { mountGst } from "./gst/routes.js";
 import { withStandIns } from "./protocol.js";
 import { mountProtocol } from "./protocolRoutes.js";
 import { mountStock } from "./stock/routes.js";
@@ -38,6 +40,7 @@ export const withFinance = (input) => {
       ...voucherResolvers(deps),
       ...releaseResolvers(deps),
       ...guaranteeResolvers(deps),
+      ...creditResolvers(deps),
       [runType]: paymentResolver(deps),
       [exceptionType]: exceptionResolver(deps),
       ...assetResolvers(deps),
@@ -105,6 +108,11 @@ export const fin = {
     "fin_guarantee_money",
     "fin_guarantee_letters",
     "fin_guarantee_limits",
+    "fin_gst_rules",
+    "fin_gst_moves",
+    "fin_gst_months",
+    "fin_gst_challans",
+    "fin_gst_self_invoices",
   ],
   mount(api, deps) {
     mount(api, deps);
@@ -120,5 +128,6 @@ export const fin = {
     mountAssets(api, deps);
     mountReceivables(api, deps);
     mountGuarantees(api, deps);
+    mountGst(api, deps);
   },
 };

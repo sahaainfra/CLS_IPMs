@@ -93,6 +93,7 @@ export const kindLabels = {
   ASSET_CLASS: "Class of fixed assets",
   TAX_BLOCK: "Tax block",
   TAX_OPENING: "Opening value of a tax block",
+  GST_RULE: "GST rule",
 };
 // Words of the fields a change request can hold.
 export const fieldLabels = {
@@ -143,6 +144,7 @@ export const fieldLabels = {
   lines: "Lines",
   journals: "Journals",
   amountPaise: "Amount",
+  value: "Value",
   section: "Section",
   nature: "Nature of payment",
   costClass: "Cost class",

@@ -18,6 +18,7 @@ import { seedPayrollPlant } from "../seeds/demo/payrollPlant.js";
 import { seedApprovalAlerts } from "../seeds/demo/approvalAlerts.js";
 import { seedAccruals } from "../seeds/demo/accruals.js";
 import { seedFinStock } from "../seeds/demo/finStock.js";
+import { seedGst } from "../seeds/demo/gst.js";
 import { seedPayments } from "../seeds/demo/payments.js";
 import { seedGuarantees } from "../seeds/demo/guarantees.js";
 import { seedProtocol } from "../seeds/demo/protocol.js";
@@ -54,6 +55,8 @@ try {
       seedAccruals(db, config) +
       // The limit of the bank, and the earnest money of an earlier bid.
       seedGuarantees(db, config),
+      // GST of November: its rules, five bills and what stands in GSTR-2B.
+      seedGst(db, config),
   );
   if (process.argv.includes("--subcontractor-dashboard"))
     console.log(

@@ -112,7 +112,18 @@ export const expenseHeads = {
   TRAVEL: { label: "Travel", tds: "" },
   SITE: { label: "Site expenses", tds: "" },
   FOOD: { label: "Food and refreshments", tds: "" },
+  // Goods and services whose GST has a rule of its own (ERP-173). Which of them are
+  // under reverse charge is a dated rule of GST, and the credit an option.
+  TRANSPORT: { label: "Goods transport", tds: "194C" },
+  SECURITY: { label: "Security services", tds: "194C" },
+  LEGAL: { label: "Legal services", tds: "194J-PROF" },
+  VEHICLE_RENT: { label: "Rent of a vehicle", tds: "194I-PLANT" },
+  VEHICLE: { label: "Motor vehicles for staff", tds: "" },
+  OWN_WORKS: { label: "Works on our own buildings", tds: "194C" },
+  PERSONAL: { label: "Personal use", tds: "" },
 };
+/** The heads whose credit is blocked until the option of Accounts says another. */
+export const blockedFirst = ["FOOD", "VEHICLE", "OWN_WORKS", "PERSONAL"];
 /** The nature that a bill starts with, before the partner master names one. */
 export const kindSection = {
   GOODS: "194Q",

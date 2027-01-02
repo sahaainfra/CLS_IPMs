@@ -535,5 +535,8 @@
   "fin.ar.create": ["ACC"],
   "fin.guarantee.view": ["CFO", "ACCMGR", "ACC", "DIR"],
   "fin.guarantee.create": ["ACCMGR", "ACC"],
-  "fin.guarantee.limit": ["CFO"]
+  "fin.guarantee.limit": ["CFO"],
+  "fin.gst.view": ["CFO", "ACCMGR", "ACC", "DIR"],
+  "fin.gst.create": ["ACCMGR", "ACC"],
+  "fin.gst.confirm": ["CFO", "ACCMGR"]
 }

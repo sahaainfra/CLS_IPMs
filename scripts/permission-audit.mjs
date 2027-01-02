@@ -130,6 +130,7 @@ import { protocolRoutes } from "../src/server/modules/fin/protocolRoutes.js";
 import { alertFiles, alertRoutes } from "../src/server/platform/notify/approval-alerts/routes.js";
 import { budgetActualRoutes } from "../src/server/modules/fin/budgetRoutes.js";
 import { guaranteeRoutes } from "../src/server/modules/fin/guarantees/routes.js";
+import { gstRoutes } from "../src/server/modules/fin/gst/routes.js";
 import { paymentFiles, paymentRoutes } from "../src/server/modules/fin/paymentRoutes.js";
 import {procRoutes} from "../src/server/modules/proc/routes.js";
 import {vendorRoutes} from "../src/server/modules/proc/index.js";
@@ -161,6 +162,7 @@ const moduleRoutes=[
   bookRoutes,
   budgetActualRoutes,
   guaranteeRoutes,
+  gstRoutes,
   paymentRoutes,
   receivableRoutes,
   paymentFiles,

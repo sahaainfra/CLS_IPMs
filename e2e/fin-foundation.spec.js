@@ -215,6 +215,7 @@ everySize(
       "/finance/budget-actual",
       "/finance/stock",
       "/finance/assets",
+      "/finance/gst",
       "/finance/parties",
       "/finance/balance-confirmations",
       "/finance/retention",
