@@ -9,12 +9,13 @@ concurrency:
   group: joined-${{ github.ref }}-${{ contains(github.event.head_commit.message, '[full]') && 'all' || github.sha }}
   cancel-in-progress: true
 jobs:
+  # [jobs a:mobile words:desktop] runs single parts; `specs` as a part takes the files of [specs ...].
   # [full] runs every group, [groups walk-admin,audit1] only these, [specs a b] only these spec files.
   plan:
-    if: contains(github.event.head_commit.message, '[full]') || contains(github.event.head_commit.message, '[specs') || contains(github.event.head_commit.message, '[groups')
+    if: contains(github.event.head_commit.message, '[full]') || contains(github.event.head_commit.message, '[specs') || contains(github.event.head_commit.message, '[groups') || contains(github.event.head_commit.message, '[jobs')
     runs-on: ubuntu-24.04
     outputs:
-      groups: ${{ steps.pick.outputs.groups }}
+      parts: ${{ steps.pick.outputs.parts }}
     steps:
       - id: pick
         env:
@@ -48,7 +49,10 @@ jobs:
             for (const w of wanted) if (found(w).length !== 1) throw new Error("no such group: " + w);
             const groups = m.includes("[full]") ? all : [...new Set(wanted.flatMap(found))];
             if (!m.includes("[full]") && /\[specs [^\]]+\]/.test(m)) groups.push("specs");
-            require("fs").appendFileSync(process.env.GITHUB_OUTPUT, "groups=" + JSON.stringify(groups) + "\n");
+            const sizes = ["mobile", "tablet", "desktop"], single = (m.match(/\[jobs ([^\]]*)\]/)?.[1] || "").split(/\s+/).filter(Boolean).map((x) => x.split(":"));
+            for (const [w, project] of single) if ((w !== "specs" && found(w).length !== 1) || !sizes.includes(project)) throw new Error("no such part: " + w);
+            const parts = single.length ? single.map(([w, project]) => ({ group: w === "specs" ? w : found(w)[0], project })) : groups.flatMap((group) => sizes.map((project) => ({ group, project })));
+            require("fs").appendFileSync(process.env.GITHUB_OUTPUT, "parts=" + JSON.stringify(parts) + "\n");
           '
   browser:
     needs: plan
@@ -57,8 +61,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        group: ${{ fromJSON(needs.plan.outputs.groups) }}
-        project: [mobile, tablet, desktop]
+        include: ${{ fromJSON(needs.plan.outputs.parts) }}
     steps:
       - uses: actions/checkout@v4
         with:
