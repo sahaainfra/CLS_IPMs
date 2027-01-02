@@ -207,8 +207,9 @@ export function listNeeds(deps, { actor, query: q = {} }) {
 }
 // ---------- one activity, one work item ----------
 export function workSafety(deps, { actor, query: q = {} }) {
-  const g = hseScope(deps, actor, q.projectId, riskView, riskFlag),
-    { item } = q.workItemId ? openItem(deps, actor, String(q.workItemId)) : {},
+  const g = hseScope(deps, actor, q.projectId, riskView, riskFlag);
+  check(q.workItemId || q.activityId, 422, "Choose the work");
+  const { item } = q.workItemId ? openItem(deps, actor, String(q.workItemId)) : {},
     activityId = item ? item.activity_id : String(q.activityId ?? ""),
     activity = activityId ? g.s.find("plan_activities", activityId) : null;
   check(item || activity, 404, "Record not found");
@@ -222,6 +223,7 @@ export function workSafety(deps, { actor, query: q = {} }) {
     jsa: jsa ? { id: jsa.id, reference: jsa.reference, title: jsa.title } : null,
     days: needRows(g, offset(g.day, 1), offset(g.day, 3), (x) => (item ? x.id === item.id : x.activityId === activity.id)).rows.sort(byDay),
     // From an activity the JSA is made on its work item.
+    canAsk: may(g, permitCreate),
     canJsa: !!item && !!row && may(g, jsaCreate),
   };
 }

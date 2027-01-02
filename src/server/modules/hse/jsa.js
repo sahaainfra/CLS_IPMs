@@ -136,7 +136,7 @@ export function jsaDraft(deps, { actor, query: q }) {
     types: work.types,
     highRisk: work.types.some((code) => isHighRisk(g, code)),
     steps: hazardSteps(work.base),
-    drawings: shownRefs({ deps, actor, projectId: g.projectId, refs: ownRefs(work.item) ?? [] }),
+    drawings: shownRefs({ deps, actor, projectId: g.projectId, refs: JSON.parse(work.item?.drawing_refs_json ?? "[]") }),
     methods: methodsFor(g, work.wbsCode),
     labour,
     crew: people.map((p) => ({ ...workerShown(p.row, faults), picked: p.picked })),

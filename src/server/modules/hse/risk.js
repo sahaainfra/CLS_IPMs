@@ -309,8 +309,10 @@ const listAll = (table) => (deps, { actor, query: q = {} }) => {
     size,
     skip,
   );
+  // A project has one safety plan; after that come its revisions.
+  const planned = table === plans ? g.s.all("SELECT DISTINCT project_id FROM hse_plans WHERE company_id=? AND state<>'REPLACED' AND deleted_at IS NULL", g.s.c).map((x) => x.project_id) : [];
   return {
-    projects: projects.map((p) => ({ ...p, canMake: may({ actor, projectId: p.code }, kinds[table].make) })),
+    projects: projects.map((p) => ({ ...p, canMake: !planned.includes(p.code) && may({ actor, projectId: p.code }, kinds[table].make) })),
     rows: rows.map(({ total, by_name, ...row }) => ({
       ...shown(row),
       by: by_name,

@@ -68,11 +68,11 @@ test("the demo desk of 18 Dec 2026 in the shape the page reads", async () => {
     desk = await kiran("site/desk?projectId=" + lake);
   assert.deepEqual(
     [desk.me.name, desk.today, desk.counts],
-    ["Kiran J", "2026-12-18", { monitoring: 5, overdue: 1, approvals: 0, requests: 0, chat: 0 }],
+    ["Kiran J", "2026-12-18", { monitoring: 7, overdue: 1, approvals: 0, requests: 0, chat: 0 }],
   );
-  assert.deepEqual(desk.rows.map((r) => r.reference), ["WI-0099", "WI-0104", "WI-0105", "WI-0101", "WI-0102"]);
+  assert.deepEqual(desk.rows.map((r) => r.reference), ["WI-0099", "WI-0104", "WI-0105", "WI-0101", "WI-0102", "WI-0106", "WI-0107"]); // The slab edge of 19 and 21 Dec (ERP-117)
   assert.deepEqual(desk.rows.filter((r) => r.overdue).map((r) => r.reference), ["WI-0099"]);
-  assert.deepEqual(desk.filters, { open: 5, overdue: 1, today: 4, done: 2 });
+  assert.deepEqual(desk.filters, { open: 7, overdue: 1, today: 4, done: 2 });
   const slab = desk.rows.find((r) => r.reference === "WI-0101");
   assert.deepEqual(
     [slab.kind, slab.state, slab.owner.name, slab.holder.name, slab.crew, slab.crewNeeded, slab.crewWord, slab.actual, slab.planned, slab.unit, slab.foreman],
@@ -87,7 +87,7 @@ test("the demo desk of 18 Dec 2026 in the shape the page reads", async () => {
   assert.equal((await kiran("site/desk/" + slab.id)).figures, null);
   const pm = await (await as("ramesh.p"))("site/desk/" + slab.id);
   assert.deepEqual(pm.figures, { labourPaise: 1550000, materialPaise: -267800 });
-  assert.deepEqual([pm.activity.code, pm.order.reference, pm.pages], ["LVR-A.04.002-TB-S14", "WOP-0001", { requisition: true, labour: true, measure: true, hindrance: false, raiseRfi: false }]);
+  assert.deepEqual([pm.activity.code, pm.order.reference, pm.pages], ["LVR-A.04.002-TB-S14", "WOP-0001", { safety: true, requisition: true, labour: true, measure: true, hindrance: false, raiseRfi: false }]);
   const done = await kiran("site/desk?tab=requests&filter=done&projectId=" + lake);
   assert.deepEqual(done.rows.map((r) => [r.reference, r.state]), [["WI-0103", "CLOSED"]]);
   const gopal = await (await as("gopal.k"))("site/desk?projectId=" + bridge),
@@ -103,7 +103,7 @@ test("daily planning: seven days and the month by unit, never one sum", async ()
   assert.deepEqual(p.rows.map((r) => [r.reference, r.carried]), [["WI-0101", false], ["WI-0102", false]]);
   // Tomorrow has what is not finished today.
   const next = await (await as("kiran.j"))("site/planning?projectId=" + lake + "&day=2026-12-19");
-  assert.deepEqual(next.rows.map((r) => [r.reference, r.carried]), [["WI-0101", true], ["WI-0102", true]]);
+  assert.deepEqual(next.rows.map((r) => [r.reference, r.carried]), [["WI-0101", true], ["WI-0102", true], ["WI-0106", false]]);
   await (await as("kiran.j"))("site/planning?day=tomorrow", "GET", undefined, 422);
 });
 test("project scope and rights hold on the server", async () => {
@@ -119,7 +119,7 @@ test("project scope and rights hold on the server", async () => {
   await gopal("site/desk", "POST", { id, action: "comment", note: "Hello", version: 3 }, 404);
   // A Site Supervisor sees the own work only, and gives work to nobody else.
   const raju = await (await as("raju.b"))("site/desk");
-  assert.deepEqual(raju.rows.map((r) => r.reference), ["WI-0101", "WI-0102"]);
+  assert.deepEqual(raju.rows.map((r) => r.reference), ["WI-0101", "WI-0102", "WI-0106", "WI-0107"]);
   await assign("raju.b", { ownerId: "CLS:kiran.j" }, 403);
   for (const q of ["tab=x", "filter=x", "scope=x", "offset=-1"])
     await (await as("raju.b"))("site/desk?" + q, "GET", undefined, 422);

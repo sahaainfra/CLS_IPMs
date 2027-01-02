@@ -251,6 +251,9 @@ export function AssignWork({
           reviewerId: f.reviewerId || undefined,
           wbsCode: wbs || undefined,
           location: f.location || undefined,
+          heightMilli: milli(f.height) || undefined,
+          depthMilli: milli(f.depth) || undefined,
+          machineIds: f.crane ? [f.crane] : undefined,
           plannedMilli: milli(f.planned) ?? undefined,
           unit: f.unit || undefined,
           crewNeeded: f.crewNeeded ? Number(f.crewNeeded) : undefined,
@@ -366,6 +369,33 @@ export function AssignWork({
             defaultValue={from?.location ?? ""}
           />
         </label>
+        {!from && (
+          <>
+            <div className="sitePair">
+              <label>
+                {t("Height of the work, m")}
+                <input name="height" type="number" inputMode="decimal" min="0" max="1000" step="0.001" />
+              </label>
+              <label>
+                {t("Depth of the work, m")}
+                <input name="depth" type="number" inputMode="decimal" min="0" max="1000" step="0.001" />
+              </label>
+            </div>
+            {form?.cranes.length > 0 && (
+              <label>
+                {t("Crane")}
+                <select name="crane" defaultValue="">
+                  <option value="">{t("None")}</option>
+                  {form.cranes.map((m) => (
+                    <option key={m.id} value={m.id}>
+                      {m.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+          </>
+        )}
         <div className="sitePair">
           <label>
             {t("Planned quantity")}

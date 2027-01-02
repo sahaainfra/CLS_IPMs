@@ -72,6 +72,10 @@ test("the demo work desk and hindrances on 18 Dec 2026", () => {
       ["WI-0103", "CLOSED", "CLS:raju.b", "CLS:kiran.j", null, null, null, null],
       ["WI-0104", "ASSIGNED", "CLS:kiran.j", "CLS:kiran.j", null, null, null, null],
       ["WI-0105", "ASSIGNED", "CLS:kiran.j", "CLS:kiran.j", null, null, null, null],
+      // The slab edge of 19 and 21 Dec, and below it the pit of pile cap P8 (ERP-117).
+      ["WI-0106", "ASSIGNED", "CLS:kiran.j", "CLS:raju.b", null, null, null, null],
+      ["WI-0107", "ASSIGNED", "CLS:kiran.j", "CLS:raju.b", null, null, null, null],
+      ["WI-0199", "ASSIGNED", "CLS:mahender.g", "CLS:mahender.g", null, null, null, null],
       ["WI-0201", "WORKING", "CLS:gopal.k", "CLS:mahender.g", 3100, 3200, 14, 16],
       ["WI-0202", "ON_HOLD", "CLS:gopal.k", "CLS:gopal.k", null, null, null, null],
       ["WI-0203", "REVIEW", "CLS:mahender.g", "CLS:venkat.s", null, null, null, null],
@@ -87,8 +91,8 @@ test("the demo work desk and hindrances on 18 Dec 2026", () => {
     all("SELECT id FROM site_work_items WHERE project_id=? AND state NOT IN ('CLOSED','REJECTED')", project)
       .map(([id]) => itemView(scope(project, project === "LVR-A" ? "ramesh.p" : "venkat.s"), item1(id)));
   const [lake, bridge] = ["LVR-A", "NH44-B"].map(open);
-  assert.deepEqual([lake.length, lake.filter((x) => x.overdue).map((x) => x.reference)], [5, ["WI-0099"]]);
-  assert.deepEqual([bridge.length, bridge.filter((x) => x.state === "BLOCKED").map((x) => x.blockedBy.number)], [7, ["TQ-0015"]]);
+  assert.deepEqual([lake.length, lake.filter((x) => x.overdue).map((x) => x.reference)], [7, ["WI-0099"]]);
+  assert.deepEqual([bridge.length, bridge.filter((x) => x.state === "BLOCKED").map((x) => x.blockedBy.number)], [8, ["TQ-0015"]]);
   const history = historyOf(scope("LVR-A"), item("WI-0101").id);
   assert.deepEqual(history.map((e) => [e.action, e.to_state, e.actor_name, e.holder_name, e.photoIds.length]), [
     ["assign", "ASSIGNED", "Ramya D", "Raju B", 0],

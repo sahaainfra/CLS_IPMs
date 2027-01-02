@@ -1,6 +1,6 @@
 // One work item: what it is, how far it is, its drawings, its history, and what
 // this person can do with it now. The server says which actions there are.
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import {
   CalendarDays,
   ClipboardCheck,
@@ -39,6 +39,8 @@ import {
   shortDay,
   useEntry,
 } from "./deskParts";
+// The part of Safety comes only with the work that it is for.
+const WorkSafety = lazy(() => import("../hse/WorkSafety").then((m) => ({ default: m.WorkSafety })));
 // The step that moves the work on stands first.
 const order = [
   "close",
@@ -236,6 +238,11 @@ export function DeskItem({ actor, d, phone, go, refresh, t }) {
                   [d.wbsCode, d.activity?.title].filter(Boolean).join(" · "),
                 ],
                 [t("Place"), d.location],
+                [
+                  t("Height or depth"),
+                  [d.height && quantity(d.height, "m"), d.depth && quantity(d.depth, "m") + " " + t("deep")].filter(Boolean).join(" · "),
+                ],
+                [t("Cranes"), d.machines.join(", ")],
                 [t("Work order"), d.order?.reference],
                 [
                   t("Supervisor and foreman"),
@@ -353,6 +360,11 @@ export function DeskItem({ actor, d, phone, go, refresh, t }) {
             )}
           </DeskSection>
         </section>
+        {d.pages.safety && !["CLOSED", "REJECTED"].includes(d.state) && (
+          <Suspense fallback={null}>
+            <WorkSafety {...{ actor, go }} projectId={d.projectId} workItemId={d.id} version={d.version} />
+          </Suspense>
+        )}
         <ItemRequests
           {...{ actor, d, look, t }}
           receive={(slip, r) => take({ slip, request: { ...r, item: d } })}

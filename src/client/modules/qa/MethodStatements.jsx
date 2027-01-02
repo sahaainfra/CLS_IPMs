@@ -1,7 +1,7 @@
 // The method statements of a project: the list with the state of each, one statement with
 // its parts and checklists, and the steps of its approval, ours and the client's.
 import { useEffect, useState } from "react";
-import { BookOpenCheck, ListChecks, ScrollText } from "lucide-react";
+import { BookOpenCheck, ListChecks, ScrollText, ShieldCheck } from "lucide-react";
 import { methodLists, methodParts, methodsPath } from "../../../shared/qaContract";
 import { fullDate } from "../../../shared/longDate";
 import { useServerData } from "../../platform/shell/useNavigation";
@@ -9,6 +9,7 @@ import { DeskSection } from "../../platform/workdesk/DeskParts";
 import { PageHeader, usePhone } from "../../platform/workdesk/PageHeader";
 import { PhoneActionBar } from "../../platform/workdesk/PhoneActionBar";
 import { Facts } from "../site/deskParts";
+import { MethodSafety, SafetyFields, safetyBody } from "./methodSafety";
 import { ContractTabs, DecisionForm, isoOf, Levels, localNow, ProjectPick, Wait } from "./contractParts";
 import { EntryForm, FilePick, Paper, uploadAll } from "./testParts";
 import { qaText } from "./words";
@@ -47,6 +48,7 @@ function MethodForm({ projects, project, old = null, revises = false, ...props }
   const { t } = props,
     [code, pick] = useState(old?.projectId ?? (projects.some((p) => p.code === project) ? project : projects[0].code)),
     own = projects.find((p) => p.code === code),
+    [hira, name] = useState((old?.safety?.hira ?? []).map((h) => own.safety?.hira.find((x) => x.reference === h.reference)?.id).filter(Boolean)),
     chosen = (k) => (old?.body.lists[k] ?? []).map((c) => c.reference);
   return (
     <EntryForm
@@ -63,6 +65,7 @@ function MethodForm({ projects, project, old = null, revises = false, ...props }
             ...Object.fromEntries(Object.keys(methodParts).map((k) => [k, v[k] || null])),
             lists: Object.fromEntries(Object.keys(methodLists).map((k) => [k, own.checklists.map((c) => c.reference).filter((r) => v[k + "|" + r])])),
           },
+          ...(own.safety && { safety: safetyBody(v, hira) }),
         };
         return old && !revises
           ? send("qa/method-statements/" + old.id, { ...body, version: old.version, wbsCode: old.wbsCode }, { method: "PUT" })
@@ -91,6 +94,7 @@ function MethodForm({ projects, project, old = null, revises = false, ...props }
           <textarea name={k} rows={k === "steps" ? 5 : 2} maxLength={5000} defaultValue={old?.body[k] ?? ""} />
         </label>
       ))}
+      {own.safety && <SafetyFields key={"safety" + code} form={own.safety} asked={own.safetyAsked} old={old?.safety} picked={hira} pick={name} t={t} />}
       {Object.entries(methodLists).map(([k, label]) => (
         <fieldset key={k + code} className="contractPick">
           <legend>{t(label)}</legend>
@@ -202,6 +206,13 @@ function Statement({ m, phone, act, t }) {
             <MethodBody body={m.body} t={t} />
           </DeskSection>
         </section>
+        {m.safety && (
+          <section className="siteCard" data-safety={m.safety.permits.join(" ")}>
+            <DeskSection title={t("Safety aspects")} icon={ShieldCheck}>
+              <MethodSafety safety={m.safety} t={t} />
+            </DeskSection>
+          </section>
+        )}
       </div>
       {phone && buttons.length > 0 && <PhoneActionBar t={t}>{buttons}</PhoneActionBar>}
     </>
