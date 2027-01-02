@@ -4,6 +4,7 @@ import { useState } from "react";
 import { ClipboardList, Plus, ShieldCheck } from "lucide-react";
 import { findingSeverities, tpqaPath } from "../../../shared/qaContract";
 import { fullDate } from "../../../shared/longDate";
+import { shortDay } from "./rfiParts";
 import { useServerData } from "../../platform/shell/useNavigation";
 import { DeskSection } from "../../platform/workdesk/DeskParts";
 import { PageHeader, usePhone } from "../../platform/workdesk/PageHeader";
@@ -264,9 +265,9 @@ export default function Tpqa({ actor, go, scope, hasPath }) {
             </section>
             {data.rows.map((v) => (
               <section key={v.id} className="siteCard" data-visit={v.reference}>
-                <DeskSection title={`${v.reference} · ${fullDate(v.visitedOn)}`} icon={ClipboardList} summary={v.projectId} count={v.findings.length}>
+                <DeskSection title={v.reference} icon={ClipboardList} summary={shortDay(v.visitedOn)} count={v.findings.length}>
                   <p className="siteNote">
-                    {v.agency} · {v.people}. {v.checked}
+                    {v.projectId} · {v.agency} · {v.people}. {v.checked}
                   </p>
                   {v.samples.length > 0 && (
                     <p className="siteNote">
