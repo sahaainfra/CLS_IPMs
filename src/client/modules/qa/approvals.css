@@ -1,0 +1,51 @@
+/* Quality approvals. Lists, tables and the card of an approval come from
+   site/approvals.css and site/workDesk.css; sizes from platform/layout.css. */
+.qaSignOff {
+  display: grid;
+  gap: 4px;
+  margin: 0 0 8px;
+}
+.qaSignOff > p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.qaPlan {
+  display: grid;
+  gap: 4px;
+  margin: 0 0 8px;
+  padding-inline-start: 24px;
+}
+.qaPlan small {
+  display: inline;
+  color: var(--muted);
+}
+.qaLinked {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 0 0 8px;
+}
+.frame .qaLinked > a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: var(--touch);
+  min-height: max(var(--small-control), var(--touch));
+  color: var(--brand-desk-action);
+  font-weight: 650;
+}
+.qaApprovals .apprTable thead th:nth-child(1) {
+  width: 17%;
+}
+.qaApprovals .apprTable thead th:nth-child(3) {
+  width: 22%;
+}
+.qaApprovals .apprTable thead th:nth-child(4) {
+  width: 18%;
+}
+.qaApprovals .apprTable thead th:nth-child(5) {
+  width: 13%;
+}
+.qaApprovals small[data-tone="bad"] {
+  color: var(--error);
+}

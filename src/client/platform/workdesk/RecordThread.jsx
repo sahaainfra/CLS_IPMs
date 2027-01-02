@@ -19,7 +19,7 @@ const where = (channel, t) =>
   channel && t(channel === "PHONE" ? "on the phone" : "on the web");
 const Said = ({ x, t }) => (
   <small>
-    {[x.role, longDateTime(x.at), where(x.channel, t)].filter(Boolean).join(" · ")}
+    {[x.role, longDateTime(x.madeAt ?? x.at), where(x.channel, t), x.madeAt && t("Without signal")].filter(Boolean).join(" · ")}
   </small>
 );
 // A note that the phone records, or a sound file.
@@ -142,9 +142,10 @@ function Words({ text, links = {} }) {
 /**
  * The comments of one record, with the people who are called and the files.
  * changed: told after a comment, so that the page can read its history again.
- * @param {{actor:any,entityType:string,entityId:string,projectId:string,changed?:()=>void}} props
+ * later: keeps the words on the phone while there is no signal, for a page that can.
+ * @param {{actor:any,entityType:string,entityId:string,projectId:string,changed?:()=>void,later?:(text:string)=>any}} props
  */
-export function RecordThread({ actor, entityType, entityId, projectId, changed }) {
+export function RecordThread({ actor, entityType, entityId, projectId, changed, later }) {
   const t = words(actor.language),
     [version, refresh] = useState(0),
     { data, error } = useServerData(
@@ -185,7 +186,7 @@ export function RecordThread({ actor, entityType, entityId, projectId, changed }
         <Called {...{ entityType, entityId, t }} done={() => refresh((n) => n + 1)} />
       )}
       {data.mayWrite && (
-        <Write key={version} {...{ actor, entityType, entityId, projectId, t }} done={again} />
+        <Write key={version} {...{ actor, entityType, entityId, projectId, later, t }} done={again} />
       )}
     </div>
   );
@@ -213,7 +214,7 @@ function Called({ entityType, entityId, t, done }) {
     </p>
   );
 }
-function Write({ actor, entityType, entityId, projectId, t, done }) {
+function Write({ actor, entityType, entityId, projectId, later, t, done }) {
   const [text, write] = useState(""),
     [asking, ask] = useState(false),
     [called, call] = useState([]),
@@ -231,6 +232,12 @@ function Write({ actor, entityType, entityId, projectId, t, done }) {
     if (busy) return;
     lock(true);
     fail("");
+    if (later && !navigator.onLine && !files.length) {
+      await later(text);
+      write("");
+      lock(false);
+      return;
+    }
     try {
       await api("ui/comments", {
         method: "POST",

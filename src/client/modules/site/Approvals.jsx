@@ -21,10 +21,10 @@ import { Overlay } from "../../platform/shell/ShellParts";
 import { useServerData } from "../../platform/shell/useNavigation";
 import { DeskTabs } from "../../platform/workdesk/DeskParts";
 import { PageHeader, usePhone } from "../../platform/workdesk/PageHeader";
-import { RecordThread } from "../../platform/workdesk/RecordThread";
 import { workflowRequest } from "../workflow/api";
 import { ItemWait } from "./DeskItem";
 import { clock, shortDay } from "./deskParts";
+import { PeopleGroup } from "./PeopleGroup";
 import { factOf, SiteProtocol } from "./SiteProtocol";
 import "./workDesk.css";
 import "./approvals.css";
@@ -442,63 +442,14 @@ function One({ actor, t, home, project, docId, docType }) {
     </div>
   );
 }
-// The people of a project and what they say to each other. Nothing is decided here.
-function Group({ actor, t, project, projects, go }) {
-  const code =
-    project !== "all" ? project : projects.length === 1 ? projects[0].code : "";
-  if (!code)
-    return (
-      <section className="siteCard">
-        <p className="siteNote">{t("Choose the project of the group")}</p>
-        <div className="siteButtons">
-          {projects.map((p) => (
-            <button
-              key={p.code}
-              type="button"
-              onClick={() =>
-                go(approvalsPath, "All", "", p.code, { q: "group" })
-              }
-            >
-              {p.name}
-            </button>
-          ))}
-        </div>
-      </section>
-    );
-  return <GroupThread {...{ actor, t, code }} />;
-}
-function GroupThread({ actor, t, code }) {
-  const { data } = useServerData(true, "ui/comments/people", "", {
-    entityType: groupEntity,
-    entityId: code,
-  });
-  return (
-    <section className="siteCard" data-group={code}>
-      <div className="siteHead">
-        <h3>
-          {t("Site work group")} · {code}
-        </h3>
-      </div>
-      <p className="siteNote">
-        {t("Write the number of a record, like DMS-0062, to link it.")}{" "}
-        {t("Nothing is approved here. A decision is taken in the approval.")}
-      </p>
-      {data?.length > 0 && (
-        <details className="apprPeople">
-          <summary>{t("{n} people", { n: data.length + 1 })}</summary>
-          <p>
-            {[actor, ...data]
-              .map((p) => p.name + " · " + p.designation)
-              .join(", ")}
-          </p>
-        </details>
-      )}
-      <RecordThread
-        actor={actor}
-        projectId={code}
-        entityType={groupEntity}
-        entityId={code}
-      />
-    </section>
-  );
-}
+/** The people of a project and what they say to each other. Nothing is decided here.
+ * @param {{actor:any,t:any,project:string,projects:{code:string,name:string}[],go:any}} props */
+const Group = ({ go, ...props }) => (
+  <PeopleGroup
+    {...props}
+    entity={groupEntity}
+    name="Site work group"
+    hint="Write the number of a record, like DMS-0062, to link it."
+    choose={(code) => go(approvalsPath, "All", "", code, { q: "group" })}
+  />
+);

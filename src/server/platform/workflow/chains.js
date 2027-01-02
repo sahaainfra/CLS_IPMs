@@ -164,6 +164,8 @@ export const chains = {
   QA_CONTRACT_RULES: [{"code": "QCMGR", "role": "QCMGR", "label": "Quality Manager", "when": {"field": "byManager", "equals": false}, "reason": "The Quality Manager asked for it"}, {"code": "PM", "role": "PM", "label": "Project Manager", "when": {"field": "byLead", "equals": false}, "reason": "The Project Manager asked for it"}],
   QA_METHOD_STATEMENT: [{"code": "HSEE", "role": "HSEE", "label": "Safety Engineer check", "when": {"field": "safety", "equals": true}, "reason": "No safety aspects"}, {"code": "QCMGR", "role": "QCMGR", "label": "Quality Manager", "when": {"field": "byManager", "equals": false}, "reason": "The Quality Manager wrote it"}, {"code": "PM", "role": "PM", "label": "Project Manager", "when": {"field": "byManager", "equals": true}, "reason": "The Quality Manager decides"}],
   QA_EXTERNAL_SAMPLE: [{"code": "QCE", "role": "QCE", "label": "Quality Engineer check"}, {"code": "QCMGR", "role": "QCMGR", "label": "Quality Manager"}],
+  // ERP-112
+  QA_POINT_WAIVER: [{"code": "QCMGR", "role": "QCMGR", "label": "Quality Manager"}],
   // Safety, provisional until ERP-127. The rows of wf_definitions decide.
   HSE_PLAN: [{"code": "HSEMGR", "role": "HSEMGR", "label": "Safety Manager"}, {"code": "PM", "role": "PM", "label": "Project Manager"}],
   HSE_HIRA: [{"code": "HSEMGR", "role": "HSEMGR", "label": "Safety Manager"}, {"code": "PM", "role": "PM", "label": "Project Manager", "when": {"field": "extreme", "equals": true}, "reason": "The risk that stays is not extreme"}],

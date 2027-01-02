@@ -23,7 +23,7 @@ import { can } from "../../platform/authz/index.js";
 import { workflow } from "../../platform/workflow/service.js";
 import { isEnabled } from "../core/flags.js";
 import { check } from "../eng/validators.js";
-import { registerCommentRecord } from "../ui/comments.js";
+import { linksNamed, registerCommentRecord } from "../ui/comments.js";
 import { instant, store } from "../updates/store.js";
 import { run, visibleItems } from "./desk.js";
 import { carried, factOf, saidOf } from "./protocol.js";
@@ -198,13 +198,9 @@ const linkOf = (resolver, type, id, projectId) =>
   type === requestType
     ? requisitionsPath + "?" + new URLSearchParams({ id, project: projectId })
     : resolver.card({ doc_id: id, project_id: projectId }).link;
-const linksIn = (deps, actor, projectId) => (texts) => {
-  const s = store(deps, actor),
-    found = new Set(
-      texts.flatMap((x) => x.match(/\b[A-Z]{2,3}-\d{3,}\b/g) ?? []),
-    ),
-    out = {};
-  for (const reference of [...found].slice(-100)) {
+const linksIn = (deps, actor, projectId) => {
+  const s = store(deps, actor);
+  return linksNamed((reference) => {
     const type = kinds[reference.split("-")[0]],
       row =
         type &&
@@ -215,10 +211,10 @@ const linksIn = (deps, actor, projectId) => (texts) => {
           reference,
         ),
       resolver = deps.workflowResolvers[type];
-    if (row && resolver.canView(actor, row.id, projectId) === true)
-      out[reference] = linkOf(resolver, type, row.id, projectId);
-  }
-  return out;
+    return row && resolver.canView(actor, row.id, projectId) === true
+      ? linkOf(resolver, type, row.id, projectId)
+      : null;
+  });
 };
 for (const [type, paper] of Object.entries(sitePapers))
   // A work item keeps its words in its own history.

@@ -2,13 +2,14 @@
 // came from, the change that waits, and the scanned copies of the registers.
 import { useState } from "react";
 import { FileCheck2, Files, History, ScrollText } from "lucide-react";
-import { accreditations, clientLevels, contractRulesPath, ruleStates, shareWords, witnessWhat } from "../../../shared/qaContract";
+import { accreditations, clientLevels, contractRulesPath, contractRulesType, ruleStates, shareWords, witnessWhat } from "../../../shared/qaContract";
 import { billPapers } from "../../../shared/billRa";
 import { fullDate } from "../../../shared/longDate";
 import { useServerData } from "../../platform/shell/useNavigation";
 import { DeskSection } from "../../platform/workdesk/DeskParts";
 import { PageHeader } from "../../platform/workdesk/PageHeader";
 import { ContractTabs, DecisionForm, Wait } from "./contractParts";
+import { ProtocolButton } from "./QaProtocol";
 import { RulesForm } from "./rulesForm";
 import { EntryForm, FilePick, uploadAll } from "./testParts";
 import { materialWord } from "./TestPlans";
@@ -127,16 +128,19 @@ export default function ContractRules({ actor, go, scope, hasPath }) {
                         <b>{t("Sent back")}</b> · {p.change.sentBack}
                       </p>
                     )}
-                    {p.canDecide && (
-                      <div className="siteButtons">
-                        <button type="button" className="primary" onClick={() => act({ decide: p, ok: true })}>
-                          {t("Approve")}
-                        </button>
-                        <button type="button" onClick={() => act({ decide: p, ok: false })}>
-                          {t("Send back")}
-                        </button>
-                      </div>
-                    )}
+                    <div className="siteButtons">
+                      {p.canDecide && (
+                        <>
+                          <button type="button" className="primary" onClick={() => act({ decide: p, ok: true })}>
+                            {t("Approve")}
+                          </button>
+                          <button type="button" onClick={() => act({ decide: p, ok: false })}>
+                            {t("Send back")}
+                          </button>
+                        </>
+                      )}
+                      <ProtocolButton {...{ actor, t }} docType={contractRulesType} docId={p.change.id} projectId={p.projectId} />
+                    </div>
                     <RuleTable r={p.change} t={t} />
                   </DeskSection>
                 </section>

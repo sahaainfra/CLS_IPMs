@@ -2,17 +2,17 @@
 // what it costs and who pays, the bill lines that wait for it, the actions, and what
 // people wrote.
 import { useState } from "react";
-import { Banknote, ClipboardList, FileWarning, History, Lock, MessageSquare, Wrench } from "lucide-react";
+import { Banknote, ClipboardList, FileWarning, History, Lock, Wrench } from "lucide-react";
 import { costOwners, dispositions, ncrKinds, ncrOriginWords, requestStates } from "../../../shared/qa";
-import { ApprovalProtocol } from "../../platform/workdesk/ApprovalProtocol";
 import { DeskSection } from "../../platform/workdesk/DeskParts";
 import { DrawingRefChips } from "../../platform/workdesk/DrawingRefPicker";
 import { PhoneActionBar } from "../../platform/workdesk/PhoneActionBar";
 import { StepBar } from "../../platform/workdesk/StepBar";
 import { ActionForm, ApproveForm, CostForm, EndAction, PlanForm, RectifyForm, ReturnForm, VerifyForm } from "./ncrForms";
 import { daysWord, ncrsApi, NcrWord, openWord, rupees, Severity, used } from "./ncrParts";
+import { QaProtocol } from "./QaProtocol";
 import { amount, Checklist, Facts, LinkButton, moment, Photos, registerPath, shortDay, StateWord, useLargePhoto } from "./rfiParts";
-import { strength, useSend } from "./testParts";
+import { strength } from "./testParts";
 const forms = { plan: PlanForm, cost: CostForm, rectify: RectifyForm, verify: VerifyForm, approve: ApproveForm, return: ReturnForm, action: ActionForm };
 export function NcrPage({ actor, d, phone, go, hasPath, refresh, t }) {
   const { look, large } = useLargePhoto(t),
@@ -32,10 +32,12 @@ export function NcrPage({ actor, d, phone, go, hasPath, refresh, t }) {
       d.can.decide && press("plan", d.disposition ? "Change the decision" : "Decide", !d.disposition),
       d.can.approve && press("return", "Send back", false),
     ].filter(Boolean),
+    approval = <QaProtocol {...{ actor, t }} docType={d.docType} docId={d.id} projectId={d.projectId} />,
     shared = { d, actor, go, hasPath, act, look, t };
   return (
     <>
       <div className="siteScroll rfiGrid" data-ncr={d.reference}>
+        {phone && approval}
         <section className="siteCard pourTop">
           <div className="siteHead">
             <h3>
@@ -72,11 +74,11 @@ export function NcrPage({ actor, d, phone, go, hasPath, refresh, t }) {
           <Actions {...shared} end={end} />
         </div>
         <div className="siteList">
+          {!phone && approval}
           <Cost {...shared} />
           <Held {...shared} />
-          <Thread {...shared} refresh={refresh} />
           <section className="siteCard">
-            <DeskSection title={t("History")} icon={History} initial={false}>
+            <DeskSection title={t("Dates")} icon={History} initial={false}>
               <Facts
                 rows={[
                   [t("Raised by"), d.raisedBy],
@@ -85,7 +87,6 @@ export function NcrPage({ actor, d, phone, go, hasPath, refresh, t }) {
                   [t("Closed"), d.closedAt && moment(d.closedAt)],
                 ]}
               />
-              {d.hasPaper && <ApprovalProtocol quiet docType={d.docType} docId={d.id} language={actor.language} />}
             </DeskSection>
           </section>
         </div>
@@ -349,44 +350,3 @@ const Actions = ({ d, act, end, look, t }) => (
     </DeskSection>
   </section>
 );
-// ---------- the messages ----------
-function Thread({ d, refresh, t }) {
-  const [words, write] = useState(""),
-    { busy, run, error } = useSend(t);
-  return (
-    <section className="siteCard">
-      <DeskSection title={t("Messages")} icon={MessageSquare} count={d.comments.length || null} initial={d.comments.length > 0}>
-        <ul className="ncrThread">
-          {d.comments.map((c) => (
-            <li key={c.id}>
-              {c.words}
-              <small>{[c.by, moment(c.at)].join(" · ")}</small>
-            </li>
-          ))}
-        </ul>
-        <form
-          className="siteForm"
-          onSubmit={(e) => {
-            e.preventDefault();
-            run(
-              (send) => send(ncrsApi + "/" + d.id + "/comments", { words }),
-              () => {
-                write("");
-                refresh();
-              },
-            );
-          }}
-        >
-          <label>
-            {t("Message")}
-            <textarea rows={2} required maxLength={1000} value={words} onChange={(e) => write(e.target.value)} />
-          </label>
-          {error}
-          <div className="siteActs">
-            <button disabled={busy}>{t("Send")}</button>
-          </div>
-        </form>
-      </DeskSection>
-    </section>
-  );
-}

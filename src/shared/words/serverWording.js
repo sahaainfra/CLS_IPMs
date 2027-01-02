@@ -26,6 +26,7 @@ import qaContract from "./text/qaContract.json" with { type: "json" };
 import qaInspect from "./text/qaInspect.json" with { type: "json" };
 import qaPour from "./text/qaPour.json" with { type: "json" };
 import qaAdditions from "./text/qaAdditions.json" with { type: "json" };
+import qaApprovals from "./text/qaApprovals.json" with { type: "json" };
 import qaPortal from "./text/qaPortal.json" with { type: "json" };
 import qaNcr from "./text/qaNcr.json" with { type: "json" };
 import hse from "./text/hse.json" with { type: "json" };
@@ -77,6 +78,7 @@ const matches = [
     ...Object.keys(qaInspect),
     ...Object.keys(qaPour),
     ...Object.keys(qaAdditions),
+    ...Object.keys(qaApprovals),
     ...Object.keys(qaPortal),
     ...Object.keys(qaNcr),
     ...Object.keys(hse),

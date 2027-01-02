@@ -20,6 +20,14 @@ const table = "ui_record_comments",
   records = new Map(),
   // The comments of this moment: a file comes with its comment, never later.
   writing = new Set();
+// For `links`: find answers the link of one number, or nothing.
+export const linksNamed = (find) => (texts) =>
+  Object.fromEntries(
+    [...new Set(texts.flatMap((x) => x.match(/\b[A-Z]{2,3}-\d{3,}\b/g) ?? []))]
+      .slice(-100)
+      .map((reference) => [reference, find(reference)])
+      .filter(([, link]) => link),
+  );
 export function registerCommentRecord(type, open) {
   if (records.has(type) || typeof open !== "function")
     throw Error("The record thread of " + type + " is there already or has no function");
@@ -94,6 +102,8 @@ function thread(deps, actor, type, id) {
       role: role(x.created_by),
       at: x.created_at,
       channel: x.channel,
+      // Written without signal: the moment of the writing, next to that of the sending.
+      madeAt: x.entered_offline ? x.made_at : null,
       mentions: JSON.parse(x.mentions_json),
       files: shown.get(x.id) ?? [],
     })),

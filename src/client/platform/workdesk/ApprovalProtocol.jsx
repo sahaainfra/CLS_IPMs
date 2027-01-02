@@ -224,7 +224,7 @@ export function ApprovalProtocol({
           <header className="heading">
             <div>
               <small>
-                {t(p.status)}
+                {p.statusWord ? say(p.statusWord) : t(p.status)}
                 {p.instanceId && " · " + t("cycle") + " " + p.cycle}
               </small>
               <h2>{p.docNo}</h2>
@@ -331,8 +331,11 @@ export function ApprovalProtocol({
                 )}
                 {(s.by || s.at) && !(s.on && !s.at) && (
                   <small>
-                    {[s.by, s.at && date(s.at), s.tookMs > 0 && say("Took") + " " + took(s.tookMs, language)].filter(Boolean).join(" · ")}
+                    {[s.by, s.title, s.at && date(s.at), s.tookMs > 0 && say("Took") + " " + took(s.tookMs, language)].filter(Boolean).join(" · ")}
                   </small>
+                )}
+                {s.marks?.length > 0 && (
+                  <small>{s.marks.map((m) => word(language, m.key, m.values)).join(" · ")}</small>
                 )}
                 {s.on && !s.at && <small>{[s.by, fullDate(s.on)].filter(Boolean).join(" · ")}</small>}
                 {s.remark && <small>{s.remark}</small>}

@@ -17,6 +17,8 @@ import {
   SendForm,
 } from "./testForms";
 import { PackForm } from "./externalForms";
+import { cubeTestType, materialTestType } from "../../../shared/qaTests";
+import { ProtocolButton } from "./QaProtocol";
 import { Paper, planWord, StageList, StageWord, strength, testName } from "./testParts";
 const verdict = (x, d) =>
   x.passed === null
@@ -279,6 +281,9 @@ export function TestDetail({ actor, d, phone, refresh, openLot, openSample = nul
                 </div>
               )}
               <Paper file={x.report} earlier={x.earlierFiles} name="Report of the laboratory" t={t} />
+              <div className="siteButtons">
+                <ProtocolButton {...{ actor, t }} docType={d.kind === "cube" ? cubeTestType : materialTestType} docId={x.recordId} projectId={d.projectId} />
+              </div>
             </DeskSection>
           </section>
         ))}

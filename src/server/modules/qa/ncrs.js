@@ -281,8 +281,9 @@ export function getNcr(deps, r) {
     actions = actionsOf(g, row.id).map((a) => actionView(g, a)),
     recheck = row.reinspection_id && s.find("qa_inspection_requests", row.reinspection_id),
     comments = s.all(
-      "SELECT c.*,u.name FROM qa_ncr_comments c JOIN iam_users u ON u.id=c.created_by WHERE c.company_id=? AND c.ncr_id=? AND c.deleted_at IS NULL ORDER BY c.created_at,c.rowid",
+      "SELECT c.*,u.name FROM ui_record_comments c JOIN iam_users u ON u.id=c.created_by WHERE c.company_id=? AND c.entity_type=? AND c.entity_id=? AND c.deleted_at IS NULL ORDER BY c.created_at,c.rowid",
       s.c,
+      ncrs,
       row.id,
     ),
     mine = { found: JSON.parse(row.photo_ids_json), repair: JSON.parse(row.repair_photo_ids_json) },
@@ -360,7 +361,7 @@ export function getNcr(deps, r) {
       ...(source?.lines.flatMap((l) => l.photoIds) ?? []),
       ...actions.flatMap((a) => a.photoIds),
     ]),
-    comments: comments.map((c) => ({ id: c.id, by: c.name, at: c.created_at, words: c.words })),
+    comments: comments.map((c) => ({ id: c.id, by: c.name, at: c.created_at, words: c.body })),
     costCodes: decides && changing ? codesOf(g) : [],
     can: {
       decide: decides && changing,
@@ -388,7 +389,7 @@ export function addComment(deps, { actor, params, body: b = {} }) {
   const { row, ...g } = qaRecord(deps, actor, ncrs, params?.id, ncrView, ncrFlag),
     words = textOf(b.words, "Write a message", { needed: true, most: 1000 });
   return atomic(deps.db, () => ({
-    id: g.s.save("qa_ncr_comments", { project_id: g.projectId, ncr_id: row.id, words }),
+    id: g.s.save("ui_record_comments", { project_id: g.projectId, entity_type: ncrs, entity_id: row.id, body: words }),
   }));
 }
 // GET qa/ncrs/backcharges?projectId=&status= : the NCRs whose cost comes back from a

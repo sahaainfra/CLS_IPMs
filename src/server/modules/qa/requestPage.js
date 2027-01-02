@@ -13,7 +13,8 @@ import { optionOf } from "./options.js";
 import { whoseWork } from "./requestForm.js";
 import { dueAt, quantities, requestPage, requests } from "./requests.js";
 import { qaRecord } from "./service.js";
-const comments = "qa_request_comments";
+// What people write on a request stands in the record thread (ui/comments.js).
+const comments = "ui_record_comments";
 export const quantitiesOf = (g, ids) =>
   Map.groupBy(
     g.s.all(
@@ -111,11 +112,12 @@ function fullPage(g, row) {
     ]),
     comments: s
       .all(
-        "SELECT c.*,u.name FROM qa_request_comments c JOIN iam_users u ON u.id=c.created_by WHERE c.company_id=? AND c.request_id=? AND c.deleted_at IS NULL ORDER BY c.created_at,c.rowid",
+        `SELECT c.*,u.name FROM ${comments} c JOIN iam_users u ON u.id=c.created_by WHERE c.company_id=? AND c.entity_type=? AND c.entity_id=? AND c.deleted_at IS NULL ORDER BY c.created_at,c.rowid`,
         s.c,
+        requests,
         row.id,
       )
-      .map((c) => ({ id: c.id, by: c.name, at: c.made_at ?? c.created_at, words: c.words })),
+      .map((c) => ({ id: c.id, by: c.name, at: c.made_at ?? c.created_at, words: c.body })),
     decisions,
     can: {
       send: row.state === "DRAFT" && creator,
@@ -150,8 +152,9 @@ export function addComment(deps, { actor, params, body: b = {} }) {
   return atomic(deps.db, () => {
     g.s.save(comments, {
       project_id: g.projectId,
-      request_id: row.id,
-      words,
+      entity_type: requests,
+      entity_id: row.id,
+      body: words,
       ...offlineFacts(g, b.offline),
     });
     return fullPage(g, g.s.find(requests, row.id));

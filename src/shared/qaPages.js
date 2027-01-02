@@ -32,7 +32,7 @@ export const qaPages = {
   "/qa/lookahead": true,
   "/qa/audits": true,
   // ERP-112
-  "/qa/approvals": false,
+  "/qa/approvals": true,
   // ERP-113
   "/qa/reports": false,
 };

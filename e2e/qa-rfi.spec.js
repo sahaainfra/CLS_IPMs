@@ -84,10 +84,12 @@ everySize(
     await expect(root.locator('[data-drawing="LVR-STR-TB-208"]')).toContainText("Rev B");
     await expect(root.locator(".sitePhotos img")).toHaveCount(2);
     await expect(root.locator("[data-check]")).toHaveCount(6);
-    const before = Number(await root.locator("[data-messages]").getAttribute("data-messages"));
-    await root.getByLabel("Write a message").fill("The lift side is ready at 11:30, seen at " + w);
-    await button(root, "Send message").click();
-    await expect(root.locator("[data-messages]")).toHaveAttribute("data-messages", String(before + 1));
+    // The messages stand in the thread of the request (ERP-112).
+    const panel = root.locator('[data-protocol="QA_INSPECTION_REQUEST"]');
+    await button(panel, "Thread").click();
+    await panel.getByLabel("Comment").fill("The lift side is ready at 11:30, seen at " + w);
+    await button(panel, "Send").click();
+    await expect(panel.locator("li", { hasText: "seen at " + w })).toHaveCount(1);
     expect(request("RFI-0144").state).toBe("SUBMITTED");
     await review(page, w, "request");
     // The places with what is cleared and what nobody asked for.

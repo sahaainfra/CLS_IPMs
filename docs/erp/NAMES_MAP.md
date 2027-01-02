@@ -530,6 +530,7 @@ Add each dashboard at `/<module>/home`. Migrate its existing row in `ui_navigati
 | /qa/contract-rules | qa | ERP-109 | qa.external_sample.view | ff.qa.p2009 |
 | /qa/tpqa, one visit with `id` | qa | ERP-109 | qa.external_sample.view | ff.qa.p2009 |
 | /qa/method-statements, one with `id` | qa | ERP-109 | qa.itp.view | ff.qa.p2009 |
+| /qa/approvals, one paper with `id` and `q` (its kind); the Quality group with `q=group` here and at /qa/inspection-requests | qa | ERP-112 | qa.home.view | ff.qa.p2012 |
 | /hse/settings | hse | ERP-115 | hse.settings.edit | ff.hse.p2101 |
 | /hse/workers | hse | ERP-119 | hse.worker.view | ff.hse.p2105 |
 | /hse/gate | hse | ERP-119 | hse.worker.view | ff.hse.p2105 |
@@ -845,6 +846,8 @@ Inspection and decisions (ERP-104): `src/server/modules/qa/inspect.js`. `decide`
 QC portal and witness (ERP-106): `src/server/modules/qa/portal.js` counts the day of Quality from the records of their own parts and decides nothing. `handovers.js`: `holds(g, userId)` says whether this person may act on the inspections of another one today; ask it instead of comparing `inspector_id`. `consultant.js` is all that the client's consultant reads, field by field: a new column stays inside until it is named there. `src/server/platform/authz/partnerDoor.js` closes every other route of the ERP to people of another company, also routes that come later: a new partner role gets one line with the doors of its portal. Not satisfied is `consultant_state` WITNESSED with the request REJECTED.
 
 Contract quality rules (ERP-109): `rulesOf(g)` in `src/server/modules/qa/contractRules.js` gives the rules of a project that are in force; read them there and nowhere else. `witness.js` counts witnesses, `externalSamples.js` the packages and the share of the outside laboratory, `tpqa.js` the visits of the agency, `methodStop` in `methodStatements.js` says whether work waits for its method statement.
+
+Approval protocol of Quality (ERP-112): a new paper gets its line in `qaPapers` of `src/shared/qaApprovals.js` and its resolver in `qa/index.js`; `withProtocol` in `qa/protocol.js` then gives it the protocol, the thread, the history and its place in `/qa/approvals`. Messages stand in `ui_record_comments` only. `core/paperTrail.js` and `core/paperDraft.js` serve every module.
 
 Quality: use `src/server/modules/qa/`. RFI means Request for Inspection; a question to the designer is a Technical query (TQ). `qaScope`, `qaRecord`, the numbers and `onlineOnly` are in `service.js`, `optionOf` in `options.js`, ITPs, planned points and the three purposes in `itps.js`, requests in `requests.js`, the hold of a pour in `pourCards.js` (`holdsOf`, `pourStop`), NCRs in `ncrWork.js`, the quality budget in `budget.js`. The built pages stand in `src/shared/qaPages.js`. The options of Site work and Quality share `core/optionBook.js`, `src/shared/optionKinds.js` and `platform/workdesk/OptionsPage.jsx`; a new module uses these and `core/moduleScope.js`, `core/mountRoutes.js`. The interface for ERP-102 to ERP-114 is in `prompt-log/ERP-101.md`.
 

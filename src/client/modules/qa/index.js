@@ -3,9 +3,11 @@
 import { lazy } from "react";
 import {
   additionFlag,
+  approvalFlag,
   cardsPath,
   cardView,
   holdsPath,
+  homeView,
   pourFlag,
   inspectCreate,
   inspectFlag,
@@ -27,6 +29,7 @@ import {
   testFlag,
   testView,
 } from "../../../shared/qa.js";
+import { approvalsPath } from "../../../shared/qaApprovals.js";
 import { auditsPath, curingPath, elementsPath, lookaheadPath } from "../../../shared/qaAdditions.js";
 import { checklistsPath, templateView } from "../../../shared/qaChecklists.js";
 import { contractRulesPath, externalPath, externalView, methodsPath, tpqaPath } from "../../../shared/qaContract.js";
@@ -189,5 +192,13 @@ export const qaModulePages = [
     Page: lazy(() => import("./Audits")),
   },
   // ERP-112
+  {
+    path: approvalsPath,
+    label: "Quality approvals",
+    permission: homeView,
+    flag: approvalFlag,
+    icon: "work",
+    Page: lazy(() => import("./Approvals")),
+  },
   // ERP-113
 ];

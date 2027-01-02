@@ -100,6 +100,7 @@ export const scope = {
   qa_tpqa_visits: project(),
   qa_tpqa_findings: project(),
   qa_method_statements: project(),
+  qa_waivers: project(),
   hse_plans: project(),
   hse_hira: project(),
   hse_jsa: project(),

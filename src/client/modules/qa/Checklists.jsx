@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { ClipboardCheck, ClipboardList, History, Hourglass, Lock, LockOpen, Plus } from "lucide-react";
 import { fullDate } from "../../../shared/longDate";
 import {
+  changeType,
   checklistsPath,
   lineKinds,
   lineSources,
@@ -21,6 +22,7 @@ import { lineText, qaText } from "./words";
 import "../site/siteOptions.css";
 import "../site/workDesk.css";
 import "./qaTests.css";
+import { ProtocolButton } from "./QaProtocol";
 import "./checklists.css";
 const Wait = ({ error, t }) =>
   error ? <ApiState error={error} t={t} /> : <p role="status">{t("Loading")}</p>;
@@ -163,7 +165,7 @@ const placeWords = (x, t) =>
   x.companyWide
     ? t("Every project")
     : [t(x.listTitle), stepOf(x, t), x.elementName].filter(Boolean).join(" · ");
-function Waiting({ rows, act, t }) {
+function Waiting({ rows, actor, act, t }) {
   if (!rows.length) return null;
   return (
     <section className="siteCard" data-waiting="">
@@ -193,6 +195,11 @@ function Waiting({ rows, act, t }) {
                   <button type="button" onClick={() => act({ k: "return", x })}>
                     {t(x.state === "PROPOSED" ? "Not needed" : "Send back")}
                   </button>
+                </div>
+              )}
+              {x.state !== "PROPOSED" && (
+                <div className="lineActs">
+                  <ProtocolButton {...{ actor, t }} docType={changeType} docId={x.id} projectId={x.projectId} />
                 </div>
               )}
               {x.canSend && (
@@ -393,7 +400,7 @@ export default function Checklists({ actor, go, route, scope }) {
         {t(d.kind === "TEST" ? "Add a test" : "Add a line")}
       </button>
     ),
-    waiting = page.data && <Waiting rows={page.data.waiting} act={act} t={t} />,
+    waiting = page.data && <Waiting rows={page.data.waiting} {...{ actor, act, t }} />,
     right = id && (
       <div className="siteList">
         {d ? (

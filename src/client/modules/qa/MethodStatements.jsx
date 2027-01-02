@@ -2,7 +2,7 @@
 // its parts and checklists, and the steps of its approval, ours and the client's.
 import { useEffect, useState } from "react";
 import { BookOpenCheck, ListChecks, ScrollText, ShieldCheck } from "lucide-react";
-import { methodLists, methodParts, methodsPath } from "../../../shared/qaContract";
+import { methodLists, methodParts, methodsPath, methodType } from "../../../shared/qaContract";
 import { fullDate } from "../../../shared/longDate";
 import { useServerData } from "../../platform/shell/useNavigation";
 import { DeskSection } from "../../platform/workdesk/DeskParts";
@@ -11,6 +11,7 @@ import { PhoneActionBar } from "../../platform/workdesk/PhoneActionBar";
 import { Facts } from "../site/deskParts";
 import { MethodSafety, SafetyFields, safetyBody } from "./methodSafety";
 import { ContractTabs, DecisionForm, isoOf, Levels, localNow, ProjectPick, Wait } from "./contractParts";
+import { QaProtocol } from "./QaProtocol";
 import { EntryForm, FilePick, Paper, uploadAll } from "./testParts";
 import { qaText } from "./words";
 const State = ({ m, t }) => (
@@ -158,7 +159,7 @@ function ClientForm({ m, ...props }) {
     </EntryForm>
   );
 }
-function Statement({ m, phone, act, t }) {
+function Statement({ m, actor, phone, act, t }) {
   const buttons = [
     ["Approve", m.canDecide, { decide: m, ok: true }],
     ["Send back", m.canDecide, { decide: m, ok: false }],
@@ -219,6 +220,7 @@ function Statement({ m, phone, act, t }) {
             </DeskSection>
           </section>
         )}
+        {m.state !== "DRAFT" && <QaProtocol {...{ actor, t }} docType={methodType} docId={m.id} projectId={m.projectId} />}
       </div>
       {phone && buttons.length > 0 && <PhoneActionBar t={t}>{buttons}</PhoneActionBar>}
     </>
@@ -248,7 +250,7 @@ export default function MethodStatements({ actor, go, route, scope, hasPath }) {
   useEffect(() => {
     if (phone) scrollTo(0, 0);
   }, [id, phone]);
-  const detail = id && (one.data ? <Statement key={id + one.data.version} m={one.data} {...{ phone, act, t }} /> : <Wait error={one.error} t={t} />),
+  const detail = id && (one.data ? <Statement key={id + one.data.version} m={one.data} {...{ actor, phone, act, t }} /> : <Wait error={one.error} t={t} />),
     lone = phone && id,
     button = makers.length > 0 && !lone && (
       <button type="button" className="primary" onClick={() => act({ make: true })}>

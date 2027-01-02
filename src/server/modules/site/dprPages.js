@@ -40,7 +40,7 @@ import {
   showWith,
 } from "./dprs.js";
 import { dprPrint } from "./dprPrint.js";
-import { noted } from "./protocol.js";
+import { noted } from "../core/paperTrail.js";
 import { lateDays } from "./labourDue.js";
 import { photoLinks } from "./measurePages.js";
 import { hasRole, may, nameOf, siteProjects, siteRecord } from "./service.js";

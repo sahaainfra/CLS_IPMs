@@ -35,7 +35,9 @@ import { routes as witness } from "./witness.js";
 import { routes as external } from "./externalSamples.js";
 import { routes as tpqa } from "./tpqa.js";
 import { routes as methods } from "./methodStatements.js";
+import { routes as approvals } from "./approvals.js";
 export const qaRoutes = [
+  ...approvals,
   ...labels,
   ...weather,
   ...curing,

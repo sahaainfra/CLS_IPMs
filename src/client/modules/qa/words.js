@@ -8,13 +8,18 @@ import checklists from "../../../shared/words/text/qaChecklists.json" with { typ
 import pour from "../../../shared/words/text/qaPour.json" with { type: "json" };
 import ncr from "../../../shared/words/text/qaNcr.json" with { type: "json" };
 import additions from "../../../shared/words/text/qaAdditions.json" with { type: "json" };
+import approvals from "../../../shared/words/text/qaApprovals.json" with { type: "json" };
 import contract from "../../../shared/words/text/qaContract.json" with { type: "json" };
 import { siteText } from "../site/words.js";
-const sentence = sentences({ ...qa, ...rfi, ...look, ...portal, ...tests, ...checklists, ...pour, ...ncr, ...additions, ...contract });
+const sentence = sentences({ ...qa, ...rfi, ...look, ...portal, ...tests, ...checklists, ...pour, ...ncr, ...additions, ...contract, ...approvals });
 export const qaText = (lang) => {
   const common = siteText(lang);
   return Object.assign(
-    (key) => (lang === "en" ? String(key).split("|")[0] : (sentence(lang, key) ?? common(key))),
+    // The shared parts of Site work give the figures of a sentence beside it.
+    (key, values) => {
+      const said = lang === "en" ? String(key).split("|")[0] : (sentence(lang, key) ?? common(key));
+      return values ? said.replace(/\{(\w+)\}/g, (_, k) => values[k]) : said;
+    },
     { lang },
   );
 };
