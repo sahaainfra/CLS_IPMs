@@ -407,7 +407,7 @@ test("over HTTP: the routes, their rights and a replay", async () => {
   await qs("bill/extra-items", "POST", { projectId: bridge }, 403);
 });
 test("the migration goes back and comes again", () => {
-  const sql = (way) => readFileSync(new URL(`../migrations/20270104113700_bill_deviations.${way}.sql`, import.meta.url), "utf8");
+  const sql = (way) => readFileSync(new URL(`../migrations/20270105113700_bill_deviations.${way}.sql`, import.meta.url), "utf8");
   db.exec("PRAGMA foreign_keys=OFF; BEGIN");
   try {
     db.exec(sql("down"));

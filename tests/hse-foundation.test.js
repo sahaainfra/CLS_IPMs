@@ -23,7 +23,7 @@ import { closeFinding, decidePassOn, listClientPenalties, listInspections, recor
 import { addAction, classify, decideClosure, finishAction, investigate, reportIncident, sendClosure } from "../src/server/modules/hse/incidents.js";
 import { optionOf, putSettings } from "../src/server/modules/hse/options.js";
 import { gateLog, getGate } from "../src/server/modules/hse/permitGate.js";
-import { addGasTest, authorisePermit, checkPermit, closePermit, decideExtension, extendPermit, getPermit, handBack, issuePermit, listPermits, permitDraft, refusePermit, requestPermit, resumePermit, suspendPermit } from "../src/server/modules/hse/permits.js";
+import { addGasTest, authorisePermit, checkPermit, closePermit, decideExtension, extendPermit, getPermit, handBack, issuePermit, listPermits, refusePermit, requestPermit, resumePermit, suspendPermit } from "../src/server/modules/hse/permits.js";
 import { decideRules, requestRules } from "../src/server/modules/hse/penaltyRules.js";
 import { listPenalties } from "../src/server/modules/hse/penaltyMonth.js";
 import { permitDraft } from "../src/server/modules/hse/permitWork.js";
