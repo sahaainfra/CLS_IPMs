@@ -40,6 +40,8 @@ export const lineView = (g, i) => ({
   description: i.description,
   unit: i.unit ?? null,
   ratePaise: i.rate_paise ?? null,
+  // Past the deviation limit, on account, or the balance of a rate (ERP-137).
+  rateRule: i.rate_rule ?? null,
   previousMilli: i.previous_milli ?? 0,
   thisMilli: i.this_milli ?? 0,
   cumulativeMilli: i.cumulative_milli ?? 0,
@@ -70,7 +72,7 @@ export function partViews(g, lines) {
   return [...of.entries()]
     .map(([id, list]) => {
       const part = parts.find((p) => p.id === id),
-        items = Map.groupBy(list, (l) => [l.kind, l.code, l.ratePaise].join("|")),
+        items = Map.groupBy(list, (l) => [l.kind, l.code, l.ratePaise, l.rateRule].join("|")),
         previousPaise = [...items.values()].reduce((n, [first]) => n + first.previousPaise, 0),
         amountPaise = sum(list);
       return {

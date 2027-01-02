@@ -1,7 +1,8 @@
 // What the client asks for (ERP-137): who gave it, in which paper, what it touches and what
 // it leads to. Extra work that is done on a spoken word is not paid, so there is no record
-// without its document. A phone may keep the record until it has signal.
-import { billPrepare, homeView } from "../../../shared/bill.js";
+// without its document. A phone may keep the record until it has signal. Who sees the
+// measurement book sees the instructions, the site engineer too.
+import { billPrepare, measureView } from "../../../shared/bill.js";
 import {
   channels,
   deviationFlag as flag,
@@ -53,11 +54,14 @@ function touches(g, b) {
     }),
   ];
 }
+// The revision that brings the change, as the picker of drawings names it.
 function drawingOf(g, b) {
-  if (!b.drawingId) return null;
-  const drawing = g.s.find("engg_drawings", String(b.drawingId));
+  const [ref] = listOf(b.drawingRefs ?? [], "Choose a drawing of this project", 1);
+  if (!ref) return null;
+  const revision = g.s.find("engg_drawing_revisions", String(ref.revisionId ?? "")),
+    drawing = revision && g.s.find("engg_drawings", revision.drawing_id);
   check(drawing?.project_id === g.projectId, 422, "Choose a drawing of this project");
-  return drawing.id;
+  return { id: drawing.id, name: drawing.drawing_no + " Rev " + revision.revision };
 }
 export function recordInstruction(deps, r, key, past = {}) {
   const { actor, body: b = {} } = r,
@@ -80,9 +84,9 @@ export function recordInstruction(deps, r, key, past = {}) {
         given_level: textOf(b.level, "Check the level", { most: 80 }),
         firm: textOf(b.firm, "Check the firm"),
         channel: b.channel,
-        document_ref: textOf(b.documentRef, "Check the number", { most: 80 }),
+        document_ref: textOf(b.documentRef, "Check the number", { most: 80 }) ?? drawing?.name ?? null,
         document_file_id: file,
-        drawing_id: drawing,
+        drawing_id: drawing?.id ?? null,
         description: textOf(b.description, "Say what the client asks", { needed: true, most: 1000 }),
         touches_json: JSON.stringify(touches(g, b)),
         leads_to: b.leadsTo || null,
@@ -139,8 +143,8 @@ function view(g, row) {
   };
 }
 export function listInstructions(deps, { actor, query: q = {} }) {
-  const projects = billProjects(deps, actor, q.projectId, homeView, flag),
-    scopes = new Map(projects.map((p) => [p.code, billScope(deps, actor, p.code, homeView, flag)])),
+  const projects = billProjects(deps, actor, q.projectId, measureView, flag),
+    scopes = new Map(projects.map((p) => [p.code, billScope(deps, actor, p.code, measureView, flag)])),
     [{ s }] = scopes.values(),
     page = Math.max(1, Math.trunc(Number(q.page)) || 1),
     where =
@@ -153,6 +157,7 @@ export function listInstructions(deps, { actor, query: q = {} }) {
     size,
     total: n,
     today: scopes.values().next().value.day,
+    names: Object.fromEntries(projects.map((p) => [p.code, p.name])),
     rows: rows.map((r) => view(scopes.get(r.project_id), r)),
     can: {
       record: [...scopes.values()].filter((g) => may(g, instructionRecord)).map((g) => g.projectId),
@@ -162,18 +167,18 @@ export function listInstructions(deps, { actor, query: q = {} }) {
 }
 // Questions about an instruction stand on the instruction itself.
 registerCommentRecord(table, (deps, actor, id) => {
-  const { row } = recordScope(deps, actor, table, id, homeView, flag);
+  const { row } = recordScope(deps, actor, table, id, measureView, flag);
   return {
     projectId: row.project_id,
     module: "bill",
-    permission: homeView,
+    permission: measureView,
     title: row.reference,
     link: instructionsPath + "?" + new URLSearchParams({ project: row.project_id, id: row.id }),
     closed: false,
   };
 });
 export const routes = [
-  ["get", "/bill/instructions", homeView, listInstructions],
+  ["get", "/bill/instructions", measureView, listInstructions],
   ["post", "/bill/instructions", instructionRecord, recordInstruction, 201],
   ["put", "/bill/instructions/:id", billPrepare, decideInstruction],
 ];

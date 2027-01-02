@@ -20,14 +20,12 @@ import {
 import {
   enterWithheld,
   recordClientDeduction,
-  recordInstruction,
   saveConsumption,
-  saveDeviation,
-  saveExtraItem,
 } from "../../src/server/modules/bill/registers.js";
 import { billScope, contractOf, series } from "../../src/server/modules/bill/service.js";
 import { billFlag, homeView } from "../../src/shared/bill.js";
 import { pdfPage } from "./engg.js";
+import { billVariations } from "./billDeviations.js";
 const lake = "LVR-A",
   bridge = "NH44-B",
   rupees = (n) => Math.round(n * 100),
@@ -156,6 +154,7 @@ export function seedBillRows(db, config) {
         "demo-bill-" + name,
       ).id;
     };
+    const variations = billVariations({ db, config, deps, call, paper, who, surveyor });
     const part = (projectId, name) =>
         s.one(
           "SELECT id FROM proj_payment_parts WHERE company_id=? AND project_id=? AND name=? AND deleted_at IS NULL",
@@ -375,20 +374,7 @@ export function seedBillRows(db, config) {
         stageId: stage(code),
       })),
     });
-    saveExtraItem(
-      deps,
-      call(surveyor(bridge), bridge, {
-        kind: "CHANGE_OF_SCOPE",
-        description: "Two box culverts at the Kurnool-side approach",
-        amountPaise: rupees(6240000),
-      }),
-      {
-        reference: "COS-02",
-        source: "EARLIER",
-        state: "WITH_CLIENT",
-        sent_on: "2026-11-28",
-      },
-    );
+    variations.scope();
 
     // ---------- December at Lakeview ----------
     at("2026-12-08 16:00");
@@ -430,58 +416,7 @@ export function seedBillRows(db, config) {
       }),
       { reference: "MCC-03", source: "EARLIER" },
     );
-    const asked = recordInstruction(
-      deps,
-      call(surveyor(lake), lake, {
-        fileId: paper(lake, "site-order-book-46", "Site order book, page 46"),
-        givenOn: "2026-12-02",
-        givenBy: "Arvind S",
-        firm: "Spectrum Consultants",
-        channel: "SITE_ORDER_BOOK",
-        documentRef: "Page 46",
-        description: "Chase and make good for conduits in RCC walls",
-        leadsTo: "EXTRA",
-      }),
-      "demo-cli-9",
-      { source: "EARLIER", state: "APPROVED" },
-    );
-    saveExtraItem(
-      deps,
-      call(surveyor(lake), lake, {
-        kind: "EXTRA",
-        instructionId: asked.id,
-        description: "Chasing and making good for conduits in RCC walls",
-        unit: "m",
-        quantityMilli: 1600000,
-        ratePaise: rupees(240),
-        rateBasis: "Rate analysis",
-      }),
-      {
-        reference: "EI-04",
-        source: "EARLIER",
-        state: "WITH_CLIENT",
-        sent_on: "2026-12-05",
-      },
-    );
-    at("2026-12-10 11:00");
-    saveDeviation(
-      deps,
-      call(surveyor(lake), lake, {
-        itemCode: "E-2.01",
-        description: "FRLS wire 1.5 sq mm",
-        unit: "m",
-        contractMilli: 60000000,
-        executedMilli: 52800000,
-        forecastMilli: 25200000,
-        on: "2026-12-10",
-      }),
-      {
-        reference: "DS-03",
-        source: "EARLIER",
-        state: "WITH_CLIENT",
-        sent_on: "2026-12-10",
-      },
-    );
+    variations.extra();
     at("2026-12-12 17:00");
     recordCertification(
       deps,

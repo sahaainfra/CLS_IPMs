@@ -200,7 +200,7 @@ const EntryTable = ({ data, open, t }) => (
           <th className="bookNumber">{t("Quantity")}</th>
           <th className="bookNumber">{t("Amount")}</th>
           <th>{t("Eligibility")}</th>
-          <th>{t("State")}</th>
+          <th>{t("Status")}</th>
         </tr>
       </thead>
       <tbody>

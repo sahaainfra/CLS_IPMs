@@ -1,7 +1,7 @@
 // The quantity past the deviation limit of the contract (ERP-137). Up to the limit an item
 // is paid at its rate. What lies beyond waits for the statement: the client accepts a
 // quantity and the rate that the clause gives for it, and only that much is billed.
-import { shareOf, sum } from "./calc.js";
+import { shareOf } from "./calc.js";
 import { contractOf } from "./service.js";
 // The most of an item that its own rate covers.
 export const mostOf = (g, contractMilli) =>
@@ -37,7 +37,7 @@ export const statementOf = (g, { boqLineId, code }) =>
   );
 const accepts = (d) => d?.state === "CLOSED" && ["ACCEPTED", "PART"].includes(d.answer);
 export const beyondRate = (d, ratePaise) => (accepts(d) && d.beyond_rate_paise) || ratePaise;
-// What the client accepted past the limit and no bill has yet.
+// What the client accepted past the limit and no other bill has yet.
 export function beyondLeft(g, d, boqLineId, exceptId = "") {
   if (!accepts(d)) return 0;
   const { milli } = g.s.one(
@@ -49,14 +49,35 @@ export function beyondLeft(g, d, boqLineId, exceptId = "") {
   );
   return Math.max(0, (d.accepted_milli ?? 0) - milli);
 }
+// The quantity past the limit that this bill would have when these entries are in it: what
+// was measured before them comes first, so that no two of them use the same acceptance.
+function beyondUpTo(g, boqLineId, entries, exceptId) {
+  const within = withinLimit(g, boqLineId),
+    wanted = new Set(entries.map((e) => e.id)),
+    free = g.s.all(
+      `SELECT e.id,e.quantity_milli FROM bill_mb_entries e LEFT JOIN bill_client_bill_items i ON i.id=CASE WHEN e.beyond_milli IS NOT NULL THEN e.beyond_item_id ELSE e.item_id END
+       WHERE e.company_id=? AND e.boq_line_id=? AND e.state='APPROVED' AND (i.id IS NULL OR i.bill_id=?) AND e.deleted_at IS NULL ORDER BY e.measured_on,e.reference`,
+      g.s.c,
+      boqLineId,
+      exceptId,
+    );
+  let sum = 0;
+  for (const e of free) {
+    sum += e.quantity_milli - (within.get(e.id) ?? 0);
+    wanted.delete(e.id);
+    if (!wanted.size) break;
+  }
+  return sum;
+}
 // The gate of a line past the limit.
 export function beyondGate(g, line, words) {
-  const d = statementOf(g, { boqLineId: line.entries?.[0]?.boq_line_id ?? line.boqLineId, code: line.code }),
-    quantity = sum(line.entries ?? [], "quantity_milli");
-  if (accepts(d) && quantity <= beyondLeft(g, d, line.entries?.[0]?.boq_line_id, line.billId))
+  const boqLineId = line.boqLineId ?? null,
+    exceptId = line.billId ?? "",
+    d = statementOf(g, { boqLineId, code: line.code });
+  if (accepts(d) && beyondUpTo(g, boqLineId, line.entries ?? [], exceptId) <= beyondLeft(g, d, boqLineId, exceptId))
     return { word: "ELIGIBLE", id: d.id, no: d.reference, reason: words };
   return {
-    id: d?.id ?? line.boqLineId ?? null,
+    id: d?.id ?? boqLineId,
     no: d?.reference ?? null,
     reason:
       words +

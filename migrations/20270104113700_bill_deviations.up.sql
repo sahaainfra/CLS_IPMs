@@ -84,7 +84,8 @@ CREATE INDEX IF NOT EXISTS bill_mb_entries_beyond_item_id_idx ON bill_mb_entries
 INSERT INTO wf_definitions(id,chain,revision,steps,active,created_at,created_by,updated_at,updated_by) VALUES
 ('BILL_VARIATION:1','BILL_VARIATION',1,'[{"code":"BILLMGR","role":"BILLMGR","label":"Billing and Commercial Manager"},{"code":"PM","role":"PM","label":"Project Manager"}]',1,'2027-01-04','migration','2027-01-04','migration'),
 ('BILL_VARIATION_ANSWER:1','BILL_VARIATION_ANSWER',1,'[{"code":"BILLMGR","role":"BILLMGR","label":"Billing and Commercial Manager"},{"code":"PM","role":"PM","label":"Project Manager"},{"code":"PD","role":"PD","label":"Project Director","when":{"field":"scope","equals":true},"reason":"The contract does not change"}]',1,'2027-01-04','migration','2027-01-04','migration') ON CONFLICT(id) DO UPDATE SET active=1;
--- The page of deviations is in the menu. Its two other lists are opened from it.
+-- The page of deviations is in the menu, and the instructions, which the site records too.
+-- The extra items are opened from there.
 INSERT INTO ui_navigation_entries(id,group_name,group_order,label,permission,icon,flag,menu,position,created_at,updated_at,created_by,updated_by) VALUES
 ('/bill/extra-items','Client billing',10,'Extra items','bill.home.view','erp.group.commercial','ff.bill.p2217',0,38,'2027-01-04','2027-01-04','migration','migration'),
-('/bill/instructions','Client billing',10,'Client instructions','bill.home.view','erp.group.commercial','ff.bill.p2217',0,38,'2027-01-04','2027-01-04','migration','migration') ON CONFLICT DO NOTHING;
+('/bill/instructions','Client billing',10,'Client instructions','bill.mb.view','erp.group.commercial','ff.bill.p2217',1,38,'2027-01-04','2027-01-04','migration','migration') ON CONFLICT DO NOTHING;

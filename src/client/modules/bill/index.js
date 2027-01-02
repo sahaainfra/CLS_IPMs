@@ -15,6 +15,7 @@ import {
 } from "../../../shared/bill.js";
 import { checkPath } from "../../../shared/billBook.js";
 import { billNewPath, billSheetPath } from "../../../shared/billRa.js";
+import { deviationFlag, deviationsPath, extrasPath, instructionsPath } from "../../../shared/billDeviation.js";
 import { homeFlag, homePath, qsFlag, qsPath, qsView } from "../../../shared/billHome.js";
 import { termsFlag, termsPath } from "../../../shared/billTermPaths.js";
 import { typesFlag, typesPath } from "../../../shared/billTypes.js";
@@ -100,6 +101,30 @@ export const billPages = [
   // ERP-135
   // ERP-136
   // ERP-137
+  {
+    path: deviationsPath,
+    label: "Deviations and extra items",
+    permission: homeView,
+    flag: deviationFlag,
+    icon: "files",
+    Page: lazy(() => import("./Deviations")),
+  },
+  {
+    path: extrasPath,
+    label: "Extra items",
+    permission: homeView,
+    flag: deviationFlag,
+    icon: "files",
+    Page: lazy(() => import("./ExtraItems")),
+  },
+  {
+    path: instructionsPath,
+    label: "Client instructions",
+    permission: measureView,
+    flag: deviationFlag,
+    icon: "files",
+    Page: lazy(() => import("./Instructions")),
+  },
   // ERP-138
   // ERP-139
   // ERP-140

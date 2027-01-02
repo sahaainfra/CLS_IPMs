@@ -83,7 +83,8 @@ function fieldsOf(g, b) {
     replaces_line_id: replaced?.id ?? null,
   };
 }
-export function saveExtraItem(deps, r) {
+// `past`: what stood on paper before the ERP, with its number and where it was.
+export function saveExtraItem(deps, r, key, past = {}) {
   const { actor, body: b = {}, params } = r,
     old = params?.id ? recordScope(deps, actor, table, params.id, billPrepare, flag) : null,
     g = old ?? billScope(deps, actor, b.projectId, billPrepare, flag),
@@ -100,8 +101,9 @@ export function saveExtraItem(deps, r) {
         : {
             project_id: g.projectId,
             contract_id: contract.id,
-            reference: contractNumber(g, table, fields.kind === "CHANGE_OF_SCOPE" ? "COS" : "EI"),
+            reference: past.reference ?? contractNumber(g, table, fields.kind === "CHANGE_OF_SCOPE" ? "COS" : "EI"),
             ...fields,
+            ...past,
           },
       old?.row,
     );
@@ -313,6 +315,7 @@ function view(g, row, works, parts) {
 function choicesOf(g, works, parts) {
   return {
     projectId: g.projectId,
+    name: g.projects[0].name,
     onAccount: contractRules(g).opt("extra_on_account") ? contractRules(g).terms.extraOnAccountBp : null,
     parts: parts.map((p) => ({ id: p.id, name: p.name })),
     instructions: g.s.all(

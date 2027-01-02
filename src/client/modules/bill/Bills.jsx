@@ -163,7 +163,7 @@ function List({ go, project, t }) {
                       <th className="bookNumber">{t("Held")}</th>
                       <th className="bookNumber">{t("Net of this bill")}</th>
                       <th className="bookNumber">{t("Certified")}</th>
-                      <th>{t("State")}</th>
+                      <th>{t("Status")}</th>
                     </tr>
                   </thead>
                   <tbody>

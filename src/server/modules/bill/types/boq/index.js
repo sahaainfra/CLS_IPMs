@@ -72,7 +72,7 @@ function collect({ g, to, exceptId, parts, off, mine, leave, wayOf }) {
   const only = parts.length === 1 ? parts[0] : null;
   for (const x of waitingExtras(g))
     if (mine(x.part_id ?? only?.id ?? null))
-      leave("The client has not approved this extra item", { id: x.id, code: x.reference, name: x.description, amountPaise: x.amount_paise });
+      leave("Held: extra item not approved", { id: x.id, code: x.reference, name: x.description, amountPaise: x.amount_paise });
   return pieces(g, openEntries(g, to, exceptId)).filter((e) => {
     const of = e.part_id ?? only?.id ?? null,
       amountPaise = e.rate_paise ? priced(e.quantity_milli, e.rate_paise) : null,

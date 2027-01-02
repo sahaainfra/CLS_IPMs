@@ -47,7 +47,7 @@ export const itemTones = {
   RETURNED: "bad",
   WITH_CLIENT: "warn",
 };
-export const answers = { ACCEPTED: "Accepted", PART: "Accepted in part", REFUSED: "Refused" };
+export const answers = { ACCEPTED: "Accepted in full", PART: "Accepted in part", REFUSED: "Not accepted" };
 // An item next to its limit.
 export const limitWords = {
   WITHIN: "Within the limit",

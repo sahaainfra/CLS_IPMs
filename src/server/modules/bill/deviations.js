@@ -146,9 +146,33 @@ export function saveForecast(deps, { actor, body: b = {} }) {
     return itemsAgainstLimit(g).find((i) => i.key === item.key);
   });
 }
+// An item that the paper book of the contract has and the BOQ of the ERP has not: what the
+// contract says, what was done before the ERP, and what is still to come.
+export function openingItem(deps, { actor, body: b = {} }) {
+  const g = billScope(deps, actor, b.projectId, billPrepare, flag),
+    contract = contractOf(g);
+  check(whole(b.contractMilli, 1) && whole(b.earlierMilli) && whole(b.forecastMilli), 422, "Check the quantities");
+  return atomic(deps.db, () => {
+    const id = g.s.save(forecasts, {
+      project_id: g.projectId,
+      contract_id: contract.id,
+      item_code: textOf(b.itemCode, "Choose the item", { needed: true, most: 60 }),
+      description: textOf(b.description, "Choose the item", { needed: true }),
+      unit: textOf(b.unit, "Enter the unit", { needed: true, most: 20 }),
+      contract_milli: b.contractMilli,
+      earlier_milli: b.earlierMilli,
+      forecast_milli: b.forecastMilli,
+      forecast_on: g.day,
+      source: "EARLIER",
+    });
+    raiseAlerts(g, b.itemCode);
+    return { id };
+  });
+}
 // ---------- the statement ----------
-// Its figures are those of the item at this moment. Nobody types them.
-export function saveStatement(deps, r) {
+// Its figures are those of the item at this moment. Nobody types them. `past`: a statement
+// of the paper file, with its number and its day.
+export function saveStatement(deps, r, key_, past = {}) {
   const { actor, body: b = {}, params } = r,
     old = params?.id ? recordScope(deps, actor, table, params.id, billPrepare, flag) : null,
     g = old ?? billScope(deps, actor, b.projectId, billPrepare, flag),
@@ -176,7 +200,7 @@ export function saveStatement(deps, r) {
     const id = g.s.save(
         table,
         {
-          ...(!old && { project_id: g.projectId, contract_id: contract.id, reference: contractNumber(g, table, "DS"), boq_line_id: item.boqLineId, item_code: item.code }),
+          ...(!old && { project_id: g.projectId, contract_id: contract.id, reference: past.reference ?? contractNumber(g, table, "DS"), boq_line_id: item.boqLineId, item_code: item.code }),
           description: item.name,
           unit: item.unit,
           contract_milli: item.contractMilli,
@@ -186,6 +210,7 @@ export function saveStatement(deps, r) {
           limit_bp: item.limitBp,
           reason: textOf(b.reason, "Say why the quantity goes up", { needed: true, most: 500 }),
           statement_on: g.day,
+          ...past,
         },
         old?.row,
       ),
@@ -307,19 +332,18 @@ export function listStatements(deps, { actor, query: q = {} }) {
 // of the bill count, with what stands in it past the limit.
 registerGate("DEVIATION", (g, bill) => {
   const lines = bill.lines ?? (bill.id ? g.s.all("SELECT * FROM bill_client_bill_items WHERE company_id=? AND bill_id=? AND deleted_at IS NULL", g.s.c, bill.id) : []),
-    live = lines.filter((i) => !i.held),
-    codes = new Set(live.map((i) => i.item_code)),
-    over = new Set(lines.filter((i) => i.rate_rule === "BEYOND").map((i) => i.item_code)),
-    statements = g.s
-      .all(
-        "SELECT reference,item_code,state,deviation_bp,limit_bp FROM bill_deviation_statements WHERE company_id=? AND project_id=? AND state<>'WITHDRAWN' AND deleted_at IS NULL ORDER BY reference",
-        g.s.c,
-        g.projectId,
-      ),
-    past = statements.filter((d) => (codes.has(d.item_code) || over.has(d.item_code)) && d.limit_bp != null && d.deviation_bp > d.limit_bp),
-    given = (d) => ["WITH_CLIENT", "CLOSED"].includes(d.state),
-    waits = past.filter((d) => !given(d)),
-    none = [...over].filter((c) => !statements.some((d) => d.item_code === c));
+    // An item of the BOQ, or the code of the paper book.
+    nameOf = (x) => x.boq_line_id ?? x.item_code,
+    live = new Set(lines.filter((i) => !i.held).map(nameOf)),
+    over = new Map(lines.filter((i) => i.rate_rule === "BEYOND").map((i) => [nameOf(i), i.item_code])),
+    statements = g.s.all(
+      "SELECT reference,boq_line_id,item_code,state,deviation_bp,limit_bp FROM bill_deviation_statements WHERE company_id=? AND project_id=? AND state<>'WITHDRAWN' AND deleted_at IS NULL ORDER BY reference",
+      g.s.c,
+      g.projectId,
+    ),
+    past = statements.filter((d) => (live.has(nameOf(d)) || over.has(nameOf(d))) && d.limit_bp != null && d.deviation_bp > d.limit_bp),
+    waits = past.filter((d) => !["WITH_CLIENT", "CLOSED"].includes(d.state)),
+    none = [...over].filter(([item]) => !statements.some((d) => nameOf(d) === item)).map(([, code]) => code);
   return waits.length || none.length
     ? { no: [...waits.map((d) => d.reference), ...none].join(", "), reason: "The deviation statement is not with the client yet" }
     : { word: "ELIGIBLE", evidence: past.length ? [["Statement", past.map((d) => d.reference).join(", ")]] : [] };
