@@ -15,6 +15,7 @@ import {
   stopKinds,
 } from "../../../shared/hse.js";
 import { backchargeStates, incidentLift, incidentLists } from "../../../shared/hseIncidents.js";
+import { can } from "../../platform/authz/index.js";
 import { workflow } from "../../platform/workflow/service.js";
 import { check } from "../eng/validators.js";
 import { pageOf } from "../inv/requisitions.js";
@@ -58,6 +59,7 @@ function canOf(g, row) {
   const mine = may(g, incidentInvestigate),
     open = row.state === "INVESTIGATING";
   return {
+    see: may(g, incidentView),
     classify: mine && ["REPORTED", "INVESTIGATING"].includes(row.state),
     investigate: mine && open,
     lift: may(g, incidentLift) && stopKinds.includes(row.kind) && !row.lifted_at && !!row.cause,
@@ -67,6 +69,28 @@ function canOf(g, row) {
     rules: may(g, rulesEdit),
   };
 }
+// Reported, taken up, lifted, the steps of the closure: who, when, and as what.
+function stepsOf(g, row) {
+  const paper = workflow(g.deps).protocol(g.actor, { docType: incidentType, docId: row.id });
+  return [
+    { label: "Reported", by: nameOf(g.s, row.created_by), at: row.made_at ?? row.created_at, online: !row.entered_offline },
+    { label: "Taken up", by: nameOf(g.s, row.investigator_id), at: null },
+    ...(stopKinds.includes(row.kind) ? [{ label: "Stop lifted", by: nameOf(g.s, row.lifted_by), at: row.lifted_by ? row.lifted_at : null }] : []),
+    ...(paper?.instanceId ? [{ label: "Sent for closure", by: paper.generatedBy?.name ?? null, at: paper.generatedBy?.at ?? null }] : []),
+    ...(paper?.steps ?? []).filter((x) => x.state !== "SKIPPED").map((x) => ({ label: x.label, by: x.by ?? null, at: x.at ?? null, remark: x.remark ?? null })),
+    { label: "Closed", by: null, at: row.closed_at },
+  ];
+}
+// Who can have an action of this incident: the people of the project who may open it.
+const ownersOf = (g) =>
+  g.s
+    .all(
+      "SELECT DISTINCT u.id,u.name FROM iam_users u JOIN iam_assignments a ON a.company_id=u.company_id AND a.user_id=u.id AND a.deleted_at IS NULL AND (a.project_id IS NULL OR a.project_id=?) WHERE u.company_id=? AND u.deleted_at IS NULL ORDER BY u.name",
+      g.projectId,
+      g.s.c,
+    )
+    .filter((u) => can(g.s.person(u.id), incidentView, { projectId: g.projectId }))
+    .map((u) => ({ ...u }));
 export function incidentPage(g, row) {
   const find = (table, id) => (id ? g.s.find(table, id) : null),
     // Who was hurt is a matter of health: the name only for those who hold the medicals.
@@ -136,6 +160,8 @@ export function incidentPage(g, row) {
     offline: !!row.entered_offline,
     docType: incidentType,
     can: canOf(g, row),
+    steps: stepsOf(g, row),
+    owners: may(g, incidentInvestigate) && row.state === "INVESTIGATING" ? ownersOf(g) : [],
     actions: actionsOf(g, row.id).map((a) => ({
       id: a.id,
       kind: a.kind,

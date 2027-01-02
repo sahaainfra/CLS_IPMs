@@ -1,0 +1,137 @@
+/* Incidents and near misses (ERP-123): the two-minute report, the figures and the page of one
+   incident. Cards, rows and forms come from Site work, Quality and hseRisk.css; sizes from
+   src/client/platform/layout.css. */
+.incTypes {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding: 8px 6px;
+}
+.frame.frame .content .incTypes > button {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  width: 100%;
+  margin: 0;
+  text-align: start;
+}
+.frame.frame .content .incTypes > button[aria-pressed="true"] {
+  color: var(--surface);
+  background: var(--error);
+  border-color: var(--error);
+}
+.incTypes > button > svg {
+  flex: none;
+}
+.frame.frame .content .incRed {
+  color: var(--surface);
+  background: var(--error);
+  border-color: var(--error);
+}
+.incVoice {
+  padding: 4px 6px;
+}
+.incSent {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 20px 12px;
+  text-align: center;
+}
+.incSent > svg {
+  color: var(--good);
+}
+.incSent[data-sent="kept"] > svg {
+  color: var(--muted);
+}
+.frame .content .incSent :is(h3, p) {
+  margin: 0;
+}
+.incFigures {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0;
+  padding: 8px 6px;
+}
+.incFigures > div {
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+}
+.incFigures dt {
+  color: var(--muted);
+  font-size: var(--detail-size);
+}
+.incFigures dd {
+  display: grid;
+  gap: 1px;
+  margin: 0;
+  font-size: var(--section-size, 1.1rem);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.incFigures small,
+.incEnd small {
+  color: var(--muted);
+  font-size: var(--detail-size);
+  font-weight: 400;
+}
+.incEnd {
+  display: grid;
+  flex: none;
+  justify-items: end;
+  max-width: 46%;
+  text-align: end;
+}
+.incTwo {
+  display: grid;
+  gap: var(--card-gap);
+  grid-template-columns: minmax(0, 1fr);
+}
+.hseIncidents .hseRow > span:first-child {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+.frame .content .hseIncidents .hseRow small {
+  color: var(--muted);
+  font-size: var(--detail-size);
+}
+.frame .content .incSteps > li > span:last-child {
+  flex: none;
+  color: var(--muted);
+  font-size: var(--detail-size);
+  text-align: end;
+}
+.frame.frame .incAction > button {
+  flex: none;
+  margin: 0;
+}
+.incWhys {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 8px 6px 8px 26px;
+}
+.hseIncidents audio {
+  display: block;
+  width: 100%;
+  margin-block: 6px;
+}
+@media (min-width: 768px) {
+  .incFigures {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1000px) {
+  .incTwo {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+  }
+}

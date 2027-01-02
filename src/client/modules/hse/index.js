@@ -2,9 +2,10 @@
 // their paths to true in src/shared/hsePages.js.
 import { lazy } from "react";
 import { ppeIssuePath, ppeIssueRight, ppeRegisterPath } from "../../../shared/hsePpe.js";
-import { checkFlag, checkView, hseFlag, observationView, permitCreate, permitFlag, permitView, ppeFlag, riskFlag, riskView, settingsEdit, settingsPath, workerFlag, workerView } from "../../../shared/hse.js";
+import { checkFlag, checkView, hseFlag, incidentCreate, incidentFlag, incidentView, observationView, permitCreate, permitFlag, permitView, ppeFlag, riskFlag, riskView, settingsEdit, settingsPath, workerFlag, workerView } from "../../../shared/hse.js";
 import { checklistsPath, equipmentPath, inspectionsPath, observationsPath, scaffoldsPath } from "../../../shared/hseChecks.js";
 import { approvalsPath, boardPath, permitsPath, requestPath } from "../../../shared/hsePermits.js";
+import { incidentsPath, reportPath } from "../../../shared/hseIncidents.js";
 import { hiraPath, jsaPath, needsPath, plansPath } from "../../../shared/hseRisk.js";
 import { gatePath, inductionPath, labourPath, labourView, talksPath, workersPath } from "../../../shared/hseWorkers.js";
 /** @type {{path:string,label:string,permission:string,flag:string,icon:string,Page:any}[]} */
@@ -186,6 +187,22 @@ export const hseModulePages = [
   },
   // ERP-122
   // ERP-123
+  {
+    path: reportPath,
+    label: "Report an incident",
+    permission: incidentCreate,
+    flag: incidentFlag,
+    icon: "site",
+    Page: lazy(() => import("./IncidentReport")),
+  },
+  {
+    path: incidentsPath,
+    label: "Incidents",
+    permission: incidentView,
+    flag: incidentFlag,
+    icon: "site",
+    Page: lazy(() => import("./Incidents")),
+  },
   // ERP-124
   // ERP-125
   // ERP-126

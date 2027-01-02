@@ -127,7 +127,7 @@ test("a lost-time injury stops the place: permits, requests and the gate, until 
     assert.equal(gates("REQUEST") - before, 1);
     // The one that waited is not issued either.
     const p = one("SELECT * FROM hse_permits WHERE id=?", waiting.id);
-    fails(() => call(issuePermit, "anil.r", { version: p.version, place: spot[lake], answers: Object.fromEntries(JSON.parse(p.lines_json).map((l) => [l.key, true])), photoIds: photos("anil.r", lake, 2) }, { id: p.id }), 422, stop);
+    fails(() => call(issuePermit, "anil.r", { version: p.version, place: spot[lake], answers: Object.fromEntries(JSON.parse(p.lines_json).map((l) => [l.key, true])), photoIds: photos("anil.r", lake, 2) }, { id: p.id }), 409, stop);
     step(classify, "anil.r", x.id);
     // A milder word opens nothing.
     fails(() => step(classify, "anil.r", x.id, { kind: "NEAR_MISS" }), 409, "The Safety Manager lifts the stop first");

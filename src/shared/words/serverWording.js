@@ -32,6 +32,7 @@ import hsePpe from "./text/hsePpe.json" with { type: "json" };
 import hseChecks from "./text/hseChecks.json" with { type: "json" };
 import hseRisk from "./text/hseRisk.json" with { type: "json" };
 import hsePermits from "./text/hsePermits.json" with { type: "json" };
+import hseIncidents from "./text/hseIncidents.json" with { type: "json" };
 import bill from "./text/bill.json" with { type: "json" };
 import finAccounts from "./text/finAccounts.json" with { type: "json" };
 import finParties from "./text/finParties.json" with { type: "json" };
@@ -77,6 +78,7 @@ const matches = [
     ...Object.keys(hseChecks),
     ...Object.keys(hseRisk),
     ...Object.keys(hsePermits),
+    ...Object.keys(hseIncidents),
     ...Object.keys(bill),
     ...Object.keys(finAccounts),
     ...Object.keys(finParties),

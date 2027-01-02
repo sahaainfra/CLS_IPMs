@@ -1,8 +1,8 @@
-# Temporary: removed again before ERP-118 is merged.
-name: ERP-118 browsers
+# Temporary: removed again before ERP-123 is merged.
+name: ERP-123 browsers
 on:
   push:
-    branches: [erp/ERP-118, erp/ERP-ERP-118]
+    branches: [erp/ERP-123, erp/ERP-ERP-123]
 permissions:
   contents: write
 jobs:
