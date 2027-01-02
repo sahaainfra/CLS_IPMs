@@ -38,10 +38,13 @@ export function Shell({ buttons = [], children, t, ...more }) {
   );
 }
 export function PriceHead({ path, go, scope, projects = [], picked, pick, t }) {
+  // The whole title has no room on a phone; there the page carries the name of its tab.
+  const phone = usePhone(),
+    title = !phone ? "Price variation and consumption" : path === pricePath ? "Price variation" : "Consumption check";
   return (
     <>
       <PageHeader
-        title={t("Price variation and consumption")}
+        title={t(title)}
         parent={t("Client billing")}
         glyph={<Scale />}
         t={t}
