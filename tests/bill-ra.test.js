@@ -100,9 +100,9 @@ test("RA-19 from the eligible work: its parts, the figures before it, and what i
   assert.equal(p.grossPaise, 745015000);
   assert.deepEqual(p.parts.map((x) => [x.name, x.count, x.amountPaise]), [["Civil and structure", 3, 599015000], ["Lifts and E&M", 1, 146000000]]);
   addsUp(p);
-  // Previous comes from RA-18, the bill before.
+  // Previous comes from RA-18, the bill before, and what the paper book billed before it (ERP-147).
   const slab = p.lines.find((l) => l.code === "C-3.03");
-  assert.deepEqual([slab.previousMilli, slab.thisMilli, slab.cumulativeMilli], [398500, 199250, 597750]);
+  assert.deepEqual([slab.previousMilli, slab.thisMilli, slab.cumulativeMilli], [5413150, 199250, 5612400]);
   assert.deepEqual(p.checklist.filter((l) => l.word === "MISSING").map((l) => l.key), ["REGISTERS"]);
   // The civil part was billed by its items, so its stages are not claimed beside them.
   // EI-04 waits for the client and is named (ERP-137).
@@ -397,7 +397,7 @@ test("the bill goes through its chain to the client, is frozen, and is corrected
   // January has measured more of the same item, in a draft of its own.
   const later = entry(lake, { boq_line_id: null, item_code: "C-3.03", unit: "m³", rate_paise: 960000, quantity_milli: 5000, part_id: shown.parts[0].partId, place: "Slab 15", measured_on: "2026-12-18" }),
     january = saveBill(deps, ask("pavan.r", { projectId: lake, periodFrom: "2027-01-01", periodTo: "2027-01-31" }));
-  assert.deepEqual([january.reference, january.lines[0].previousMilli, january.registersDue], ["LVR-A/RA-20", 597750, false]);
+  assert.deepEqual([january.reference, january.lines[0].previousMilli, january.registersDue], ["LVR-A/RA-20", 5612400, false]);
   // A revision before the certification. The old one stays with its reason.
   fails(() => reviseBill(deps, ask("harish.n", { reason }, id)), 403);
   const next = reviseBill(deps, ask("ramesh.p", { reason: "The client returned it: wrong page of the book" }, id));
@@ -406,7 +406,7 @@ test("the bill goes through its chain to the client, is frozen, and is corrected
   assert.deepEqual([old.state, old.gross_paise, old.superseded_reason], ["SUPERSEDED", 745015000, "The client returned it: wrong page of the book"]);
   assert.deepEqual(memos(), [745015000, -745015000]);
   // Its figures before, and its registers, are those of the first one.
-  assert.equal(next.lines.find((l) => l.code === "C-3.03").previousMilli, 398500);
+  assert.equal(next.lines.find((l) => l.code === "C-3.03").previousMilli, 5413150);
   assert.equal(word(sheet("pavan.r", next.id), "REGISTERS"), "DONE");
   // The lines of the revision are its own, not those of the January draft.
   const again = preview("pavan.r", lake, { billId: next.id });

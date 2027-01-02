@@ -1,0 +1,66 @@
+/* BOQ billing. The cards, the table and the bar come from the bill and the deviations;
+   sizes from src/client/platform/layout.css. */
+.boqBar::before,
+.boqBar::after {
+  display: none;
+}
+.boqMark {
+  position: absolute;
+  inset-block: 0;
+  width: 2px;
+  background: var(--ink);
+}
+.boqWord {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+  font-size: var(--detail-size);
+}
+.frame.frame .content .boqWord > .siteState {
+  flex: none;
+  white-space: nowrap;
+}
+.boqParts {
+  margin: 0 6px 8px;
+}
+.boqRows .varBar {
+  max-width: none;
+  margin: 6px 0;
+}
+.boqBills {
+  margin-top: 8px;
+}
+.boqCard {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.boqCard .siteHead {
+  margin: 0;
+}
+.boqCard .varBar {
+  max-width: none;
+  margin: 0;
+}
+.boqBlock > h3 {
+  display: flex;
+  gap: 8px;
+  margin: 6px 0 0;
+  padding: 0 6px;
+  font-size: inherit;
+  font-weight: 650;
+}
+.boqBlock > h3 small {
+  color: var(--muted);
+}
+.boqSteps > li {
+  padding-block: 5px;
+}
+.boqSteps > li:first-child,
+.boqSteps > li:last-child {
+  font-weight: 650;
+}
+.boqPart {
+  margin: 0;
+}

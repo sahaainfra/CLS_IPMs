@@ -25,6 +25,7 @@ import { deviationAnswerType, deviationType, extraAnswerType, extraType } from "
 import "../../../shared/words/billDeviation.js";
 import { requestResolver } from "./securityRequests.js";
 import { requestType } from "../../../shared/billGuarantees.js";
+import "../../../shared/words/billBoq.js";
 import { termsResolver } from "./contractTerms.js";
 import { termsType } from "../../../shared/billTerms.js";
 import "../../../shared/words/billTerms.js";

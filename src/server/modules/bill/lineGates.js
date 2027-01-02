@@ -2,7 +2,7 @@
 // measured on, and the quantity of the contract. A line is { entries } of the
 // measurement book, or { stage }.
 import { refStates } from "../engg/drawingRefs.js";
-import { beyondGate, mostOf } from "./beyond.js";
+import { beyondGate, contractedOf, mostOf, workOf } from "./beyond.js";
 import { sum } from "./calc.js";
 const json = JSON.stringify,
   figure = (milli) =>
@@ -62,25 +62,21 @@ export function drawingOf(g, line) {
 // of the BOQ and the deviation that the contract allows.
 export function limitOf(g, line) {
   const entries = line.entries ?? [],
-    boqId = entries[0]?.boq_line_id ?? line.boqLineId;
+    boqLineId = entries[0]?.boq_line_id ?? line.boqLineId ?? null,
+    item = { boqLineId, code: line.code };
   if (line.stage || line.milestone) return { word: "NOT_NEEDED" };
-  if (!boqId) return { word: "NOT_CHECKED", reason: "The item is not in the BOQ of the ERP" };
-  const boq = g.s.find("proj_boq_lines", boqId),
-    all = g.s.all(
-      "SELECT id,quantity_milli FROM bill_mb_entries WHERE company_id=? AND boq_line_id=? AND state<>'WITHDRAWN' AND deleted_at IS NULL ORDER BY measured_on,reference",
-      g.s.c,
-      boqId,
-    ),
+  const of = line.extra ? null : contractedOf(g, item);
+  if (!of) return { word: "NOT_CHECKED", reason: "The item is not in the BOQ of the ERP" };
+  const all = workOf(g, item),
     mine = new Set(entries.map((e) => e.id)),
     last = entries.length ? all.findLastIndex((e) => mine.has(e.id)) : all.length - 1,
-    done = sum(all.slice(0, last + 1), "quantity_milli") + (line.rows ? sum(line.rows, "quantity_milli") : 0),
-    most = mostOf(g, boq.quantity_milli),
-    words = `${figure(done)} of ${figure(boq.quantity_milli)} ${boq.unit}`;
+    done = of.earlierMilli + sum(all.slice(0, last + 1), "quantity_milli") + (line.rows ? sum(line.rows, "quantity_milli") : 0),
+    words = `${figure(done)} of ${figure(of.contractMilli)} ${of.unit}`;
   // A line of a bill is on one side of the limit (ERP-137): what is past it follows its
   // statement. A row that stands in no bill yet is only compared.
-  if (line.beyond === true) return beyondGate(g, { ...line, boqLineId: boqId }, words + " in the contract");
+  if (line.beyond === true) return beyondGate(g, { ...line, boqLineId }, words + " in the contract");
   if (line.beyond === false) return { word: "ELIGIBLE", reason: words };
-  return done > most
-    ? { id: boq.id, no: null, reason: words + " in the contract" }
+  return done > mostOf(g, of.contractMilli)
+    ? { id: boqLineId, no: null, reason: words + " in the contract" }
     : { word: "ELIGIBLE", reason: words };
 }

@@ -266,6 +266,8 @@ export function seedBillRows(db, config) {
         valid_to,
       });
 
+    variations.paperBoq(part);
+
     // ---------- the bills before the ERP ----------
     const secured = (kind, sign, amount) => ({
         kind,

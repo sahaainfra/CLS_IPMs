@@ -23,6 +23,7 @@ import { certFlag, certNewPath, certsPath, receiptsPath } from "../../../shared/
 import { checkPath } from "../../../shared/billBook.js";
 import { guaranteesPath } from "../../../shared/billGuarantees.js";
 import { billNewPath, billSheetPath } from "../../../shared/billRa.js";
+import { boqFlag, boqPath } from "../../../shared/billBoq.js";
 import { deviationFlag, deviationsPath, extrasPath, instructionsPath } from "../../../shared/billDeviation.js";
 import { homeFlag, homePath, qsFlag, qsPath, qsView } from "../../../shared/billHome.js";
 import { consumptionPath, pricePath } from "../../../shared/billPrice.js";
@@ -214,5 +215,14 @@ export const billPages = [
     flag: typesFlag,
     icon: "files",
     Page: lazy(() => import("./Types")),
+  },
+  // ERP-147
+  {
+    path: boqPath,
+    label: "BOQ billing",
+    permission: homeView,
+    flag: boqFlag,
+    icon: "files",
+    Page: lazy(() => import("./types/boq/Boq")),
   },
 ];

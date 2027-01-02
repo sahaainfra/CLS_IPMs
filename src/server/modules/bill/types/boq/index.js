@@ -6,20 +6,24 @@ import { beyondRate, statementOf, withinLimit } from "../../beyond.js";
 import { priced, shareOf, sum } from "../../calc.js";
 import { entriesOf, jsonList, merged, photosIn, taken, twice, withGates } from "../../planning.js";
 import { listOf } from "../../service.js";
+import { itemKey, knownOf, lineInForce, sameItemJson } from "./identity.js";
+import { masterOf } from "./items.js";
 const json = JSON.stringify;
 // What earlier bills took of an item, as certified where the client decided.
 // The key is the item of the BOQ, the extra item, or the code for a bill from before the
 // ERP. What was billed past the limit, or as the balance of a rate, is counted by itself. A
 // bill of a later period never counts: a revision of November does not read the draft of
 // December.
+// What was billed of an item before the ERP comes first (ERP-147).
 export function earlierOf(g, { boqLineId, code, extraItemId, rule }, { id, to, reference }) {
-  return g.s.one(
+  const before = extraItemId || ["BEYOND", "BALANCE"].includes(rule) ? null : knownOf(g, { boqLineId, code }),
+    here = g.s.one(
     `SELECT coalesce(sum(coalesce(i.certified_milli,i.this_milli)),0) milli,coalesce(sum(coalesce(i.certified_paise,i.amount_paise)),0) paise
      FROM bill_client_bill_items i JOIN bill_bills b ON b.id=i.bill_id
      WHERE i.company_id=? AND i.project_id=? AND i.held=0 AND i.deleted_at IS NULL AND b.deleted_at IS NULL AND b.id<>? AND b.state IN ${taken}
       AND (b.period_to<? OR b.period_to=? AND (? IS NULL OR b.reference<?))
       AND CASE WHEN i.rate_rule IN ('BEYOND','BALANCE') THEN i.rate_rule ELSE '' END=?
-      AND CASE WHEN ? IS NOT NULL THEN i.extra_item_id=? WHEN ? IS NOT NULL THEN i.boq_line_id=? ELSE i.boq_line_id IS NULL AND i.item_kind='BOQ' AND i.item_code=? END`,
+      AND CASE WHEN ? IS NOT NULL THEN i.extra_item_id=? WHEN ? IS NOT NULL THEN i.boq_line_id IN (SELECT value FROM json_each(?)) ELSE i.boq_line_id IS NULL AND i.item_kind='BOQ' AND i.item_code=? END`,
     g.s.c,
     g.projectId,
     id ?? "",
@@ -31,9 +35,10 @@ export function earlierOf(g, { boqLineId, code, extraItemId, rule }, { id, to, r
     extraItemId ?? null,
     extraItemId ?? null,
     boqLineId ?? null,
-    boqLineId ?? null,
+    sameItemJson(g, boqLineId),
     code ?? null,
   );
+  return before?.billed_milli ? { milli: here.milli + before.billed_milli, paise: here.paise + priced(before.billed_milli, before.rate_paise ?? g.s.find("proj_boq_lines", boqLineId).rate_paise) } : here;
 }
 // The entries that no other bill has, or has only up to the limit (ERP-137).
 const openEntries = (g, to, exceptId) =>
@@ -53,9 +58,10 @@ const idOf = (e) => (e.over ? "over:" : "") + e.id;
 function pieces(g, entries) {
   const limits = new Map(),
     within = (e) => {
-      if (!e.boq_line_id || e.extra_item_id) return e.quantity_milli;
-      if (!limits.has(e.boq_line_id)) limits.set(e.boq_line_id, withinLimit(g, e.boq_line_id));
-      return limits.get(e.boq_line_id).get(e.id) ?? e.quantity_milli;
+      if (e.extra_item_id) return e.quantity_milli;
+      const key = e.boq_line_id ?? "code:" + e.item_code;
+      if (!limits.has(key)) limits.set(key, withinLimit(g, { boqLineId: e.boq_line_id, code: e.item_code }));
+      return limits.get(key).get(e.id) ?? e.quantity_milli;
     };
   return entries.flatMap(({ main_free: main, over_free: over, ...e }) => {
     const all = e.quantity_milli,
@@ -154,9 +160,9 @@ function lines(ctx, entries) {
           milli = sum(list, "quantity_milli"),
           of = { boqLineId: e.boq_line_id, code: e.item_code, extraItemId: e.extra_item_id, rule },
           // A second line of the same item goes on where the first one ends.
-          before = seen.get(keyOf(of)) ?? earlierOf(g, of, at),
+          before = seen.get(keyOf(g, of)) ?? earlierOf(g, of, at),
           amount = priced(milli, rate);
-        if (!hold) seen.set(keyOf(of), { milli: before.milli + milli, paise: before.paise + amount });
+        if (!hold) seen.set(keyOf(g, of), { milli: before.milli + milli, paise: before.paise + amount });
         return {
           entries: list,
           code: e.item_code,
@@ -188,7 +194,7 @@ function lines(ctx, entries) {
       });
   return [...made, ...balances(ctx)];
 }
-const keyOf = (x) => [x.extraItemId ?? x.boqLineId ?? "code:" + x.code, ["BEYOND", "BALANCE"].includes(x.rule) ? x.rule : ""].join("|");
+const keyOf = (g, x) => [x.extraItemId ?? itemKey(g, x.boqLineId) ?? "code:" + x.code, ["BEYOND", "BALANCE"].includes(x.rule) ? x.rule : ""].join("|");
 // What was paid on account of an extra item at less than the client then approved: the
 // same quantity at the difference of the two rates, once.
 function balances(ctx) {
@@ -240,8 +246,8 @@ function balances(ctx) {
 // What was billed before, read again when the bill leaves. `seen` goes through the bill.
 function refresh(g, i, { at, seen }) {
   const of = { boqLineId: i.boq_line_id, code: i.item_code, extraItemId: i.extra_item_id, rule: i.rate_rule },
-    before = seen.get(keyOf(of)) ?? earlierOf(g, of, at);
-  if (!i.held) seen.set(keyOf(of), { milli: before.milli + i.this_milli, paise: before.paise + i.amount_paise });
+    before = seen.get(keyOf(g, of)) ?? earlierOf(g, of, at);
+  if (!i.held) seen.set(keyOf(g, of), { milli: before.milli + i.this_milli, paise: before.paise + i.amount_paise });
   return before.milli === i.previous_milli && before.paise === i.previous_paise
     ? null
     : {
@@ -250,38 +256,6 @@ function refresh(g, i, { at, seen }) {
         previous_paise: before.paise,
         cumulative_paise: before.paise + i.amount_paise,
       };
-}
-// The approved BOQ of the project. Which item belongs to which part comes with the
-// module of this type (ERP-147); until then the part shows the BOQ it is paid by.
-function masterOf(g, part) {
-  const version = g.s.one(
-      "SELECT r.* FROM proj_records r WHERE r.company_id=? AND r.project_id=? AND r.kind='VERSION' AND r.state='APPROVED' AND r.deleted_at IS NULL ORDER BY r.created_at DESC,r.rowid DESC LIMIT 1",
-      g.s.c,
-      g.projectId,
-    ),
-    rows = version
-      ? g.s.all(
-          `SELECT b.quantity_milli,b.rate_paise,b.unit,coalesce(b.item_code,w.code) code,coalesce(b.item_title,w.name) title FROM proj_boq_lines b LEFT JOIN proj_wbs w ON w.id=b.wbs_id
-           WHERE b.company_id=? AND b.record_id=? AND b.deleted_at IS NULL ORDER BY b.rowid`,
-          g.s.c,
-          version.id,
-        )
-      : [];
-  return {
-    kind: "BOQ",
-    name: version?.reference ?? null,
-    valuePaise: part.amount_paise,
-    count: rows.length,
-    lines: rows.map((r) => ({
-      code: r.code,
-      description: r.title,
-      uom: r.unit,
-      rateX4: r.rate_paise * 100,
-      qtyTh: r.quantity_milli,
-      valuePaise: priced(r.quantity_milli, r.rate_paise),
-      weightBp: null,
-    })),
-  };
 }
 // The approved quantity of every item up to a day, at its rate. A draft, a quantity of
 // the plan or a measurement of the site that is not in the book never counts.
@@ -305,7 +279,7 @@ function progressOf(g, part, date, { only }) {
   }));
 }
 function worthOf(g, { fields: f }) {
-  const line = f.boq_line_id && g.s.find("proj_boq_lines", f.boq_line_id);
+  const line = lineInForce(g, f.boq_line_id);
   if (f.rate_rule) return {};
   return { contractValuePaise: line ? priced(line.quantity_milli, f.rate_paise) : null };
 }
@@ -315,7 +289,7 @@ export const boq = {
   basis: "BOQ item rate",
   word: "BOQ",
   flag: "ff.bill.p2214",
-  prompts: ["ERP-130", "ERP-133", "ERP-134", "ERP-146"],
+  prompts: ["ERP-130", "ERP-133", "ERP-134", "ERP-146", "ERP-147"],
   // The kinds of a line that this type makes, and the kind of a bill that has only them.
   kinds: ["BOQ", "EXTRA"],
   billKind: "RA",

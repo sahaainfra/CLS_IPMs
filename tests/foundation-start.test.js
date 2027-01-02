@@ -256,6 +256,7 @@ test("seed refusal, audit and repeatability", (t) => {
     23 + // ERP-104: the sixteen decisions of the inspection requests, one of them signed by the client, and two more photos of lines that were not OK
     19 + // ERP-105: eighteen loads of pile cap P7, and the slump that was asked for
     21 + // ERP-107: the cost of NCR-0019 in three lines with its draft debit note, and the photos of two repairs
+    14 + // ERP-147: nine more items of the paper BOQ of Lakeview, the part of two items, and three forecasts that are typed after them
     21 + // ERP-137: the analysis of EI-04 with its lines and approvals, its work order, three forecasts and three alerts
     16 + // ERP-146: BTC-0001 with its number, its letter, its approvals and the terms of Lakeview that it changed
     51 + // ERP-110: two locks, two added lines with their approvals and versions, two changes that wait, and their numbers
