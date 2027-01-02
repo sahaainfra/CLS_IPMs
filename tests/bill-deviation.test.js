@@ -292,7 +292,7 @@ test("a bill is split at the limit: the rest waits for the statement, then has t
   assert.equal(s.find("bill_mb_entries", made[1]).beyond_milli, over);
   // The statement: its figures are not typed.
   fails(() => saveStatement(deps, ask("pavan.r", { projectId: lake, itemKey: line.id, reason: "More depth" })), 422, "Enter the quantity that is still to come");
-  saveForecast(deps, ask("pavan.r", { projectId: lake, itemKey: line.id, forecastMilli: 0 }));
+  saveForecast(deps, ask("pavan.r", { projectId: lake, itemKey: line.id, forecastMilli: 0, version: items("pavan.r", lake).items.find((i) => i.key === line.id).forecastVersion ?? undefined }));
   const d = saveStatement(deps, ask("pavan.r", { projectId: lake, itemKey: line.id, reason: "The soil was soft, the beams are deeper", contractMilli: 1, limitBp: 9999 }));
   fails(() => saveStatement(deps, ask("pavan.r", { projectId: lake, itemKey: line.id, reason: "Again" })), 409, "A statement of this item is open already");
   const row = s.find("bill_deviation_statements", d.id);

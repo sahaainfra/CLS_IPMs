@@ -97,9 +97,9 @@ function itemsOf(g) {
   const figures = figuresOf(g),
     parts = partsOf(g),
     replaced = new Map(approvedExtras(g).filter((x) => x.replaces_line_id).flatMap((x) => sameItem(g, x.replaces_line_id).map((id) => [id, x.reference]))),
-    limited = new Map(itemsAgainstLimit(g).map((i) => [i.key, i])),
-    // In the order of the BOQ, the paper book after it, the approved extras last.
-    order = [...limited.values()].sort((a, b) => a.source.localeCompare(b.source) || a.code.localeCompare(b.code, "en", { numeric: true }));
+    place = (i) => (i.partId ? parts.findIndex((p) => p.id === i.partId) : parts.length),
+    // Part by part in the order of their codes, the approved extras last.
+    order = itemsAgainstLimit(g).sort((a, b) => place(a) - place(b) || a.code.localeCompare(b.code, "en", { numeric: true }));
   return [...order, ...approvedExtras(g).map((x) => ({ ...extraLine(g, x), word: null, usedBp: null, deviationBp: 0, limitBp: null, forecastMilli: null }))].map((i) => {
     const row = { ...i, known: knownRow(g, i) },
       f = figures(row);
@@ -248,7 +248,7 @@ export function getItem(deps, { actor, params }) {
         waiting: list.some((r) => !r.approved),
       }))
       .reverse(),
-    drawings: refs.length ? shownRefs(g, refs) : [],
+    drawings: refs.length ? shownRefs({ deps, actor, projectId: g.projectId, refs }) : [],
     statements: mine(statement).map((d) => ({ id: d.id, reference: d.reference, state: d.state, answer: d.answer, sentOn: d.sent_on })),
     parts: partsOf(g).map((p) => ({ id: p.id, name: p.name })),
     can: { part: item.source !== "EXTRA" && may(g, termsEdit) },
