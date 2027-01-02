@@ -173,7 +173,8 @@ export function listClientDeductions(deps, { actor, query: q = {} }) {
   };
 }
 // ---------- entering one ----------
-export function recordClientDeduction(deps, r, key) {
+// `attach` is false for a deduction that came with a certificate: the paper is already there.
+export function recordClientDeduction(deps, r, key, { attach = true } = {}) {
   online(r.body);
   const { actor, body: b = {} } = r,
     g = billScope(deps, actor, b.projectId, billPrepare, flag),
@@ -219,7 +220,7 @@ export function recordClientDeduction(deps, r, key) {
         document_file_id: file,
         expected_bill_id: bill?.id ?? null,
       });
-    linkPaper(g, table, id, file, reference, key);
+    if (attach) linkPaper(g, table, id, file, reference, key);
     if (!penalty) sendForApproval(g, { type: deductionType, id, number: reference, amount }, key);
     return readOne(g, id);
   });

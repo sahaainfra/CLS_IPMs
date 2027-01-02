@@ -1,6 +1,7 @@
 // The reading side of a certification (ERP-138): the list, one certificate with its lines,
 // what the form needs, and the preview that works the paper out before it is saved.
 import { billsPath, certificationAccept, certificationFlag as flag, certificationRecord, certificationType, homeView } from "../../../shared/bill.js";
+import { files } from "../core/files/service.js";
 import { check, valid } from "../eng/validators.js";
 import { protocolOf } from "../engg/papers.js";
 import { registerCommentRecord } from "../ui/comments.js";
@@ -16,9 +17,11 @@ import { billProjects, billScope, may, recordScope } from "./service.js";
 import { chainOf, timeline } from "./tracker.js";
 const page = 50,
   stages = ["CHECKED", "RECOMMENDED", "CERTIFIED"];
+// The paper itself, for a person who may open files.
 const fileOf = (g, id) => {
-  const f = id && g.s.find("core_files", id);
-  return f ? { id: f.id, name: f.name } : null;
+  if (!id || !may(g, "core.file.view")) return null;
+  const f = files(g.deps).get(g.actor, id);
+  return { name: f.name, url: f.downloadUrl };
 };
 export function listCertifications(deps, { actor, query: q = {} }) {
   const scopes = billProjects(deps, actor, q.projectId, homeView, flag).map((p) => billScope(deps, actor, p.code, homeView, flag)),
@@ -75,7 +78,7 @@ export function getCertification(deps, r) {
     cut = new Map(c.differences.map((d) => [d.itemId, d])),
     dispute = g.s.one("SELECT * FROM bill_disputes WHERE company_id=? AND certification_id=? AND deleted_at IS NULL ORDER BY created_at DESC LIMIT 1", g.s.c, row.id),
     flow = row.stage === "CERTIFIED" ? protocolOf(g, certificationType, row.id) : null,
-    mine = row.state === "SUBMITTED" && !!flow?.taskId && may(g, certificationAccept);
+    mine = row.state === "SUBMITTED" && flow?.waitingWith?.role === "PM" && flow.canAct.includes("approve") && may(g, certificationAccept);
   return {
     ...c,
     today: g.day,
@@ -108,6 +111,8 @@ export function getCertification(deps, r) {
 // The bill as the form of a certification needs it: its lines, the steps that can come now,
 // our own working, and what we expect the client to take off.
 export function certificationForm(deps, { actor, query: q = {} }) {
+  // A person without the right gets the same answer with and without a bill.
+  billProjects(deps, actor, null, certificationRecord, flag);
   const { row: bill, ...g } = recordScope(deps, actor, "bill_bills", q.billId, certificationRecord, flag),
     rules = contractRules(g),
     order = ["NOT_SENT", "SUBMITTED", ...stages, "PAID"],

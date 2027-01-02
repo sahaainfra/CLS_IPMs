@@ -83,6 +83,7 @@ function certifiedLines(g, bill, given) {
         item: i,
         milli: i.rate_paise ? got : 0,
         bp: i.stage_id ? got : null,
+        rate,
         paise: same ? i.amount_paise : paise(),
         // What is left at the contract rate. Another rate leaves an amount only.
         leftMilli: i.rate_paise && rate === i.rate_paise ? most - got : 0,
@@ -107,6 +108,9 @@ const difference = (l) => ({
   description: l.item.description,
   claimedPaise: l.item.amount_paise,
   certifiedPaise: l.paise,
+  certifiedBp: l.bp,
+  certifiedMilli: l.milli,
+  ...(l.rate !== l.item.rate_paise && { certifiedRatePaise: l.rate }),
   leftMilli: l.leftMilli,
   reason: l.reason,
   note: l.note,
@@ -462,7 +466,9 @@ export function acceptCertification(deps, r, key) {
 // Only at the last step: the Billing Manager has seen it before.
 export function waitsForManager(g, row) {
   check(row.stage === "CERTIFIED" && row.state === "SUBMITTED", 409, "Only a certification that waits for acceptance is decided");
-  check(protocolOf(g, certificationType, row.id)?.taskId, 409, "The Billing Manager checks it first");
+  const flow = protocolOf(g, certificationType, row.id);
+  check(flow?.waitingWith?.role === "PM", 409, "The Billing Manager checks it first");
+  check(flow.canAct.includes("approve"), 403, "Client billing access denied");
 }
 export function readCertification(g, id) {
   const c = g.s.find(table, id);

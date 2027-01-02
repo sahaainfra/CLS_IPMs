@@ -107,6 +107,7 @@ export const enterNew = (g, bill, penalties, fileId, on, key) =>
         },
       },
       key + "-deduction-" + i,
+      { attach: false },
     );
     return { ...p, deductionId: made.id, reference: made.reference };
   });

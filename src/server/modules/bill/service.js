@@ -90,7 +90,7 @@ export const series = {
   BILL_CLD: { prefix: "CLD", createPermission: makes },
   BILL_BCL: { prefix: "BCL", createPermission: makes },
   // ERP-138: a dispute about a certificate, a reminder to the client
-  BILL_DSP: { prefix: "DSP", createPermission: makes },
+  BILL_DSP: { prefix: "BDP", createPermission: makes },
   BILL_RMD: { prefix: "RMD", createPermission: makes },
 };
 export function nextNumber(g, key, requestKey) {

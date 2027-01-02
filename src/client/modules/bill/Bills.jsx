@@ -1,7 +1,7 @@
 // The bills to the client: the list of a project, one bill with its parts, its gates, its
 // approval and its papers, and the lines of the checklist that a contract follows.
 import { useEffect, useState } from "react";
-import { CheckCheck, FileClock, Files, History, ListChecks, Paperclip, Plus, ReceiptIndianRupee, Settings2, ShieldAlert } from "lucide-react";
+import { CheckCheck, FileClock, Files, History, IndianRupee, ListChecks, MessageSquare, Paperclip, Plus, ReceiptIndianRupee, Route, Settings2, ShieldAlert } from "lucide-react";
 import { billKinds, billsPath, billStates, clientSteps, holdSources } from "../../../shared/bill";
 import { billNewPath, changeActions, checkLine, checklistPath, lineOwners } from "../../../shared/billRa";
 import { fullDate } from "../../../shared/longDate";
@@ -27,7 +27,10 @@ import {
   Tiles,
   uploadPaper,
 } from "./raParts";
-import { raText } from "./raWords";
+import { certText as raText } from "./certWords";
+import { Carried, Letter, Timeline, useAskClient } from "./certParts";
+import { certNewPath } from "../../../shared/billCert";
+import { RecordThread } from "../../platform/workdesk/RecordThread";
 const Wait = ({ error, t }) => (error ? <ApiState error={error} t={t} /> : <p role="status">{t("Loading")}</p>),
   period = (b) => shortDay(b.periodFrom) + " – " + shortDay(b.periodTo);
 export default function Bills({ actor, go, route, scope }) {
@@ -216,6 +219,7 @@ function Bill({ actor, id, go, t }) {
     [version, bump] = useState(0),
     [form, open] = useState(null),
     { busy, run, error: refused } = useSend(t),
+    client = useAskClient(t),
     { data: d, error } = useServerData(true, "bill/client-bills/" + id, "", undefined, String(version), true),
     refresh = () => bump((n) => n + 1),
     close = () => open(null),
@@ -249,6 +253,12 @@ function Bill({ actor, id, go, t }) {
       d.can.send && (
         <button key="client" type="button" className="primary" onClick={() => open("send")}>
           {t("Send to the client")}
+        </button>
+      ),
+      // The paper of the client comes next (ERP-138).
+      d.can.certify && (
+        <button key="certify" type="button" className="primary" onClick={() => go(certNewPath, "All", d.id, d.projectId)}>
+          {t("Record certification")}
         </button>
       ),
       d.can.revise && (
@@ -291,6 +301,21 @@ function Bill({ actor, id, go, t }) {
             {!phone && buttons.length > 0 && <div className="siteButtons">{buttons}</div>}
           </DeskSection>
         </section>
+        {d.timeline.length > 0 && (
+          <section className="siteCard">
+            <DeskSection title={t("Steps of the client")} icon={Route}>
+              <Timeline steps={d.timeline} go={go} projectId={d.projectId} t={t} />
+              {client.error}
+              {d.timeline.some((s) => s.word === "OVERDUE") && (
+                <div className="siteButtons">
+                  <button type="button" disabled={client.busy} onClick={() => client.ask(d.projectId, d.id)}>
+                    {t("Ask the client")}
+                  </button>
+                </div>
+              )}
+            </DeskSection>
+          </section>
+        )}
         <Tiles
           list={[
             [t("In this bill"), money(d.grossPaise)],
@@ -342,6 +367,26 @@ function Bill({ actor, id, go, t }) {
         )}
         {(d.deductions.length > 0 || d.grossPaise > 0) && <Deductions view={d} t={t} />}
         <Expected rows={d.expected} t={t} />
+        <Carried {...{ actor, refresh, t }} rows={d.carried} projectId={d.projectId} can={d.can.clear} />
+        {d.receipts.length > 0 && (
+          <section className="siteCard" data-received={d.receipts.length}>
+            <DeskSection title={t("Money received")} icon={IndianRupee} count={d.receipts.length}>
+              <ul className="bookDays">
+                {d.receipts.map((r) => (
+                  <li key={r.id}>
+                    <span>
+                      <b>{r.bankRef}</b>
+                      <small>{[r.reference, fullDate(r.receivedOn), r.state === "SUBMITTED" && t("In approval"), r.advicePaise > 0 && t("Named in the advice") + " " + money(r.advicePaise)].filter(Boolean).join(" · ")}</small>
+                    </span>
+                    <span className="bookFigure">
+                      <b>{money(r.amountPaise)}</b>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </DeskSection>
+          </section>
+        )}
         {d.papers.length > 0 && (
           <section className="siteCard">
             <DeskSection title={t("Papers of the bill")} icon={Paperclip} count={d.papers.length}>
@@ -372,8 +417,16 @@ function Bill({ actor, id, go, t }) {
             </DeskSection>
           </section>
         )}
+        {d.submittedOn && (
+          <section className="siteCard">
+            <DeskSection title={t("Messages")} icon={MessageSquare} initial={false}>
+              <RecordThread actor={actor} entityType="bill_bills" entityId={d.id} projectId={d.projectId} changed={() => {}} />
+            </DeskSection>
+          </section>
+        )}
       </div>
-      {phone && buttons.length > 0 && <PhoneActionBar t={t}>{buttons}</PhoneActionBar>}
+      {client.letter && <Letter {...{ actor, t }} id={client.letter} close={client.close} changed={refresh} />}
+      {phone && buttons.length > 0 && <PhoneActionBar t={t}>{buttons.slice(0, 2)}</PhoneActionBar>}
       {form === "send" && <SendForm {...{ actor, d, close, done, t }} />}
       {form === "revise" && (
         <EntryForm

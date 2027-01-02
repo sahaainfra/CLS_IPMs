@@ -15,6 +15,7 @@ import { own } from "../proj/provision.js";
 import { atomic } from "../updates/store.js";
 import { priced } from "./calc.js";
 import { fillDeductions } from "./deductions.js";
+import { carry } from "./carried.js";
 import { openStep } from "./followups.js";
 import { stockItems } from "./materialsAtSite.js";
 import { contractRules } from "./options.js";
@@ -197,6 +198,32 @@ export function recordEarlierCertification(deps, r, key) {
     linkPaper(g, "bill_certifications", id, file, bill.reference, key);
     return { id, reference };
   });
+}
+// A line of an earlier certificate that the client put off: it is carried forward as the
+// certificates of the ERP do it (ERP-138). The certificate names it by its code.
+export function carryEarlierLine(deps, r) {
+  const { actor, body: b = {} } = r,
+    g = billScope(deps, actor, b.projectId, certificationRecord, certificationFlag),
+    c = own(g, "bill_certifications", b.certificationId),
+    d = JSON.parse(c.differences_json).find((x) => x.code === b.code && !x.itemId);
+  check(c.source === EARLIER && d && d.reason !== "ARITHMETIC", 422, "Choose a line of a certificate from before the ERP");
+  check(
+    !g.s.one("SELECT 1 FROM bill_carried_lines WHERE company_id=? AND certification_id=? AND item_code=? AND deleted_at IS NULL", g.s.c, c.id, b.code),
+    409,
+    "This line is carried forward already",
+  );
+  return atomic(deps.db, () =>
+    carry(g, { id: c.bill_id }, c.id, {
+      item: {
+        part_id: b.partId ? own(g, "proj_payment_parts", b.partId).id : null,
+        item_code: b.code,
+        description: textOf(b.description, "Check the item", { needed: true }),
+      },
+      reason: d.reason,
+      note: d.note,
+      paise: d.claimedPaise - d.certifiedPaise,
+    }),
+  );
 }
 // Money that the opening receipts of Step 11 hold already.
 export function recordEarlierReceipt(deps, r, key) {
