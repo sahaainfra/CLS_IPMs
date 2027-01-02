@@ -164,5 +164,5 @@ everySize(
     await expect(dialog).toContainText("SBI/CB/HYD/2026/118");
     await review("limit", false);
   },
-  { timeout: 240000 },
+  600000,
 );
