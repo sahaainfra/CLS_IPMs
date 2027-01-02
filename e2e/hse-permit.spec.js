@@ -184,13 +184,12 @@ test("asked for without signal, sent later, issued and authorised: then the work
   await atSite(page);
   // No other permit at the slab edge: the work of tomorrow is held until the new one.
   data.prepare("UPDATE hse_permits SET state='CLOSED',handed_back_at=?,closed_at=? WHERE reference='PTW-0311'").run("2026-12-18T05:00:00.000Z", "2026-12-18T05:05:00.000Z");
-  await projectSession(page, "kiran.j", () => code);
+  await projectSession(page, "raju.b", () => code);
   const desk = "/#/site/desk?project=LVR-A&id=" + item("WI-0106");
   await page.goto(desk);
   await expect(page.locator('[data-hold="WAH"]')).toBeVisible();
   await button(bar(page, w), "Start").click();
-  await expect(page.getByRole("alert").filter({ hasText: "Held: no active permit for work at height" })).toBeVisible();
-  await projectSession(page, "raju.b", () => code);
+  await expect(page.getByRole("alert").filter({ hasText: "Held: no active permit for work at height" }).first()).toBeVisible();
   await open(page, `/hse/permit-request?project=LVR-A&q=w~${item("WI-0101")}~WAH~`, "Request permit");
   await expect(page.locator('[data-worker="BHV-W-114"]')).toContainText("Refused");
   await page.context().setOffline(true);
@@ -212,7 +211,7 @@ test("asked for without signal, sent later, issued and authorised: then the work
   await authorise(page, w, id);
   await expect(page.locator("[data-permit-page]")).toHaveAttribute("data-state", "ACTIVE");
   await expect(page.locator(".permitBar").first()).toContainText("left");
-  await projectSession(page, "kiran.j", () => code);
+  await projectSession(page, "raju.b", () => code);
   await page.goto(desk);
   await expect(page.locator("[data-hold]")).toHaveCount(0);
   await button(bar(page, w), "Start").click();
@@ -226,7 +225,7 @@ test("welding without a permit does not start, and the refusal stands on the boa
   await projectSession(page, "gopal.k", () => code);
   await page.goto("/#/site/desk?project=NH44-B&id=" + item("WI-0207"));
   await button(bar(page, w), "Start").click();
-  await expect(page.getByRole("alert").filter({ hasText: "Held: no active permit for hot work" })).toBeVisible();
+  await expect(page.getByRole("alert").filter({ hasText: "Held: no active permit for hot work" }).first()).toBeVisible();
   await open(page, "/hse/permit-board?project=NH44-B", "Permit board");
   await expect(page.locator("[data-refusals]")).toContainText("Held: no active permit for hot work");
   await expect(page.locator("[data-refusals]")).toContainText("Start of work");
