@@ -2,7 +2,6 @@
   "Quality group": {"en": "Quality group", "te": "క్వాలిటీ గ్రూప్", "hi": "क्वालिटी ग्रुप", "state": "new"},
   "Quality group {project}": {"en": "Quality group {project}", "te": "క్వాలిటీ గ్రూప్ {project}", "hi": "क्वालिटी ग्रुप {project}", "state": "new"},
   "Approval and thread": {"en": "Approval and thread", "te": "అప్రూవల్, సందేశాలు", "hi": "मंज़ूरी और संदेश", "state": "new"},
-  "Linked records": {"en": "Linked records", "te": "దీనితో కలిసిన రికార్డులు", "hi": "जुड़े रिकॉर्ड", "state": "new"},
   "Not finalized": {"en": "Not finalized", "te": "ముగియలేదు", "hi": "अभी पूरा नहीं", "state": "new"},
   "Write the number of a record, like RFI-0144, to link it.": {"en": "Write the number of a record, like RFI-0144, to link it.", "te": "RFI-0144 లాంటి రికార్డు నంబర్ రాస్తే దానికి లింక్ వస్తుంది.", "hi": "RFI-0144 जैसा रिकॉर्ड नंबर लिखें, उसका लिंक बन जाएगा.", "state": "new"},
   "Decision of an NCR": {"en": "Decision of an NCR", "te": "NCR నిర్ణయం", "hi": "NCR का निर्णय", "state": "new"},
