@@ -38,6 +38,7 @@ import finParties from "./text/finParties.json" with { type: "json" };
 import finCentres from "./text/finCentres.json" with { type: "json" };
 import finPayrollPlant from "./text/finPayrollPlant.json" with { type: "json" };
 import finBooks from "./text/finBooks.json" with { type: "json" };
+import finGst from "./text/finGst.json" with { type: "json" };
 import finBudget from "./text/finBudget.json" with { type: "json" };
 import finPostings from "./text/finPostings.json" with { type: "json" };
 import finTrace from "./text/finTrace.json" with { type: "json" };
@@ -87,6 +88,7 @@ const matches = [
     ...Object.keys(finCentres),
     ...Object.keys(finPayrollPlant),
     ...Object.keys(finBooks),
+    ...Object.keys(finGst),
     ...Object.keys(finBudget),
     ...Object.keys(finPostings),
     ...Object.keys(finTrace),

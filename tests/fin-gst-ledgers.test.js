@@ -3,6 +3,7 @@ import test from "node:test";
 import { actor, db } from "./helpers/catchup.js";
 import { inside, key, moment, refuses as refused, row } from "./helpers/receipts.js";
 import { openBooks, sent } from "./helpers/books.js";
+import { gstStory, november26 } from "./helpers/gstStory.js";
 import { postWaiting } from "../src/server/modules/fin/engine.js";
 import { workflow } from "../src/server/platform/workflow/service.js";
 import { inStatement } from "../src/server/modules/fin/apTax.js";
@@ -36,6 +37,7 @@ import { withFinance } from "../src/server/modules/fin/index.js";
 import { saveBank } from "../src/server/modules/mdm/partnerMaster.js";
 import { sealNumber } from "../src/server/modules/fin/kinds.js";
 import { balanceOf, writeJournal } from "../src/server/modules/fin/journals.js";
+import { seedGst } from "../seeds/demo/gst.js";
 import { toPay } from "../src/server/modules/fin/payments.js";
 import { atomic, store } from "../src/server/modules/updates/store.js";
 import { creditType, readOrder } from "../src/shared/gstLedgers.js";
@@ -86,114 +88,30 @@ function open() {
   ])
     rule(code, value);
 }
-const post = (deps = december) => postWaiting(deps, system);
-// An approved supplier bill of a day, with its entry in the books.
-let n = 0;
-function bill({ no, day, taxable, cgst = 0, sgst = 0, igst = 0, reverse = 0, blocked = false, head = "SITE", project = lake, gstin = south, partner = "SKA", theirs = "36AASKA1234F1Z5", invoiceDate = day }) {
-  const tax = cgst + sgst + igst,
-    interstate = +(igst > 0),
-    id = s.save("fin_ap_bills", {
-      project_id: project,
-      number: "APB/T/" + ++n,
-      kind: "DIRECT",
-      state: "APPROVED",
-      partner_code: partner,
-      partner_name: partner === "SKA" ? "Sai Krishna Aggregates" : partner,
-      partner_gstin: theirs,
-      our_gstin: gstin,
-      interstate,
-      invoice_no: no,
-      invoice_key: no.replace(/\W/g, ""),
-      invoice_date: invoiceDate,
-      received_on: invoiceDate,
-      financial_year: "2026-27",
-      place: "HO",
-      department: "Accounts",
-      expense_head: head,
-      reverse_charge: +(reverse > 0),
-      taxable_paise: taxable,
-      cgst_paise: cgst,
-      sgst_paise: sgst,
-      igst_paise: igst,
-      reverse_paise: reverse,
-      total_paise: taxable + tax,
-      tds_json: JSON.stringify({ tdsPaise: 0, advancePaise: 0 }),
-      approved_on: day,
-    });
-  s.save("fin_ap_bill_lines", {
-    project_id: project,
-    bill_id: id,
-    position: 1,
-    description: no,
-    quantity_milli: 1000,
-    unit: "lump sum",
-    rate_paise: taxable,
-    taxable_paise: taxable,
-    cgst_paise: cgst,
-    sgst_paise: sgst,
-    igst_paise: igst,
-    reverse_paise: reverse,
-    itc_blocked: +blocked,
-    itc_reason: blocked ? "Section 17(5): Food and refreshments" : null,
-    cost_code: "SOH-UTIL",
-  });
-  sent("ap.expense.approved", {
-    by: naveen,
-    projectId: project,
-    docType: "FIN_AP_DIRECT",
-    docId: id,
-    docNo: "APB/T/" + n,
-    postingDate: day,
-    amountPaise: taxable + tax,
-  });
-  return id;
-}
-const accountId = (code) => row("SELECT id FROM fin_accounts WHERE company_id='CLS' AND code=?", code).id;
-// The tax of an invoice of ours, as its module will post it.
-function output({ no, day, cgst = 0, sgst = 0, igst = 0, gstin = south, project = lake, back = false }) {
-  const tax = cgst + sgst + igst,
-    [dr, cr] = back ? ["creditPaise", "debitPaise"] : ["debitPaise", "creditPaise"];
-  atomic(db, () =>
-    writeJournal(store(december, actor(lakshmi)), {
-      projectId: project,
-      kind: "POSTING",
-      postingDate: day,
-      module: "bill",
-      sourceType: "BILL_TAX_INVOICE",
-      sourceId: no,
-      sourceNo: no,
-      sourceKey: "invoice:" + no,
-      narration: "Tax invoice " + no,
-      lines: [
-        { accountId: accountId("240018"), [dr]: tax, gstin, project, partner: { code: "LHC", name: "Lakeview Housing" } },
-        ...[["240007", cgst], ["240008", sgst], ["240009", igst]]
-          .filter(([, x]) => x)
-          .map(([code, x]) => ({ accountId: accountId(code), [cr]: x, gstin, project })),
-      ],
-    }),
+const post = (deps = december) => {
+  postWaiting(deps, system);
+  // Nothing of this page waits with a fault.
+  assert.deepEqual(
+    db.prepare("SELECT event_name,reason,facts FROM fin_posting_log WHERE result='FAILED' AND event_name LIKE 'fin.gst%'").all(),
+    [],
   );
-}
+};
+const { bill, output, accountId } = gstStory({ db, deps: december });
+let n = 0;
 const read = (gstin = south, month = november, who = naveen, deps = december) =>
     working(deps, actor(who), { gstin, month }),
   lines = (q = {}, deps = december) => itcLines(deps, actor(naveen), { gstin: south, month: november, ...q }),
   book = (gstin = south, month = november, deps = december) => ledgers(deps, actor(naveen), { gstin, month }),
   statement = (ids, month = november, gstin = south, deps = december) =>
     inStatementByHand(deps, actor(naveen), { gstin, month, papers: ids });
-// November of the prompt: output, credit in GSTR-2B, a cement bill that is not in it,
-// staff food, and the freight of a transporter under reverse charge.
+// November of the prompt, with two of its bills in GSTR-2B.
 function story() {
   open();
-  output({ no: "TI/26-27/0041", day: "2026-11-29", cgst: 364770000, sgst: 364770000 });
-  output({ no: "TI/26-27/0042", day: "2026-11-30", cgst: 232200000, sgst: 232200000, gstin: coast, project: road });
-  const good = bill({ no: "SKA/88", day: "2026-11-10", taxable: 2665283333, cgst: 239875500, sgst: 239875500 }),
-    held = bill({ no: "GCA/1187", day: "2026-11-25", taxable: 357500000, cgst: 32175000, sgst: 32175000 }),
-    food = bill({ no: "MESS/11", day: "2026-11-28", taxable: 52800000, cgst: 1320000, sgst: 1320000, blocked: true, head: "FOOD" }),
-    freight = bill({ no: "SRL/77", day: "2026-11-20", taxable: 129600000, reverse: 6480000, head: "TRANSPORT", partner: "SRW", theirs: null }),
-    there = bill({ no: "RSS/9", day: "2026-11-12", taxable: 1733583333, cgst: 156022500, sgst: 156022500, gstin: coast, project: road });
+  const made = november26({ bill, output });
   post();
-  statement([good]);
-  statement([there], november, coast);
-  return { good, held, food, freight, there };
+  statement([made.good]);
+  statement([made.there], november, coast);
+  return made;
 }
 // ---------- the arithmetic ----------
 test("The credit pays the output in the order of the rule, and no cash goes out while credit is left", () => {
@@ -622,4 +540,17 @@ test("Who has no right gets 403, and a registration is seen whole or not at all"
     const d = working(december, one, {});
     assert.deepEqual(d.registrations.map((r) => r.gstin), [south]);
     refuses(() => working(december, one, { gstin: coast }), 403);
+  }));
+test("The demo of November: its rules, its bills and their words, and a second seed writes nothing", () =>
+  inside(() => {
+    openBooks();
+    assert.ok(seedGst(db, december.config) > 0);
+    const d = read();
+    assert.deepEqual(
+      [d.tiles.outputPaise, d.tiles.eligiblePaise, d.tiles.heldPaise, d.tiles.blockedPaise, d.tiles.reversePaise, d.tiles.cashPaise],
+      [0, 4797510 + 64800, 643500, 26400, 64800, 64800],
+    );
+    assert.equal(d.all.find((x) => x.gstin === coast).eligiblePaise, 3120450);
+    assert.ok(book().books.equal);
+    assert.equal(seedGst(db, december.config), 0);
   }));

@@ -185,7 +185,7 @@ The API checks the IAM flag on sign-in and on authenticated IAM requests. Root a
 | ff.fin.p2329 | Advances and their recovery | OFF | ON | ON | ON | OFF | OFF |
 | ff.fin.p2330 | Guarantees and earnest money | OFF | ON | ON | ON | OFF | OFF |
 | ff.fin.p2331 | Bank reconciliation and imprest | OFF | ON | ON | ON | OFF | OFF |
-| ff.fin.p2332 | GST of the month | OFF | ON | ON | ON | OFF | OFF |
+| ff.fin.p2332 | GST by registration: credit rules, reverse charge, the working of the month with its challans, the credit and the cash ledger (ERP-173) | OFF | ON | ON | ON | OFF | OFF |
 | ff.fin.p2333 | GST credit and the e-way bill check | OFF | ON | ON | ON | OFF | OFF |
 | ff.fin.p2334 | TDS and Form 26AS | OFF | ON | ON | ON | OFF | OFF |
 | ff.fin.p2335 | Statutory dues and labour cess | OFF | ON | ON | ON | OFF | OFF |

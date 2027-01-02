@@ -59,6 +59,7 @@ import {
   protocolView,
 } from "../../../shared/finProtocol.js";
 import { bcaFlag, bcaPath, bcaView } from "../../../shared/budgetActual.js";
+import { gstFlag, gstPath, gstView } from "../../../shared/gstLedgers.js";
 const Master = lazy(() => import("./MasterPage"));
 const WbsMapping = lazy(() => import("./WbsMapping"));
 const [accounts] = financePages;
@@ -158,6 +159,14 @@ export const finPages = [
     flag: bcaFlag,
     icon: "folder",
     Page: lazy(() => import("./budget/BudgetActual")),
+  },
+  {
+    path: gstPath,
+    label: "GST ledgers",
+    permission: gstView,
+    flag: gstFlag,
+    icon: "folder",
+    Page: lazy(() => import("./gst/Gst")),
   },
   {
     path: postingsPath,

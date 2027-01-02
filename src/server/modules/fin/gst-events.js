@@ -12,7 +12,7 @@ const module = "fin",
   step = 23,
   // The tax of a registration belongs to the company and to no project.
   common = (gstin, more) => ({ project: null, gstin, ...more });
-const moved = (sign) => ({ s, row }) => {
+const moved = (sign, byHead = true) => ({ s, row }) => {
   const m = s.find("fin_gst_moves", row.doc_id),
     way = sign ?? (m.kind === "RECLAIMED" ? -1 : 1);
   return {
@@ -21,7 +21,7 @@ const moved = (sign) => ({ s, row }) => {
       reference: m.source_no,
     }),
     parts: [
-      ...heads.map((h) => ({ figure: h, amountPaise: way * m[h + "_paise"] })),
+      ...(byHead ? heads : []).map((h) => ({ figure: h, amountPaise: way * m[h + "_paise"] })),
       { figure: "value", amountPaise: way * heads.reduce((n, h) => n + m[h + "_paise"], 0) },
     ],
   };
@@ -42,7 +42,8 @@ definePostingEvent(tdsEvent, {
   module,
   step,
   label: "GST cut by a client in the cash ledger",
-  read: moved(1),
+  // The client is owed nothing by head: one amount leaves what it cut.
+  read: moved(1, false),
 });
 definePostingEvent(confirmedEvent, {
   module,

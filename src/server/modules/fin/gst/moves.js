@@ -256,7 +256,7 @@ export const creditResolvers = (deps) => ({
       return {
         vendor: m.partner_name,
         note: m.reason,
-        link: gstPath + "?" + new URLSearchParams({ q: "itc", gstin: m.gstin, month: m.month }),
+        link: gstPath + "?" + new URLSearchParams({ q: "itc", id: m.gstin + "." + m.month }),
       };
     },
     onDecision(a, d) {

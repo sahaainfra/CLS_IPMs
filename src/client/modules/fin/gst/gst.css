@@ -1,0 +1,161 @@
+/* GST by registration. Cards, rows, tables and figures come from
+   accountSettings.css, postings.css, payables.css and payments.css. */
+.frame .content .gstTiles {
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+}
+.gstTiles > div {
+  justify-content: flex-start;
+}
+.gstTiles dd {
+  white-space: nowrap;
+}
+.gstTiles small {
+  color: var(--muted);
+}
+.gstTiles dd[data-tone="wait"] {
+  color: var(--desk-warning);
+}
+.gstBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.frame.frame .content .gstBar > select {
+  flex: 0 1 auto;
+  width: auto;
+  max-width: 100%;
+  margin: 0;
+}
+.gstAdvice {
+  color: var(--muted);
+}
+.gstSearch {
+  display: flex;
+  flex: 1 1 200px;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  max-width: 340px;
+}
+.gstSearch > svg {
+  flex: none;
+  color: var(--muted);
+}
+.frame.frame .content .gstSearch > input {
+  min-width: 0;
+  margin: 0;
+}
+.frame .content .gstPage .gstWarn {
+  color: var(--error);
+}
+.frame .content .gstPage .accState {
+  max-width: none;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+.frame .content .gstPage td > .accState {
+  display: inline-block;
+}
+.gstTable {
+  overflow-x: auto;
+}
+.gstTable .num {
+  white-space: nowrap;
+}
+.gstTable tbody th {
+  font-weight: 400;
+}
+.gstTable :is(td, th) > small {
+  display: block;
+  color: var(--muted);
+}
+.gstTable .gstSum > * {
+  background: var(--brand-desk-section);
+  font-weight: 700;
+}
+.gstLines {
+  display: grid;
+  margin: 0;
+}
+.gstLines > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--edge);
+}
+.gstLines > div:last-child {
+  border-bottom: 0;
+}
+.gstLines dt {
+  color: var(--muted);
+}
+.gstLines dd {
+  margin: 0;
+  text-align: end;
+  overflow-wrap: anywhere;
+}
+.gstLines .gstSum :is(dt, dd) {
+  color: var(--ink);
+  font-weight: 700;
+}
+.gstAll > li > .postMoney,
+.gstCredits > li > .postMoney {
+  flex: none;
+  white-space: nowrap;
+}
+.gstAsk {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+}
+.gstAsk p {
+  flex: 1 1 240px;
+  margin: 0;
+}
+.gstPages {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 8px;
+}
+.gstValue {
+  display: block;
+  margin-top: 3px;
+  overflow-wrap: anywhere;
+}
+.gstHeads {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+}
+@media (max-width: 699px) {
+  .frame .content .gstTiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .gstTiles > div:nth-child(odd) {
+    border-inline-start: 0;
+  }
+  .gstTiles > div:nth-child(n + 3) {
+    border-top: 1px solid var(--edge);
+  }
+  .gstTiles dd {
+    font-size: 15px;
+  }
+  .frame.frame .content .gstBar > select {
+    flex: 1 1 130px;
+    min-width: 0;
+  }
+  .gstAdvice {
+    flex-basis: 100%;
+  }
+}

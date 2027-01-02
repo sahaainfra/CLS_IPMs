@@ -1056,3 +1056,11 @@ Server: `src/server/platform/notify/approval-alerts/` and `src/server/modules/ms
 | /hse/client-penalties | ff.hse.p2108 | hse.penalty.view; to enter hse.client_penalty.record |
 
 `penaltyRules.js` has the schedule: `ruleOf(g, code, orderId)` is the rule in force, `ruleAt` the one of an earlier moment, `rulesIn(g)` those of a project. `saveRule` of `permitTypes.js` is gone: `requestRules` and `decideRules` take its place. `violations.js` keeps `penaltyWorking`, `proposePenalty`, `recover`, `recoveryRecord` (a closed record that only carries a recovery, with `origin_id`) and `penaltiesOf(g, month)`, the figures for the dashboard. `penaltyMonth.js` answers the page, `warnings.js` has the letter (format `CLS/HSE/F-07`) and the removal list, `arrangements.js` the work that we did at the cost of the party. `notesOf` in `ctr/debitNotes.js` says how far the debit note of a safety record is.
+
+## GST by registration (ERP-173)
+
+| Page | Gate | Permission |
+| --- | --- | --- |
+| /finance/gst (tabs itc, rcm, ledgers and rules) | ff.fin.p2332 | fin.gst.view; to run reversals, prepare a challan and ask for a credit fin.gst.create; to confirm a month and record a challan as paid fin.gst.confirm |
+
+`position(s, r, month)` in `fin/gst/working.js` gives the figures of a registration in a month, and `roll(s, r, month)` every month up to it. A confirmed month stands in `fin_gst_months` with its figures. `markInStatement(deps, actor, r, month, papers)` in `fin/gst/moves.js` says that papers are in a GSTR-2B (ERP-174). `registerOutputRates(type, read)` takes the output of a paper by rate (ERP-139, 175). Events for later steps: `fin.gst.in_statement`, `fin.gst.credit_claimed`, `fin.gst.month_confirmed`, `fin.gst.challan_paid`. `ruleOn(s, code, day)` in `fin/gst/rules.js` reads a dated rule.
