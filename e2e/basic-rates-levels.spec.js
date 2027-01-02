@@ -56,8 +56,12 @@ everySize(
     await open("lakshmi.k", path);
     // The rates of the projects stay, with the switch to a place.
     const place = page.getByLabel("Place", { exact: true });
-    await expect(place.locator("option", { hasText: "Bhopal" })).toHaveCount(1);
+    await expect(page.locator("h1")).toHaveText("Resource Rate Library");
+    await expect(page.getByText("Approved", { exact: true }).first()).toBeVisible();
     await review("library");
+    // On a phone the switch stands in the menu of the heading.
+    if (!(await place.isVisible())) await header.getByRole("button", { name: "More", exact: true }).click();
+    await expect(place.locator("option", { hasText: "Bhopal" })).toHaveCount(1);
     await place.selectOption({ label: "Bhopal" });
     await expect(page.locator("h1")).toHaveText("Basic rates");
     await expect(row("CEM43")).toContainText("₹385.00");

@@ -413,16 +413,28 @@ export default function RatePages(props) {
     (route.listParams.category || route.tab === "sheet")
   )
     return <PlaceRates {...props} rateTools={rateTools} rateBar={rateBar} />;
+  // The switch to a place stands beside the tabs. On a phone it goes with them into the menu
+  // of the heading, so that the list keeps its place on the first screen.
+  const place = hasPath(leadPath) && !route.id && !route.tab && <LibraryPlace {...{ go, scope, t }} />;
   return route.path === libraryPath ? (
     <Library
       {...props}
-      rateTools={rateTools}
-      rateBar={
-        hasPath(leadPath) && !route.id && !route.tab ? (
+      rateTools={
+        rateTools && place ? (
           <>
-            {rateBar}
-            <LibraryPlace {...{ go, scope, t }} />
+            {rateTools}
+            {place}
           </>
+        ) : (
+          rateTools
+        )
+      }
+      rateBar={
+        !rateTools && place ? (
+          <div className="placeBar">
+            {rateBar}
+            {place}
+          </div>
         ) : (
           rateBar
         )
