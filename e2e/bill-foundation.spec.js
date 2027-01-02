@@ -64,8 +64,8 @@ everySize("Billing settings", async (page, w) => {
     ).toHaveCount(0);
   }
   const show = (group) => root.locator(".billFilter select").selectOption(group);
-  // The Project Director sees the 42 options with both projects.
-  expect(billOptions).toHaveLength(42);
+  // The Project Director sees the 43 options with both projects.
+  expect(billOptions).toHaveLength(43);
   await projectSession(page, "mahesh.r", () => code);
   await open();
   for (const { key, label } of billOptions)
@@ -109,7 +109,7 @@ everySize("Billing settings", async (page, w) => {
     ).data,
     paths = (title) =>
       nav.groups.find((g) => g.title === title)?.pages.map((p) => p.path);
-  expect(paths("Client billing")).toEqual(["/bill/home", "/bill/qs", "/bill/terms", "/bill/mb-entries", "/bill/client-bills", "/bill/deductions", "/bill/tracker", "/bill/receipts", "/bill/settings"]);
+  expect(paths("Client billing")).toEqual(["/bill/home", "/bill/qs", "/bill/terms", "/bill/mb-entries", "/bill/client-bills", "/bill/deductions", "/bill/tracker", "/bill/receipts", "/bill/tax-invoices", "/bill/settings"]);
   expect(paths("More billing pages")).toEqual(["/bill/advances", "/bill/retention"]);
   // The Project Manager gives the client contract a value of its own.
   await projectSession(page, "ramesh.p", () => code);
