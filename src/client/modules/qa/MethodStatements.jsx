@@ -185,7 +185,13 @@ function Statement({ m, phone, act, t }) {
                 [t("Written by"), m.by],
                 [t("With"), m.waitingWith.join(", ")],
                 [t("Approved by"), m.approvedBy && `${m.approvedBy} · ${fullDate(m.approvedAt.slice(0, 10))}`],
-                [t("Client"), m.client && [m.client.person, m.client.level && t(m.client.level), t(m.client.approved ? "Approved" : "Sent back"), fullDate(m.client.at.slice(0, 10)), m.client.note].filter(Boolean).join(" · ")],
+                [
+                  t("Client"),
+                  m.client &&
+                    [m.client.person, m.client.level && t(m.client.level), t(m.client.approved ? "Approved" : "Sent back"), fullDate(m.client.at.slice(0, 10)), m.client.note]
+                      .filter(Boolean)
+                      .join(" · "),
+                ],
               ]}
             />
             {!phone && buttons.length > 0 && <div className="siteButtons">{buttons}</div>}
@@ -253,56 +259,56 @@ export default function MethodStatements({ actor, go, route, scope, hasPath }) {
         detail
       ) : (
         <>
-          <ContractTabs path={methodsPath} {...{ go, scope, hasPath, t }} />
-          {!data ? (
-            <Wait error={error} t={t} />
-          ) : (
-            <div className={"siteSplit" + (!phone && detail ? "" : " siteLone")}>
-              <div className="siteList">
-                <section className="siteCard">
-                  <DeskSection title={t("Method statements")} icon={BookOpenCheck} count={data.rows.length}>
-                    {data.projects
-                      .filter((p) => p.rule.needed)
-                      .map((p) => (
-                        <p key={p.code} className="siteNote">
-                          {p.code}: {t(p.rule.client ? "No RFI before the EIC has approved the method statement" : "No RFI before the Quality Manager has approved the method statement")}
-                          {p.rule.note && " · " + p.rule.note}
-                        </p>
-                      ))}
-                    {data.rows.length ? (
-                      <ul className="siteRows">
-                        {data.rows.map((m) => (
-                          <li key={m.id}>
-                            <button
-                              type="button"
-                              className="workRow sitePick deskRow"
-                              data-row={`${m.reference}-${m.revision}`}
-                              aria-current={!phone && m.id === id ? "true" : undefined}
-                              onClick={() => open(m.id)}
-                            >
-                              <span>
-                                <small>
-                                  {`${m.projectId} · ${m.reference} Rev ${m.revision}`}
-                                </small>
-                                <b>{m.title}</b>
-                                <small>{[m.itpReference, m.waitingWith.length > 0 && t("With") + " " + m.waitingWith.join(", "), m.client?.person].filter(Boolean).join(" · ")}</small>
-                              </span>
-                              <State m={m} t={t} />
-                            </button>
-                          </li>
+          <div className="siteScroll siteList">
+            <ContractTabs path={methodsPath} {...{ go, scope, hasPath, t }} />
+            {!data ? (
+              <Wait error={error} t={t} />
+            ) : (
+              <div className={"siteSplit" + (!phone && detail ? "" : " siteLone")}>
+                <div className="siteList">
+                  <section className="siteCard">
+                    <DeskSection title={t("Method statements")} icon={BookOpenCheck} count={data.rows.length}>
+                      {data.projects
+                        .filter((p) => p.rule.needed)
+                        .map((p) => (
+                          <p key={p.code} className="siteNote">
+                            {p.code}: {t(p.rule.client ? "No RFI before the EIC has approved the method statement" : "No RFI before the Quality Manager has approved the method statement")}
+                            {p.rule.note && " · " + p.rule.note}
+                          </p>
                         ))}
-                      </ul>
-                    ) : (
-                      <p className="siteNote" role="status">
-                        {t("No method statements yet")}
-                      </p>
-                    )}
-                  </DeskSection>
-                </section>
+                      {data.rows.length ? (
+                        <ul className="siteRows">
+                          {data.rows.map((m) => (
+                            <li key={m.id}>
+                              <button
+                                type="button"
+                                className="workRow sitePick deskRow"
+                                data-row={`${m.reference}-${m.revision}`}
+                                aria-current={!phone && m.id === id ? "true" : undefined}
+                                onClick={() => open(m.id)}
+                              >
+                                <span>
+                                  <small>{`${m.projectId} · ${m.reference} Rev ${m.revision}`}</small>
+                                  <b>{m.title}</b>
+                                  <small>{[m.itpReference, m.waitingWith.length > 0 && t("With") + " " + m.waitingWith.join(", "), m.client?.person].filter(Boolean).join(" · ")}</small>
+                                </span>
+                                <State m={m} t={t} />
+                              </button>
+                            </li>
+                          ))}
+                        </ul>
+                      ) : (
+                        <p className="siteNote" role="status">
+                          {t("No method statements yet")}
+                        </p>
+                      )}
+                    </DeskSection>
+                  </section>
+                </div>
+                {!phone && detail}
               </div>
-              {!phone && detail}
-            </div>
-          )}
+            )}
+          </div>
           {phone && button && <PhoneActionBar t={t}>{button}</PhoneActionBar>}
         </>
       )}
@@ -322,9 +328,7 @@ export default function MethodStatements({ actor, go, route, scope, hasPath }) {
           {...shared}
           ok={doing.ok}
           title={doing.decide.reference + " · " + doing.decide.title}
-          save={({ ok, note }, send) =>
-            send(`qa/method-statements/${doing.decide.id}/decide`, { version: doing.decide.version, action: ok ? "approve" : "return", comment: note })
-          }
+          save={({ ok, note }, send) => send(`qa/method-statements/${doing.decide.id}/decide`, { version: doing.decide.version, action: ok ? "approve" : "return", comment: note })}
         />
       )}
     </div>

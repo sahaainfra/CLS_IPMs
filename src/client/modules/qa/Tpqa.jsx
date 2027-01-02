@@ -162,9 +162,7 @@ function Finding({ f, act, t }) {
     <li data-finding={f.reference}>
       <div className="contractRule">
         <span>
-          <small>
-            {[f.reference, t(findingSeverities[f.severity]), t("To put right by") + " " + fullDate(f.dueOn), f.ncrNo].filter(Boolean).join(" · ")}
-          </small>
+          <small>{[f.reference, t(findingSeverities[f.severity]), t("To put right by") + " " + fullDate(f.dueOn), f.ncrNo].filter(Boolean).join(" · ")}</small>
           <b>{f.finding}</b>
           <small>{[f.place, f.action, f.actedBy, f.closedBy && t("Closed by") + " " + f.closedBy].filter(Boolean).join(" · ")}</small>
           {f.sentBack && f.state === "OPEN" && (
@@ -240,79 +238,81 @@ export default function Tpqa({ actor, go, scope, hasPath }) {
   return (
     <div className="sitePage qaTests qaContract">
       <PageHeader title={t("Third-party quality (TPQA)")} parent={t("Quality")} glyph={<ShieldCheck />} primary={button || null} phoneAction t={t} back={() => go("/home", "All", "", scope)} />
-      <ContractTabs path={tpqaPath} {...{ go, scope, hasPath, t }} />
-      {!data ? (
-        <Wait error={error} t={t} />
-      ) : (
-        <div className="siteList">
-          <section className="siteCard" data-agency>
-            <DeskSection title={t("Agency of the contract")} icon={ShieldCheck}>
-              <ul className="siteLevels">
-                {data.projects.map((p) => (
-                  <li key={p.code} data-project={p.code}>
-                    <span>
-                      {p.name}
-                      <small>{[p.engaged ? (p.agency ?? t("The name is not entered yet")) : null, p.note].filter(Boolean).join(" · ")}</small>
-                      {p.held.length > 0 && <small>{p.held.join(", ")}</small>}
-                    </span>
-                    <span className="siteState" data-tone={p.held.length ? "bad" : undefined}>
-                      {t(p.held.length ? "Payment may be held" : p.engaged ? "Engaged" : "Not engaged")}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </DeskSection>
-          </section>
-          {data.rows.map((v) => (
-            <section key={v.id} className="siteCard" data-visit={v.reference}>
-              <DeskSection title={`${v.reference} · ${fullDate(v.visitedOn)}`} icon={ClipboardList} summary={v.projectId} count={v.findings.length}>
-                <p className="siteNote">
-                  {v.agency} · {v.people}. {v.checked}
-                </p>
-                {v.samples.length > 0 && (
-                  <p className="siteNote">
-                    {t("Samples of the agency")}: {v.samples.map((s) => [s.number, s.what, s.lot ?? s.element].filter(Boolean).join(", ")).join("; ")}
-                  </p>
-                )}
-                {v.findings.length > 0 ? (
-                  <ul className="contractRules">
-                    {v.findings.map((f) => (
-                      <Finding key={f.id} {...{ f, act, t }} />
-                    ))}
-                  </ul>
-                ) : (
-                  <p className="siteNote">{t("No findings")}</p>
-                )}
-                {makers.some((p) => p.code === v.projectId) && (
-                  <div className="siteButtons">
-                    <button type="button" onClick={() => act({ finding: v })}>
-                      <Plus size={15} aria-hidden="true" />
-                      {t("Add a finding")}
-                    </button>
-                  </div>
-                )}
+      <div className="siteScroll siteList">
+        <ContractTabs path={tpqaPath} {...{ go, scope, hasPath, t }} />
+        {!data ? (
+          <Wait error={error} t={t} />
+        ) : (
+          <div className="siteList">
+            <section className="siteCard" data-agency>
+              <DeskSection title={t("Agency of the contract")} icon={ShieldCheck}>
+                <ul className="siteLevels">
+                  {data.projects.map((p) => (
+                    <li key={p.code} data-project={p.code}>
+                      <span>
+                        {p.name}
+                        <small>{[p.engaged ? (p.agency ?? t("The name is not entered yet")) : null, p.note].filter(Boolean).join(" · ")}</small>
+                        {p.held.length > 0 && <small>{p.held.join(", ")}</small>}
+                      </span>
+                      <span className="siteState" data-tone={p.held.length ? "bad" : undefined}>
+                        {t(p.held.length ? "Payment may be held" : p.engaged ? "Engaged" : "Not engaged")}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
               </DeskSection>
             </section>
-          ))}
-          {!data.rows.length && (
-            <section className="siteCard">
-              <p className="siteNote" role="status">
-                {t("No visit of an agency is recorded")}
-              </p>
-            </section>
-          )}
-          {(start > 0 || data.total > start + data.limit) && (
-            <div className="siteActs">
-              <button type="button" disabled={!start} onClick={() => move(start - data.limit)}>
-                {t("Previous")}
-              </button>
-              <button type="button" disabled={start + data.limit >= data.total} onClick={() => move(start + data.limit)}>
-                {t("Next")}
-              </button>
-            </div>
-          )}
-        </div>
-      )}
+            {data.rows.map((v) => (
+              <section key={v.id} className="siteCard" data-visit={v.reference}>
+                <DeskSection title={`${v.reference} · ${fullDate(v.visitedOn)}`} icon={ClipboardList} summary={v.projectId} count={v.findings.length}>
+                  <p className="siteNote">
+                    {v.agency} · {v.people}. {v.checked}
+                  </p>
+                  {v.samples.length > 0 && (
+                    <p className="siteNote">
+                      {t("Samples of the agency")}: {v.samples.map((s) => [s.number, s.what, s.lot ?? s.element].filter(Boolean).join(", ")).join("; ")}
+                    </p>
+                  )}
+                  {v.findings.length > 0 ? (
+                    <ul className="contractRules">
+                      {v.findings.map((f) => (
+                        <Finding key={f.id} {...{ f, act, t }} />
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="siteNote">{t("No findings")}</p>
+                  )}
+                  {makers.some((p) => p.code === v.projectId) && (
+                    <div className="siteButtons">
+                      <button type="button" onClick={() => act({ finding: v })}>
+                        <Plus size={15} aria-hidden="true" />
+                        {t("Add a finding")}
+                      </button>
+                    </div>
+                  )}
+                </DeskSection>
+              </section>
+            ))}
+            {!data.rows.length && (
+              <section className="siteCard">
+                <p className="siteNote" role="status">
+                  {t("No visit of an agency is recorded")}
+                </p>
+              </section>
+            )}
+            {(start > 0 || data.total > start + data.limit) && (
+              <div className="siteActs">
+                <button type="button" disabled={!start} onClick={() => move(start - data.limit)}>
+                  {t("Previous")}
+                </button>
+                <button type="button" disabled={start + data.limit >= data.total} onClick={() => move(start + data.limit)}>
+                  {t("Next")}
+                </button>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
       {phone && button && <PhoneActionBar t={t}>{button}</PhoneActionBar>}
       {doing?.visit && <VisitForm {...shared} projects={makers} project={project} day={today} />}
       {doing?.finding && (
