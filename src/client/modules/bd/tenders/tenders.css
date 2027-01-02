@@ -82,6 +82,7 @@
 .frame.frame.frame .content .tdrRow > .tdrRowFacts {
   display: grid;
   justify-content: stretch;
+  justify-items: start;
   text-align: start;
   grid-column: 1 / -1;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -358,6 +359,14 @@
   min-width: 0;
   margin: 0;
   box-sizing: border-box;
+}
+.tdrForm textarea {
+  padding: 8px 10px;
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
 }
 .tdrWords {
   min-height: 1.3em;
