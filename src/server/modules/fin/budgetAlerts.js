@@ -59,11 +59,32 @@ function tell(g, alert, role, title) {
     bcaView,
   );
 }
+/** A budget line as it stands: the cost ledger of Step 12, and the accruals of the
+ * run that are in the books and on no order. An accrual names no item. */
+function lineNow(g, place) {
+  const line = availability(g, place);
+  if (place.item) return line;
+  const accrued = g.s.one(
+    `SELECT coalesce(sum(l.debit_paise-l.credit_paise),0) n FROM fin_accruals x JOIN fin_journals j ON j.id=x.journal_id JOIN fin_journal_lines l ON l.journal_id=j.id JOIN fin_accounts a ON a.id=l.account_id
+     WHERE x.company_id=? AND x.kind<>'SPREAD' AND x.commitment_id IS NULL AND x.deleted_at IS NULL AND a.kind='EXPENSE' AND l.profit_centre=? AND l.wbs_code=? AND l.cost_code=?
+     AND NOT EXISTS(SELECT 1 FROM fin_journals r WHERE r.reverses_id=j.id)`,
+    g.s.c,
+    g.projectId,
+    place.wbsCode,
+    place.costCode,
+  ).n;
+  return {
+    ...line,
+    actual: line.actual + accrued,
+    used: line.used + accrued,
+    balance: line.balance - accrued,
+  };
+}
 export function watch(g, { wbsCode, costCode, item, docNo }) {
   if (!on(g.deps, g.actor)) return null;
   const { s, projectId } = g;
   if (!optionValue(s, alertOption, { projectId }).on) return null;
-  const line = availability(g, { wbsCode, costCode, item });
+  const line = lineNow(g, { wbsCode, costCode, item });
   // A cost without a line in the budget has its own word on the page; an alert
   // needs a budget to compare with.
   if (!line.found || !line.budget || line.used <= 0) return null;
@@ -119,14 +140,7 @@ export function watch(g, { wbsCode, costCode, item, docNo }) {
 }
 const percent = (bp) => String(bp / 100);
 onCost((g, place) => watch(g, place));
-onAccrual((g, row) =>
-  watch(g, {
-    wbsCode: row.wbs_code,
-    costCode: row.cost_code,
-    item: null,
-    docNo: row.number,
-  }),
-);
+onAccrual((g, place) => watch(g, place));
 const approvedFor = (s, x) =>
   s.all(
     `SELECT * FROM ${releases} WHERE company_id=? AND budget_id=? AND wbs_code=? AND cost_code=? AND item=? AND state='APPROVED' AND deleted_at IS NULL ORDER BY updated_at`,
@@ -170,7 +184,7 @@ function releaseRow(g, r) {
 function alertRow(g, r) {
   const { s } = g,
     budget = s.find("bud_documents", r.budget_id),
-    now = availability(g, {
+    now = lineNow(g, {
       wbsCode: r.wbs_code,
       costCode: r.cost_code,
       item: r.item || null,

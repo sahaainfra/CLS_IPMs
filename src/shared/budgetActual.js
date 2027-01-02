@@ -70,6 +70,7 @@ export const bookedSources = {
     "shut.hire_bill.passed",
     "shut.loss.valued",
     "pay.run.approved",
+    "pay.post.employer_share",
     "pay.settlement.approved",
     "ctr.post.debit_note",
     "ctr.post.other_recovery",

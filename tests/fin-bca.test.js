@@ -166,7 +166,7 @@ function goods(deps, { milli, ratePaise, day, place = line, vendor = "GCA" }) {
   return { grn, got, value };
 }
 /** An approved bill without an order that is in the books. */
-function bill({ head: expense, day, paise, costCode = "SOH-UTIL", partner = "SKA" }) {
+function bill({ head: expense, day, paise, costCode = "SOH-UTIL", partner = "SKA", wbs = "LVR-A.01" }) {
   n++;
   const p = row(
       "SELECT code,name FROM mdm_catalog WHERE page='partners' AND code=?",
@@ -214,7 +214,7 @@ function bill({ head: expense, day, paise, costCode = "SOH-UTIL", partner = "SKA
     unit: "lot",
     rate_paise: paise,
     position: 1,
-    wbs_code: "LVR-A.01",
+    wbs_code: wbs,
     cost_code: costCode,
     taxable_paise: paise,
     cgst_paise: 0,
@@ -581,6 +581,34 @@ test("An approved order that takes a line past 90 % tells the Project Manager at
     put("fin_options", { ...row("SELECT * FROM fin_budget_alerts LIMIT 1") && {}, id: "opt-t", company_id: "CLS", project_id: lake, key: "fin.opt.budget_alerts", value: '{"on":false}', created_at: "x", created_by: "x", updated_at: "x", updated_by: "x" });
     send(0.08, 1000);
     assert.equal(mine().length, 1);
+  }));
+
+test("An accrual that takes a line past 90 % tells the Project Manager too, until it is taken back", () =>
+  inside(() => {
+    db.exec("DELETE FROM fin_budget_alerts");
+    const place = { wbsCode: "LVR-A.04.003", costCode: "MAT-OTH", item: null },
+      line = availability(scope(november), place),
+      paise = Math.round(line.budget * 0.92) - line.used;
+    bill({ head: "RENT", day: "2026-10-10", paise, costCode: place.costCode, wbs: place.wbsCode });
+    runAccruals(november, actor(naveen), { projectId: lake, month: "2026-11" });
+    confirm(november, "2026-11");
+    const [a] = listAlerts(november, actor(ramesh), { project: lake }).rows.filter((r) => r.wbs === place.wbsCode);
+    assert.equal(a.levelBp, 9000);
+    assert.match(a.cause, /^ACR-/);
+    assert.equal(a.usedPaise, line.used + paise);
+    assert.equal(a.now.usedPaise, line.used + paise);
+    scheduledAccruals(december);
+    assert.equal(readAlert(december, actor(ramesh), a.id).now.usedPaise, line.used);
+  }));
+
+test("Who leaves a line out does not confirm the month", () =>
+  inside(() => {
+    bill({ head: "RENT", day: "2026-10-10", paise: 6000000, costCode: "SOH-EST" });
+    const d = runAccruals(november, actor(naveen), { projectId: lake, month: "2026-11" }),
+      rent = d.rows.find((x) => x.title === "Rent");
+    dropAccrual(november, actor(lakshmi), rent.id, { version: rent.version, reason: "The house was given back" });
+    refuses(() => confirm(november, "2026-11"), 403, /Another person/);
+    assert.equal(confirm(november, "2026-11", "suresh.b").run.state, "CONFIRMED");
   }));
 
 test("Above the budget the next order needs the reason of the PM and the approval of the PD", () =>

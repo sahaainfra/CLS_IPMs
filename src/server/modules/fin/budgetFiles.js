@@ -89,7 +89,7 @@ const sheets = {
         column("done", "What was done", 44),
       ],
       rows: d.rows.map((r) => ({
-        day: fullDate(r.at.slice(0, 10)),
+        day: fullDate(r.at),
         line: [r.wbs, r.costCode, r.item].filter(Boolean).join(" · "),
         level: r.levelBp / 100 + " %",
         cause: r.cause,
@@ -98,7 +98,7 @@ const sheets = {
         over: r.overPaise,
         told: r.toldTo ?? "",
         seen: r.seenBy
-          ? r.seenBy + ", " + fullDate(r.seenAt.slice(0, 10))
+          ? r.seenBy + ", " + fullDate(r.seenAt)
           : "",
         done: r.releases
           .map((x) =>

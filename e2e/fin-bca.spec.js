@@ -7,6 +7,7 @@ import { seedAccruals } from "../seeds/demo/accruals.js";
 import { seedBooks } from "../seeds/demo/books.js";
 import { seedCentres } from "../seeds/demo/centres.js";
 import { seedPayables } from "../seeds/demo/payables.js";
+import { seedPayments } from "../seeds/demo/payments.js";
 import { seedPostings } from "../seeds/demo/postings.js";
 import { seedAccountsPeople } from "../seeds/demo/users.js";
 import {
@@ -33,6 +34,7 @@ usePersonalServer(
     });
     seedPostings(db, config);
     seedPayables(db, config);
+    seedPayments(db, config);
     seedCentres(db, config);
     seedBooks(db, config);
     seedAccruals(db, config);
@@ -105,6 +107,10 @@ everySize(
     for (const g of d.groups)
       for (const r of g.rows) {
         const line = root.locator('[data-group="' + g.name + '"] [data-row="' + r.name + '"]');
+        if (!wide && !r.budgetPaise && !r.committedPaise && !r.actualPaise) {
+          await expect(line).toContainText("No budget and no cost");
+          continue;
+        }
         await expect(line).toContainText(cash(r.budgetPaise));
         await expect(line).toContainText(cash(r.balancePaise));
         if (wide) await expect(line).toContainText(cash(r.actualPaise));
@@ -146,6 +152,7 @@ everySize(
     await open("&q=accruals");
     const list = await read("accruals?project=LVR-A&month=2026-11");
     expect(list.run.state).toBe("CONFIRMED");
+    expect(list.rows.length).toBeGreaterThan(0);
     await expect(root.locator('[data-figure="Accrued"] dd')).toHaveText(cash(list.totalPaise));
     for (const r of list.rows) {
       const line = root.locator('[data-accrual="' + r.number + '"]');
@@ -158,7 +165,7 @@ everySize(
     // October is not run yet: the accountant runs it and leaves a line out.
     await as("naveen.k");
     await open("&q=accruals");
-    await root.getByLabel("Month", { exact: true }).selectOption("2026-10");
+    await root.getByRole("combobox", { name: "Month", exact: true }).selectOption("2026-10");
     await expect(root.locator(".bcaBar")).toContainText(/Not run yet|To confirm/);
     const run = page.getByRole("button", { name: /^(Run the accruals|Read the papers again)$/ });
     await run.click();
@@ -166,7 +173,7 @@ everySize(
     await expect(button(page, "Confirm the accruals")).toHaveCount(0);
     await review("run");
     // A bill of the demo goes to its months, and Lakshmi V confirms it.
-    await root.getByLabel("Month", { exact: true }).selectOption("2026-11");
+    await root.getByRole("combobox", { name: "Month", exact: true }).selectOption("2026-11");
     await button(root, "Spread a bill over months").click();
     await dialog.getByLabel("What the cost is").selectOption("INSURANCE");
     await dialog.getByLabel("Months", { exact: true }).fill("12");
@@ -198,7 +205,11 @@ everySize(
       "LVR-A.04.002: committed and actual " + steel + " of the Rev 0 budget " + steel,
     );
     await expect(root).toContainText("waiting with");
-    if (alert.can.ask) {
+    // The next size of the same run finds the approval of the one before.
+    const given = alert.releases.some((r) => r.state === "APPROVED");
+    if (given)
+      await expect(root.locator("[data-next]")).toContainText("The line is open for " + cash(20085000) + " more");
+    if (alert.can.ask && !given) {
       await expect(root.locator("[data-next]")).toContainText(
         "needs the reason of Ramesh P and the approval of Mahesh R",
       );

@@ -262,7 +262,7 @@ function Lines({ rows, tools, d, open }) {
                 {r.kind === "SPREAD" ? t(spreadNatures[r.title]) : t(r.title)}
               </b>
               <small>
-                {[r.party, r.office && t("Head office|place"), r.wbs, r.costCode]
+                {[r.party, r.office && say(lang, "Head office|place"), r.wbs, r.costCode]
                   .filter(Boolean)
                   .join(" · ")}
               </small>

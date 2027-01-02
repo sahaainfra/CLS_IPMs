@@ -375,15 +375,17 @@ export function confirmAccruals(deps, a, b) {
   return atomic(deps.db, () => {
     const id = makeRun(s, g.projectId, month),
       run = s.find(runs, id),
-      lines = linesOf(s, run).filter((l) => l.state === "PROPOSED"),
+      all = linesOf(s, run),
+      lines = all.filter((l) => l.state === "PROPOSED"),
       day = today(deps);
     check(
       b.totalPaise === lines.reduce((n, l) => n + l.amount_paise, 0),
       409,
       "The figures changed. Look at them again",
     );
+    // To leave a line out is a change too.
     check(
-      !lines.some((l) => l.changed_by === a.userId),
+      !all.some((l) => l.changed_by === a.userId),
       403,
       "Another person confirms the lines that you changed",
     );
@@ -424,17 +426,27 @@ export function confirmAccruals(deps, a, b) {
       run,
     );
     for (const row of lines)
-      if (row.posted === "RUN" && row.wbs_code && row.cost_code)
-        hear({ ...g, deps }, row);
+      if (row.posted === "RUN" && row.kind !== "SPREAD")
+        for (const l of new Map(
+          JSON.parse(row.entry)
+            .filter((l) => l.project && l.wbs && l.costCode)
+            .map((l) => [l.wbs + "|" + l.costCode, l]),
+        ).values())
+          hear(g, {
+            wbsCode: l.wbs,
+            costCode: l.costCode,
+            item: null,
+            docNo: row.number,
+          });
     return listAccruals(deps, a, { project: g.projectId, month });
   });
 }
-/** @type {Set<(g:any,row:any)=>void>} */
+/** @type {Set<(g:any,place:{wbsCode:string,costCode:string,item:null,docNo:string})=>void>} */
 const listeners = new Set();
-/** Hears of each confirmed line that brings a cost to a work. */
+/** Hears of each work and cost code that a confirmed line brings a cost to. */
 export const onAccrual = (fn) => listeners.add(fn);
-const hear = (g, row) => {
-  for (const fn of listeners) fn(g, row);
+const hear = (g, place) => {
+  for (const fn of listeners) fn(g, place);
 };
 const names = (s) => {
   const kept = new Map();

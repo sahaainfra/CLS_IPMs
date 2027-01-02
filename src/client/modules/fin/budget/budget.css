@@ -73,7 +73,7 @@
   color: var(--error);
 }
 /* A link of a table keeps the height of a small button; only its frame goes. */
-.frame.frame .content :is(.bcaToggle, .bcaFigure, .bcaLink) {
+.frame.frame :is(.bcaToggle.bcaToggle, .bcaFigure.bcaFigure, .bcaLink.bcaLink) {
   --target-margin: 0;
   display: inline-flex;
   align-items: center;
@@ -90,7 +90,7 @@
   font-weight: 400;
   text-align: start;
 }
-.frame.frame .content .bcaToggle {
+.frame.frame .content .bcaToggle.bcaToggle {
   color: var(--ink);
   font-weight: 650;
 }
@@ -98,12 +98,12 @@
   flex: none;
   color: var(--brand-desk-action);
 }
-.frame.frame .content .bcaFigure {
+.frame.frame .content .bcaFigure.bcaFigure {
   justify-content: flex-end;
   white-space: nowrap;
 }
-.frame.frame .content .bcaFigure:hover,
-.frame.frame .content .bcaLink:hover {
+.bcaFigure:hover,
+.bcaLink:hover {
   text-decoration: underline;
 }
 .bcaLeaf {
