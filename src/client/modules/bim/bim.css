@@ -286,7 +286,7 @@
 .bimPart + .bimPart {
   border-top: 1px solid var(--edge);
 }
-.frame.frame .content .bimPart > summary {
+.frame.frame.frame .content .bimPart > summary {
   display: flex;
   align-items: center;
   gap: 8px;
