@@ -242,4 +242,6 @@ everySize(
     } else await shut();
   },
   500000,
+  // The label of a cube of another age is refused, which the test asks for.
+  ["Failed to load resource: the server responded with a status of 409 (Conflict)"],
 );
