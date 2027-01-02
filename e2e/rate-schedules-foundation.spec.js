@@ -75,7 +75,7 @@ everySize(
     await open("anil.m");
     await expect(card("authorities").locator("li")).toHaveCount(9);
     await expect(card("disciplines").locator("li")).toHaveCount(4);
-    await expect(card("RATES").locator("li")).toHaveCount(18);
+    await expect(card("RATES").locator("li")).toHaveCount(19);
     await expect(card("ENHANCED").locator("li")).toHaveCount(6);
     await expect(card("TENDER").locator("li")).toHaveCount(23);
     await expect(card("authorities")).toContainText("Lakeview Developers");

@@ -94,9 +94,9 @@ everySize("Estimates dashboard", async (page, w) => {
     }
   }
   for (const [key, count] of [
-    [3, 1],
+    [3, 2],
     [2, 1],
-    [1, 5],
+    [1, 4],
     [0, 7],
   ]) {
     await chips.nth(key).click();

@@ -4,6 +4,7 @@ import { test, expect } from "@playwright/test";
 import { everySize, noOverflow, bigEnough } from "./cls-page-helpers";
 import { projectSession } from "./two-projects-fixture";
 import { usePersonalServer } from "./personal-fixture";
+import { liftPermit } from "../tests/helpers/liftPermit.js";
 import { operations, formKind } from "../src/shared/plantPages";
 usePersonalServer();
 async function checkPage(page, w, key, group) {
@@ -290,7 +291,11 @@ everySize("Machinery fleet and Equipment 360", async (page, w) => {
 // then: this server stands at the end of December, whatever day the test runs on.
 const shifted = Date.now() - Date.parse("2026-12-30T05:00:00Z");
 test.describe(() => {
-  usePersonalServer(undefined, () => Date.now() - shifted);
+  // The tower crane of these shifts lifts under a permit (ERP-118).
+  usePersonalServer(
+    ({ db }) => liftPermit(db, "LVR-A", "CLS:LVR-A:machine:TC-2", "2026-12-25", "2026-12-26"),
+    () => Date.now() - shifted,
+  );
 everySize(
   "Shift evidence, diesel limits and machine rates",
   async (page, w) => {

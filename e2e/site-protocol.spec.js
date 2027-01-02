@@ -14,6 +14,7 @@ import { projectSession } from "./two-projects-fixture";
 import { siteDesk } from "../seeds/demo/site.js";
 import { seedSiteReports } from "../seeds/demo/siteDay.js";
 import { seedSiteRequestRows } from "../seeds/demo/siteRequests.js";
+import { activePermit } from "../tests/helpers/liftPermit.js";
 import { workflow } from "../src/server/platform/workflow/service.js";
 const clock = Date.parse("2026-12-18T06:30:00Z");
 let code, data, desk;
@@ -23,6 +24,8 @@ usePersonalServer(
     seedSiteReports(db, config);
     seedSiteRequestRows(db, config);
     desk = siteDesk(db, config);
+    // The cap of 17 Dec lies in a deep pit: it is measured under its permit (ERP-118).
+    activePermit(db, "NH44-B", "EXC", { title: "Pile cap P8", location: "Pier P8" }, "2026-12-17");
   },
   () => clock,
   (m) => {

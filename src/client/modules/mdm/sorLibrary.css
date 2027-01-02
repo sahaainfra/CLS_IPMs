@@ -382,6 +382,43 @@
     margin-top: 7px;
   }
 }
+/* On a phone a book is two or three lines, so that four of them stand in the first view: its
+   authority and its note stand on the page of the book. */
+@media (max-width: 699px) {
+  .sorBook {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 8px;
+    padding: 2px 12px 6px;
+  }
+  .sorBook .noteWho {
+    grid-area: 1/1/2/3;
+    padding: 0;
+  }
+  .sorBook :is(.noteBand, .noteBand > div:first-child) {
+    display: contents;
+  }
+  .sorBook :is(.noteBand small, .noteWords.muted) {
+    display: none;
+  }
+  .sorBook .noteBand strong {
+    grid-area: 2/1;
+    font-size: var(--section-size);
+    line-height: 1.3;
+  }
+  .sorBook .sorYears {
+    grid-area: 1/3/3/4;
+  }
+  .frame .notePage .sorBook .noteWords {
+    grid-column: 1/-1;
+    margin: 2px 0 0;
+  }
+  .frame .notePage .sorBook .noteBand + .noteWords {
+    grid-area: 2/2;
+    margin: 0;
+  }
+}
 @media (min-width: 700px) {
   .sorBooks {
     grid-template-columns: repeat(2, minmax(0, 1fr));
