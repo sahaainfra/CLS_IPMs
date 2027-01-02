@@ -10,6 +10,7 @@ import { today } from "../updates/store.js";
 import { apScope, billedOf, supplierOf } from "./ap.js";
 import { receivedParts } from "./apMatch.js";
 import { defaultSection, ourRegistration, supplierFacts } from "./apTax.js";
+import { ruleOn } from "./gst/rules.js";
 import { blockedHead, costCodes, placeOfCode } from "./directBills.js";
 // What the form of a supplier bill offers: the suppliers, and for the chosen
 // one its receipts, orders and hire agreements that have something to bill.
@@ -22,7 +23,8 @@ export function billChoices(deps, a, q = {}) {
     partner = q.supplier ? supplierOf(s, q.supplier) : null;
   check(!q.supplier || partner, 422, "Choose a supplier of the partner master");
   const { lines } = budgetInForce(g),
-    { current } = taxBook(s, projectId, day);
+    { current } = taxBook(s, projectId, day),
+    reverse = ruleOn(s, "RCM_HEADS", day) ?? [];
   return {
     projectId,
     suppliers: s.all(
@@ -49,6 +51,7 @@ export function billChoices(deps, a, q = {}) {
     heads: Object.keys(expenseHeads).map((key) => ({
       key,
       blocked: blockedHead(s, key),
+      reverse: reverse.includes(key),
     })),
     machines: s.all(
       "SELECT id,name||' '||site_tag name FROM plant_machines WHERE company_id=? AND project_id=? AND hired=1 AND deleted_at IS NULL ORDER BY site_tag",

@@ -90,6 +90,7 @@ export const kindLabels = {
   PAY_LIMIT: "Limit of payments",
   CASH_CASE: "Case of a cash exception",
   PROTOCOL_LIMIT: "Limit of an approval",
+  GST_RULE: "GST rule",
 };
 // Words of the fields a change request can hold.
 export const fieldLabels = {
@@ -126,6 +127,7 @@ export const fieldLabels = {
   lines: "Lines",
   journals: "Journals",
   amountPaise: "Amount",
+  value: "Value",
   section: "Section",
   nature: "Nature of payment",
   costClass: "Cost class",

@@ -133,6 +133,22 @@ export const figureLabels = {
   gratuity: "Gratuity",
   leave: "Leave",
   bonus: "Bonus",
+  // The month of GST (ERP-173)
+  moved: "Input tax of reverse charge",
+  moved_cgst: "CGST of reverse charge",
+  short_cgst: "CGST to give back above the credit",
+  out_cgst: "CGST of the output that is settled",
+  used_cgst: "CGST credit used",
+  moved_sgst: "SGST of reverse charge",
+  short_sgst: "SGST to give back above the credit",
+  out_sgst: "SGST of the output that is settled",
+  used_sgst: "SGST credit used",
+  moved_igst: "IGST of reverse charge",
+  short_igst: "IGST to give back above the credit",
+  out_igst: "IGST of the output that is settled",
+  used_igst: "IGST credit used",
+  ledger: "Paid from the cash ledger of the portal",
+  interest: "Interest on late payment",
 };
 /** The lines of a rule. A rule without lines is a debit and a credit of the
  * whole amount.

@@ -31,14 +31,22 @@ export function lineTax(s, { projectId, day, code, taxablePaise, interstate }) {
   return splitGst(taxablePaise, rate.rate, !interstate);
 }
 export const supplierFacts = (s, code, day) => partnerTax(s, code, day);
-// The supplier's invoice as GSTR-2B has it. The upload of the statement joins
-// here (ERP-174). Until then no invoice is in it, and nobody says that it is.
+// The supplier's invoice as GSTR-2B has it. What was found in the statement of a
+// month stands in fin_gst_moves (`markInStatement` in gst/moves.js, ERP-173); the
+// upload of the statement calls it (ERP-174). Nobody says it of any other invoice.
 let statement = null;
+export const statementRead = () => statement;
 export const registerGstStatement = (read) => {
   statement = read;
   return () => (statement = null);
 };
-export const inStatement = (s, bill) => statement?.(s, bill) === true;
+export const inStatement = (s, bill) =>
+  statement?.(s, bill) === true ||
+  !!s.one(
+    "SELECT 1 FROM fin_gst_moves WHERE company_id=? AND source_id=? AND kind='STATEMENT' AND deleted_at IS NULL",
+    s.c,
+    bill.id,
+  );
 /** What happens with the GST of a line. */
 export function creditOf(s, bill, l) {
   if (bill.reverse_charge) return "RCM";

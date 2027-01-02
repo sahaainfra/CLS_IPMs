@@ -2,7 +2,7 @@
 // where it may have a value of its own. A change goes through a finance change
 // request. No tax rate, limit or due date stands here: they come from the dated
 // tax masters, and `figure` names the one that an option needs.
-import { expenseHeads } from "./payables.js";
+import { blockedFirst, expenseHeads } from "./payables.js";
 export * from "./finOptionFields.js";
 export const optionGroups = {
   BOOKS: "The books",
@@ -46,7 +46,7 @@ export const accountOptions = [
   option("three_way_match", "PAYABLE", "Match order, receipt and bill", "A supplier bill is compared with the purchase order and the goods received. A difference above the tolerance holds the bill.", { on: true, quantityBp: 50, ratePaise: 0 }, { levels: everywhere, waits: false }),
   option("ap_cfo_limit", "PAYABLE", "Bills the CFO approves", "The CFO approves a supplier bill from this amount. With zero the CFO approves every bill. A direct expense bill follows the dated limit of the approval protocol, and a value saved here can only ask the CFO earlier.", { fromPaise: 0 }, { key: "fin.ap.cfo_limit", levels: everywhere, waits: false }),
   option("ap_grni_days", "PAYABLE", "Receipts without a bill", "Material that was received and has no bill after these days is shown to Accounts.", { days: 60 }, { key: "fin.ap.grni_alert_days", levels: everywhere, waits: false }),
-  option("ap_itc_heads", "PAYABLE", "GST credit by expense head", "The GST of a bill under a blocked head becomes a cost, by section 17(5).", { ...Object.fromEntries(Object.keys(expenseHeads).map((k) => ["itc" + k, k === "FOOD" ? "BLOCKED" : "ELIGIBLE"])) }, { key: "fin.ap.itc_heads", adviser: "TAX", waits: false }),
+  option("ap_itc_heads", "PAYABLE", "GST credit by expense head", "The GST of a bill under a blocked head becomes a cost, by section 17(5).", { ...Object.fromEntries(Object.keys(expenseHeads).map((k) => ["itc" + k, blockedFirst.includes(k) ? "BLOCKED" : "ELIGIBLE"])) }, { key: "fin.ap.itc_heads", adviser: "TAX", waits: false }),
   option("msme_45_days", "PAYABLE", "MSME payment tracking", "Payments to MSME suppliers are followed against the time limit of the law, with the list of what is unpaid at the year end.", true, { adviser: "TAX", figure: "MSME payment days" }),
   option("msme_interest_provision", "PAYABLE", "Provide interest on late MSME payments", "Interest on a late payment to an MSME supplier is entered in the books as a provision.", false, { adviser: "TAX", figure: "MSME interest rate" }),
   option("gst_per_subcontractor", "PAYABLE", "GST by subcontractor", "Each subcontractor has its own GST treatment: registered, unregistered, composition or reverse charge.", true, { adviser: "TAX" }),

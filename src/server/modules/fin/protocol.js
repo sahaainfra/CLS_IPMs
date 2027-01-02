@@ -9,6 +9,7 @@ import {
 } from "../../../shared/finProtocol.js";
 import { bankEdit } from "../../../shared/partners.js";
 import { apCreate, apView } from "../../../shared/payables.js";
+import { gstView } from "../../../shared/gstLedgers.js";
 import { cashView, limitKind, payCreate, payRelease, payView } from "../../../shared/payments.js";
 import baseline from "../../../../docs/erp/PERMISSION_BASELINE.json" with { type: "json" };
 import { can } from "../../platform/authz/index.js";
@@ -59,6 +60,7 @@ const papers = {
   FIN_PAYMENT: payView,
   FIN_CASH_EXCEPTION: cashView,
   FIN_CENTRE_TRANSFER: centresView,
+  FIN_GST_ITC: gstView,
 };
 // The report families of Accounts with their own sign-off block.
 const reportFamilies = {

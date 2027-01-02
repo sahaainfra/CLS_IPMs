@@ -14,6 +14,8 @@ import { exceptionResolver } from "./cashLimit.js";
 import { paymentResolver } from "./paymentRuns.js";
 import { mountPayrollPlant } from "./payrollPlant.js";
 import { mountPayments } from "./paymentRoutes.js";
+import { creditResolvers } from "./gst/moves.js";
+import { mountGst } from "./gst/routes.js";
 import { withStandIns } from "./protocol.js";
 import { mountProtocol } from "./protocolRoutes.js";
 import { exceptionType, runType } from "../../../shared/payments.js";
@@ -29,6 +31,7 @@ export const withFinance = (input) => {
       ...centreResolvers(deps),
       ...voucherResolvers(deps),
       ...releaseResolvers(deps),
+      ...creditResolvers(deps),
       [runType]: paymentResolver(deps),
       [exceptionType]: exceptionResolver(deps),
     }),
@@ -81,6 +84,11 @@ export const fin = {
     "fin_spreads",
     "fin_budget_alerts",
     "fin_budget_releases",
+    "fin_gst_rules",
+    "fin_gst_moves",
+    "fin_gst_months",
+    "fin_gst_challans",
+    "fin_gst_self_invoices",
   ],
   mount(api, deps) {
     mount(api, deps);
@@ -91,5 +99,6 @@ export const fin = {
     mountPayrollPlant(api, deps);
     mountProtocol(api, deps);
     mountBudgetActual(api, deps);
+    mountGst(api, deps);
   },
 };
