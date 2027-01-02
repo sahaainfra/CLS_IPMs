@@ -11,6 +11,7 @@ import "../../../shared/words/finRetention.js";
 import { mountRetention } from "./retention/routes.js";
 import { mountBooks } from "./books/routes.js";
 import { mountBudgetActual } from "./budgetRoutes.js";
+import { guaranteeFiles, guaranteeResolvers, mountGuarantees } from "./guarantees/routes.js";
 import { releaseResolvers } from "./budgetAlerts.js";
 import { voucherFiles, voucherResolvers } from "./books/vouchers.js";
 import { exceptionResolver } from "./cashLimit.js";
@@ -29,13 +30,14 @@ export const withFinance = (input) => {
   const deps = withMasters(input);
   return {
     ...deps,
-    fileResolvers: { ...deps.fileResolvers, ...payableFiles(deps), ...voucherFiles(deps) },
+    fileResolvers: { ...deps.fileResolvers, ...payableFiles(deps), ...voucherFiles(deps), ...guaranteeFiles(deps) },
     workflowResolvers: withStandIns(deps, {
       ...deps.workflowResolvers,
       ...payableResolvers(deps),
       ...centreResolvers(deps),
       ...voucherResolvers(deps),
       ...releaseResolvers(deps),
+      ...guaranteeResolvers(deps),
       [runType]: paymentResolver(deps),
       [exceptionType]: exceptionResolver(deps),
       ...assetResolvers(deps),
@@ -99,6 +101,10 @@ export const fin = {
     "fin_asset_months",
     "fin_asset_wear",
     "fin_asset_checks",
+    "fin_guarantees",
+    "fin_guarantee_money",
+    "fin_guarantee_letters",
+    "fin_guarantee_limits",
   ],
   mount(api, deps) {
     mount(api, deps);
@@ -113,5 +119,6 @@ export const fin = {
     mountStock(api, deps);
     mountAssets(api, deps);
     mountReceivables(api, deps);
+    mountGuarantees(api, deps);
   },
 };

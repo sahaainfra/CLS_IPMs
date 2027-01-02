@@ -67,4 +67,5 @@ export const issuedNumbers = sum([
   [1, "ERP-137: the rate analysis of the extra item EI-04"],
   [1, "ERP-138: the reminder RMD-0001 about SPS-13"],
   [5, "ERP-117: two JSAs with their work items, and three work items of the next days"],
+  [5, "ERP-171: the numbers of the five guarantees of the client contracts"],
 ]);

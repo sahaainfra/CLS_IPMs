@@ -579,9 +579,39 @@ export const defaultRules = [
   rule(
     "bd.post.emd_refunded",
     "Earnest money refunded",
-    `DR ${bank} amount`,
+    `DR ${bank} amount BANK`,
     "CR 120002 amount",
   ),
+  rule(
+    "bd.post.emd_forfeited",
+    "Earnest money forfeited",
+    "DR 560015 amount",
+    "CR 120002 amount",
+  ),
+  rule(
+    "bd.post.emd_to_security",
+    "Earnest money kept as security deposit",
+    "DR 140004 amount party",
+    "CR 120002 amount",
+  ),
+  // The cost of a bid comes with ERP-370; its rule waits for it.
+  rule(
+    "bd.post.bid_cost",
+    "Cost of a bid",
+    "DR 560005 value COST_CODE",
+    `CR ${bank} value`,
+  ),
+  // Guarantees, margin money and the earnest money outside Tenders (ERP-171). The
+  // commission is paid in advance, and the run of each month takes its share.
+  ...[
+    ["margin_blocked", "Margin money blocked by the bank", "DR 150003 amount", `CR ${bank} amount BANK`],
+    ["margin_released", "Margin money back from the bank", `DR ${bank} amount BANK`, "CR 150003 amount"],
+    ["commission_paid", "Commission for a bank guarantee", "DR 160004 amount", `CR ${bank} amount BANK`],
+    ["emd_paid", "Earnest money paid", "DR 120002 amount", `CR ${bank} amount BANK`],
+    ["emd_refunded", "Earnest money refunded", `DR ${bank} amount BANK`, "CR 120002 amount"],
+    ["emd_forfeited", "Earnest money forfeited", "DR 560015 amount", "CR 120002 amount"],
+    ["emd_to_security", "Earnest money kept as security deposit", "DR 140004 amount party", "CR 120002 amount"],
+  ].map(([event, name, ...lines]) => rule("fin.guarantee." + event, name, ...lines)),
   // Shuttering
   rule(
     "shut.pieces.taken",

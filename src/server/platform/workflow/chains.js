@@ -217,6 +217,7 @@ export const chains = {
   FIN_REVENUE: [{"code": "ACCMGR", "role": "ACCMGR", "label": "Accounts Manager"}, {"code": "CFO", "role": "CFO", "label": "CFO"}],
   FIN_PERIOD_CLOSE: [{"code": "CFO", "role": "CFO", "label": "CFO"}],
   FIN_PERIOD_REOPEN: [{"code": "CFO", "role": "CFO", "label": "CFO"}, {"code": "DIR", "role": "DIR", "label": "Director"}],
+  FIN_GUARANTEE_MONEY: [{"code": "ACCMGR", "role": "ACCMGR", "label": "Accounts Manager", "when": {"field": "makerRole", "except": "ACCMGR"}, "reason": "The Accounts Manager made the paper"}, {"code": "CFO", "role": "CFO", "label": "CFO"}],
   FIN_BANK_LETTER: [{"code": "CFO", "role": "CFO", "label": "CFO"}],
   STANDARD_PROJECT_NO_MONEY: [pm, noMoney, pd],
   // Tenders and rate schedules. The rows of wf_definitions decide.

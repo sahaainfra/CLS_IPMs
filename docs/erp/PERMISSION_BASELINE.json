@@ -532,5 +532,8 @@
   "bd.competitor.view": ["TDREX", "TDRMGR", "COMMGR", "DIR", "MD"],
   "hse.incident.lift": ["HSEMGR"],
   "fin.ar.view": ["CFO", "ACCMGR", "ACC", "DIR"],
-  "fin.ar.create": ["ACC"]
+  "fin.ar.create": ["ACC"],
+  "fin.guarantee.view": ["CFO", "ACCMGR", "ACC", "DIR"],
+  "fin.guarantee.create": ["ACCMGR", "ACC"],
+  "fin.guarantee.limit": ["CFO"]
 }

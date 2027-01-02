@@ -67,6 +67,7 @@ import {
 import { bcaFlag, bcaPath, bcaView } from "../../../shared/budgetActual.js";
 import { retentionFlag, retentionPath, retentionView } from "../../../shared/finRetention.js";
 import { arFlag, arPath, arView } from "../../../shared/receivables.js";
+import { guaranteesFlag, guaranteesPath, guaranteesView } from "../../../shared/finGuarantees.js";
 const Master = lazy(() => import("./MasterPage"));
 const WbsMapping = lazy(() => import("./WbsMapping"));
 const [accounts] = financePages;
@@ -174,6 +175,14 @@ export const finPages = [
     flag: paymentsFlag,
     icon: "folder",
     Page: lazy(() => import("./Payments")),
+  },
+  {
+    path: guaranteesPath,
+    label: "Guarantees and EMD",
+    permission: guaranteesView,
+    flag: guaranteesFlag,
+    icon: "folder",
+    Page: lazy(() => import("./guarantees/Guarantees")),
   },
   {
     path: bcaPath,
