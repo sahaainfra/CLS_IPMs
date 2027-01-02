@@ -33,3 +33,21 @@
 .heldPage .deskTabs {
   justify-self: start;
 }
+/* Side by side every word is whole, and the name of the contract gives way first. */
+@media (min-width: 900px) {
+  .heldTable {
+    overflow-x: auto;
+  }
+  .heldTable :is(th, td) {
+    padding-inline: 6px;
+  }
+  .heldTable tbody th {
+    min-width: 170px;
+  }
+  .heldTable td {
+    overflow-wrap: normal;
+  }
+  .heldTable .accState {
+    white-space: nowrap;
+  }
+}
