@@ -81,7 +81,19 @@
 .stockPage .centreFacts dd {
   text-align: end;
 }
+.frame .content .stockGroup {
+  display: none;
+}
 @media (max-width: 899px) {
+  .frame .content .stockGroup {
+    display: block;
+    margin: 0;
+    padding: 5px 6px;
+    color: var(--muted);
+    background: var(--brand-desk-section);
+    font-size: var(--detail-size);
+    font-weight: 650;
+  }
   /* A long value takes the line below its name. */
   .stockTable td {
     flex-wrap: wrap;

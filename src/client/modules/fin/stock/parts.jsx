@@ -19,6 +19,10 @@ export const signedPercent = (bp) => (bp == null ? "—" : (bp > 0 ? "+" : bp < 
 export function Table({ name, columns, rows, keyOf, t }) {
   return (
     <div className="accTable stockTable" data-table={name}>
+      {/* On a phone the headings of the columns are gone: this one says what the cards are. */}
+      <p className="stockGroup" aria-hidden="true">
+        {t(columns[0][0])}
+      </p>
       <table>
         <thead>
           <tr>
@@ -58,10 +62,11 @@ export const Open = ({ children, onClick, label = undefined }) => (
   </button>
 );
 export const Name = ({ name, small }) => (
-  <>
+  // One element: in a card on a phone each child would get a column of its own.
+  <span>
     {name}
     {small && <small>{small}</small>}
-  </>
+  </span>
 );
 const tones = { EQUAL: "good", DIFFERENCE: "bad", EMPTY: "wait" };
 /** The stock ledger beside the books, in one line with its word. */
