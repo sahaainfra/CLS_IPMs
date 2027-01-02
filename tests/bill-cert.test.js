@@ -313,6 +313,10 @@ test("SPS-13 came short by 12,40,000 and is 21 days late; the reason comes from 
     fails(() => give("naveen.k", { billId: billOf("NH44-B/SPS-14").id }), 409, "This bill is not short");
     assert.deepEqual([give("naveen.k").reason.kind, bill().reason.words, bill().openPaise], ["RECOVERY", "Testing of the piles", 124000000]);
     assert.deepEqual(shortPayments(scope(bridge)).map((x) => [x.reference, x.shortPaise]), [["NH44-B/SPS-13", 124000000]]);
+    // The draft that said "no written reason" falls away, and the next letter names the reason.
+    assert.equal(one("SELECT count(*) n FROM bill_reminders WHERE bill_id=? AND state='DRAFT'", bill().id).n, 0);
+    const letter = askClient(deps, ask("harish.n", { projectId: bridge, billId: bill().id }), key()).paragraphs.at(-1);
+    assert.match(letter, /^You gave this reason on 17 Dec 2026: Testing of the piles\. /);
   }));
 test("a payment goes to the bill that was certified first, with what the advice took off, and is told once", () =>
   inside(() => {
