@@ -11,7 +11,10 @@ import { Facts } from "../site/deskParts";
 import { money } from "./bookParts";
 import { uploadPaper } from "./raParts";
 import "./types.css";
-const paidFrom = (m, t) => m && [t(masterKinds[m.kind]), m.name].filter(Boolean).join(" ") + " · " + m.count;
+const paidFrom = (m, t) => {
+  const kind = t(masterKinds[m.kind]);
+  return (m.name?.startsWith(kind) ? m.name : [kind, m.name].filter(Boolean).join(" ")) + " · " + m.count;
+};
 /** @param {any} props */
 export const PartRows = ({ d, t }) => (
   <ul className="bookDays typeParts">
