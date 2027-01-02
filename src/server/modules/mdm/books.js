@@ -109,6 +109,7 @@ export function replaceBook(deps, a, id, b) {
     409,
     "Only a draft can be changed",
   );
+  check(book.created_by === s.me, 403, "Only the maker can do this");
   const { fields, lines } = readEdition(s, b, { company: true }),
     chapters = readChapters(b.chapters);
   check(

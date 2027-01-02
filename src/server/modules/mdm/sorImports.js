@@ -76,8 +76,12 @@ export function postImport(deps, a, b, data, key) {
     422,
     "The code belongs to another book",
   );
-  const taken = others.find((x) => x.year_label === facts.year_label);
-  check(!taken || draftEdition(s, facts.code, facts.year_label), 409, "Edition already exists");
+  const taken = others.find((x) => x.year_label === facts.year_label),
+    draft = draftEdition(s, facts.code, facts.year_label);
+  check(!taken || draft, 409, "Edition already exists");
+  // A draft is corrected by the person who made it.
+  check(!draft || draft.created_by === a.userId, 403, "Only the maker can do this");
+  check(draft || !others.some((x) => ["DRAFT", "SUBMITTED", "RETURNED"].includes(x.state)), 409, "An edition of this book is open");
   const book = readWorkbook(data),
     before = learnedFor(s, facts.authority_id, facts.code),
     sheets = planOf(book, before && JSON.parse(before.columns_json));

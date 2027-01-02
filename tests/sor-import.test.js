@@ -256,6 +256,10 @@ test("one file makes one draft, a corrected file takes its place, and a tender u
     assert.equal(books(), 1);
     assert.deepEqual([row("1.01").rate_paise, !!row("1.02").deleted_at, row("1.03").rate_paise], [21000, true, 30000]);
     assert.deepEqual(bookItems(now, maker, book).rows.map((r) => r.code), ["1.01", "1.03"]);
+    // The draft of one person is not replaced by another, and the Estimation Manager makes books too.
+    fails(403, () => upload("a-one-sheet.xlsx", {}, now, actor("prasad.v")), "Only the maker");
+    fails(409, () => upload("a-one-sheet.xlsx", { year_label: "2027-28" }), "is open");
+    assert.ok(applyImport(now, actor("prasad.v"), upload("a-one-sheet.xlsx", { code: "TEST-TWO" }, now, actor("prasad.v"))).id);
     // An item that comes back is the same row again.
     const was = row("1.02").id;
     applyImport(now, maker, upload(sheetOf([["1.01", "Excavation in soil", "cum", 210], ["1.02", "Excavation in rock", "cum", 510]])));
