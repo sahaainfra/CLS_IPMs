@@ -13,6 +13,14 @@ export const creditType = "FIN_GST_ITC",
   moveType = "FIN_GST_MOVE",
   challanType = "FIN_GST_CHALLAN",
   ruleKind = "GST_RULE";
+// The events of the books, and those that tell a later step what counts.
+export const movedEvent = "fin.gst.credit_moved",
+  commonEvent = "fin.gst.common_credit",
+  tdsEvent = "fin.gst.tds_accepted",
+  statementEvent = "fin.gst.in_statement",
+  overrideEvent = "fin.gst.credit_claimed",
+  confirmedEvent = "fin.gst.month_confirmed",
+  paidEvent = "fin.gst.challan_paid";
 export const gstTabs = [
   ["", "By GSTIN"],
   ["itc", "ITC"],

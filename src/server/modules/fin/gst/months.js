@@ -1,9 +1,11 @@
 import {
   challanType,
+  confirmedEvent,
   gstConfirm,
   gstEdit,
   heads,
   monthType,
+  paidEvent,
 } from "../../../../shared/gstLedgers.js";
 import { defineEvent, emit } from "../../../platform/events/index.js";
 import { check, valid } from "../../eng/validators.js";
@@ -17,8 +19,6 @@ import { challanRow, openBefore, payment, position } from "./working.js";
 // The confirmed month and its challans. Nothing here goes to the portal: a person
 // makes the challan there and pays it at the bank, and the numbers are kept here.
 const money = ["projectId", "docType", "docId", "docNo", "amountPaise", "postingDate"];
-export const confirmedEvent = "fin.gst.month_confirmed",
-  paidEvent = "fin.gst.challan_paid";
 for (const name of [confirmedEvent, paidEvent])
   defineEvent(name, { module: "fin", money: true, fields: money });
 /** POST /fin/gst/confirm: the figures of the month are fixed and the credit pays

@@ -1,4 +1,5 @@
 import {
+  commonEvent,
   creditType,
   gstAccounts,
   gstEdit,
@@ -6,7 +7,11 @@ import {
   gstPath,
   gstView,
   heads,
+  movedEvent,
   moveType,
+  overrideEvent,
+  statementEvent,
+  tdsEvent,
   whyWords,
 } from "../../../../shared/gstLedgers.js";
 import {
@@ -33,6 +38,8 @@ import {
   monthOf,
   registered,
 } from "./facts.js";
+// It defines the event that gives our own invoice its number.
+import "../journals.js";
 import { ruleOn } from "./rules.js";
 import { none, plus, shareOf, total } from "./setOff.js";
 import { clientTds } from "./working.js";
@@ -41,11 +48,6 @@ import { clientTds } from "./working.js";
 // and that it is claimed again after the payment.
 const table = "fin_gst_moves";
 const money = ["projectId", "docType", "docId", "docNo", "amountPaise", "postingDate"];
-export const movedEvent = "fin.gst.credit_moved",
-  commonEvent = "fin.gst.common_credit",
-  tdsEvent = "fin.gst.tds_accepted",
-  statementEvent = "fin.gst.in_statement",
-  overrideEvent = "fin.gst.credit_claimed";
 for (const name of [movedEvent, commonEvent, tdsEvent])
   defineEvent(name, { module: "fin", money: true, fields: money });
 // For later steps: a credit that was held counts from a month.

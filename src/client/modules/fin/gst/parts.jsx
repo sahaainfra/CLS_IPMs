@@ -42,8 +42,7 @@ export function HeadTable({ rows, labels, strong, caption, t }) {
   const wide = !usePhone(699);
   return wide ? (
     <div className="accTable gstTable">
-      <table>
-        <caption className="srOnly">{caption}</caption>
+      <table aria-label={caption}>
         <thead>
           <tr>
             <th>{t("Line")}</th>

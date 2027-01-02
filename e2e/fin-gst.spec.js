@@ -1,4 +1,6 @@
 import { expect } from "@playwright/test";
+// First: it brings the modules of the server in their order.
+import { button, people, reviewer, seedMoney } from "./payments-fixture";
 import { withFinance } from "../src/server/modules/fin/index.js";
 import { postWaiting } from "../src/server/modules/fin/engine.js";
 import { markInStatement } from "../src/server/modules/fin/gst/moves.js";
@@ -8,7 +10,6 @@ import { say } from "../src/shared/words/say.js";
 import { seedGstRules } from "../seeds/demo/gst.js";
 import { coast, gstStory, lake, november26, road, south } from "../tests/helpers/gstStory.js";
 import { everySize } from "./cls-page-helpers";
-import { button, people, reviewer, seedMoney } from "./payments-fixture";
 import { usePersonalServer } from "./personal-fixture";
 // GST of November 2026 with the figures of the prompt: the tiles and the working of
 // both registrations, each credit with its word, the reverse charge, the ledgers and

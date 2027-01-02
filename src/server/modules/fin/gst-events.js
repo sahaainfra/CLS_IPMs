@@ -2,11 +2,13 @@
 // enter the books. Every line carries the registration.
 import {
   commonEvent,
+  confirmedEvent,
+  heads,
   movedEvent,
+  paidEvent,
   tdsEvent,
-} from "./gst/moves.js";
-import { confirmedEvent, monthParts, paidEvent } from "./gst/months.js";
-import { heads } from "../../../shared/gstLedgers.js";
+} from "../../../shared/gstLedgers.js";
+import { monthParts } from "./gst/months.js";
 import { definePostingCheck, definePostingEvent } from "./posting/registry.js";
 const module = "fin",
   step = 23,
