@@ -99,7 +99,7 @@ export default function PermitBoard({ actor, go, scope }) {
                         {t(label)} <span>{s.columns[k].length}</span>
                       </h3>
                       {s.columns[k].map((x) => (
-                        <button key={x.id} type="button" className="permitCard" data-tone={tones[k]} data-permit={x.reference} onClick={() => open(x)}>
+                        <button key={x.id} type="button" className="workRow permitCard" data-tone={tones[k]} data-permit={x.reference} onClick={() => open(x)}>
                           <b>
                             {x.reference} · {x.type}
                           </b>

@@ -137,6 +137,8 @@
 }
 .frame.frame .permitPick > input {
   flex: none;
+  width: 20px;
+  height: 20px;
   margin: 0;
 }
 .permitGas > label {
@@ -192,6 +194,10 @@
 .frame.frame .content .permitCard[data-tone] {
   border-color: color-mix(in srgb, var(--error) 40%, var(--edge));
   background: color-mix(in srgb, var(--error) 7%, var(--surface));
+}
+.frame .content .permitCard > span {
+  justify-items: start;
+  text-align: start;
 }
 .permitCard small {
   color: var(--muted);
