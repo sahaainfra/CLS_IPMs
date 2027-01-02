@@ -153,4 +153,8 @@
   .stageTable .stageProof {
     display: block;
   }
+  /* The space for the finger around a figure that is typed. */
+  .stageTable .stagePct + small {
+    margin-top: 10px;
+  }
 }
