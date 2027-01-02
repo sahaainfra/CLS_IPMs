@@ -1,4 +1,5 @@
 import { seedMaterial } from "../seeds/demo/subMaterial.js";
+import { seedPtcSandbox } from "../seeds/demo/ptc-sandbox.js";
 import { loadConfig } from "../src/server/platform/config/index.js";
 import { openDatabase } from "../src/server/platform/db/index.js";
 import { seedDemo } from "../seeds/demo/index.js";
@@ -56,6 +57,9 @@ try {
       "Dashboard scenario rows including audit:",
       seedMaterial({ db, config }),
     );
+  // The contract of a tender that is no live project: only when it is asked for.
+  if (process.argv.includes("--tender-sandbox"))
+    console.log("Tender sandbox rows including audit:", seedPtcSandbox({ db, config }));
   // The labour of December with its cost. It brings the labour that the
   // subcontractors promised, so it comes after the scenario above.
   console.log(

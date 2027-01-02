@@ -480,8 +480,8 @@ test("the menu has the pages in order, and opens only those that are there", asy
   // ERP-131 opens the dashboard and the desk of the QS, ERP-132 the billing terms and
   // ERP-133 the measurement book, ERP-134 the bills, ERP-135 the deductions, ERP-136 price
   // variation, ERP-137 the deviations and instructions, ERP-138 the tracker and the money
-  // received, ERP-139 the tax invoices, ERP-140 the guarantees, ERP-146 the billing types, ERP-147 the client's BOQ.
-  assert.deepEqual(paths("Client billing"), ["/bill/home", "/bill/qs", "/bill/terms", "/bill/types", "/bill/mb-entries", "/bill/boq", "/bill/client-bills", "/bill/deductions", "/bill/price-variation", "/bill/deviations", "/bill/instructions", "/bill/tracker", "/bill/receipts", "/bill/tax-invoices", "/bill/guarantees", "/bill/settings"]);
+  // received, ERP-139 the tax invoices, ERP-140 the guarantees, ERP-146 the billing types, ERP-147 the client's BOQ, ERP-148 the stages.
+  assert.deepEqual(paths("Client billing"), ["/bill/home", "/bill/qs", "/bill/terms", "/bill/types", "/bill/mb-entries", "/bill/boq", "/bill/stages/master", "/bill/client-bills", "/bill/deductions", "/bill/price-variation", "/bill/deviations", "/bill/instructions", "/bill/tracker", "/bill/receipts", "/bill/tax-invoices", "/bill/guarantees", "/bill/settings"]);
   assert.deepEqual(paths("More billing pages")?.sort(), ["/bill/advances", "/bill/retention"]);
   assert.deepEqual(
     all("SELECT label FROM ui_navigation_entries WHERE group_name='Client billing' AND menu=1 ORDER BY position").flat(),
@@ -493,6 +493,7 @@ test("the menu has the pages in order, and opens only those that are there", asy
       "Billing type",
       "Client measurement book",
       "BOQ billing",
+      "Stage master",
       "Bills (RA and stage)",
       "Deductions and advances",
       "Price variation",

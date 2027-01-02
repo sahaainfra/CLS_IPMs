@@ -1,6 +1,7 @@
 // Stage payment: a part is paid by the share of its stages that is achieved (Step 11),
 // in the style of a tender.
 import { building, bridge } from "../../../../../client/modules/proj/billingBasis.js";
+import { stageTemplates } from "./templates.js";
 import { check } from "../../../eng/validators.js";
 import { own, rows } from "../../../proj/provision.js";
 import { shareOf } from "../../calc.js";
@@ -25,6 +26,23 @@ export function claimedOf(g, stageId, exceptId) {
     ).n
   );
 }
+// The same for every stage of the project at once, for a page that shows them all.
+export const claimedStages = (g) =>
+  new Map(
+    g.s
+      .all(
+        `SELECT stage_id,sum(bp) bp FROM (
+          SELECT stage_id,claimed_bp bp FROM bill_client_lines WHERE company_id=? AND project_id=? AND stage_id IS NOT NULL AND deleted_at IS NULL
+          UNION ALL SELECT i.stage_id,i.stage_pct_claimed_bp FROM bill_client_bill_items i JOIN bill_bills b ON b.id=i.bill_id
+           WHERE i.company_id=? AND i.project_id=? AND i.stage_id IS NOT NULL AND i.held=0 AND i.deleted_at IS NULL AND b.deleted_at IS NULL
+            AND b.state IN ('DRAFT','IN_APPROVAL','APPROVED','SUBMITTED')) GROUP BY stage_id`,
+        g.s.c,
+        g.projectId,
+        g.s.c,
+        g.projectId,
+      )
+      .map((r) => [r.stage_id, r.bp]),
+  );
 // A line of a bill that is with the client and that the client recommended at less: it
 // is named in the next bill, held, until the certification says what is left of it.
 function deferredStages(g) {
@@ -50,6 +68,8 @@ const stagesOf = (g) => {
     parents = new Set(all.map((x) => x.parent_code).filter(Boolean));
   return { all, leaf: (x) => x.amount_paise > 0 && !parents.has(x.code) };
 };
+// A share of a stage is claimed where the contract allows it and its schedule does not say no.
+const partly = (rules, row) => rules.opt("stage_part_claim") && row.pro_rata_allowed !== 0;
 const byItems = "This part is billed by its measured items, not by its stages",
   whole = "The contract pays a stage only when it is complete";
 // Every achieved stage up to the last day that no bill has.
@@ -73,7 +93,7 @@ function collect({ g, rules, body, to, exceptId, parts, off, mine, leave, ways }
       continue;
     }
     if (off.has(x.id)) leave("Left out of this bill", row);
-    else if (x.achieved_bp < 10000 && !rules.opt("stage_part_claim")) leave(whole, row);
+    else if (x.achieved_bp < 10000 && !partly(rules, x)) leave(whole, row);
     else claims.push({ stageId: x.id, all: true, claimedBp: shares.get(x.id) });
   }
   for (const [name, count] of byQuantity) leave(byItems, { code: null, name, count, amountPaise: null });
@@ -99,7 +119,7 @@ function lines(ctx, claims) {
       "Check the share of the stage",
     );
     check(row.achieved_bp >= before + claimed, 422, "Only an achieved stage is billed");
-    check(before + claimed === 10000 || rules.opt("stage_part_claim"), 422, whole);
+    check(before + claimed === 10000 || partly(rules, row), 422, whole);
     const paid = shareOf(row.amount_paise, before),
       photos = g.s.all(
         "SELECT photo_ids_json FROM bill_mb_entries WHERE company_id=? AND stage_id=? AND state IN ('SUBMITTED','APPROVED') AND deleted_at IS NULL",
@@ -174,9 +194,9 @@ function progressOf(g, part, date) {
       valuePaise: shareOf(x.amount_paise, x.achieved_bp),
     }));
 }
-// The schedules that Step 11 knows. A template is only read here; it becomes the schedule
-// of a part through the contract terms, like every other change of them.
-const templates = { Building: building, Bridge: bridge };
+// The schedules of Step 11 and the ones of a tender (ERP-148). A template is only read here;
+// it becomes the schedule of a part through the stage master or the contract terms.
+const templates = { Building: building, Bridge: bridge, ...Object.fromEntries(Object.entries(stageTemplates).map(([key, t]) => [key, t.lines])) };
 function loadTemplate(g, part, key) {
   check(Object.hasOwn(templates, key ?? ""), 422, "Choose a template");
   return templates[key]();
@@ -187,7 +207,7 @@ export const stage = {
   basis: "Stage-wise % of work",
   word: "Stage payment",
   flag: "ff.bill.p2214",
-  prompts: ["ERP-130", "ERP-134", "ERP-146"],
+  prompts: ["ERP-130", "ERP-134", "ERP-146", "ERP-148"],
   kinds: ["STAGE"],
   billKind: "STAGE",
   picks: "stages",

@@ -23,6 +23,7 @@ import { routes as priceVariation } from "./priceVariation.js";
 import { routes as settings } from "./options.js";
 import { routes as partTypes } from "./partTypes.js";
 import { routes as boqPages } from "./boqPages.js";
+import { routes as stageMaster } from "./stageMaster.js";
 import { routes as instructions } from "./instructions.js";
 import { routes as extraItems } from "./extraItems.js";
 import { routes as deviations } from "./deviations.js";
@@ -77,6 +78,7 @@ export const billRoutes = [
   ...qs,
   ...partTypes,
   ...boqPages,
+  ...stageMaster,
   ...instructions,
   ...extraItems,
   ...deviations,
