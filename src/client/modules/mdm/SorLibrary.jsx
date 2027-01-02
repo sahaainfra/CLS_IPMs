@@ -75,20 +75,22 @@ export default function SorLibrary({
           go(hasPath("/tenders") ? "/tenders" : "/mdm/home", "All", "", scope)
         }
         primary={
-          <>
-            {hasPath(importPath) && (
-              <HeadAction
-                icon={FileUp}
-                label={t("Import from Excel")}
-                onClick={() => go(importPath, "All", "", scope)}
-              />
-            )}
-            <HeadAction
-              icon={TrendingUp}
-              label={t("Cost index")}
-              onClick={() => go(indexPath, "All", "", scope)}
-            />
-          </>
+          <HeadAction
+            icon={TrendingUp}
+            label={t("Cost index")}
+            onClick={() => go(indexPath, "All", "", scope)}
+          />
+        }
+        secondary={
+          hasPath(importPath) && (
+            <button
+              type="button"
+              onClick={() => go(importPath, "All", "", scope)}
+            >
+              <FileUp size={16} aria-hidden="true" />
+              {t("Import from Excel")}
+            </button>
+          )
         }
         more={rateTools}
       />

@@ -125,7 +125,7 @@
   background: var(--brand-desk-record);
   font-weight: 650;
 }
-.sorKinds {
+.sorPage .sorKinds {
   margin: 0 12px 8px;
 }
 .sorSave {
@@ -142,10 +142,14 @@
   min-height: var(--control);
   padding-inline: 12px;
   border: 1px solid var(--brand-desk-icon-edge);
-  border-radius: var(--control-corner);
+  border-radius: 8px;
   color: var(--brand-desk-action);
   font-weight: 650;
   text-decoration: none;
+}
+/* A code is one word. */
+.sorPage .sorTable th[scope="row"] {
+  white-space: nowrap;
 }
 @media (min-width: 700px) {
   .sorTiles {

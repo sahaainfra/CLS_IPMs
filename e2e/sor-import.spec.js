@@ -46,6 +46,8 @@ everySize(
     // ---------- the roads book of the demo: 2025-26 against 2024-25 ----------
     await page.clock.setFixedTime(clock);
     await open("lakshmi.k");
+    // On a phone it stands behind the three dots of the heading.
+    if (phone) await root.locator(".pageHeader").getByRole("button", { name: "More", exact: true }).click();
     await button("Import from Excel").click();
     await expect(page.locator("h1")).toHaveText("Import a schedule");
     const demo = root.locator('[data-import="APRB-SSR-RB 2025-26"]');
@@ -60,7 +62,7 @@ everySize(
     await root.locator(".deskTabs").getByRole("button", { name: "Compare", exact: true }).click();
     for (const name of ["New · 4", "Changed · 31", "Deleted · 1", "Unchanged · 20"]) await expect(kind(name)).toBeVisible();
     await expect(root.locator("[data-compare]")).toContainText("More than 10 %: 6");
-    await expect(root.locator(".sorTable tbody tr").first()).toContainText("Up +14.20 %");
+    await expect(root.locator(".sorTable tbody tr").first()).toContainText("Up 14.20 %");
     await review("compare");
     await kind("Deleted · 1").click();
     await expect(row("2.07")).toContainText("₹164.55");
@@ -130,6 +132,8 @@ everySize(
         await expect(root.locator(to ? ".sorImports" : ".sorTiles")).toBeVisible();
         await review(name);
       }
+      // The next width starts in English again.
+      await page.unroute("**/api/v1/auth/me");
     }
     expect(faults).toEqual([]);
   },

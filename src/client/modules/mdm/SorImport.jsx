@@ -11,7 +11,7 @@ import { StepBar } from "../../platform/workdesk/StepBar";
 import { Row } from "../ctr/labourParts";
 import { Failed, useSend } from "./partners/parts";
 import { useRateTabs } from "./RateTabs";
-import { LongWords, Pages, PaperState, per, signed, useWords, Wait } from "./sorParts";
+import { LongWords, Pages, PaperState, per, useWords, Wait } from "./sorParts";
 import "./rates.css";
 import "./sorImport.css";
 // The file goes as it is; its facts stand in the address of the request.
@@ -413,7 +413,7 @@ function Preview({ data, path, again, words }) {
       <Faults bad list={data.errors} total={counts.errors} known={errorWords} note="Correct them in the file and read it again." t={t} />
       <Faults list={data.warnings} total={counts.warnings} known={warningWords} t={t} />
       <section className="noteCard">
-        <DeskSection title={t("As it will be saved")} icon={ListTree} count={counts.items + counts.heads}>
+        <DeskSection title={t("As it will be saved")} icon={ListTree} count={data.rows.length + data.more}>
           <table className="sorTable" data-no-cards="">
             <thead>
               <tr>
@@ -533,7 +533,7 @@ function Compare({ data, show, words }) {
                 <td className="num sorChange">
                   {r.percent ? (
                     <span className="noteState" data-tone={r.alert ? "bad" : undefined}>
-                      {t(r.percent > 0 ? "Up" : "Down")} {signed(r.percent)}
+                      {t(r.percent > 0 ? "Up" : "Down")} {Math.abs(r.percent).toFixed(2)} %
                     </span>
                   ) : (
                     "—"
