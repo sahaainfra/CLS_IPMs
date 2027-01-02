@@ -263,7 +263,6 @@ test("seed refusal, audit and repeatability", (t) => {
     72 + // ERP-133: five checks of the client with their sheets, seven entries of the measurement book, and the approvals of two stage records
     53 + // ERP-122: the penalty schedule in two papers, a warning letter, two penalties with their steps and debit notes, and the answer of Krishna Piling
     92 + // ERP-108: six cube sets with their results, checks and approvals, and three machines
-    18 + // ERP-112: the labels and the scans of the two cube sets of ERP-109
     150 + // ERP-109: the contract rules of two projects, three method statements, two cube sets, four samples for the laboratory with their steps, photos and report, and four witnesses
     18 + // The labels of the two cube sets of ERP-109 (ERP-111): twelve labels, six of them scanned with a result
     43 + // ERP-121: six inspection types, three own lines with their approval and one that waits, and eleven inspections with two photos
