@@ -19,7 +19,7 @@ import { can } from "../../platform/authz/index.js";
 import { workflow } from "../../platform/workflow/service.js";
 import { check } from "../eng/validators.js";
 import { pageOf } from "../inv/requisitions.js";
-import { waitingWith } from "../qa/papers.js";
+import { instanceOf, waitingWith } from "../qa/papers.js";
 import { midnight } from "../qa/service.js";
 import { photosShown } from "../qa/testFiles.js";
 import { may, nameOf } from "../site/service.js";
@@ -71,7 +71,7 @@ function canOf(g, row) {
 }
 // Reported, taken up, lifted, the steps of the closure: who, when, and as what.
 function stepsOf(g, row) {
-  const paper = workflow(g.deps).protocol(g.actor, { docType: incidentType, docId: row.id });
+  const paper = instanceOf(g, incidentType, row.id) ? workflow(g.deps).protocol(g.actor, { docType: incidentType, docId: row.id }) : null;
   return [
     { label: "Reported", by: nameOf(g.s, row.created_by), at: row.made_at ?? row.created_at, online: !row.entered_offline },
     { label: "Taken up", by: nameOf(g.s, row.investigator_id), at: null },

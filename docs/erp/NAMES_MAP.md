@@ -1013,3 +1013,5 @@ The permit to work (ERP-118): `hse/permitGate.js` answers for this moment (`perm
 | --- | --- | --- |
 | /hse/permits, /hse/permit-board, /hse/permit-approvals | ff.hse.p2104 | hse.permit.view |
 | /hse/permit-request | ff.hse.p2104 | hse.permit.create |
+
+Incidents and near misses (ERP-123): `incidents.js` writes (the report, who is told, the stop, the investigation, the cost, the back-charge, the closure), `incidentPage.js` reads (one incident, the list, the figures, the form of the phone), `incidentStops.js` says whether a place stands still after a lost-time injury (`stopAt`, asked by every permit and by the gate), `incidentRules.js` keeps the forms of the states and the man-hours before the ERP, and `kpi.js` is the only place that works out man-hours, LTIFR, TRIR, severity, near misses and safe man-hours (`manHours`, `safeHours`, `siteKpi`, `ratesOf`). Kinds, lists, roles that are told and paths: `src/shared/hseIncidents.js`. The name `kpi.js` of the prompts is this file.
