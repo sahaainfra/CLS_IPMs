@@ -211,6 +211,7 @@ everySize(
       "/finance/profit-centres",
       "/finance/overheads",
       "/finance/payroll-plant",
+      "/finance/assets",
       "/finance/parties",
       "/finance/balance-confirmations",
       "/finance/settings/accounts",

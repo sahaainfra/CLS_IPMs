@@ -54,6 +54,7 @@ import hsePpe from "./text/hsePpe.json" with { type: "json" };
 import hseChecks from "./text/hseChecks.json" with { type: "json" };
 import finAccounts from "./text/finAccounts.json" with { type: "json" };
 import finCentres from "./text/finCentres.json" with { type: "json" };
+import finAssets from "./text/finAssets.json" with { type: "json" };
 import finPayrollPlant from "./text/finPayrollPlant.json" with { type: "json" };
 import finBooks from "./text/finBooks.json" with { type: "json" };
 import finPostings from "./text/finPostings.json" with { type: "json" };
@@ -128,6 +129,7 @@ export const texts = new Map(
     ...finAccounts,
     ...finCentres,
     ...finPayrollPlant,
+    ...finAssets,
     ...finBooks,
     ...finPostings,
     ...finTrace,

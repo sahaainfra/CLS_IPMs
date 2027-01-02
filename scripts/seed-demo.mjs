@@ -11,6 +11,7 @@ import { seedPostings } from "../seeds/demo/postings.js";
 import { seedPayables } from "../seeds/demo/payables.js";
 import { seedParties } from "../seeds/demo/parties.js";
 import { seedBooks } from "../seeds/demo/books.js";
+import { seedAssets } from "../seeds/demo/assets.js";
 import { seedPayrollPlant } from "../seeds/demo/payrollPlant.js";
 import { seedPayments } from "../seeds/demo/payments.js";
 const config = loadConfig();
@@ -37,7 +38,9 @@ try {
       // The books come last of all.
       seedBooks(db, config) +
       // The employer share of the payroll and the concrete of the plant.
-      seedPayrollPlant(db, config),
+      seedPayrollPlant(db, config) +
+      // The fixed assets, their depreciation of November and a sale.
+      seedAssets(db, config),
   );
   if (process.argv.includes("--subcontractor-dashboard"))
     console.log(

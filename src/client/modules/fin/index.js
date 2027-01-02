@@ -45,6 +45,11 @@ import {
   vouchersView,
 } from "../../../shared/finBooks.js";
 import {
+  assetsFlag,
+  assetsPath,
+  assetsView,
+} from "../../../shared/finAssets.js";
+import {
   payrollPlantFlag,
   payrollPlantPath,
 } from "../../../shared/finPayrollPlant.js";
@@ -104,6 +109,14 @@ export const finPages = [
     flag: payrollPlantFlag,
     icon: "folder",
     Page: lazy(() => import("./payrollPlant/PayrollPlant")),
+  },
+  {
+    path: assetsPath,
+    label: "Fixed assets",
+    permission: assetsView,
+    flag: assetsFlag,
+    icon: "folder",
+    Page: lazy(() => import("./assets/Assets")),
   },
   {
     path: booksPath,

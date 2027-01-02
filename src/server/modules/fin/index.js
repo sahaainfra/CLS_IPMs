@@ -10,6 +10,8 @@ import { voucherFiles, voucherResolvers } from "./books/vouchers.js";
 import { exceptionResolver } from "./cashLimit.js";
 import { paymentResolver } from "./paymentRuns.js";
 import { mountPayrollPlant } from "./payrollPlant.js";
+import { mountAssets } from "./assets/routes.js";
+import { assetResolvers } from "./assets/papers.js";
 import { mountPayments } from "./paymentRoutes.js";
 import { exceptionType, runType } from "../../../shared/payments.js";
 // The papers of Accounts beside the change request of its masters.
@@ -25,6 +27,7 @@ export const withFinance = (input) => {
       ...voucherResolvers(deps),
       [runType]: paymentResolver(deps),
       [exceptionType]: exceptionResolver(deps),
+      ...assetResolvers(deps),
     },
   };
 };
@@ -68,6 +71,16 @@ export const fin = {
     "fin_cash_entries",
     "fin_concrete_charges",
     "fin_payroll_shares",
+    "fin_asset_classes",
+    "fin_tax_blocks",
+    "fin_tax_openings",
+    "fin_assets",
+    "fin_asset_papers",
+    "fin_asset_costs",
+    "fin_asset_places",
+    "fin_asset_months",
+    "fin_asset_wear",
+    "fin_asset_checks",
   ],
   mount(api, deps) {
     mount(api, deps);
@@ -76,5 +89,6 @@ export const fin = {
     mountBooks(api, deps);
     mountPayments(api, deps);
     mountPayrollPlant(api, deps);
+    mountAssets(api, deps);
   },
 };

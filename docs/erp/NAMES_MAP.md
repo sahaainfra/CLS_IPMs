@@ -1007,3 +1007,11 @@ The prompts say `gl.js`. Here: `fin/journals.js` writes every journal, and `fin/
 | /finance/payroll-plant | ff.fin.p2336 | fin.ledger.view; salary figures only with pay.salary.view in that project |
 
 `fin/payrollPlant.js` sends two events each minute, before the postings: `pay.post.employer_share` (`sendShares`, one for each approved register of a month that has ended) and `rmc.delivery.accepted` (`chargeConcrete`, one for each received load, at the cost of 1 m³ of the last closed month of its plant). `deployedOn` in `pay/deployment.js` answers the days of a person by project. `hireParts` in `plant/works.js` splits a hire bill by the works of its shifts. `dieselChecks` gives the diesel of the store against the machine log; ERP-191 reads it. `senderOf` in `fin/sender.js` picks the person who sends a paper of the server. `shareOut` in `src/shared/shareOut.js` divides paise by weights to the paisa.
+
+### Fixed assets (ERP-179)
+
+| Page | Gate | Permission |
+| --- | --- | --- |
+| /finance/assets | ff.fin.p2338 | fin.asset.view by project; the tax blocks and the check against the books only for a person who sees every project |
+
+The code is in `fin/assets/`: `masters.js` (the dated lives and rates, changed by `/fin/changes` with the kinds `ASSET_CLASS`, `TAX_BLOCK`, `TAX_OPENING`), `book.js` (`wearDue`, the wear by day and place), `tax.js` (`blockYear`, `taxYear`, for the computation and the deferred tax), `papers.js` (the papers and what their approval does), `months.js` (`confirmMonth`; `monthOpen` for the month close, ERP-185), `pages.js`. The prompt calls the older file `assets.js`.

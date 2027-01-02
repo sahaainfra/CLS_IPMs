@@ -23,6 +23,7 @@ const types = [
   "FIN_VOUCHER",
   "FIN_PAYMENT",
   "FIN_CASH_EXCEPTION",
+  "FIN_ASSET",
 ];
 /** @param {string} type */
 export const ownPaper = (type) => prefixes.includes(type.split("_")[0]);

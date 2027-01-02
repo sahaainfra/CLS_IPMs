@@ -504,5 +504,9 @@
   "fin.payrun.release": ["CFO", "ACCMGR"],
   "fin.cashpay.view": ["CFO", "ACCMGR", "ACC", "DIR", "SACC"],
   "fin.cashpay.create": ["ACCMGR", "ACC", "SACC"],
-  "shut.hire_bill.create": ["SK", "SACC"]
+  "shut.hire_bill.create": ["SK", "SACC"],
+  "fin.asset.view": ["CFO", "ACCMGR", "ACC", "DIR", "SACC"],
+  "fin.asset.create": ["ACCMGR", "ACC"],
+  "fin.asset.confirm": ["CFO", "ACCMGR"],
+  "fin.asset.verify": ["ACCMGR", "ACC", "SACC"]
 }

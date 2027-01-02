@@ -2,6 +2,7 @@ import { DeskTabs } from "../../platform/workdesk/DeskParts";
 import { PageHeader } from "../../platform/workdesk/PageHeader";
 import { ServicePlans } from "./Plans";
 import { MachineCost } from "./ServiceBills";
+import { MachineAsset } from "./MachineAsset";
 import { MachineVisits, StartVisit } from "./ServiceVisits";
 import { MachineBadge } from "../../platform/design/MachineBadge";
 import { useEffect, useState } from "react";
@@ -286,6 +287,7 @@ function Panel({
         {machine.tabs.includes("maintenance") && (
           <ServicePlans {...{ actor, machine, t, go }} />
         )}
+        <MachineAsset {...{ actor, machine, go }} />
         {Object.entries(machine.groups).map(([name, fields]) => (
           <article className="panel padBox detail" key={name}>
             <h2>{t(name)}</h2>

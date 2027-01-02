@@ -8,6 +8,7 @@ import { ageingKind } from "../../../shared/stores.js";
 import { usageOf, usageText } from "./usage.js";
 import { accountsOption } from "./options.js";
 import { limitKinds } from "./payLimits.js";
+import { assetKinds } from "./assets/masters.js";
 import { readReplay, writeReplay } from "./replay.js";
 import { optionKind } from "../../../shared/finOptions.js";
 import {
@@ -95,6 +96,7 @@ export const sealNumber = (deps, number) => crypto(deps).seal(number);
 export const kinds = {
   ...commonKinds,
   ...limitKinds,
+  ...assetKinds,
   ACCOUNT: {
     flag: coa,
     right: "fin.coa.edit",

@@ -227,6 +227,7 @@ export const scope = {
      fin_cost_heads fin_dimension_rules fin_gst_settings fin_posting_rules
      fin_replays
      fin_subledger_checks fin_balance_confirmations
+     fin_asset_classes fin_tax_blocks fin_tax_openings fin_asset_costs fin_asset_months
      fin_replays fin_pay_limits fin_cash_cases fin_cheque_books
      mdm_banks mdm_currencies mdm_exchange_rates mdm_payment_terms mdm_tds_forms mdm_tds_sections
      mdm_partner_ids mdm_partner_banks mdm_partner_changes mdm_partner_groups
