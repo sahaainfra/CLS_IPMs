@@ -187,6 +187,7 @@ export const scope = {
   // `key` is a second column that project rows may hold in place of the id.
   bud_reason_codes: shared({ key: "code" }),
   ra_sor_authorities: shared(),
+  ra_sor_import_maps: shared(),
   ra_disciplines: shared({ key: "code" }),
   core_companies: shared({ all: true }),
   core_migrations: shared({ all: true }),
