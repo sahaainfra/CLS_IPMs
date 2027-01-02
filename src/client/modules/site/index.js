@@ -16,7 +16,10 @@ import {
   settingsEdit,
   settingsPath,
   siteFlag,
+  workHomeFlag,
+  workHomeView,
 } from "../../../shared/site.js";
+import { workHomePath } from "../../../shared/siteHome.js";
 import {
   deskPath,
   planningPath,
@@ -24,7 +27,7 @@ import {
   quantityView,
 } from "../../../shared/siteDesk.js";
 import { approvalsPath } from "../../../shared/siteApprovals.js";
-import { dprCreate, dprPath, dprView } from "../../../shared/siteDpr.js";
+import { dprPath, dprView } from "../../../shared/siteDpr.js";
 import { requestsPath } from "../../../shared/siteRequisitions.js";
 import { hindrancePath } from "../../../shared/siteHindrance.js";
 import { labourPath } from "../../../shared/siteLabour.js";
@@ -41,6 +44,14 @@ export const siteModulePages = [
     Page: lazy(() => import("./SiteOptions")),
   },
   // ERP-091
+  {
+    path: workHomePath,
+    label: "Site work dashboard",
+    permission: workHomeView,
+    flag: workHomeFlag,
+    icon: "home",
+    Page: lazy(() => import("./home/SiteWorkHomePage")),
+  },
   // ERP-092
   {
     path: deskPath,
@@ -113,14 +124,14 @@ export const siteModulePages = [
     icon: "reports",
     Page: lazy(() => import("./Dprs")),
   },
-  // The older "Site diary (DPR)" of the menu opens the same register.
+  // The older entry /site opens the dashboard (ERP-091).
   {
     path: "/site",
-    label: "Site diary (DPR)",
-    permission: dprCreate,
-    flag: dprFlag,
-    icon: "reports",
-    Page: lazy(() => import("./Dprs")),
+    label: "Site work dashboard",
+    permission: workHomeView,
+    flag: workHomeFlag,
+    icon: "home",
+    Page: lazy(() => import("./home/SiteWorkHomePage")),
   },
   // ERP-098
   {

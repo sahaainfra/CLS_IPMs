@@ -1,0 +1,248 @@
+/* The Site work dashboard and the comparison of plan and budget. Cards come from
+   siteOptions.css; sizes from src/client/platform/layout.css. */
+.frame .content .siteHome > .stats {
+  margin: 0;
+}
+.siteHome .stats strong.error {
+  color: var(--error);
+}
+.homeSplit,
+.homeMain,
+.homeAside {
+  display: grid;
+  align-content: start;
+  gap: var(--card-gap);
+  grid-template-columns: minmax(0, 1fr);
+}
+.homeCard > .deskSection > h2 {
+  margin-inline: 7px;
+}
+.homeCard .deskToggle small {
+  flex: none;
+  white-space: nowrap;
+}
+.frame .homeCard .homeWords {
+  margin: 8px 13px 4px;
+  color: var(--muted);
+  font-size: var(--detail-size);
+}
+.homeState {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 12px;
+  font-size: var(--detail-size);
+  font-weight: 650;
+  color: var(--brand-desk-action);
+  background: var(--brand-desk-section);
+}
+.homeState[data-tone="good"] {
+  color: var(--good);
+  background: color-mix(in srgb, var(--good) 9%, var(--surface));
+}
+.homeState[data-tone="wait"] {
+  color: var(--caution);
+  background: color-mix(in srgb, var(--caution) 10%, var(--surface));
+}
+.homeState[data-tone="bad"] {
+  color: var(--error);
+  background: color-mix(in srgb, var(--error) 8%, var(--surface));
+}
+.homeBar {
+  display: block;
+  height: 6px;
+  margin-block: 4px;
+  border-radius: 3px;
+  background: var(--brand-primary-tint);
+}
+.homeBar > span {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--brand-primary);
+}
+.homeRows {
+  list-style: none;
+  margin: 0;
+  padding: 3px 13px 0;
+}
+.homeRows > li + li {
+  border-top: 1px solid var(--edge);
+}
+.homeLine {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  min-height: 40px;
+  padding: 7px 0;
+  text-align: start;
+}
+.homeLine > :first-child {
+  flex: 1;
+}
+.frame.frame .content button.homeLine {
+  min-height: var(--list-height);
+  margin: 0;
+  padding: 7px 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--ink);
+  font-weight: 400;
+}
+.frame.frame .content button.homeLine > span:first-child {
+  display: block;
+  flex: 1;
+}
+.homeLine small,
+.homeLine b {
+  display: block;
+  line-height: 1.45;
+}
+.homeSide {
+  flex: none;
+  display: grid;
+  justify-items: end;
+  gap: 3px;
+  max-width: 46%;
+  text-align: end;
+}
+.frame.frame .content .homeLine.workRow > .homeSide {
+  display: grid;
+  max-width: 46%;
+}
+.frame.frame .content .siteHome .deskAction {
+  flex: none;
+  justify-self: start;
+  padding-inline: 12px;
+}
+.frame.frame .content .homeMore {
+  margin: 4px 13px 6px;
+}
+.frame .content .siteHome .homeChips {
+  max-width: calc(100% - 14px);
+  margin: 6px 7px 0;
+  overflow-x: auto;
+}
+.frame .content .siteHome .homeChips > button {
+  flex: none;
+  white-space: nowrap;
+}
+.homeTop {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+/* ---------- the comparison ---------- */
+.workCompare {
+  container-type: inline-size;
+}
+.workCompare table {
+  display: none;
+  width: 100%;
+  border-collapse: collapse;
+}
+.workCompare ul {
+  list-style: none;
+  margin: 0;
+  padding: 0 13px;
+}
+.workCompare li {
+  padding-block: 8px;
+}
+.workCompare li + li {
+  border-top: 1px solid var(--edge);
+}
+.workCompare small {
+  display: block;
+  color: var(--muted);
+  font-size: var(--detail-size);
+}
+@container (min-width: 820px) {
+  .workCompare table {
+    display: table;
+  }
+  .workCompare ul {
+    display: none;
+  }
+  .workCompare :is(th, td) {
+    padding: 7px 8px;
+    vertical-align: top;
+    border-top: 1px solid var(--edge);
+    text-align: start;
+  }
+  .workCompare thead th {
+    border-top: 0;
+    color: var(--muted);
+    font-size: var(--detail-size);
+  }
+  .workCompare :is(th, td).num {
+    text-align: end;
+  }
+  .workCompare td.num {
+    white-space: nowrap;
+  }
+  .workCompare tbody th small {
+    font-weight: 400;
+  }
+  .workCompare .homeState {
+    white-space: nowrap;
+  }
+}
+/* ---------- the last seven days ---------- */
+.homeChart {
+  padding: 4px 13px;
+}
+.frame .siteHome .homeChart h3 {
+  margin: 6px 0 2px;
+  font-size: var(--detail-size);
+  font-weight: 700;
+}
+.homeChart ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.homeChart li {
+  display: grid;
+  grid-template-columns: 4.5em minmax(0, 1fr) max-content;
+  align-items: center;
+  gap: 10px;
+  font-size: var(--detail-size);
+}
+.homeChart li b {
+  white-space: nowrap;
+  font-weight: 600;
+}
+@media (max-width: 767px) {
+  .frame .content .siteHome > .stats {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .frame.comfortable .content .siteHome > .stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .frame .siteHome > .phoneAction:not(:empty) {
+    position: static;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+}
+@media (min-width: 768px) {
+  .frame .content .siteHome > .stats {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  }
+}
+@media (min-width: 1280px) {
+  .frame .content .siteHome > .stats {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .homeSplit {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 2fr);
+  }
+}

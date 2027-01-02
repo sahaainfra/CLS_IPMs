@@ -8,6 +8,7 @@ import {
   hindranceCauses,
   hindranceFlag,
   hindranceView,
+  itemStates,
   labourFlag,
   labourView,
   measureFlag,
@@ -34,6 +35,7 @@ import { daysOf } from "./hindrances.js";
 import { optionOf } from "./options.js";
 import { listRequests, openRequests } from "./requisitions.js";
 import { compare, gangCost, workScopes } from "./workComparison.js";
+import "../../../shared/words/siteHome.js";
 
 const within = "IN (SELECT value FROM json_each(?))",
   json = (list) => JSON.stringify(list),
@@ -112,14 +114,16 @@ function deskPart(deps, actor, asked, scopes) {
               ? "Due"
               : r.state === "REVIEW"
                 ? "Waiting"
-                : "Open";
+                : itemStates[r.state];
       return {
         id: r.id,
         reference: r.reference,
         projectId: r.projectId,
+        project: r.projectId,
         title: r.title,
         holder: r.holder.name,
         word,
+        label: word,
         state: r.state,
         due: r.due,
         dueTime: r.dueTime,
